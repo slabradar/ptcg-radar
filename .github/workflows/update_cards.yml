@@ -2,9 +2,7 @@
 
 on:
   schedule:
-    # 每 2 小時嘅第 15 分鐘自動喺雲端執行一次（UTC 時間）
     - cron: '15 */2 * * *'
-  # 容許你隨時喺 GitHub 網頁版手動按「Run workflow」即時測試
   workflow_dispatch:
 
 permissions:
@@ -23,10 +21,11 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Install dependencies
+      - name: Install dependencies and Chromium
         run: |
           python -m pip install --upgrade pip
-          pip install requests beautifulsoup4
+          pip install requests playwright
+          python -m playwright install chromium --with-deps
 
       - name: Run ebay_snkrdunk_checker.py
         run: |
