@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-11-29 23:25 HKT",
+  "last_updated": "2026-11-29 23:29 HKT",
   "rates": {
     "usd_to_hkd": 7.8288,
     "jpy_to_hkd": 0.04908
@@ -55,6 +55,26 @@
       "snkr_avg_30d_jpy": 118174,
       "historical_spread_pct": 8.7,
       "search_query": "Hakama Pikachu 208/SM-P PSA 10"
+    },
+    {
+      "card_name": "Kanazawa's Pikachu 144/S-P PSA 10",
+      "series": "Pikachu Promo",
+      "image_url": "",
+      "ebay_avg_30d_hkd": 2944.0,
+      "snkr_avg_30d_hkd": 3200,
+      "snkr_avg_30d_jpy": 65200,
+      "historical_spread_pct": 8.7,
+      "search_query": "Kanazawa Pikachu 144/S-P PSA 10"
+    },
+    {
+      "card_name": "Shibuya's Pikachu 002/S-P PSA 10",
+      "series": "Pikachu Promo",
+      "image_url": "",
+      "ebay_avg_30d_hkd": 3312.0,
+      "snkr_avg_30d_hkd": 3600,
+      "snkr_avg_30d_jpy": 73350,
+      "historical_spread_pct": 8.7,
+      "search_query": "Shibuya Pikachu 002/S-P PSA 10"
     },
     {
       "card_name": "Poncho-Wearing Pikachu 203/XY-P PSA 10",
