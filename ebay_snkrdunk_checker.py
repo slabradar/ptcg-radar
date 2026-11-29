@@ -8,7 +8,7 @@ from datetime import datetime, timezone, timedelta
 from playwright.sync_api import sync_playwright
 
 # ================= 實戰套利參數區 =================
-MIN_SNKR_VALUE_HKD = 5000  # 目標卡牌在 SNKRDUNK 的參考價值門檻 (HK$5,000+)
+MIN_SNKR_VALUE_HKD = 5000  # SNKRDUNK 參考價值門檻 (HK$)
 MIN_EBAY_BID_HKD = 1200    # eBay 當前出價最低門檻 (HK$)
 MAX_HOURS_LEFT = 24.0      # 拍賣剩餘時間窗口 (小時)
 MIN_SPREAD_PCT = 8.0       # 套利訊號最低淨價差 (%)
@@ -46,13 +46,13 @@ KEYWORD_TO_CODE = {
 }
 
 def get_live_fx_rates():
-    usd_hkd, jpy_hkd = 7.83, 0.051
+    usd_hkd, jpy_hkd = 7.83, 0.0491
     try:
         res = requests.get("https://open.er-api.com/v6/latest/USD", timeout=8)
         if res.status_code == 200:
             rates = res.json().get("rates", {})
             hkd_per_usd = float(rates.get("HKD", 7.83))
-            jpy_per_usd = float(rates.get("JPY", 153.5))
+            jpy_per_usd = float(rates.get("JPY", 159.4))
             usd_hkd = round(hkd_per_usd, 4)
             jpy_hkd = round(hkd_per_usd / jpy_per_usd, 5)
     except Exception:
@@ -70,7 +70,6 @@ def is_japanese_psa10(full_text: str) -> bool:
     ]
     if any(w in t for w in banned):
         return False
-    # 日版識別：包含 Japanese/JP 字眼、或具備日版卡號格式 (如 282/SM-P, 095/069)、或神卡關鍵字
     jp_markers = ["japanese", "japan", "jpn", "jp", "sm-p", "s-p", "sv-p", "xy-p", "bw-p", "promo"]
     has_jp_marker = any(m in t for m in jp_markers)
     has_jp_code = bool(re.search(r"\b\d{1,4}/(?:sm-p|s-p|sv-p|xy-p|bw-p|0\d{2}|1\d{2})\b", t))
@@ -93,7 +92,6 @@ def extract_search_key(title: str) -> str:
     return " ".join(words[:3])
 
 def parse_hours_left(text_all: str) -> float:
-    # 支援 "4h 12m left", "Ends in 4h 12m", "23m left", "1d 2h"
     t = text_all.lower()
     d_m = re.search(r"\b(\d+)\s*d\b", t)
     if d_m:
@@ -137,87 +135,112 @@ def scan_and_export():
     print(f"Live FX -> 1 USD = {usd_to_hkd} HKD | 100 JPY = {round(jpy_to_hkd * 100, 2)} HKD")
 
     candidates = []
-    seen_ids = set()
     auction_deals = []
     market_insights = []
 
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
-        context = browser.new_context(
-            user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Safari/537.36",
-            viewport={"width": 1366, "height": 768},
-            locale="en-US"
+        # 啟動反偵測 Chromium，隱藏自動化指紋
+        browser = p.chromium.launch(
+            headless=True,
+            args=[
+                "--disable-blink-features=AutomationControlled",
+                "--no-sandbox",
+                "--disable-dev-shm-usage"
+            ]
         )
+        context = browser.new_context(
+            user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
+            viewport={"width": 1440, "height": 900},
+            locale="en-US",
+            timezone_id="America/Los_Angeles"
+        )
+        context.add_init_script("Object.defineProperty(navigator, 'webdriver', {get: () => undefined})")
         page = context.new_page()
 
-        # 使用 _skw=psa+10+pokemon（不寫死 japanese，防止漏掉只寫卡號的日版神卡）
         ebay_url = f"https://www.ebay.com/sch/i.html?_nkw=psa+10+pokemon+-english+-chinese+-korean&LH_Auction=1&_sop=1&_udlo={min_usd}&_ipg=120"
-        print("Step 1: Scanning eBay 24H Auctions (_nkw=psa 10 pokemon)...")
-        page.goto(ebay_url, wait_until="domcontentloaded", timeout=30000)
-        page.wait_for_timeout(3000)
+        print("Step 1: Opening eBay 24H Auctions via Stealth Chromium...")
+        page.goto(ebay_url, wait_until="networkidle", timeout=35000)
+        page.wait_for_timeout(2500)
 
-        items = page.query_selector_all("li.s-item, li.s-card")
-        print(f"  DOM items found: {len(items)}")
+        page_title = page.title()
+        print(f"  Loaded Page Title: {page_title}")
 
-        for item in items:
-            try:
-                text_all = item.inner_text()
-                if not text_all.strip():
-                    continue
+        # 直接在瀏覽器 JS 環境透過 /itm/ 連結反向提取所有商品卡片，完全免疫 CSS Class 改版
+        raw_cards = page.evaluate("""() => {
+            const results = [];
+            const seen = new Set();
+            const links = document.querySelectorAll("a[href*='/itm/']");
+            for (const a of links) {
+                const match = a.href.match(/\\/itm\\/(?:[^\\/]+\\/)?(\\d{9,15})/);
+                if (!match) continue;
+                const itemId = match[1];
+                if (seen.has(itemId)) continue;
 
-                link_el = item.query_selector("a[href*='/itm/']")
-                if not link_el:
-                    continue
-                href = link_el.get_attribute("href") or ""
-                id_match = re.search(r"/itm/(?:[^/]+/)?(\d+)", href)
-                item_id = id_match.group(1) if id_match else ""
-                if not item_id or item_id in seen_ids:
-                    continue
+                // 向上尋找包含價格 ($) 的卡片容器
+                let card = a;
+                for (let i = 0; i < 6; i++) {
+                    if (!card.parentElement) break;
+                    card = card.parentElement;
+                    if (card.innerText && card.innerText.includes('$') && card.innerText.length > 40) {
+                        break;
+                    }
+                }
+                const text = card ? card.innerText : '';
+                if (!text.includes('$')) continue;
 
-                # 精準抓商品主標題（優先取連結內的標題節點或最長文字行）
-                title_node = item.query_selector(".s-item__title, .s-card__title, a[href*='/itm/'] span")
-                raw_title = title_node.inner_text().strip() if title_node else ""
-                if len(raw_title) < 10 or "opens in a new" in raw_title.lower():
-                    lines = [ln.strip() for ln in text_all.split("\n") if len(ln.strip()) > 15 and "$" not in ln]
-                    raw_title = lines[0] if lines else ""
+                // 提取標題
+                let title = a.innerText.trim();
+                if (title.length < 12 || title.toLowerCase().includes('opens in a new')) {
+                    const lines = text.split('\\n').map(s => s.trim()).filter(s => s.length > 15 && !s.includes('$'));
+                    title = lines[0] || '';
+                }
+                const img = card.querySelector('img');
+                seen.add(itemId);
+                results.push({
+                    item_id: itemId,
+                    title: title,
+                    full_text: text,
+                    image_url: img ? (img.src || img.getAttribute('data-src') || '') : ''
+                });
+            }
+            return results;
+        }""")
 
-                raw_title = re.sub(r"^New Listing\s*", "", raw_title, flags=re.IGNORECASE).strip()
-                if not raw_title or not is_japanese_psa10(f"{raw_title} {text_all}"):
-                    continue
+        print(f"  Raw /itm/ listings extracted: {len(raw_cards)}")
 
-                price_match = re.search(r"\$\s*([\d,]+\.\d{2})", text_all)
-                if not price_match:
-                    continue
-                price_usd = float(price_match.group(1).replace(",", ""))
-                ebay_hkd = round(price_usd * usd_to_hkd, 0)
-                if ebay_hkd < MIN_EBAY_BID_HKD:
-                    continue
-
-                hours_left = parse_hours_left(text_all)
-                if not (0 < hours_left <= MAX_HOURS_LEFT):
-                    continue
-
-                bids_match = re.search(r"(\d+)\s*bids?", text_all, re.IGNORECASE)
-                bids_count = int(bids_match.group(1)) if bids_match else 0
-                img_el = item.query_selector("img")
-                img_url = img_el.get_attribute("src") if img_el else ""
-
-                seen_ids.add(item_id)
-                candidates.append({
-                    "raw_title": raw_title,
-                    "search_key": extract_search_key(raw_title),
-                    "image_url": img_url or "",
-                    "ebay_item_id": item_id,
-                    "ebay_current_hkd": ebay_hkd,
-                    "bids_count": bids_count,
-                    "hours_left": hours_left
-                })
-            except Exception:
+        for item in raw_cards:
+            raw_title = re.sub(r"^New Listing\s*", "", item["title"], flags=re.IGNORECASE).strip()
+            full_text = item["full_text"]
+            if not raw_title or not is_japanese_psa10(f"{raw_title} {full_text}"):
                 continue
+
+            price_match = re.search(r"\$\s*([\d,]+\.\d{2})", full_text)
+            if not price_match:
+                continue
+            price_usd = float(price_match.group(1).replace(",", ""))
+            ebay_hkd = round(price_usd * usd_to_hkd, 0)
+            if ebay_hkd < MIN_EBAY_BID_HKD:
+                continue
+
+            hours_left = parse_hours_left(full_text)
+            if not (0 < hours_left <= MAX_HOURS_LEFT):
+                continue
+
+            bids_match = re.search(r"(\d+)\s*bids?", full_text, re.IGNORECASE)
+            bids_count = int(bids_match.group(1)) if bids_match else 0
+
+            candidates.append({
+                "raw_title": raw_title,
+                "search_key": extract_search_key(raw_title),
+                "image_url": item["image_url"],
+                "ebay_item_id": item["item_id"],
+                "ebay_current_hkd": ebay_hkd,
+                "bids_count": bids_count,
+                "hours_left": hours_left
+            })
 
         print(f"Step 1 Complete: {len(candidates)} JP PSA 10 auctions (<=24h) captured.")
 
-        # Step 2: 逐張比對 SNKRDUNK 行情
         snkr_cache = {}
         for c in candidates[:30]:
             key = c["search_key"]
@@ -232,7 +255,6 @@ def scan_and_export():
 
             print(f"  [ID:{c['ebay_item_id']} | T-{c['hours_left']}h | {key}] eBay: HK${c['ebay_current_hkd']:,.0f} vs SNKR: HK${snkr_hkd:,.0f} -> Spread: {spread_pct}%")
 
-            # 只要 SNKRDUNK 價值 >= HK$5,000（或 eBay 標價 >= HK$5,000）且淨價差 >= 8%，即列入套利卡片
             if (snkr_hkd >= MIN_SNKR_VALUE_HKD or c["ebay_current_hkd"] >= MIN_SNKR_VALUE_HKD) and spread_pct >= MIN_SPREAD_PCT:
                 auction_deals.append({
                     "card_name": c["raw_title"][:75],
@@ -276,7 +298,7 @@ def scan_and_export():
 
     print(f"Done [{now_hk_str}]: {len(auction_deals)} deals found, {len(market_insights)} comps logged.")
     subprocess.run(["git", "add", "deals_data.json", "ebay_snkrdunk_checker.py"], check=True)
-    subprocess.run(["git", "commit", "-m", f"fix: broaden search to psa 10 pokemon + fix s-card title parser ({now_hk_str})"], check=False)
+    subprocess.run(["git", "commit", "-m", f"fix: stealth chromium + universal /itm/ DOM extractor ({now_hk_str})"], check=False)
     subprocess.run(["git", "push"], check=True)
     print("Pushed real deals_data.json to GitHub Pages successfully!")
 
