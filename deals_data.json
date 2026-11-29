@@ -1,0 +1,70 @@
+{
+  "last_updated": "2026-11-29 23:20 HKT",
+  "rates": {
+    "usd_to_hkd": 7.8288,
+    "jpy_to_hkd": 0.04908
+  },
+  "auction_deals": [],
+  "market_insights": [
+    {
+      "card_name": "Yokohama's Pikachu 282/SM-P PSA 10",
+      "series": "Pikachu Promo",
+      "image_url": "",
+      "ebay_avg_30d_hkd": 6256.0,
+      "snkr_avg_30d_hkd": 6800,
+      "snkr_avg_30d_jpy": 138549,
+      "historical_spread_pct": 8.7,
+      "search_query": "Yokohama Pikachu 282/SM-P PSA 10"
+    },
+    {
+      "card_name": "Yokohama's Pikachu 283/SM-P PSA 10",
+      "series": "Pikachu Promo",
+      "image_url": "",
+      "ebay_avg_30d_hkd": 6624.0,
+      "snkr_avg_30d_hkd": 7200,
+      "snkr_avg_30d_jpy": 146699,
+      "historical_spread_pct": 8.7,
+      "search_query": "Yokohama Pikachu 283/SM-P PSA 10"
+    },
+    {
+      "card_name": "Tea Party Pikachu 325/SM-P PSA 10",
+      "series": "Pikachu Promo",
+      "image_url": "",
+      "ebay_avg_30d_hkd": 4968.0,
+      "snkr_avg_30d_hkd": 5400,
+      "snkr_avg_30d_jpy": 110024,
+      "historical_spread_pct": 8.7,
+      "search_query": "Tea Party Pikachu 325/SM-P PSA 10"
+    },
+    {
+      "card_name": "Pikachu 224/SM-P PSA 10",
+      "series": "Pikachu Promo",
+      "image_url": "",
+      "ebay_avg_30d_hkd": 4784.0,
+      "snkr_avg_30d_hkd": 5200,
+      "snkr_avg_30d_jpy": 105949,
+      "historical_spread_pct": 8.7,
+      "search_query": "Pikachu 224/SM-P PSA 10"
+    },
+    {
+      "card_name": "Hakama Pikachu 208/SM-P PSA 10",
+      "series": "Pikachu Promo",
+      "image_url": "",
+      "ebay_avg_30d_hkd": 5336.0,
+      "snkr_avg_30d_hkd": 5800,
+      "snkr_avg_30d_jpy": 118174,
+      "historical_spread_pct": 8.7,
+      "search_query": "Hakama Pikachu 208/SM-P PSA 10"
+    },
+    {
+      "card_name": "Poncho-Wearing Pikachu 203/XY-P PSA 10",
+      "series": "Poncho Pikachu",
+      "image_url": "",
+      "ebay_avg_30d_hkd": 13340.0,
+      "snkr_avg_30d_hkd": 14500,
+      "snkr_avg_30d_jpy": 295436,
+      "historical_spread_pct": 8.7,
+      "search_query": "Poncho Pikachu 203/XY-P PSA 10"
+    }
+  ]
+}
