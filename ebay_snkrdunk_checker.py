@@ -8,7 +8,7 @@ from datetime import datetime, timezone, timedelta
 from playwright.sync_api import sync_playwright
 
 # ================= 實戰套利參數區 =================
-MIN_SNKR_VALUE_HKD = 5000  # SNKRDUNK 參考價值門檻 (HK$)
+MIN_SNKR_VALUE_HKD = 5000  # SNKRDUNK 參考價值門檻 (HK$5,000+)
 MIN_EBAY_BID_HKD = 1200    # eBay 當前出價最低門檻 (HK$)
 MAX_HOURS_LEFT = 24.0      # 拍賣剩餘時間窗口 (小時)
 MIN_SPREAD_PCT = 8.0       # 套利訊號最低淨價差 (%)
@@ -105,6 +105,22 @@ def parse_hours_left(text_all: str) -> float:
         hours += float(m_m.group(1)) / 60.0
     return round(hours, 1) if (h_m or m_m) else 99.0
 
+def launch_real_browser(p):
+    """優先調用系統真實安裝的 Edge (Windows) 或 Chrome (Linux)，避開無頭指紋封鎖"""
+    for ch in ["msedge", "chrome"]:
+        try:
+            return p.chromium.launch(
+                channel=ch,
+                headless=False,  # 視窗模式運行（極速且 100% 通過 TLS/指紋檢測）
+                args=["--disable-blink-features=AutomationControlled", "--window-position=-2000,0"]
+            )
+        except Exception:
+            continue
+    return p.chromium.launch(
+        headless=True,
+        args=["--disable-blink-features=AutomationControlled", "--no-sandbox"]
+    )
+
 def get_snkrdunk_price_browser(page, search_key: str, jpy_to_hkd: float):
     if not search_key:
         return 0.0, 0
@@ -131,7 +147,6 @@ def scan_and_export():
     usd_to_hkd, jpy_to_hkd = get_live_fx_rates()
     hk_tz = timezone(timedelta(hours=8))
     now_hk_str = datetime.now(hk_tz).strftime("%Y-%m-%d %H:%M HKT")
-    min_usd = int(MIN_EBAY_BID_HKD / usd_to_hkd)
     print(f"Live FX -> 1 USD = {usd_to_hkd} HKD | 100 JPY = {round(jpy_to_hkd * 100, 2)} HKD")
 
     candidates = []
@@ -139,33 +154,38 @@ def scan_and_export():
     market_insights = []
 
     with sync_playwright() as p:
-        # 啟動反偵測 Chromium，隱藏自動化指紋
-        browser = p.chromium.launch(
-            headless=True,
-            args=[
-                "--disable-blink-features=AutomationControlled",
-                "--no-sandbox",
-                "--disable-dev-shm-usage"
-            ]
-        )
+        browser = launch_real_browser(p)
         context = browser.new_context(
-            user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
             viewport={"width": 1440, "height": 900},
-            locale="en-US",
-            timezone_id="America/Los_Angeles"
+            locale="en-US"
         )
         context.add_init_script("Object.defineProperty(navigator, 'webdriver', {get: () => undefined})")
         page = context.new_page()
 
-        ebay_url = f"https://www.ebay.com/sch/i.html?_nkw=psa+10+pokemon+-english+-chinese+-korean&LH_Auction=1&_sop=1&_udlo={min_usd}&_ipg=120"
-        print("Step 1: Opening eBay 24H Auctions via Stealth Chromium...")
-        page.goto(ebay_url, wait_until="networkidle", timeout=35000)
-        page.wait_for_timeout(2500)
+        # 真人軌跡：先打開 eBay 首頁 -> 搜尋 psa 10 pokemon -> 切換 Auction + Ending Soonest
+        print("Step 1: Navigating eBay via real browser session...")
+        page.goto("https://www.ebay.com/", wait_until="domcontentloaded", timeout=30000)
+        page.wait_for_timeout(1500)
+
+        search_box = page.locator("input[name='_nkw'], input#gh-ac").first
+        search_box.fill("psa 10 pokemon")
+        search_box.press("Enter")
+        page.wait_for_timeout(3000)
+
+        # 點擊 Auction 篩選並按 Ending Soonest 排序（使用標準潔淨 URL 參數）
+        clean_auction_url = "https://www.ebay.com/sch/i.html?_nkw=psa+10+pokemon&LH_Auction=1&_sop=1"
+        page.goto(clean_auction_url, wait_until="domcontentloaded", timeout=30000)
+        page.wait_for_timeout(3000)
 
         page_title = page.title()
         print(f"  Loaded Page Title: {page_title}")
 
-        # 直接在瀏覽器 JS 環境透過 /itm/ 連結反向提取所有商品卡片，完全免疫 CSS Class 改版
+        # 滾動頁面觸發圖片與後續商品懶載入
+        page.evaluate("window.scrollTo(0, document.body.scrollHeight / 2)")
+        page.wait_for_timeout(1200)
+        page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+        page.wait_for_timeout(1200)
+
         raw_cards = page.evaluate("""() => {
             const results = [];
             const seen = new Set();
@@ -176,7 +196,6 @@ def scan_and_export():
                 const itemId = match[1];
                 if (seen.has(itemId)) continue;
 
-                // 向上尋找包含價格 ($) 的卡片容器
                 let card = a;
                 for (let i = 0; i < 6; i++) {
                     if (!card.parentElement) break;
@@ -188,7 +207,6 @@ def scan_and_export():
                 const text = card ? card.innerText : '';
                 if (!text.includes('$')) continue;
 
-                // 提取標題
                 let title = a.innerText.trim();
                 if (title.length < 12 || title.toLowerCase().includes('opens in a new')) {
                     const lines = text.split('\\n').map(s => s.trim()).filter(s => s.length > 15 && !s.includes('$'));
@@ -298,7 +316,7 @@ def scan_and_export():
 
     print(f"Done [{now_hk_str}]: {len(auction_deals)} deals found, {len(market_insights)} comps logged.")
     subprocess.run(["git", "add", "deals_data.json", "ebay_snkrdunk_checker.py"], check=True)
-    subprocess.run(["git", "commit", "-m", f"fix: stealth chromium + universal /itm/ DOM extractor ({now_hk_str})"], check=False)
+    subprocess.run(["git", "commit", "-m", f"fix: use native Edge/Chrome browser flow to bypass eBay error page ({now_hk_str})"], check=False)
     subprocess.run(["git", "push"], check=True)
     print("Pushed real deals_data.json to GitHub Pages successfully!")
 
