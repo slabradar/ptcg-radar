@@ -79,7 +79,7 @@
       <div class="terminal-panel rounded-md p-4">
         <div class="text-[11px] font-medium uppercase tracking-wider text-zinc-400">Live FX Desk (HKD Base)</div>
         <div class="mt-1.5 font-mono-num text-sm font-semibold text-zinc-200 leading-relaxed" id="kpi-fx">
-          USD/HKD 7.8300 · 100 JPY/HKD 5.10
+          USD/HKD 7.8300 · 100 JPY/HKD 4.91
         </div>
       </div>
 
@@ -112,7 +112,6 @@
         </div>
       </div>
 
-      <!-- 動態套利卡片網格 -->
       <div id="deals-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
     </section>
 
@@ -123,7 +122,7 @@
           <h2 class="text-base font-semibold tracking-tight text-white uppercase">跨市場基準價差矩陣 · Cross-Market Basis Matrix</h2>
           <span class="text-[11px] font-mono-num px-2 py-0.5 rounded bg-zinc-800 text-zinc-300 border border-zinc-700">JP Domestic vs. Global Comps</span>
         </div>
-        <p class="text-xs text-zinc-400 mt-1">追蹤日本國內二級市場（SNKRDUNK）與全球市場（eBay）之即時成交基準對比</p>
+        <p class="text-xs text-zinc-400 mt-1">點擊下方任一卡牌資產名稱即可直接跳轉至對應 eBay 拍賣詳情頁面</p>
       </div>
 
       <div class="terminal-panel rounded-md overflow-hidden">
@@ -132,10 +131,10 @@
             <thead>
               <tr class="border-b border-zinc-800 bg-zinc-900/70 text-[11px] font-mono-num uppercase tracking-wider text-zinc-400">
                 <th class="py-3 px-4">Asset / Card Identifier</th>
-                <th class="py-3 px-4">Series / Ref</th>
-                <th class="py-3 px-4 text-right">eBay Ref (HKD)</th>
+                <th class="py-3 px-4">Expiry / Code</th>
+                <th class="py-3 px-4 text-right">eBay Live (HKD)</th>
                 <th class="py-3 px-4 text-right">SNKRDUNK Benchmark (HKD / JPY)</th>
-                <th class="py-3 px-4 text-right">Basis Spread</th>
+                <th class="py-3 px-4 text-right">Net Basis</th>
               </tr>
             </thead>
             <tbody id="insights-tbody" class="divide-y divide-zinc-800/80 text-xs"></tbody>
@@ -160,28 +159,18 @@
 
     const FALLBACK_SNAPSHOT = {
       last_updated: "OFFLINE SNAPSHOT",
-      rates: { usd_to_hkd: 7.83, jpy_to_hkd: 0.051 },
-      auction_deals: [
-        {
-          card_name: "Yokohama's Pikachu 282/SM-P PSA 10",
-          series: "282/SM-P",
-          image_url: "",
-          ebay_item_id: "1234567890",
-          ebay_current_hkd: 5650,
-          ebay_shipping_hkd: 150,
-          bids_count: 14,
-          hours_left: 4.5,
-          snkr_last_sold_hkd: 6850,
-          snkr_last_sold_jpy: 134300,
-          spread_hkd: 810,
-          spread_pct: 14.0
-        }
-      ],
+      rates: { usd_to_hkd: 7.83, jpy_to_hkd: 0.0491 },
+      auction_deals: [],
       market_insights: []
     };
 
-    function buildEbayUrl(itemId) {
+    function buildEbayItemUrl(itemId) {
       return `https://www.ebay.com/itm/${itemId}?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=${EPN_CAMPAIGN_ID}&customid=slabradar&toolid=10001&mkevt=1`;
+    }
+
+    function buildEbaySearchUrl(keyword) {
+      const q = encodeURIComponent(`${keyword} PSA 10`);
+      return `https://www.ebay.com/sch/i.html?_nkw=${q}&LH_Auction=1&mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=${EPN_CAMPAIGN_ID}&customid=slabradar&toolid=10001&mkevt=1`;
     }
 
     function fmtNum(n) {
@@ -224,7 +213,7 @@
       }
 
       const usd = Number(data.rates?.usd_to_hkd || 7.83).toFixed(4);
-      const jpy100 = (Number(data.rates?.jpy_to_hkd || 0.051) * 100).toFixed(2);
+      const jpy100 = (Number(data.rates?.jpy_to_hkd || 0.0491) * 100).toFixed(2);
       kpiFx.textContent = `USD/HKD ${usd} · 100 JPY/HKD ${jpy100}`;
 
       const rawDeals = Array.isArray(data.auction_deals) ? [...data.auction_deals] : [];
@@ -303,7 +292,7 @@
                 </div>
               </div>
 
-              <a href="${buildEbayUrl(deal.ebay_item_id)}" target="_blank" rel="noopener noreferrer"
+              <a href="${buildEbayItemUrl(deal.ebay_item_id)}" target="_blank" rel="noopener noreferrer"
                  class="mt-4 w-full py-2 px-3 rounded bg-zinc-100 hover:bg-white text-zinc-950 font-mono-num text-xs font-bold text-center tracking-wide transition block">
                 VIEW LISTING ON EBAY ↗
               </a>
@@ -317,16 +306,34 @@
         insightsBody.innerHTML = `<tr><td colspan="5" class="py-6 px-4 text-center font-mono-num text-xs text-zinc-500">NO BENCHMARK RECORDS IN CURRENT CYCLE</td></tr>`;
       } else {
         insightsBody.innerHTML = insights.map(item => {
-          const jpyStr = item.snkr_avg_30d_jpy ? `¥${fmtNum(item.snkr_avg_30d_jpy)}` : "—";
+          const targetUrl = item.ebay_item_id
+            ? buildEbayItemUrl(item.ebay_item_id)
+            : buildEbaySearchUrl(item.series || item.card_name);
+
+          const hasSnkr = Number(item.snkr_avg_30d_hkd || 0) > 0;
+          const snkrCell = hasSnkr
+            ? `HK$${fmtNum(item.snkr_avg_30d_hkd)} <span class="text-zinc-500">(¥${fmtNum(item.snkr_avg_30d_jpy)})</span>`
+            : `<span class="text-zinc-500">MANUAL COMP</span>`;
+
           const basisVal = Number(item.historical_spread_pct || 0);
-          const basisClass = basisVal >= 8 ? "text-emerald-400 font-bold" : (basisVal > 0 ? "text-zinc-300" : "text-rose-400");
+          const basisCell = !hasSnkr
+            ? `<span class="text-zinc-500">—</span>`
+            : `<span class="${basisVal >= 8 ? "text-emerald-400 font-bold" : (basisVal > 0 ? "text-zinc-300" : "text-rose-400")}">${basisVal > 0 ? "+" : ""}${basisVal.toFixed(1)}%</span>`;
+
           return `
             <tr class="terminal-row transition">
-              <td class="py-3 px-4 font-medium text-zinc-100 max-w-sm truncate" title="${item.card_name}">${item.card_name}</td>
+              <td class="py-3 px-4 font-medium max-w-md">
+                <a href="${targetUrl}" target="_blank" rel="noopener noreferrer"
+                   class="text-zinc-100 hover:text-emerald-400 underline decoration-zinc-700 hover:decoration-emerald-400 underline-offset-4 transition inline-flex items-center gap-1.5"
+                   title="${item.card_name}">
+                  <span class="truncate max-w-[340px] sm:max-w-[420px]">${item.card_name}</span>
+                  <span class="text-[10px] font-mono-num text-zinc-500 shrink-0">↗</span>
+                </a>
+              </td>
               <td class="py-3 px-4 font-mono-num text-zinc-400">${item.search_query || item.series || "—"}</td>
               <td class="py-3 px-4 font-mono-num text-right text-zinc-200">HK$${fmtNum(item.ebay_avg_30d_hkd)}</td>
-              <td class="py-3 px-4 font-mono-num text-right text-amber-300">HK$${fmtNum(item.snkr_avg_30d_hkd)} <span class="text-zinc-500">(${jpyStr})</span></td>
-              <td class="py-3 px-4 font-mono-num text-right ${basisClass}">${basisVal > 0 ? "+" : ""}${basisVal.toFixed(1)}%</td>
+              <td class="py-3 px-4 font-mono-num text-right text-amber-300">${snkrCell}</td>
+              <td class="py-3 px-4 font-mono-num text-right">${basisCell}</td>
             </tr>
           `;
         }).join("");

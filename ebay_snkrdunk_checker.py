@@ -218,6 +218,7 @@ def scan_and_export():
             "snkr_avg_30d_hkd": snkr_hkd,
             "snkr_avg_30d_jpy": snkr_jpy,
             "historical_spread_pct": spread_pct,
+            "ebay_item_id": c["ebay_item_id"],
             "search_query": f"T-{c['hours_left']}h · {key}"
         })
 
@@ -236,3 +237,4 @@ def scan_and_export():
 
 if __name__ == "__main__":
     scan_and_export()
+
