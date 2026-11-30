@@ -1,8 +1,8 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-HK">
 <head>
-  <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
   <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SLABRADAR // JP PSA 10 Cross-Market Arbitrage Terminal</title>
   <script src="https://cdn.tailwindcss.com"></script>
@@ -27,22 +27,38 @@
     .terminal-row:hover {
       background-color: #18181c;
     }
+    .pill-btn {
+      transition: all 0.15s ease;
+    }
+    .pill-active {
+      background-color: #f4f4f5;
+      color: #09090b;
+      border-color: #f4f4f5;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
 
   <!-- 頂部專業交易終端導航列 -->
   <header class="border-b border-zinc-800 bg-[#0c0c0e] sticky top-0 z-30">
-    <div class="max-w-[1400px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-3">
+    <div class="max-w-[1400px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <!-- 隱藏開關：雙擊 SLABRADAR 標誌可切換 Demo Preview 模式 -->
+      <div id="brand-trigger" ondblclick="toggleDemoMode()" class="flex items-center gap-3 select-none cursor-default" title="SLABRADAR Terminal">
         <div class="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_8px_#10b981]"></div>
         <span class="font-mono-num font-bold tracking-wider text-sm text-white uppercase">SLABRADAR</span>
-        <span class="hidden sm:inline-block text-zinc-600">/</span>
-        <span class="hidden sm:inline-block text-xs text-zinc-400 font-medium tracking-wide">JP PSA 10 CROSS-MARKET ARBITRAGE TERMINAL</span>
+        <span class="hidden md:inline-block text-zinc-600">/</span>
+        <span class="hidden md:inline-block text-xs text-zinc-400 font-medium tracking-wide">JP PSA 10 CROSS-MARKET ARBITRAGE TERMINAL</span>
       </div>
 
-      <div class="flex items-center gap-3 text-xs font-mono-num">
-        <div id="sync-status" class="px-2.5 py-1 rounded bg-zinc-900 border border-zinc-800 text-zinc-400">
+      <div class="flex items-center gap-2 sm:gap-3 text-xs font-mono-num">
+        <!-- 全域幣值切換掣 -->
+        <div class="inline-flex rounded bg-zinc-900 border border-zinc-800 p-0.5">
+          <button onclick="setCurrency('HKD')" id="cur-HKD" class="px-2 py-0.5 rounded text-[11px] font-semibold bg-zinc-100 text-zinc-950 transition cursor-pointer">HKD</button>
+          <button onclick="setCurrency('USD')" id="cur-USD" class="px-2 py-0.5 rounded text-[11px] font-semibold text-zinc-400 hover:text-white transition cursor-pointer">USD</button>
+          <button onclick="setCurrency('JPY')" id="cur-JPY" class="px-2 py-0.5 rounded text-[11px] font-semibold text-zinc-400 hover:text-white transition cursor-pointer">JPY</button>
+        </div>
+
+        <div id="sync-status" class="hidden sm:block px-2.5 py-1 rounded bg-zinc-900 border border-zinc-800 text-zinc-400">
           SYNCING...
         </div>
         <button onclick="loadDashboardData()" class="px-3 py-1 rounded bg-zinc-100 hover:bg-white text-zinc-950 font-semibold transition cursor-pointer">
@@ -52,9 +68,17 @@
     </div>
   </header>
 
-  <!-- 離線或未連接外部 JSON 提示條 -->
+  <!-- 隱藏預覽模式提示條（僅在手動開啟 Demo Mode 時顯示） -->
+  <div id="demo-banner" class="hidden bg-indigo-950/80 border-b border-indigo-700/60 text-indigo-200 px-4 py-2 text-center text-xs font-mono-num flex items-center justify-center gap-3">
+    <span>PREVIEW MODE: DISPLAYING SIMULATED HIGH-VALUE JP PSA 10 SNAPSHOT</span>
+    <button onclick="toggleDemoMode()" class="px-2 py-0.5 rounded bg-indigo-500/30 hover:bg-indigo-500/50 border border-indigo-400/40 text-white text-[11px] cursor-pointer">
+      EXIT DEMO
+    </button>
+  </div>
+
+  <!-- 離線提示條 -->
   <div id="offline-banner" class="hidden bg-amber-950/60 border-b border-amber-800/60 text-amber-300 px-4 py-2 text-center text-xs font-mono-num">
-    STATUS: EXTERNAL FEED (deals_data.json) UNREACHABLE — DISPLAYING CACHED REFERENCE SNAPSHOT
+    STATUS: EXTERNAL FEED (deals_data.json) UNREACHABLE
   </div>
 
   <main class="max-w-[1400px] mx-auto px-4 sm:px-6 py-6 flex-1 w-full space-y-8">
@@ -87,7 +111,7 @@
       <div class="terminal-panel rounded-md p-4">
         <div class="text-[11px] font-medium uppercase tracking-wider text-zinc-400">Screening Parameters</div>
         <div class="mt-1.5 font-mono-num text-xs text-zinc-300 leading-relaxed">
-          JP PSA 10 · ≥ HK$5,000 · T-24H · INCL. SHIPPING & 3.5% FEE
+          JP PSA 10 · ≥ HK$5,000 · T-24H · INCL. SHIPPING &amp; 3.5% FEE
         </div>
       </div>
     </section>
@@ -96,7 +120,7 @@
     <section class="space-y-4">
       <div class="flex flex-wrap items-end justify-between gap-4 border-b border-zinc-800 pb-3">
         <div>
-          <div class="flex items-center gap-2.5">
+          <div class="flex items-center gap-2.5 flex-wrap">
             <h2 class="text-base font-semibold tracking-tight text-white uppercase">24H 跨市套利機會 · Active Arbitrage Desk</h2>
             <span class="text-[11px] font-mono-num px-2 py-0.5 rounded bg-zinc-800 text-zinc-300 border border-zinc-700">SNKRDUNK Benchmark vs. eBay Live</span>
           </div>
@@ -104,12 +128,27 @@
         </div>
 
         <div class="flex items-center gap-2 text-xs">
-          <label for="sort-select" class="text-zinc-400 font-mono-num uppercase">Sort By:</label>
-          <select id="sort-select" onchange="reRenderSorted()" class="bg-zinc-900 border border-zinc-700 text-zinc-200 rounded px-2.5 py-1 text-xs font-mono-num focus:outline-none focus:border-zinc-500">
+          <label for="sort-select" class="text-zinc-400 font-mono-num uppercase">Sort:</label>
+          <select id="sort-select" onchange="renderCurrentView()" class="bg-zinc-900 border border-zinc-700 text-zinc-200 rounded px-2.5 py-1 text-xs font-mono-num focus:outline-none focus:border-zinc-500">
             <option value="spread_pct">Net Margin (%)</option>
-            <option value="spread_hkd">Net Spread (HK$)</option>
+            <option value="spread_hkd">Net Spread</option>
             <option value="hours_left">Time to Expiry (Asc)</option>
           </select>
+        </div>
+      </div>
+
+      <!-- 搜尋框與快速篩選膠囊列 -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="relative w-full sm:w-72">
+          <input id="search-input" type="text" oninput="renderCurrentView()" placeholder="Search card name or code (e.g. 282/SM-P)..."
+                 class="w-full bg-zinc-900/90 border border-zinc-800 focus:border-zinc-500 rounded px-3 py-1.5 text-xs text-zinc-100 placeholder-zinc-500 font-mono-num focus:outline-none" />
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5 font-mono-num text-[11px]">
+          <button onclick="setQuickFilter('ALL')" id="flt-ALL" class="pill-btn pill-active px-2.5 py-1 rounded border border-zinc-700 cursor-pointer">ALL</button>
+          <button onclick="setQuickFilter('URGENT')" id="flt-URGENT" class="pill-btn px-2.5 py-1 rounded border border-zinc-800 bg-zinc-900 text-zinc-300 hover:border-zinc-600 cursor-pointer">ENDING &lt; 3H</button>
+          <button onclick="setQuickFilter('HIGH_MARGIN')" id="flt-HIGH_MARGIN" class="pill-btn px-2.5 py-1 rounded border border-zinc-800 bg-zinc-900 text-zinc-300 hover:border-zinc-600 cursor-pointer">MARGIN ≥ 15%</button>
+          <button onclick="setQuickFilter('LOW_BIDS')" id="flt-LOW_BIDS" class="pill-btn px-2.5 py-1 rounded border border-zinc-800 bg-zinc-900 text-zinc-300 hover:border-zinc-600 cursor-pointer">0–5 BIDS</button>
         </div>
       </div>
 
@@ -119,7 +158,7 @@
     <!-- 區塊二：跨市場基準價差矩陣 (Cross-Market Basis Matrix) -->
     <section class="space-y-4">
       <div class="border-b border-zinc-800 pb-3">
-        <div class="flex items-center gap-2.5">
+        <div class="flex items-center gap-2.5 flex-wrap">
           <h2 class="text-base font-semibold tracking-tight text-white uppercase">跨市場基準價差矩陣 · Cross-Market Basis Matrix</h2>
           <span class="text-[11px] font-mono-num px-2 py-0.5 rounded bg-zinc-800 text-zinc-300 border border-zinc-700">JP Domestic vs. Global Comps</span>
         </div>
@@ -133,8 +172,8 @@
               <tr class="border-b border-zinc-800 bg-zinc-900/70 text-[11px] font-mono-num uppercase tracking-wider text-zinc-400">
                 <th class="py-3 px-4">Asset / Card Identifier</th>
                 <th class="py-3 px-4">Expiry / Code</th>
-                <th class="py-3 px-4 text-right">eBay Live (HKD)</th>
-                <th class="py-3 px-4 text-right">SNKRDUNK Benchmark (HKD / JPY)</th>
+                <th class="py-3 px-4 text-right">eBay Live</th>
+                <th class="py-3 px-4 text-right">SNKRDUNK Benchmark</th>
                 <th class="py-3 px-4 text-right">Net Basis</th>
               </tr>
             </thead>
@@ -154,15 +193,89 @@
   </footer>
 
   <script>
-    const EPN_CAMPAIGN_ID = "5339088888";
-    let currentPayload = null;
-    let currentIsReal = false;
+    const EPN_CAMPAIGN_ID = "5339265301";
+    let realPayload = null;
+    let isRealLoaded = false;
+    let isDemoMode = new URLSearchParams(window.location.search).get("demo") === "1";
+    let activeCurrency = "HKD";
+    let activeFilter = "ALL";
 
-    const FALLBACK_SNAPSHOT = {
-      last_updated: "OFFLINE SNAPSHOT",
+    const DEMO_PAYLOAD = {
+      last_updated: "DEMO PREVIEW SNAPSHOT",
       rates: { usd_to_hkd: 7.83, jpy_to_hkd: 0.0491 },
-      auction_deals: [],
-      market_insights: []
+      auction_deals: [
+        {
+          card_name: "2018 Pokemon Japanese Yokohama's Pikachu Promo 282/SM-P PSA 10 Gem Mint",
+          series: "JP PSA 10 · 282/SM-P",
+          ebay_item_id: "377651849662",
+          ebay_current_hkd: 5380,
+          ebay_shipping_hkd: 150,
+          bids_count: 11,
+          hours_left: 1.4,
+          snkr_last_sold_hkd: 6850,
+          snkr_last_sold_jpy: 139500,
+          spread_hkd: 1080,
+          spread_pct: 19.5
+        },
+        {
+          card_name: "2016 Pokemon Japanese Mario Pikachu Full Art Promo 294/XY-P PSA 10",
+          series: "JP PSA 10 · 294/XY-P",
+          ebay_item_id: "117524515480",
+          ebay_current_hkd: 21400,
+          ebay_shipping_hkd: 150,
+          bids_count: 24,
+          hours_left: 4.8,
+          snkr_last_sold_hkd: 26200,
+          snkr_last_sold_jpy: 533600,
+          spread_hkd: 3733,
+          spread_pct: 17.3
+        },
+        {
+          card_name: "2021 Pokemon Japanese Eevee Heroes Umbreon VMAX Alt Art 095/069 PSA 10",
+          series: "JP PSA 10 · 095/069",
+          ebay_item_id: "377651849662",
+          ebay_current_hkd: 11200,
+          ebay_shipping_hkd: 150,
+          bids_count: 4,
+          hours_left: 11.5,
+          snkr_last_sold_hkd: 13200,
+          snkr_last_sold_jpy: 268800,
+          spread_hkd: 1388,
+          spread_pct: 12.2
+        }
+      ],
+      market_insights: [
+        {
+          card_name: "2018 Yokohama's Pikachu Promo 282/SM-P PSA 10",
+          series: "282/SM-P",
+          ebay_item_id: "377651849662",
+          ebay_avg_30d_hkd: 5380,
+          snkr_avg_30d_hkd: 6850,
+          snkr_avg_30d_jpy: 139500,
+          historical_spread_pct: 19.5,
+          search_query: "T-1.4h · 282/SM-P"
+        },
+        {
+          card_name: "2016 Mario Pikachu Full Art Promo 294/XY-P PSA 10",
+          series: "294/XY-P",
+          ebay_item_id: "117524515480",
+          ebay_avg_30d_hkd: 21400,
+          snkr_avg_30d_hkd: 26200,
+          snkr_avg_30d_jpy: 533600,
+          historical_spread_pct: 17.3,
+          search_query: "T-4.8h · 294/XY-P"
+        },
+        {
+          card_name: "2019 Kyoto Tea Party Pikachu Promo 325/SM-P PSA 10",
+          series: "325/SM-P",
+          ebay_item_id: "377651849662",
+          ebay_avg_30d_hkd: 4950,
+          snkr_avg_30d_hkd: 5250,
+          snkr_avg_30d_jpy: 106900,
+          historical_spread_pct: 2.1,
+          search_query: "T-8.2h · 325/SM-P"
+        }
+      ]
     };
 
     function buildEbayItemUrl(itemId) {
@@ -174,8 +287,48 @@
       return `https://www.ebay.com/sch/i.html?_nkw=${q}&LH_Auction=1&mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=${EPN_CAMPAIGN_ID}&customid=slabradar&toolid=10001&mkevt=1`;
     }
 
-    function fmtNum(n) {
-      return Number(n || 0).toLocaleString("en-US", { maximumFractionDigits: 0 });
+    function toggleDemoMode() {
+      isDemoMode = !isDemoMode;
+      renderCurrentView();
+    }
+
+    function setCurrency(cur) {
+      activeCurrency = cur;
+      ["HKD", "USD", "JPY"].forEach(c => {
+        const btn = document.getElementById(`cur-${c}`);
+        if (c === cur) {
+          btn.className = "px-2 py-0.5 rounded text-[11px] font-semibold bg-zinc-100 text-zinc-950 transition cursor-pointer";
+        } else {
+          btn.className = "px-2 py-0.5 rounded text-[11px] font-semibold text-zinc-400 hover:text-white transition cursor-pointer";
+        }
+      });
+      renderCurrentView();
+    }
+
+    function setQuickFilter(flt) {
+      activeFilter = flt;
+      ["ALL", "URGENT", "HIGH_MARGIN", "LOW_BIDS"].forEach(f => {
+        const btn = document.getElementById(`flt-${f}`);
+        if (f === flt) {
+          btn.className = "pill-btn pill-active px-2.5 py-1 rounded border border-zinc-700 cursor-pointer";
+        } else {
+          btn.className = "pill-btn px-2.5 py-1 rounded border border-zinc-800 bg-zinc-900 text-zinc-300 hover:border-zinc-600 cursor-pointer";
+        }
+      });
+      renderCurrentView();
+    }
+
+    function fmtPrice(hkdVal, rates) {
+      const val = Number(hkdVal || 0);
+      const usdRate = Number(rates?.usd_to_hkd || 7.83);
+      const jpyRate = Number(rates?.jpy_to_hkd || 0.0491);
+      if (activeCurrency === "USD") {
+        return "$" + Math.round(val / usdRate).toLocaleString("en-US");
+      }
+      if (activeCurrency === "JPY") {
+        return "¥" + Math.round(val / jpyRate).toLocaleString("en-US");
+      }
+      return "HK$" + Math.round(val).toLocaleString("en-US");
     }
 
     function formatExpiry(hours) {
@@ -184,72 +337,87 @@
       return `T-${String(h).padStart(2, '0')}h ${String(m).padStart(2, '0')}m`;
     }
 
-    function reRenderSorted() {
-      if (currentPayload) {
-        renderDashboard(currentPayload, currentIsReal);
+    function getUrgencyBadge(hours) {
+      if (hours <= 2.0) {
+        return `<span class="px-1.5 py-0.5 rounded bg-rose-500/20 border border-rose-500/40 text-rose-400 font-bold">URGENT · ${formatExpiry(hours)}</span>`;
       }
+      if (hours <= 6.0) {
+        return `<span class="text-amber-400 font-semibold">${formatExpiry(hours)}</span>`;
+      }
+      return `<span class="text-zinc-400">${formatExpiry(hours)}</span>`;
     }
 
-    function renderDashboard(data, isRealData) {
-      currentPayload = data;
-      currentIsReal = isRealData;
+    function renderCurrentView() {
+      const data = isDemoMode ? DEMO_PAYLOAD : (realPayload || { last_updated: "OFFLINE", rates: { usd_to_hkd: 7.83, jpy_to_hkd: 0.0491 }, auction_deals: [], market_insights: [] });
+      const rates = data.rates || { usd_to_hkd: 7.83, jpy_to_hkd: 0.0491 };
 
+      const demoBanner = document.getElementById("demo-banner");
       const offlineBanner = document.getElementById("offline-banner");
       const syncStatus = document.getElementById("sync-status");
-      const kpiSignals = document.getElementById("kpi-signals");
-      const kpiPeakMargin = document.getElementById("kpi-peak-margin");
-      const kpiPeakSpread = document.getElementById("kpi-peak-spread");
-      const kpiFx = document.getElementById("kpi-fx");
-      const dealsGrid = document.getElementById("deals-grid");
-      const insightsBody = document.getElementById("insights-tbody");
 
-      if (isRealData) {
+      if (isDemoMode) {
+        demoBanner.classList.remove("hidden");
         offlineBanner.classList.add("hidden");
-        syncStatus.textContent = `LIVE · ${data.last_updated}`;
-        syncStatus.className = "px-2.5 py-1 rounded bg-emerald-950/60 border border-emerald-800/70 text-emerald-400 font-semibold";
+        syncStatus.textContent = "DEMO PREVIEW";
+        syncStatus.className = "hidden sm:block px-2.5 py-1 rounded bg-indigo-950/70 border border-indigo-700/70 text-indigo-300 font-semibold";
       } else {
-        offlineBanner.classList.remove("hidden");
-        syncStatus.textContent = "OFFLINE · CACHED";
-        syncStatus.className = "px-2.5 py-1 rounded bg-amber-950/60 border border-amber-800/70 text-amber-400 font-semibold";
+        demoBanner.classList.add("hidden");
+        if (isRealLoaded) {
+          offlineBanner.classList.add("hidden");
+          syncStatus.textContent = `LIVE · ${data.last_updated}`;
+          syncStatus.className = "hidden sm:block px-2.5 py-1 rounded bg-emerald-950/60 border border-emerald-800/70 text-emerald-400 font-semibold";
+        } else {
+          offlineBanner.classList.remove("hidden");
+          syncStatus.textContent = "OFFLINE";
+          syncStatus.className = "hidden sm:block px-2.5 py-1 rounded bg-amber-950/60 border border-amber-800/70 text-amber-400 font-semibold";
+        }
       }
 
-      const usd = Number(data.rates?.usd_to_hkd || 7.83).toFixed(4);
-      const jpy100 = (Number(data.rates?.jpy_to_hkd || 0.0491) * 100).toFixed(2);
-      kpiFx.textContent = `USD/HKD ${usd} · 100 JPY/HKD ${jpy100}`;
+      const usd = Number(rates.usd_to_hkd || 7.83).toFixed(4);
+      const jpy100 = (Number(rates.jpy_to_hkd || 0.0491) * 100).toFixed(2);
+      document.getElementById("kpi-fx").textContent = `USD/HKD ${usd} · 100 JPY/HKD ${jpy100}`;
 
-      const rawDeals = Array.isArray(data.auction_deals) ? [...data.auction_deals] : [];
-      const sortBy = document.getElementById("sort-select").value;
-      rawDeals.sort((a, b) => {
-        if (sortBy === "hours_left") return a.hours_left - b.hours_left;
-        return b[sortBy] - a[sortBy];
+      const query = (document.getElementById("search-input").value || "").trim().toLowerCase();
+      let deals = Array.isArray(data.auction_deals) ? [...data.auction_deals] : [];
+
+      document.getElementById("kpi-signals").textContent = deals.length;
+      if (deals.length > 0) {
+        const top = [...deals].sort((a, b) => b.spread_pct - a.spread_pct)[0];
+        document.getElementById("kpi-peak-margin").textContent = `+${Number(top.spread_pct).toFixed(1)}%`;
+        document.getElementById("kpi-peak-spread").textContent = `(+${fmtPrice(top.spread_hkd, rates)})`;
+      } else {
+        document.getElementById("kpi-peak-margin").textContent = "0.0%";
+        document.getElementById("kpi-peak-spread").textContent = `(${fmtPrice(0, rates)})`;
+      }
+
+      deals = deals.filter(d => {
+        if (query && !(`${d.card_name} ${d.series}`).toLowerCase().includes(query)) return false;
+        if (activeFilter === "URGENT" && d.hours_left >= 3.0) return false;
+        if (activeFilter === "HIGH_MARGIN" && d.spread_pct < 15.0) return false;
+        if (activeFilter === "LOW_BIDS" && d.bids_count > 5) return false;
+        return true;
       });
 
-      kpiSignals.textContent = rawDeals.length;
-      if (rawDeals.length > 0) {
-        const topDeal = [...rawDeals].sort((a, b) => b.spread_pct - a.spread_pct)[0];
-        kpiPeakMargin.textContent = `+${Number(topDeal.spread_pct).toFixed(1)}%`;
-        kpiPeakSpread.textContent = `(+HK$${fmtNum(topDeal.spread_hkd)})`;
-      } else {
-        kpiPeakMargin.textContent = "0.0%";
-        kpiPeakSpread.textContent = "(HK$0)";
-      }
+      const sortBy = document.getElementById("sort-select").value;
+      deals.sort((a, b) => sortBy === "hours_left" ? a.hours_left - b.hours_left : b[sortBy] - a[sortBy]);
 
-      if (rawDeals.length === 0) {
+      const dealsGrid = document.getElementById("deals-grid");
+      if (deals.length === 0) {
         dealsGrid.innerHTML = `
           <div class="col-span-full terminal-panel rounded-md p-10 text-center">
-            <div class="font-mono-num text-xs text-zinc-500 uppercase tracking-widest mb-2">[ NO ACTIVE ARBITRAGE SIGNALS ]</div>
-            <h3 class="text-sm font-semibold text-zinc-200">目前掃描週期暫無符合淨價差門檻（≥ 8.0%）之日版 PSA 10 拍賣</h3>
+            <div class="font-mono-num text-xs text-zinc-500 uppercase tracking-widest mb-2">[ NO MATCHING ARBITRAGE SIGNALS ]</div>
+            <h3 class="text-sm font-semibold text-zinc-200">目前篩選條件下暫無符合淨價差門檻（≥ 8.0%）之日版 PSA 10 拍賣</h3>
             <p class="text-xs text-zinc-400 mt-1.5 font-mono-num">
               LAST CLOUD SCAN: ${data.last_updated} · NEXT SCHEDULED RUN: +2H INTERVAL
             </p>
           </div>
         `;
       } else {
-        dealsGrid.innerHTML = rawDeals.map(deal => {
-          const jpyTag = deal.snkr_last_sold_jpy ? `¥${fmtNum(deal.snkr_last_sold_jpy)}` : "JPY N/A";
-          const imgBlock = deal.image_url
-            ? `<img src="${deal.image_url}" alt="${deal.card_name}" class="w-16 h-24 object-contain bg-zinc-950 border border-zinc-800 rounded p-1 shrink-0" />`
-            : `<div class="w-16 h-24 bg-zinc-950 border border-zinc-800 rounded flex items-center justify-center font-mono-num text-[10px] text-zinc-500 shrink-0">PSA 10</div>`;
+        dealsGrid.innerHTML = deals.map(deal => {
+          const costTotal = Number(deal.ebay_current_hkd) + Number(deal.ebay_shipping_hkd || 150);
+          const snkrNet = Number(deal.snkr_last_sold_hkd) * 0.965;
+          const costPct = snkrNet > 0 ? Math.min(95, Math.max(40, Math.round((costTotal / snkrNet) * 100))) : 85;
+          const spreadBarPct = 100 - costPct;
 
           return `
             <article class="terminal-panel rounded-md p-4 flex flex-col justify-between hover:border-zinc-600 transition">
@@ -264,13 +432,16 @@
                 </div>
 
                 <div class="mt-3.5 flex gap-3.5 items-start">
-                  ${imgBlock}
+                  <div class="w-12 h-16 bg-zinc-950 border border-zinc-800 rounded flex flex-col items-center justify-center font-mono-num text-[10px] text-zinc-500 shrink-0">
+                    <span>PSA</span>
+                    <span class="text-emerald-400 font-bold text-xs">10</span>
+                  </div>
                   <div class="min-w-0 flex-1">
                     <h3 class="text-sm font-semibold text-zinc-100 leading-snug line-clamp-2" title="${deal.card_name}">
                       ${deal.card_name}
                     </h3>
-                    <div class="mt-2 flex items-center gap-2 font-mono-num text-[11px]">
-                      <span class="text-rose-400 font-semibold">${formatExpiry(deal.hours_left)}</span>
+                    <div class="mt-2 flex items-center gap-2 font-mono-num text-[11px] flex-wrap">
+                      ${getUrgencyBadge(deal.hours_left)}
                       <span class="text-zinc-600">|</span>
                       <span class="text-zinc-400">${deal.bids_count} BIDS</span>
                     </div>
@@ -280,15 +451,23 @@
                 <div class="mt-4 pt-3 border-t border-zinc-800/80 space-y-2 text-xs font-mono-num">
                   <div class="flex justify-between items-baseline">
                     <span class="text-zinc-400 text-[11px]">EBAY ASK + SHIP</span>
-                    <span class="text-zinc-100 font-semibold">HK$${fmtNum(deal.ebay_current_hkd)} <span class="text-zinc-500 text-[11px]">(+${deal.ebay_shipping_hkd})</span></span>
+                    <span class="text-zinc-100 font-semibold">${fmtPrice(deal.ebay_current_hkd, rates)} <span class="text-zinc-500 text-[11px]">(+${fmtPrice(deal.ebay_shipping_hkd, rates)})</span></span>
                   </div>
                   <div class="flex justify-between items-baseline">
                     <span class="text-zinc-400 text-[11px]">SNKRDUNK COMP</span>
-                    <span class="text-amber-300 font-semibold">HK$${fmtNum(deal.snkr_last_sold_hkd)} <span class="text-zinc-500 text-[11px]">(${jpyTag})</span></span>
+                    <span class="text-amber-300 font-semibold">${fmtPrice(deal.snkr_last_sold_hkd, rates)}</span>
                   </div>
-                  <div class="flex justify-between items-baseline pt-1.5 border-t border-zinc-800/50">
+
+                  <div class="pt-1">
+                    <div class="w-full h-1.5 bg-zinc-800 rounded-full overflow-hidden flex">
+                      <div style="width: ${costPct}%" class="bg-zinc-600 h-full"></div>
+                      <div style="width: ${spreadBarPct}%" class="bg-emerald-400 h-full"></div>
+                    </div>
+                  </div>
+
+                  <div class="flex justify-between items-baseline pt-1">
                     <span class="text-zinc-400 text-[11px]">NET SPREAD</span>
-                    <span class="text-emerald-400 font-bold">+HK$${fmtNum(deal.spread_hkd)}</span>
+                    <span class="text-emerald-400 font-bold">+${fmtPrice(deal.spread_hkd, rates)}</span>
                   </div>
                 </div>
               </div>
@@ -302,20 +481,15 @@
         }).join("");
       }
 
+      const insightsBody = document.getElementById("insights-tbody");
       const insights = Array.isArray(data.market_insights) ? data.market_insights : [];
       if (insights.length === 0) {
         insightsBody.innerHTML = `<tr><td colspan="5" class="py-6 px-4 text-center font-mono-num text-xs text-zinc-500">NO BENCHMARK RECORDS IN CURRENT CYCLE</td></tr>`;
       } else {
         insightsBody.innerHTML = insights.map(item => {
-          const targetUrl = item.ebay_item_id
-            ? buildEbayItemUrl(item.ebay_item_id)
-            : buildEbaySearchUrl(item.series || item.card_name);
-
+          const targetUrl = item.ebay_item_id ? buildEbayItemUrl(item.ebay_item_id) : buildEbaySearchUrl(item.series || item.card_name);
           const hasSnkr = Number(item.snkr_avg_30d_hkd || 0) > 0;
-          const snkrCell = hasSnkr
-            ? `HK$${fmtNum(item.snkr_avg_30d_hkd)} <span class="text-zinc-500">(¥${fmtNum(item.snkr_avg_30d_jpy)})</span>`
-            : `<span class="text-zinc-500">MANUAL COMP</span>`;
-
+          const snkrCell = hasSnkr ? fmtPrice(item.snkr_avg_30d_hkd, rates) : `<span class="text-zinc-500">MANUAL COMP</span>`;
           const basisVal = Number(item.historical_spread_pct || 0);
           const basisCell = !hasSnkr
             ? `<span class="text-zinc-500">—</span>`
@@ -332,7 +506,7 @@
                 </a>
               </td>
               <td class="py-3 px-4 font-mono-num text-zinc-400">${item.search_query || item.series || "—"}</td>
-              <td class="py-3 px-4 font-mono-num text-right text-zinc-200">HK$${fmtNum(item.ebay_avg_30d_hkd)}</td>
+              <td class="py-3 px-4 font-mono-num text-right text-zinc-200">${fmtPrice(item.ebay_avg_30d_hkd, rates)}</td>
               <td class="py-3 px-4 font-mono-num text-right text-amber-300">${snkrCell}</td>
               <td class="py-3 px-4 font-mono-num text-right">${basisCell}</td>
             </tr>
@@ -347,12 +521,15 @@
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const json = await res.json();
         if (json && typeof json.last_updated === "string") {
-          renderDashboard(json, true);
+          realPayload = json;
+          isRealLoaded = true;
+          renderCurrentView();
           return;
         }
         throw new Error("Invalid JSON");
       } catch (err) {
-        renderDashboard(FALLBACK_SNAPSHOT, false);
+        isRealLoaded = false;
+        renderCurrentView();
       }
     }
 
@@ -360,4 +537,3 @@
   </script>
 </body>
 </html>
-
