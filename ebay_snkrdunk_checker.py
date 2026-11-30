@@ -1,9 +1,8 @@
-﻿import os
+import os
 import json
 import re
 import time
 import base64
-import subprocess
 import urllib.parse
 from datetime import datetime, timezone, timedelta
 from curl_cffi import requests as cffi_req
@@ -53,7 +52,12 @@ def get_ebay_oauth_token(client_id: str, client_secret: str) -> str:
         "grant_type": "client_credentials",
         "scope": "https://api.ebay.com/oauth/api_scope"
     }
-    res = cffi_req.post("https://api.ebay.com/identity/v1/oauth2/token", headers=headers, data=data, timeout=15)
+    res = cffi_req.post(
+        "https://api.ebay.com/identity/v1/oauth2/token",
+        headers=headers,
+        data=data,
+        timeout=15
+    )
     res.raise_for_status()
     return res.json()["access_token"]
 
@@ -61,7 +65,11 @@ def is_japanese_psa10(title: str) -> bool:
     t = title.lower()
     if "psa 10" not in t and "psa10" not in t:
         return False
-    banned = ["english", "chinese", "korean", "thai", "bgs", "cgc", "sgc", "tag", "raw", "proxy", "custom", "reprint", "metal", "sticker", "empty", "box", "pack", "lot", "bundle"]
+    banned = [
+        "english", "chinese", "korean", "thai", "indonesian",
+        "bgs", "cgc", "sgc", "tag", "raw", "proxy", "custom",
+        "reprint", "metal", "sticker", "empty", "box", "pack", "lot", "bundle"
+    ]
     if any(w in t for w in banned):
         return False
     jp_markers = ["japanese", "japan", "jpn", "jp", "sm-p", "s-p", "sv-p", "xy-p", "bw-p", "promo"]
@@ -106,7 +114,7 @@ def scan_and_export():
     client_id = os.environ.get("EBAY_CLIENT_ID", "").strip()
     client_secret = os.environ.get("EBAY_CLIENT_SECRET", "").strip()
     if not client_id or not client_secret:
-        print("Notice: EBAY_CLIENT_ID / EBAY_CLIENT_SECRET not configured yet (awaiting eBay Developer approval).")
+        print("Notice: EBAY_CLIENT_ID / EBAY_CLIENT_SECRET not configured yet.")
         return
 
     usd_to_hkd, jpy_to_hkd = get_live_fx_rates()
@@ -131,7 +139,12 @@ def scan_and_export():
         "limit": "200"
     }
 
-    res = cffi_req.get("https://api.ebay.com/buy/browse/v1/item_summary/search", headers=api_headers, params=params, timeout=20)
+    res = cffi_req.get(
+        "https://api.ebay.com/buy/browse/v1/item_summary/search",
+        headers=api_headers,
+        params=params,
+        timeout=20
+    )
     res.raise_for_status()
     summaries = res.json().get("itemSummaries", [])
     print(f"Step 1: Retrieved {len(summaries)} live auctions from official eBay Browse API.")
@@ -163,10 +176,14 @@ def scan_and_export():
         id_m = re.search(r"v1\|(\d+)\|", raw_id)
         clean_id = id_m.group(1) if id_m else raw_id
 
+        img_url = (item.get("image") or {}).get("imageUrl", "")
+        if img_url.startswith("http://"):
+            img_url = img_url.replace("http://", "https://", 1)
+
         candidates.append({
             "raw_title": title,
             "search_key": extract_search_key(title),
-            "image_url": (item.get("image") or {}).get("imageUrl", ""),
+            "image_url": img_url,
             "ebay_item_id": clean_id,
             "ebay_current_hkd": ebay_hkd,
             "ebay_shipping_hkd": ship_hkd,
@@ -214,11 +231,11 @@ def scan_and_export():
             "card_name": c["raw_title"][:65],
             "series": key,
             "image_url": c["image_url"],
+            "ebay_item_id": c["ebay_item_id"],
             "ebay_avg_30d_hkd": c["ebay_current_hkd"],
             "snkr_avg_30d_hkd": snkr_hkd,
             "snkr_avg_30d_jpy": snkr_jpy,
             "historical_spread_pct": spread_pct,
-            "ebay_item_id": c["ebay_item_id"],
             "search_query": f"T-{c['hours_left']}h · {key}"
         })
 
@@ -237,4 +254,3 @@ def scan_and_export():
 
 if __name__ == "__main__":
     scan_and_export()
-
