@@ -4,6 +4,15 @@ on:
   schedule:
     - cron: '15 */2 * * *'
   workflow_dispatch:
+    inputs:
+      test_discord:
+        description: '發送測試模擬通知至 Discord (true/false)'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
 
 permissions:
   contents: write
@@ -28,6 +37,7 @@ jobs:
           EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
           EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          TEST_DISCORD: ${{ github.event.inputs.test_discord }}
         run: python ebay_snkrdunk_checker.py
 
       - name: Commit and push updated data
