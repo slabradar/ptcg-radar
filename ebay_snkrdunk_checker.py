@@ -120,9 +120,12 @@ def load_previous_alerted_ids() -> set:
         pass
     return set()
 
-def send_discord_alerts(new_deals: list, scan_time_str: str):
+def send_discord_alerts(new_deals: list, scan_time_str: str, is_test: bool = False):
     webhook_url = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
-    if not webhook_url or not new_deals:
+    if not webhook_url:
+        print("Notice: DISCORD_WEBHOOK_URL secret is empty or not set.")
+        return
+    if not new_deals:
         return
 
     embeds = []
@@ -163,22 +166,47 @@ def send_discord_alerts(new_deals: list, scan_time_str: str):
         }
         embeds.append(embed)
 
+    header_text = (
+        "**[TEST ALERT] SLABRADAR Discord Webhook Connected Successfully**"
+        if is_test else
+        f"**New JP PSA 10 Arbitrage Signal ({len(new_deals)} detected)**"
+    )
+
     payload = {
         "username": "SLABRADAR // Arbitrage Desk",
-        "content": f"**New JP PSA 10 Arbitrage Signal ({len(new_deals)} detected)**",
+        "content": header_text,
         "embeds": embeds
     }
 
-    try:
-        res = cffi_req.post(webhook_url, json=payload, timeout=15)
-        if res.status_code in (200, 204):
-            print(f"Discord Webhook sent {len(embeds)} new alert(s) successfully.")
-        else:
-            print(f"Discord Webhook warning: HTTP {res.status_code}")
-    except Exception as e:
-        print(f"Discord Webhook error: {e}")
+    res = cffi_req.post(webhook_url, json=payload, timeout=15)
+    if res.status_code in (200, 204):
+        print(f"Discord Webhook sent {len(embeds)} alert(s) successfully (HTTP {res.status_code}).")
+    else:
+        raise RuntimeError(f"Discord Webhook failed with HTTP {res.status_code}: {res.text}")
 
 def scan_and_export():
+    hk_tz = timezone(timedelta(hours=8))
+    now_hk_str = datetime.now(hk_tz).strftime("%Y-%m-%d %H:%M HKT")
+
+    # 若手動開啟 TEST_DISCORD=true，直接發送模擬測試卡片驗證 Webhook
+    if os.environ.get("TEST_DISCORD", "").strip().lower() == "true":
+        print("Running in TEST_DISCORD mode...")
+        sample_deal = [{
+            "card_name": "[TEST] 2018 Pokemon Japanese Yokohama's Pikachu Promo 282/SM-P PSA 10",
+            "series": "JP PSA 10 · 282/SM-P",
+            "ebay_item_id": "377651849662",
+            "ebay_current_hkd": 5380,
+            "ebay_shipping_hkd": 150,
+            "bids_count": 11,
+            "hours_left": 1.4,
+            "snkr_last_sold_hkd": 6850,
+            "snkr_last_sold_jpy": 139500,
+            "spread_hkd": 1080,
+            "spread_pct": 19.5
+        }]
+        send_discord_alerts(sample_deal, now_hk_str, is_test=True)
+        return
+
     client_id = os.environ.get("EBAY_CLIENT_ID", "").strip()
     client_secret = os.environ.get("EBAY_CLIENT_SECRET", "").strip()
     if not client_id or not client_secret:
@@ -186,9 +214,7 @@ def scan_and_export():
         return
 
     usd_to_hkd, jpy_to_hkd = get_live_fx_rates()
-    hk_tz = timezone(timedelta(hours=8))
     now_utc = datetime.now(timezone.utc)
-    now_hk_str = datetime.now(hk_tz).strftime("%Y-%m-%d %H:%M HKT")
     print(f"Live FX -> 1 USD = {usd_to_hkd} HKD | 100 JPY = {round(jpy_to_hkd * 100, 2)} HKD")
 
     token = get_ebay_oauth_token(client_id, client_secret)
