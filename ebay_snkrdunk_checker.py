@@ -8,14 +8,18 @@ from datetime import datetime, timezone, timedelta
 from curl_cffi import requests as cffi_req
 
 # ================= 實戰套利參數區 =================
-MIN_SNKR_VALUE_HKD = 5000  # SNKRDUNK 參考價值門檻 (HK$5,000+)
-MIN_EBAY_BID_HKD = 1200    # eBay 當前出價/一口價最低門檻 (HK$)
-MAX_HOURS_LEFT = 24.0      # 拍賣剩餘時間窗口 (小時)
-MIN_SPREAD_PCT = 8.0       # 套利訊號最低淨價差 (%)
-SHIPPING_HKD = 150         # 估算國際運費 (HK$)
+MIN_SNKR_VALUE_HKD = 5000      # SNKRDUNK 參考價值門檻 (HK$5,000+)
+MIN_EBAY_BID_HKD = 1200        # eBay 當前出價/一口價最低門檻 (HK$)
+MAX_HOURS_LEFT = 24.0          # 拍賣剩餘時間窗口 (小時)
+MIN_SPREAD_PCT = 8.0           # 網頁/Discord 套利訊號最低淨價差 (%)
+MIN_THREADS_SPREAD_PCT = 15.0  # Threads 公開出 Post 最低淨價差 (%)（防洗版/限流）
+MAX_THREADS_PER_RUN = 2        # 每次掃描最多自動出幾多篇 Threads Post
+SHIPPING_HKD = 150             # 估算國際運費 (HK$)
 EPN_CAMPAIGN_ID = "5339265301"
-MAX_HISTORICAL_ITEMS = 30  # 第二區最多保留最近 30 張 eBay 歷史低水卡款
-ALERT_TTL_SECONDS = 48 * 3600  # Discord 48 小時防重複推播窗口
+SITE_URL = "https://ptcg-radar.pages.dev"
+MAX_HISTORICAL_ITEMS = 30      # 第二區最多保留最近 30 張 eBay 歷史低水卡款
+ALERT_TTL_SECONDS = 48 * 3600  # 48 小時防重複推播窗口（Discord & Threads 共用）
+THREADS_API_BASE = "https://graph.threads.net/v1.0"
 
 KEYWORD_TO_CODE = {
     "yokohama": "282/SM-P", "tea party": "325/SM-P", "hakama": "208/SM-P",
@@ -199,6 +203,118 @@ def send_discord_alerts(new_deals: list, scan_time_str: str, is_test: bool = Fal
     else:
         raise RuntimeError(f"Discord Webhook failed with HTTP {res.status_code}: {res.text}")
 
+def _create_and_publish_threads_media(user_id: str, token: str, payload: dict) -> str:
+    create_res = cffi_req.post(
+        f"{THREADS_API_BASE}/{user_id}/threads",
+        data=payload,
+        timeout=20
+    )
+    if create_res.status_code not in (200, 201):
+        raise RuntimeError(f"Threads container creation failed ({create_res.status_code}): {create_res.text}")
+
+    creation_id = create_res.json().get("id")
+    if not creation_id:
+        raise RuntimeError(f"Threads container missing id: {create_res.text}")
+
+    # 圖片串文需稍等 Meta 處理媒體資源再發佈
+    if payload.get("media_type") == "IMAGE":
+        time.sleep(3)
+
+    pub_res = cffi_req.post(
+        f"{THREADS_API_BASE}/{user_id}/threads_publish",
+        data={"creation_id": creation_id, "access_token": token},
+        timeout=20
+    )
+    if pub_res.status_code not in (200, 201):
+        raise RuntimeError(f"Threads publish failed ({pub_res.status_code}): {pub_res.text}")
+
+    return pub_res.json().get("id", "")
+
+def post_single_thread(user_id: str, token: str, deal: dict, is_test: bool = False) -> str:
+    total_cost = int(deal["ebay_current_hkd"] + deal["ebay_shipping_hkd"])
+    snkr_hkd = int(deal["snkr_last_sold_hkd"])
+    spread_pct = deal["spread_pct"]
+    is_bin = deal.get("listing_type") == "BIN"
+
+    if is_bin:
+        mode_line = "🛒 類型：一口價 Buy It Now"
+    else:
+        mode_line = f"⏳ 剩餘時間：{deal['hours_left']} 小時（{deal['bids_count']} 出價）"
+
+    prefix = "【測試出文】" if is_test else "【日版 PSA 10 價差雷達】"
+    text = (
+        f"{prefix} {deal['card_name']}\n"
+        f"🏷️ 卡號：{deal.get('search_key') or deal['series']}\n"
+        f"{mode_line}\n"
+        f"💰 eBay 連運費約：HK${total_cost:,}\n"
+        f"🇯🇵 SNKRDUNK 參考價：約 HK${snkr_hkd:,}\n"
+        f"📉 估算淨價差：+{spread_pct}%\n\n"
+        f"完整比價與即時盤源見留言 👇\n"
+        f"#PokemonTCG #PSA10 #寶可夢卡牌 #日版卡 #SlabRadar"
+    )[:495]
+
+    container_payload = {
+        "access_token": token,
+        "text": text
+    }
+    img_url = (deal.get("image_url") or "").strip()
+    if img_url.startswith("https://"):
+        container_payload["media_type"] = "IMAGE"
+        container_payload["image_url"] = img_url
+    else:
+        container_payload["media_type"] = "TEXT"
+
+    post_id = _create_and_publish_threads_media(user_id, token, container_payload)
+
+    # 嘗試於第一條回覆貼上網站連結（若未開 threads_manage_replies 權限則安全略過）
+    if post_id:
+        try:
+            reply_text = (
+                f"🔍 查看完整比價與即時連結：\n{SITE_URL}\n"
+                f"（數據僅供市場研究與收藏參考，實際成交以官方平台為準）"
+            )
+            _create_and_publish_threads_media(user_id, token, {
+                "access_token": token,
+                "media_type": "TEXT",
+                "text": reply_text,
+                "reply_to_id": post_id
+            })
+        except Exception as reply_err:
+            print(f"Threads reply skipped/failed (non-blocking): {reply_err}")
+
+    return post_id
+
+def send_threads_alerts(deals: list, is_test: bool = False) -> list:
+    user_id = os.environ.get("THREADS_USER_ID", "").strip()
+    token = os.environ.get("THREADS_ACCESS_TOKEN", "").strip()
+
+    if not user_id or not token:
+        print("Notice: THREADS_USER_ID or THREADS_ACCESS_TOKEN not configured; skipping Threads post.")
+        return []
+
+    if not deals:
+        return []
+
+    target_deals = deals[:1] if is_test else [
+        d for d in deals if float(d.get("spread_pct", 0)) >= MIN_THREADS_SPREAD_PCT
+    ][:MAX_THREADS_PER_RUN]
+
+    if not target_deals:
+        print(f"No deals met Threads threshold (>= {MIN_THREADS_SPREAD_PCT}%).")
+        return []
+
+    posted_ids = []
+    for d in target_deals:
+        try:
+            post_id = post_single_thread(user_id, token, d, is_test=is_test)
+            posted_ids.append(d["ebay_item_id"])
+            print(f"Threads post published successfully (post_id={post_id}) for item {d['ebay_item_id']}.")
+            time.sleep(2)
+        except Exception as e:
+            print(f"Threads post failed for item {d.get('ebay_item_id')}: {e}")
+
+    return posted_ids
+
 def fetch_ebay_listings(api_headers: dict, min_usd: int, listing_type: str):
     if listing_type == "AUCTION":
         params = {
@@ -209,7 +325,6 @@ def fetch_ebay_listings(api_headers: dict, min_usd: int, listing_type: str):
             "limit": "200"
         }
     else:
-        # 一口價：掃描最新上架的高價日版 PSA 10
         params = {
             "q": "pokemon japanese psa 10",
             "category_ids": "183454",
@@ -233,26 +348,33 @@ def scan_and_export():
     now_date_str = datetime.now(hk_tz).strftime("%Y-%m-%d")
     now_ts = int(time.time())
 
+    sample_deal = {
+        "card_name": "[TEST] 2018 Pokemon Japanese Yokohama's Pikachu Promo 282/SM-P PSA 10",
+        "series": "JP PSA 10 · 282/SM-P",
+        "search_key": "282/SM-P",
+        "listing_type": "AUCTION",
+        "image_url": "",
+        "ebay_item_id": "377651849662",
+        "ebay_current_hkd": 5380,
+        "ebay_shipping_hkd": 150,
+        "bids_count": 11,
+        "hours_left": 1.4,
+        "seller_feedback_pct": 99.6,
+        "seller_feedback_score": 428,
+        "snkr_last_sold_hkd": 6850,
+        "snkr_last_sold_jpy": 139500,
+        "spread_hkd": 1080,
+        "spread_pct": 19.5
+    }
+
+    if os.environ.get("TEST_THREADS", "").strip().lower() == "true":
+        print("Running in TEST_THREADS mode...")
+        send_threads_alerts([sample_deal], is_test=True)
+        return
+
     if os.environ.get("TEST_DISCORD", "").strip().lower() == "true":
         print("Running in TEST_DISCORD mode...")
-        sample_deal = [{
-            "card_name": "[TEST] 2018 Pokemon Japanese Yokohama's Pikachu Promo 282/SM-P PSA 10",
-            "series": "JP PSA 10 · 282/SM-P",
-            "search_key": "282/SM-P",
-            "listing_type": "AUCTION",
-            "ebay_item_id": "377651849662",
-            "ebay_current_hkd": 5380,
-            "ebay_shipping_hkd": 150,
-            "bids_count": 11,
-            "hours_left": 1.4,
-            "seller_feedback_pct": 99.6,
-            "seller_feedback_score": 428,
-            "snkr_last_sold_hkd": 6850,
-            "snkr_last_sold_jpy": 139500,
-            "spread_hkd": 1080,
-            "spread_pct": 19.5
-        }]
-        send_discord_alerts(sample_deal, now_hk_str, is_test=True)
+        send_discord_alerts([sample_deal], now_hk_str, is_test=True)
         return
 
     client_id = os.environ.get("EBAY_CLIENT_ID", "").strip()
@@ -262,12 +384,17 @@ def scan_and_export():
         return
 
     old_state = load_existing_state()
-    # 48 小時防重複推播紀錄（自動清理超過 48 小時的舊紀錄）
     raw_alert_hist = old_state.get("alerted_history", {})
     alerted_history = {
         k: v for k, v in raw_alert_hist.items()
         if isinstance(v, (int, float)) and (now_ts - v) < ALERT_TTL_SECONDS
     }
+    raw_threads_hist = old_state.get("threads_posted_history", {})
+    threads_posted_history = {
+        k: v for k, v in raw_threads_hist.items()
+        if isinstance(v, (int, float)) and (now_ts - v) < ALERT_TTL_SECONDS
+    }
+
     prev_watchlist = old_state.get("closing_watchlist", {})
     historical_deals = old_state.get("historical_deals", [])
 
@@ -346,7 +473,6 @@ def scan_and_export():
                 "seller_feedback_score": fb_score
             })
 
-    # 檢查上一輪臨近結標（<=3h）但今輪已結束的拍賣 -> 轉入「eBay Last Sold vs SNKR Last Sold」歷史參考榜
     existing_hist_ids = {h.get("ebay_item_id") for h in historical_deals}
     for item_id, snap in prev_watchlist.items():
         if item_id not in active_ids and item_id not in existing_hist_ids:
@@ -410,15 +536,23 @@ def scan_and_export():
     auction_deals.sort(key=lambda x: x["spread_pct"], reverse=True)
     historical_deals = historical_deals[:MAX_HISTORICAL_ITEMS]
 
+    # 1. Discord 推播
     new_deals_to_alert = [d for d in auction_deals if d["ebay_item_id"] not in alerted_history]
     send_discord_alerts(new_deals_to_alert, now_hk_str)
     for d in new_deals_to_alert:
         alerted_history[d["ebay_item_id"]] = now_ts
 
+    # 2. Threads 自動出 Post
+    new_deals_for_threads = [d for d in auction_deals if d["ebay_item_id"] not in threads_posted_history]
+    posted_thread_ids = send_threads_alerts(new_deals_for_threads, is_test=False)
+    for item_id in posted_thread_ids:
+        threads_posted_history[item_id] = now_ts
+
     payload = {
         "last_updated": now_hk_str,
         "rates": {"usd_to_hkd": usd_to_hkd, "jpy_to_hkd": jpy_to_hkd},
         "alerted_history": alerted_history,
+        "threads_posted_history": threads_posted_history,
         "closing_watchlist": new_watchlist,
         "auction_deals": auction_deals,
         "historical_deals": historical_deals
