@@ -9,12 +9,13 @@ from curl_cffi import requests as cffi_req
 
 # ================= 實戰套利參數區 =================
 MIN_SNKR_VALUE_HKD = 5000  # SNKRDUNK 參考價值門檻 (HK$5,000+)
-MIN_EBAY_BID_HKD = 1200    # eBay 當前出價最低門檻 (HK$)
+MIN_EBAY_BID_HKD = 1200    # eBay 當前出價/一口價最低門檻 (HK$)
 MAX_HOURS_LEFT = 24.0      # 拍賣剩餘時間窗口 (小時)
 MIN_SPREAD_PCT = 8.0       # 套利訊號最低淨價差 (%)
 SHIPPING_HKD = 150         # 估算國際運費 (HK$)
 EPN_CAMPAIGN_ID = "5339265301"
 MAX_HISTORICAL_ITEMS = 30  # 第二區最多保留最近 30 張 eBay 歷史低水卡款
+ALERT_TTL_SECONDS = 48 * 3600  # Discord 48 小時防重複推播窗口
 
 KEYWORD_TO_CODE = {
     "yokohama": "282/SM-P", "tea party": "325/SM-P", "hakama": "208/SM-P",
@@ -101,7 +102,6 @@ def get_snkrdunk_price(session, search_key: str, jpy_to_hkd: float, ebay_ref_hkd
         url = f"https://snkrdunk.com/en/search/result?keyword={q}"
         res = session.get(url, timeout=15)
         if res.status_code == 200:
-            # 1. 優先抽取明確標記 PSA10 的成交/掛牌欄位
             psa_matches = re.findall(r'"(?:psa10LastSoldPrice|psa10MinPrice|lastSoldPrice)":\s*(\d{5,7})', res.text)
             if not psa_matches:
                 psa_matches = [m.replace(",", "") for m in re.findall(r"(?:¥|JPY)\s*([\d,]{5,9})", res.text)]
@@ -113,7 +113,6 @@ def get_snkrdunk_price(session, search_key: str, jpy_to_hkd: float, ebay_ref_hkd
                 if not (50000 <= p_jpy <= 3500000):
                     continue
                 p_hkd = p_jpy * jpy_to_hkd
-                # 過濾明顯屬於「裸卡/非PSA10」的異常低價
                 if p_hkd < min_valid_hkd:
                     continue
                 valid.append(p_jpy)
@@ -147,17 +146,21 @@ def send_discord_alerts(new_deals: list, scan_time_str: str, is_test: bool = Fal
             f"?mkcid=1&mkrid=711-53200-19255-0&siteid=0"
             f"&campid={EPN_CAMPAIGN_ID}&customid=slabradar&toolid=10001&mkevt=1"
         )
+        snkr_q = urllib.parse.quote(f"{d.get('search_key', '')} PSA10")
+        snkr_url = f"https://snkrdunk.com/en/search/result?keyword={snkr_q}"
         total_cost = int(d["ebay_current_hkd"] + d["ebay_shipping_hkd"])
-        urgency_tag = "URGENT (<2H)" if d["hours_left"] <= 2.0 else f"T-{d['hours_left']}h"
+        is_bin = d.get("listing_type") == "BIN"
+        type_label = "BUY IT NOW" if is_bin else (f"URGENT ({d['hours_left']}h)" if d["hours_left"] <= 2.0 else f"T-{d['hours_left']}h · {d['bids_count']} bids")
+        seller_str = f"{d.get('seller_feedback_pct', '—')}% ({d.get('seller_feedback_score', 0)})"
 
         embed = {
-            "title": f"+{d['spread_pct']}% NET (+HK${int(d['spread_hkd']):,}) | {d['series']}",
-            "description": f"**[{d['card_name']}]({epn_url})**",
+            "title": f"[{'一口價' if is_bin else '拍賣'}] +{d['spread_pct']}% NET (+HK${int(d['spread_hkd']):,}) | {d['series']}",
+            "description": f"**[{d['card_name']}]({epn_url})**\n[核對 SNKRDUNK 報價 ↗]({snkr_url})",
             "url": epn_url,
-            "color": 1096065,
+            "color": 3447003 if is_bin else 1096065,
             "fields": [
                 {
-                    "name": "eBay Ask + Ship",
+                    "name": "eBay Price + Ship",
                     "value": f"HK${int(d['ebay_current_hkd']):,} (+HK${int(d['ebay_shipping_hkd']):,})\nTotal: **HK${total_cost:,}**",
                     "inline": True
                 },
@@ -167,8 +170,8 @@ def send_discord_alerts(new_deals: list, scan_time_str: str, is_test: bool = Fal
                     "inline": True
                 },
                 {
-                    "name": "Expiry / Bids",
-                    "value": f"**{urgency_tag}** · {d['bids_count']} bids",
+                    "name": "Status / Seller",
+                    "value": f"**{type_label}**\nSeller: {seller_str}",
                     "inline": True
                 }
             ],
@@ -196,21 +199,54 @@ def send_discord_alerts(new_deals: list, scan_time_str: str, is_test: bool = Fal
     else:
         raise RuntimeError(f"Discord Webhook failed with HTTP {res.status_code}: {res.text}")
 
+def fetch_ebay_listings(api_headers: dict, min_usd: int, listing_type: str):
+    if listing_type == "AUCTION":
+        params = {
+            "q": "pokemon japanese psa 10",
+            "category_ids": "183454",
+            "filter": f"buyingOptions:{{AUCTION}},price:[{min_usd}..],priceCurrency:USD",
+            "sort": "endingSoonest",
+            "limit": "200"
+        }
+    else:
+        # 一口價：掃描最新上架的高價日版 PSA 10
+        params = {
+            "q": "pokemon japanese psa 10",
+            "category_ids": "183454",
+            "filter": f"buyingOptions:{{FIXED_PRICE}},price:[{min_usd}..],priceCurrency:USD",
+            "sort": "newlyListed",
+            "limit": "100"
+        }
+
+    res = cffi_req.get(
+        "https://api.ebay.com/buy/browse/v1/item_summary/search",
+        headers=api_headers,
+        params=params,
+        timeout=20
+    )
+    res.raise_for_status()
+    return res.json().get("itemSummaries", [])
+
 def scan_and_export():
     hk_tz = timezone(timedelta(hours=8))
     now_hk_str = datetime.now(hk_tz).strftime("%Y-%m-%d %H:%M HKT")
     now_date_str = datetime.now(hk_tz).strftime("%Y-%m-%d")
+    now_ts = int(time.time())
 
     if os.environ.get("TEST_DISCORD", "").strip().lower() == "true":
         print("Running in TEST_DISCORD mode...")
         sample_deal = [{
             "card_name": "[TEST] 2018 Pokemon Japanese Yokohama's Pikachu Promo 282/SM-P PSA 10",
             "series": "JP PSA 10 · 282/SM-P",
+            "search_key": "282/SM-P",
+            "listing_type": "AUCTION",
             "ebay_item_id": "377651849662",
             "ebay_current_hkd": 5380,
             "ebay_shipping_hkd": 150,
             "bids_count": 11,
             "hours_left": 1.4,
+            "seller_feedback_pct": 99.6,
+            "seller_feedback_score": 428,
             "snkr_last_sold_hkd": 6850,
             "snkr_last_sold_jpy": 139500,
             "spread_hkd": 1080,
@@ -226,7 +262,12 @@ def scan_and_export():
         return
 
     old_state = load_existing_state()
-    prev_alerted = set(old_state.get("alerted_ids", []))
+    # 48 小時防重複推播紀錄（自動清理超過 48 小時的舊紀錄）
+    raw_alert_hist = old_state.get("alerted_history", {})
+    alerted_history = {
+        k: v for k, v in raw_alert_hist.items()
+        if isinstance(v, (int, float)) and (now_ts - v) < ALERT_TTL_SECONDS
+    }
     prev_watchlist = old_state.get("closing_watchlist", {})
     historical_deals = old_state.get("historical_deals", [])
 
@@ -240,67 +281,70 @@ def scan_and_export():
         "X-EBAY-C-MARKETPLACE-ID": "EBAY_US"
     }
     min_usd = int(MIN_EBAY_BID_HKD / usd_to_hkd)
-    params = {
-        "q": "pokemon japanese psa 10",
-        "category_ids": "183454",
-        "filter": f"buyingOptions:{{AUCTION}},price:[{min_usd}..],priceCurrency:USD",
-        "sort": "endingSoonest",
-        "limit": "200"
-    }
 
-    res = cffi_req.get(
-        "https://api.ebay.com/buy/browse/v1/item_summary/search",
-        headers=api_headers,
-        params=params,
-        timeout=20
-    )
-    res.raise_for_status()
-    summaries = res.json().get("itemSummaries", [])
-    print(f"Step 1: Retrieved {len(summaries)} live JP auctions from official eBay Browse API.")
+    auction_summaries = fetch_ebay_listings(api_headers, min_usd, "AUCTION")
+    bin_summaries = fetch_ebay_listings(api_headers, min_usd, "BIN")
+    print(f"Step 1: Retrieved {len(auction_summaries)} auctions + {len(bin_summaries)} Buy It Now items.")
 
     candidates = []
     active_ids = set()
-    for item in summaries:
-        title = item.get("title", "")
-        if not is_japanese_psa10(title):
-            continue
+    seen_ids = set()
 
-        end_str = item.get("itemEndDate", "")
-        if not end_str:
-            continue
-        end_dt = datetime.fromisoformat(end_str.replace("Z", "+00:00"))
-        hours_left = round((end_dt - now_utc).total_seconds() / 3600.0, 1)
-        if not (0 < hours_left <= MAX_HOURS_LEFT):
-            continue
+    for listing_type, items in [("AUCTION", auction_summaries), ("BIN", bin_summaries)]:
+        for item in items:
+            title = item.get("title", "")
+            if not is_japanese_psa10(title):
+                continue
 
-        bid_val = float((item.get("currentBidPrice") or item.get("price") or {}).get("value", 0))
-        ebay_hkd = round(bid_val * usd_to_hkd, 0)
-        if ebay_hkd < MIN_EBAY_BID_HKD:
-            continue
+            raw_id = item.get("itemId", "")
+            id_m = re.search(r"v1\|(\d+)\|", raw_id)
+            clean_id = id_m.group(1) if id_m else raw_id
+            if clean_id in seen_ids:
+                continue
+            seen_ids.add(clean_id)
+            active_ids.add(clean_id)
 
-        ship_opts = item.get("shippingOptions") or []
-        ship_usd = float(ship_opts[0].get("shippingCost", {}).get("value", 0)) if ship_opts else 0
-        ship_hkd = round(ship_usd * usd_to_hkd, 0) if ship_usd > 0 else SHIPPING_HKD
+            hours_left = None
+            if listing_type == "AUCTION":
+                end_str = item.get("itemEndDate", "")
+                if not end_str:
+                    continue
+                end_dt = datetime.fromisoformat(end_str.replace("Z", "+00:00"))
+                hours_left = round((end_dt - now_utc).total_seconds() / 3600.0, 1)
+                if not (0 < hours_left <= MAX_HOURS_LEFT):
+                    continue
 
-        raw_id = item.get("itemId", "")
-        id_m = re.search(r"v1\|(\d+)\|", raw_id)
-        clean_id = id_m.group(1) if id_m else raw_id
-        active_ids.add(clean_id)
+            price_obj = item.get("currentBidPrice") if listing_type == "AUCTION" else item.get("price")
+            bid_val = float((price_obj or item.get("price") or {}).get("value", 0))
+            ebay_hkd = round(bid_val * usd_to_hkd, 0)
+            if ebay_hkd < MIN_EBAY_BID_HKD:
+                continue
 
-        img_url = (item.get("image") or {}).get("imageUrl", "")
-        if img_url.startswith("http://"):
-            img_url = img_url.replace("http://", "https://", 1)
+            ship_opts = item.get("shippingOptions") or []
+            ship_usd = float(ship_opts[0].get("shippingCost", {}).get("value", 0)) if ship_opts else 0
+            ship_hkd = round(ship_usd * usd_to_hkd, 0) if ship_usd > 0 else SHIPPING_HKD
 
-        candidates.append({
-            "raw_title": title,
-            "search_key": extract_search_key(title),
-            "image_url": img_url,
-            "ebay_item_id": clean_id,
-            "ebay_current_hkd": ebay_hkd,
-            "ebay_shipping_hkd": ship_hkd,
-            "bids_count": int(item.get("bidCount", 0)),
-            "hours_left": hours_left
-        })
+            img_url = (item.get("image") or {}).get("imageUrl", "")
+            if img_url.startswith("http://"):
+                img_url = img_url.replace("http://", "https://", 1)
+
+            seller = item.get("seller") or {}
+            fb_pct = float(seller.get("feedbackPercentage", 0) or 0)
+            fb_score = int(seller.get("feedbackScore", 0) or 0)
+
+            candidates.append({
+                "raw_title": title,
+                "search_key": extract_search_key(title),
+                "listing_type": listing_type,
+                "image_url": img_url,
+                "ebay_item_id": clean_id,
+                "ebay_current_hkd": ebay_hkd,
+                "ebay_shipping_hkd": ship_hkd,
+                "bids_count": int(item.get("bidCount", 0)),
+                "hours_left": hours_left,
+                "seller_feedback_pct": fb_pct,
+                "seller_feedback_score": fb_score
+            })
 
     # 檢查上一輪臨近結標（<=3h）但今輪已結束的拍賣 -> 轉入「eBay Last Sold vs SNKR Last Sold」歷史參考榜
     existing_hist_ids = {h.get("ebay_item_id") for h in historical_deals}
@@ -327,10 +371,8 @@ def scan_and_export():
         spread_hkd = round(snkr_net - total_cost, 0) if snkr_hkd > 0 else 0
         spread_pct = round((spread_hkd / total_cost) * 100, 1) if (snkr_hkd > 0 and total_cost > 0) else 0
 
-        # 記錄剩餘 <= 3 小時的低水拍賣快照，方便下輪結標後自動轉入歷史參考榜
-        if snkr_hkd >= MIN_SNKR_VALUE_HKD and c["hours_left"] <= 3.0 and snkr_hkd > total_cost:
+        if c["listing_type"] == "AUCTION" and snkr_hkd >= MIN_SNKR_VALUE_HKD and c["hours_left"] <= 3.0 and snkr_hkd > total_cost:
             raw_diff_hkd = round(snkr_hkd - total_cost, 0)
-            # 折扣率以 SNKRDUNK 價為分母（例如平 1,120 / 6,900 = -16.2%）
             raw_diff_pct = round((raw_diff_hkd / snkr_hkd) * 100, 1)
             new_watchlist[c["ebay_item_id"]] = {
                 "card_name": c["raw_title"][:70],
@@ -349,12 +391,16 @@ def scan_and_export():
             auction_deals.append({
                 "card_name": c["raw_title"][:75],
                 "series": f"JP PSA 10 · {key}",
+                "search_key": key,
+                "listing_type": c["listing_type"],
                 "image_url": c["image_url"],
                 "ebay_item_id": c["ebay_item_id"],
                 "ebay_current_hkd": c["ebay_current_hkd"],
                 "ebay_shipping_hkd": c["ebay_shipping_hkd"],
                 "bids_count": c["bids_count"],
                 "hours_left": c["hours_left"],
+                "seller_feedback_pct": c["seller_feedback_pct"],
+                "seller_feedback_score": c["seller_feedback_score"],
                 "snkr_last_sold_hkd": snkr_hkd,
                 "snkr_last_sold_jpy": snkr_jpy,
                 "spread_hkd": spread_hkd,
@@ -364,13 +410,15 @@ def scan_and_export():
     auction_deals.sort(key=lambda x: x["spread_pct"], reverse=True)
     historical_deals = historical_deals[:MAX_HISTORICAL_ITEMS]
 
-    new_deals_to_alert = [d for d in auction_deals if d["ebay_item_id"] not in prev_alerted]
+    new_deals_to_alert = [d for d in auction_deals if d["ebay_item_id"] not in alerted_history]
     send_discord_alerts(new_deals_to_alert, now_hk_str)
+    for d in new_deals_to_alert:
+        alerted_history[d["ebay_item_id"]] = now_ts
 
     payload = {
         "last_updated": now_hk_str,
         "rates": {"usd_to_hkd": usd_to_hkd, "jpy_to_hkd": jpy_to_hkd},
-        "alerted_ids": [d["ebay_item_id"] for d in auction_deals],
+        "alerted_history": alerted_history,
         "closing_watchlist": new_watchlist,
         "auction_deals": auction_deals,
         "historical_deals": historical_deals
