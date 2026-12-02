@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SlabRadar — 日版 PSA 10 價差精選與市場參考價對照</title>
+  <title>SlabRadar — 日版 PSA 10 價差精選與 eBay 低水參考榜</title>
   <style>
     :root {
       --bg: #0b0e14;
@@ -28,7 +28,6 @@
     }
     .container { max-width: 1220px; margin: 0 auto; }
 
-    /* Top Bar */
     header {
       display: flex;
       flex-wrap: wrap;
@@ -85,7 +84,6 @@
       border-radius: 8px;
     }
 
-    /* Section Headers */
     .section-head {
       display: flex;
       justify-content: space-between;
@@ -97,12 +95,11 @@
     .section-head h2 { font-size: 1.15rem; font-weight: 700; }
     .section-head span { font-size: 0.82rem; color: var(--muted); }
 
-    /* Deals Cards Grid */
     .deals-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
       gap: 16px;
-      margin-bottom: 34px;
+      margin-bottom: 36px;
     }
     .deal-card {
       background: var(--surface);
@@ -181,7 +178,6 @@
     }
     .btn-ebay:hover { opacity: 0.9; }
 
-    /* Table */
     .table-wrap {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -241,7 +237,7 @@
     <header>
       <div class="brand">
         <h1>SLABRADAR <span class="badge-live" id="modeBadge">LIVE SCANNER</span></h1>
-        <p>日版 Pokémon PSA 10 拍賣追蹤與 SNKRDUNK 實時比價終端</p>
+        <p>日版 Pokémon PSA 10 跨市價差追蹤 · 幫你判斷邊張卡喺 eBay 買更抵</p>
       </div>
       <div class="controls">
         <div class="curr-group">
@@ -253,17 +249,17 @@
       </div>
     </header>
 
-    <!-- Section 1 -->
+    <!-- Section 1: 現役 24H 拍賣狙擊 -->
     <div class="section-head">
       <h2>24H 價差精選 · Price Gap Alerts</h2>
-      <span>eBay 24 小時內結標，計入運費及手續費後仍低於 SNKRDUNK 市價 ≥ 8%</span>
+      <span>24 小時內即將結標，計入運費及手續費後仍低於 SNKRDUNK 市價 ≥ 8%</span>
     </div>
     <div id="dealsContainer"></div>
 
-    <!-- Section 2 -->
+    <!-- Section 2: 最近 30 張已結標參考榜 -->
     <div class="section-head">
-      <h2>市場參考價對照 · Market Comps</h2>
-      <span>所有追蹤中的 24 小時內結標拍賣 vs SNKRDUNK 最新成交參考價</span>
+      <h2>eBay 常規低水榜（最近 30 筆結標參考）· Historical Price Edge</h2>
+      <span>eBay Last Sold vs SNKRDUNK Last Sold — 顯示平時喺 eBay 入手明顯更平的熱門卡款</span>
     </div>
     <div class="table-wrap">
       <table>
@@ -271,14 +267,14 @@
           <tr>
             <th>卡牌資料（實物圖／名稱）</th>
             <th>卡號</th>
-            <th>eBay 當前出價</th>
-            <th>SNKRDUNK 參考價</th>
-            <th>潛在價差</th>
-            <th>剩餘時間</th>
-            <th>直達連結</th>
+            <th>eBay 最近結標價</th>
+            <th>SNKRDUNK 成交價</th>
+            <th>歷史價差優勢</th>
+            <th>結標日期</th>
+            <th>搜尋 eBay 盤源</th>
           </tr>
         </thead>
-        <tbody id="compsBody"></tbody>
+        <tbody id="histBody"></tbody>
       </table>
     </div>
 
@@ -324,44 +320,69 @@
           series: "JP PSA 10 · 325/SM-P",
           image_url: "",
           ebay_item_id: "286192041120",
-          ebay_current_hkd: 4420,
+          ebay_current_hkd: 5650,
           ebay_shipping_hkd: 150,
-          bids_count: 8,
-          hours_left: 5.2,
-          snkr_last_sold_hkd: 5350,
-          snkr_last_sold_jpy: 108960,
-          spread_hkd: 592,
-          spread_pct: 13.0
+          bids_count: 9,
+          hours_left: 4.8,
+          snkr_last_sold_hkd: 6900,
+          snkr_last_sold_jpy: 140530,
+          spread_hkd: 858,
+          spread_pct: 14.8
         }
       ],
-      market_insights: [
-        {
-          card_name: "2018 Pokemon Japanese Yokohama's Pikachu Promo 282/SM-P PSA 10",
-          series: "282/SM-P",
-          image_url: "",
-          ebay_item_id: "377651849662",
-          ebay_avg_30d_hkd: 5380,
-          snkr_avg_30d_hkd: 6850,
-          snkr_avg_30d_jpy: 139500,
-          historical_spread_pct: 19.5,
-          search_query: "T-1.4h · 282/SM-P"
-        },
+      historical_deals: [
         {
           card_name: "2019 Pokemon Japanese Kyoto Tea Party Pikachu Promo 325/SM-P PSA 10",
           series: "325/SM-P",
           image_url: "",
           ebay_item_id: "286192041120",
-          ebay_avg_30d_hkd: 4420,
-          snkr_avg_30d_hkd: 5350,
-          snkr_avg_30d_jpy: 108960,
-          historical_spread_pct: 13.0,
-          search_query: "T-5.2h · 325/SM-P"
+          ebay_last_sold_hkd: 5780,
+          snkr_last_sold_hkd: 6900,
+          edge_hkd: 1120,
+          edge_pct: 16.2,
+          closed_date: "2026-12-01"
+        },
+        {
+          card_name: "2018 Pokemon Japanese Yokohama's Pikachu Promo 282/SM-P PSA 10",
+          series: "282/SM-P",
+          image_url: "",
+          ebay_item_id: "377651849662",
+          ebay_last_sold_hkd: 5620,
+          snkr_last_sold_hkd: 6850,
+          edge_hkd: 1230,
+          edge_pct: 18.0,
+          closed_date: "2026-11-30"
+        },
+        {
+          card_name: "2020 Pokemon Japanese Kanazawa's Pikachu Promo 144/S-P PSA 10",
+          series: "144/S-P",
+          image_url: "",
+          ebay_item_id: "196844210098",
+          ebay_last_sold_hkd: 4480,
+          snkr_last_sold_hkd: 5300,
+          edge_hkd: 820,
+          edge_pct: 15.5,
+          closed_date: "2026-11-29"
         }
       ]
     };
 
-    function buildEpnUrl(itemId) {
-      return `https://www.ebay.com/itm/${itemId}?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=${EPN_CAMPAIGN_ID}&customid=slabradar&toolid=10001&mkevt=1`;
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function buildEpnItemUrl(itemId) {
+      return `https://www.ebay.com/itm/${encodeURIComponent(itemId)}?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=${EPN_CAMPAIGN_ID}&customid=slabradar&toolid=10001&mkevt=1`;
+    }
+
+    function buildEpnSearchUrl(seriesCode) {
+      const q = encodeURIComponent(`pokemon japanese ${seriesCode} psa 10`);
+      return `https://www.ebay.com/sch/i.html?_nkw=${q}&mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=${EPN_CAMPAIGN_ID}&customid=slabradar&toolid=10001&mkevt=1`;
     }
 
     function fmtMoney(hkdVal) {
@@ -393,14 +414,14 @@
           return `
             <div class="deal-card">
               <div class="card-top">
-                <img class="slab-thumb" src="${imgSrc}" alt="PSA 10 Card" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_SVG}'" />
+                <img class="slab-thumb" src="${escapeHtml(imgSrc)}" alt="PSA 10 Card" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_SVG}'" />
                 <div class="card-info">
                   <div class="tag-row">
                     <span class="spread-badge">+${d.spread_pct}% (${fmtMoney(d.spread_hkd)})</span>
                     <span class="time-badge ${isUrgent ? 'urgent' : ''}">剩 ${d.hours_left}h · ${d.bids_count} bids</span>
                   </div>
-                  <div class="card-title">${d.card_name}</div>
-                  <div class="card-series">${d.series}</div>
+                  <div class="card-title">${escapeHtml(d.card_name)}</div>
+                  <div class="card-series">${escapeHtml(d.series)}</div>
                 </div>
               </div>
               <div class="price-box">
@@ -413,35 +434,33 @@
                   <strong>${fmtMoney(d.snkr_last_sold_hkd)}</strong>
                 </div>
               </div>
-              <a class="btn-ebay" href="${buildEpnUrl(d.ebay_item_id)}" target="_blank" rel="noopener noreferrer">前往 eBay 查看拍賣 →</a>
+              <a class="btn-ebay" href="${buildEpnItemUrl(d.ebay_item_id)}" target="_blank" rel="noopener noreferrer">前往 eBay 查看拍賣 →</a>
             </div>
           `;
         }).join("")}</div>`;
       }
 
-      const tbody = document.getElementById("compsBody");
-      const rows = appData.market_insights || [];
+      const tbody = document.getElementById("histBody");
+      const rows = appData.historical_deals || [];
       if (rows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px;">等待 eBay API 接入後自動填充實時比價數據...</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px;">系統接入 eBay API 後，每次結標且低於 SNKRDUNK 的成交會自動累積顯示於此（最多保留最近 30 筆）...</td></tr>`;
       } else {
         tbody.innerHTML = rows.map(r => {
           const imgSrc = r.image_url || FALLBACK_SVG;
-          const spreadColor = r.historical_spread_pct >= 8 ? "var(--green)" : (r.historical_spread_pct > 0 ? "var(--text)" : "var(--muted)");
-          const timeText = (r.search_query || "").split("·")[0].trim() || "—";
           return `
             <tr>
               <td>
                 <div class="tbl-card-cell">
-                  <img class="tbl-thumb" src="${imgSrc}" alt="Card" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_SVG}'" />
-                  <span>${r.card_name}</span>
+                  <img class="tbl-thumb" src="${escapeHtml(imgSrc)}" alt="Card" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_SVG}'" />
+                  <span>${escapeHtml(r.card_name)}</span>
                 </div>
               </td>
-              <td><strong>${r.series || "—"}</strong></td>
-              <td>${fmtMoney(r.ebay_avg_30d_hkd)}</td>
-              <td>${fmtMoney(r.snkr_avg_30d_hkd)}</td>
-              <td style="color:${spreadColor};font-weight:700;">${r.historical_spread_pct ? (r.historical_spread_pct > 0 ? "+" : "") + r.historical_spread_pct + "%" : "—"}</td>
-              <td>${timeText}</td>
-              <td><a class="link-sm" href="${buildEpnUrl(r.ebay_item_id)}" target="_blank" rel="noopener noreferrer">eBay 詳情 ↗</a></td>
+              <td><strong>${escapeHtml(r.series || "—")}</strong></td>
+              <td>${fmtMoney(r.ebay_last_sold_hkd)}</td>
+              <td>${fmtMoney(r.snkr_last_sold_hkd)}</td>
+              <td style="color:var(--green);font-weight:700;">平 ${fmtMoney(r.edge_hkd)} (-${r.edge_pct}%)</td>
+              <td>${escapeHtml(r.closed_date || "—")}</td>
+              <td><a class="link-sm" href="${buildEpnSearchUrl(r.series)}" target="_blank" rel="noopener noreferrer">搜尋 eBay 盤源 ↗</a></td>
             </tr>
           `;
         }).join("");
@@ -471,7 +490,7 @@
         appData = await res.json();
         render();
       } catch (e) {
-        appData = { last_updated: "尚未有掃描紀錄", auction_deals: [], market_insights: [] };
+        appData = { last_updated: "尚未有掃描紀錄", auction_deals: [], historical_deals: [] };
         render();
       }
     }
