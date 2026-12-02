@@ -13,6 +13,14 @@ on:
         options:
           - 'false'
           - 'true'
+      test_threads:
+        description: '發送測試模擬串文至 Threads (true/false)'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
 
 permissions:
   contents: write
@@ -37,7 +45,10 @@ jobs:
           EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
           EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}
+          THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
           TEST_DISCORD: ${{ github.event.inputs.test_discord }}
+          TEST_THREADS: ${{ github.event.inputs.test_threads }}
         run: python ebay_snkrdunk_checker.py
 
       - name: Commit and push updated data
