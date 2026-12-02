@@ -422,6 +422,60 @@
     let currentFilter = "ALL";
     let searchQuery = "";
 
+    const DEMO_FALLBACK_DEALS = [
+      {
+        card_name: "[DEMO] 2018 Pokemon Japanese Yokohama's Pikachu Promo 282/SM-P PSA 10",
+        series: "JP PSA 10 · 282/SM-P",
+        search_key: "282/SM-P",
+        listing_type: "AUCTION",
+        image_url: "logo.png",
+        ebay_item_id: "377651849662",
+        ebay_current_hkd: 5380,
+        ebay_shipping_hkd: 150,
+        bids_count: 11,
+        hours_left: 1.4,
+        seller_feedback_pct: 99.6,
+        seller_feedback_score: 428,
+        snkr_last_sold_hkd: 6850,
+        snkr_last_sold_jpy: 139500,
+        spread_hkd: 1080,
+        spread_pct: 19.5
+      },
+      {
+        card_name: "[DEMO] 2019 Pokemon Japanese Kyoto Tea Party Pikachu 325/SM-P PSA 10",
+        series: "JP PSA 10 · 325/SM-P",
+        search_key: "325/SM-P",
+        listing_type: "BIN",
+        image_url: "logo.png",
+        ebay_item_id: "377651849663",
+        ebay_current_hkd: 4650,
+        ebay_shipping_hkd: 150,
+        bids_count: 0,
+        hours_left: null,
+        seller_feedback_pct: 100.0,
+        seller_feedback_score: 812,
+        snkr_last_sold_hkd: 5750,
+        snkr_last_sold_jpy: 117100,
+        spread_hkd: 749,
+        spread_pct: 15.6
+      }
+    ];
+
+    const DEMO_HISTORICAL_DEALS = [
+      {
+        card_name: "[DEMO] 2016 Pokemon Japanese Poncho-Wearing Pikachu 203/XY-P PSA 10",
+        series: "203/XY-P",
+        image_url: "logo.png",
+        ebay_item_id: "377651849664",
+        ebay_last_sold_hkd: 14200,
+        snkr_last_sold_hkd: 17100,
+        snkr_last_sold_jpy: 348200,
+        edge_hkd: 2900,
+        edge_pct: 17.0,
+        closed_date: "DEMO 範例"
+      }
+    ];
+
     function buildEbayUrl(itemId) {
       return `https://www.ebay.com/itm/${itemId}?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=${EPN_CAMPAIGN_ID}&customid=slabradar&toolid=10001&mkevt=1`;
     }
@@ -559,17 +613,24 @@
           document.getElementById("fx-rates").textContent = `1 USD = ${usd} HKD · 100 JPY = ${jpy100} HKD`;
         }
 
-        allActiveDeals = Array.isArray(data.auction_deals) ? data.auction_deals : [];
+        const liveDeals = Array.isArray(data.auction_deals) ? data.auction_deals : [];
+        const liveHist = Array.isArray(data.historical_deals) ? data.historical_deals : [];
+        allActiveDeals = liveDeals.length > 0 ? liveDeals : DEMO_FALLBACK_DEALS;
+
         document.getElementById("count-all").textContent = allActiveDeals.length;
         document.getElementById("count-auction").textContent = allActiveDeals.filter(d => d.listing_type === "AUCTION").length;
         document.getElementById("count-bin").textContent = allActiveDeals.filter(d => d.listing_type === "BIN").length;
 
         renderActiveDeals();
-        renderHistoricalDeals(data.historical_deals || []);
+        renderHistoricalDeals(liveHist.length > 0 ? liveHist : DEMO_HISTORICAL_DEALS);
       } catch (err) {
-        document.getElementById("last-updated").textContent = "等待首次數據寫入";
+        document.getElementById("last-updated").textContent = "示範模式 (等待 eBay API)";
+        allActiveDeals = DEMO_FALLBACK_DEALS;
+        document.getElementById("count-all").textContent = allActiveDeals.length;
+        document.getElementById("count-auction").textContent = 1;
+        document.getElementById("count-bin").textContent = 1;
         renderActiveDeals();
-        renderHistoricalDeals([]);
+        renderHistoricalDeals(DEMO_HISTORICAL_DEALS);
       }
     }
 
