@@ -266,12 +266,17 @@ def post_single_thread(user_id: str, token: str, deal: dict, is_test: bool = Fal
 
     post_id = _create_and_publish_threads_media(user_id, token, container_payload)
 
-    # 等 3 秒確保主文已被 Threads 系統索引，再發佈第一條留言貼連結
+    # 等 3 秒確保主文已被 Threads 系統索引，再發佈第一條留言貼連結（帶 ?q= 自動定位）
     if post_id:
         time.sleep(3)
         try:
+            search_key = (deal.get("search_key") or "").strip()
+            target_url = (
+                f"{SITE_URL}/?q={urllib.parse.quote(search_key, safe='/-')}"
+                if search_key else SITE_URL
+            )
             reply_text = (
-                f"🔍 查看完整比價與即時連結：\n{SITE_URL}\n"
+                f"🔍 直接定位此卡比價與即時連結：\n{target_url}\n"
                 f"（數據僅供市場研究與收藏參考，實際成交以官方平台為準）"
             )
             _create_and_publish_threads_media(user_id, token, {
