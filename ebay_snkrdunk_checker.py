@@ -13,7 +13,8 @@ MIN_EBAY_BID_HKD = 1200        # eBay 當前出價/一口價最低門檻 (HK$)
 MAX_HOURS_LEFT = 24.0          # 拍賣剩餘時間窗口 (小時)
 MIN_SPREAD_PCT = 8.0           # 網頁/Discord 套利訊號最低淨價差 (%)
 MIN_THREADS_SPREAD_PCT = 15.0  # Threads 公開出 Post 最低淨價差 (%)（防洗版/限流）
-MAX_THREADS_PER_RUN = 2        # 每次掃描最多自動出幾多篇 Threads Post
+MAX_THREADS_PER_RUN = 2        # 單次掃描最多自動出幾多篇 Threads Post
+MAX_THREADS_PER_DAY = 2        # 每日（HKT 同一日）Threads 出文總上限
 SHIPPING_HKD = 150             # 估算國際運費 (HK$)
 EPN_CAMPAIGN_ID = "5339265301"
 SITE_URL = "https://ptcg-radar.pages.dev"
@@ -284,7 +285,7 @@ def post_single_thread(user_id: str, token: str, deal: dict, is_test: bool = Fal
 
     return post_id
 
-def send_threads_alerts(deals: list, is_test: bool = False) -> list:
+def send_threads_alerts(deals: list, remaining_quota: int = MAX_THREADS_PER_DAY, is_test: bool = False) -> list:
     user_id = os.environ.get("THREADS_USER_ID", "").strip()
     token = os.environ.get("THREADS_ACCESS_TOKEN", "").strip()
 
@@ -295,9 +296,14 @@ def send_threads_alerts(deals: list, is_test: bool = False) -> list:
     if not deals:
         return []
 
+    if not is_test and remaining_quota <= 0:
+        print(f"Daily Threads limit reached ({MAX_THREADS_PER_DAY}/day); skipping Threads post.")
+        return []
+
+    limit = 1 if is_test else min(MAX_THREADS_PER_RUN, remaining_quota)
     target_deals = deals[:1] if is_test else [
         d for d in deals if float(d.get("spread_pct", 0)) >= MIN_THREADS_SPREAD_PCT
-    ][:MAX_THREADS_PER_RUN]
+    ][:limit]
 
     if not target_deals:
         print(f"No deals met Threads threshold (>= {MIN_THREADS_SPREAD_PCT}%).")
@@ -542,9 +548,21 @@ def scan_and_export():
     for d in new_deals_to_alert:
         alerted_history[d["ebay_item_id"]] = now_ts
 
-    # 2. Threads 自動出 Post
+    # 2. Threads 自動出 Post（淨價差 >= 15%，且每日總上限 2 篇）
+    today_posted_count = sum(
+        1 for ts in threads_posted_history.values()
+        if isinstance(ts, (int, float))
+        and datetime.fromtimestamp(ts, tz=hk_tz).strftime("%Y-%m-%d") == now_date_str
+    )
+    remaining_threads_quota = max(0, MAX_THREADS_PER_DAY - today_posted_count)
+    print(f"Threads daily quota: {today_posted_count}/{MAX_THREADS_PER_DAY} used today ({remaining_threads_quota} remaining).")
+
     new_deals_for_threads = [d for d in auction_deals if d["ebay_item_id"] not in threads_posted_history]
-    posted_thread_ids = send_threads_alerts(new_deals_for_threads, is_test=False)
+    posted_thread_ids = send_threads_alerts(
+        new_deals_for_threads,
+        remaining_quota=remaining_threads_quota,
+        is_test=False
+    )
     for item_id in posted_thread_ids:
         threads_posted_history[item_id] = now_ts
 
