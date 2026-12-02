@@ -2,211 +2,313 @@
 <html lang="zh-HK">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SLABRADAR // JP PSA 10 Cross-Market Arbitrage Terminal</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <title>SlabRadar — 日版 PSA 10 執平貨與實時比價雷達</title>
   <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #131822;
+      --surface-hover: #19202e;
+      --border: #232c3d;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --blue: #3b82f6;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background-color: #09090b;
-      color: #f4f4f5;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      -webkit-font-smoothing: antialiased;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang HK", "Microsoft JhengHei", sans-serif;
+      line-height: 1.5;
+      padding: 20px;
     }
-    .font-mono-num {
-      font-family: 'JetBrains Mono', monospace;
-      font-variant-numeric: tabular-nums;
+    .container { max-width: 1220px; margin: 0 auto; }
+
+    /* Top Bar */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
     }
-    .terminal-panel {
-      background-color: #111114;
-      border: 1px solid #27272a;
+    .brand h1 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
-    .terminal-row:hover {
-      background-color: #18181c;
+    .badge-live {
+      font-size: 0.72rem;
+      background: var(--green-bg);
+      color: var(--green);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
     }
-    .pill-btn {
-      transition: all 0.15s ease;
+    .brand p { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
+
+    .controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .curr-group {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
     }
-    .pill-active {
-      background-color: #f4f4f5;
-      color: #09090b;
-      border-color: #f4f4f5;
+    .curr-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .curr-btn.active { background: var(--blue); color: #fff; }
+    .meta-pill {
+      font-size: 0.8rem;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 8px;
+    }
+
+    /* Section Headers */
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .section-head h2 { font-size: 1.15rem; font-weight: 700; }
+    .section-head span { font-size: 0.82rem; color: var(--muted); }
+
+    /* Deals Cards Grid */
+    .deals-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 16px;
+      margin-bottom: 34px;
+    }
+    .deal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+    .deal-card:hover { border-color: #3b4a66; transform: translateY(-2px); }
+
+    .card-top { display: flex; gap: 12px; align-items: flex-start; }
+    .slab-thumb {
+      width: 72px;
+      height: 100px;
+      border-radius: 8px;
+      object-fit: contain;
+      background: #080b10;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .card-info { flex: 1; min-width: 0; }
+    .tag-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; }
+    .spread-badge {
+      background: var(--green-bg);
+      color: var(--green);
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .time-badge {
+      font-size: 0.75rem;
+      color: var(--amber);
+      font-weight: 600;
+    }
+    .time-badge.urgent { color: var(--red); }
+    .card-title {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .card-series { font-size: 0.76rem; color: var(--muted); margin-top: 4px; }
+
+    .price-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #0d1119;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 0.8rem;
+    }
+    .price-box div span { display: block; color: var(--muted); font-size: 0.72rem; }
+    .price-box div strong { font-size: 0.95rem; color: var(--text); }
+    .price-box div.highlight strong { color: var(--green); }
+
+    .btn-ebay {
+      display: block;
+      text-align: center;
+      background: var(--blue);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.85rem;
+      padding: 9px 12px;
+      border-radius: 8px;
+      transition: opacity 0.15s;
+    }
+    .btn-ebay:hover { opacity: 0.9; }
+
+    /* Table */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow-x: auto;
+      margin-bottom: 28px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 0.78rem; background: #0f141d; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--surface-hover); }
+
+    .tbl-card-cell { display: flex; align-items: center; gap: 10px; min-width: 240px; }
+    .tbl-thumb {
+      width: 38px;
+      height: 52px;
+      border-radius: 4px;
+      object-fit: contain;
+      background: #080b10;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .link-sm {
+      color: var(--blue);
+      text-decoration: none;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .link-sm:hover { text-decoration: underline; }
+
+    .empty-state {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 28px;
+      text-align: center;
+      color: var(--muted);
+      margin-bottom: 32px;
+      font-size: 0.9rem;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
-
-  <!-- 頂部專業交易終端導航列 -->
-  <header class="border-b border-zinc-800 bg-[#0c0c0e] sticky top-0 z-30">
-    <div class="max-w-[1400px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
-      <!-- 隱藏開關：雙擊 SLABRADAR 標誌可切換 Demo Preview 模式 -->
-      <div id="brand-trigger" ondblclick="toggleDemoMode()" class="flex items-center gap-3 select-none cursor-default" title="SLABRADAR Terminal">
-        <div class="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_8px_#10b981]"></div>
-        <span class="font-mono-num font-bold tracking-wider text-sm text-white uppercase">SLABRADAR</span>
-        <span class="hidden md:inline-block text-zinc-600">/</span>
-        <span class="hidden md:inline-block text-xs text-zinc-400 font-medium tracking-wide">JP PSA 10 CROSS-MARKET ARBITRAGE TERMINAL</span>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>SLABRADAR <span class="badge-live" id="modeBadge">LIVE SCANNER</span></h1>
+        <p>日版 Pokémon PSA 10 拍賣追蹤與 SNKRDUNK 實時比價工具</p>
       </div>
-
-      <div class="flex items-center gap-2 sm:gap-3 text-xs font-mono-num">
-        <!-- 全域幣值切換掣 -->
-        <div class="inline-flex rounded bg-zinc-900 border border-zinc-800 p-0.5">
-          <button onclick="setCurrency('HKD')" id="cur-HKD" class="px-2 py-0.5 rounded text-[11px] font-semibold bg-zinc-100 text-zinc-950 transition cursor-pointer">HKD</button>
-          <button onclick="setCurrency('USD')" id="cur-USD" class="px-2 py-0.5 rounded text-[11px] font-semibold text-zinc-400 hover:text-white transition cursor-pointer">USD</button>
-          <button onclick="setCurrency('JPY')" id="cur-JPY" class="px-2 py-0.5 rounded text-[11px] font-semibold text-zinc-400 hover:text-white transition cursor-pointer">JPY</button>
+      <div class="controls">
+        <div class="curr-group">
+          <button class="curr-btn active" data-curr="HKD">HKD</button>
+          <button class="curr-btn" data-curr="USD">USD</button>
+          <button class="curr-btn" data-curr="JPY">JPY</button>
         </div>
-
-        <div id="sync-status" class="hidden sm:block px-2.5 py-1 rounded bg-zinc-900 border border-zinc-800 text-zinc-400">
-          SYNCING...
-        </div>
-        <button onclick="loadDashboardData()" class="px-3 py-1 rounded bg-zinc-100 hover:bg-white text-zinc-950 font-semibold transition cursor-pointer">
-          REFRESH
-        </button>
+        <div class="meta-pill" id="lastUpdated">更新時間：載入中...</div>
       </div>
+    </header>
+
+    <!-- Section 1 -->
+    <div class="section-head">
+      <h2>24H 執平貨雷達 · Ending Soon Deals</h2>
+      <span>eBay 24 小時內結標，計入運費及手續費後仍低於 SNKRDUNK 市價 ≥ 8%</span>
     </div>
-  </header>
+    <div id="dealsContainer"></div>
 
-  <!-- 隱藏預覽模式提示條（僅在手動開啟 Demo Mode 時顯示） -->
-  <div id="demo-banner" class="hidden bg-indigo-950/80 border-b border-indigo-700/60 text-indigo-200 px-4 py-2 text-center text-xs font-mono-num flex items-center justify-center gap-3">
-    <span>PREVIEW MODE: DISPLAYING SIMULATED HIGH-VALUE JP PSA 10 SNAPSHOT</span>
-    <button onclick="toggleDemoMode()" class="px-2 py-0.5 rounded bg-indigo-500/30 hover:bg-indigo-500/50 border border-indigo-400/40 text-white text-[11px] cursor-pointer">
-      EXIT DEMO
-    </button>
-  </div>
-
-  <!-- 離線提示條 -->
-  <div id="offline-banner" class="hidden bg-amber-950/60 border-b border-amber-800/60 text-amber-300 px-4 py-2 text-center text-xs font-mono-num">
-    STATUS: EXTERNAL FEED (deals_data.json) UNREACHABLE
-  </div>
-
-  <main class="max-w-[1400px] mx-auto px-4 sm:px-6 py-6 flex-1 w-full space-y-8">
-
-    <!-- 市場遙測指標列 (Market Telemetry KPI Bar) -->
-    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-      <div class="terminal-panel rounded-md p-4">
-        <div class="text-[11px] font-medium uppercase tracking-wider text-zinc-400">Active Arbitrage Signals</div>
-        <div class="mt-1.5 flex items-baseline gap-2">
-          <span id="kpi-signals" class="font-mono-num text-2xl font-bold text-white">0</span>
-          <span class="text-xs text-emerald-400 font-mono-num">≥ 8.0% NET</span>
-        </div>
-      </div>
-
-      <div class="terminal-panel rounded-md p-4">
-        <div class="text-[11px] font-medium uppercase tracking-wider text-zinc-400">Peak Net Margin</div>
-        <div class="mt-1.5 flex items-baseline gap-2">
-          <span id="kpi-peak-margin" class="font-mono-num text-2xl font-bold text-emerald-400">0.0%</span>
-          <span id="kpi-peak-spread" class="text-xs text-zinc-400 font-mono-num">HK$0</span>
-        </div>
-      </div>
-
-      <div class="terminal-panel rounded-md p-4">
-        <div class="text-[11px] font-medium uppercase tracking-wider text-zinc-400">Live FX Desk (HKD Base)</div>
-        <div class="mt-1.5 font-mono-num text-sm font-semibold text-zinc-200 leading-relaxed" id="kpi-fx">
-          USD/HKD 7.8300 · 100 JPY/HKD 4.91
-        </div>
-      </div>
-
-      <div class="terminal-panel rounded-md p-4">
-        <div class="text-[11px] font-medium uppercase tracking-wider text-zinc-400">Screening Parameters</div>
-        <div class="mt-1.5 font-mono-num text-xs text-zinc-300 leading-relaxed">
-          JP PSA 10 · ≥ HK$5,000 · T-24H · INCL. SHIPPING &amp; 3.5% FEE
-        </div>
-      </div>
-    </section>
-
-    <!-- 區塊一：24H 跨市套利機會 (Active Arbitrage Desk) -->
-    <section class="space-y-4">
-      <div class="flex flex-wrap items-end justify-between gap-4 border-b border-zinc-800 pb-3">
-        <div>
-          <div class="flex items-center gap-2.5 flex-wrap">
-            <h2 class="text-base font-semibold tracking-tight text-white uppercase">24H 跨市套利機會 · Active Arbitrage Desk</h2>
-            <span class="text-[11px] font-mono-num px-2 py-0.5 rounded bg-zinc-800 text-zinc-300 border border-zinc-700">SNKRDUNK Benchmark vs. eBay Live</span>
-          </div>
-          <p class="text-xs text-zinc-400 mt-1">即時篩選 24 小時內結標之日版 PSA 10 高單價拍賣，已扣除國際物流 (HK$150) 及日本平台清算費緩衝 (3.5%)</p>
-        </div>
-
-        <div class="flex items-center gap-2 text-xs">
-          <label for="sort-select" class="text-zinc-400 font-mono-num uppercase">Sort:</label>
-          <select id="sort-select" onchange="renderCurrentView()" class="bg-zinc-900 border border-zinc-700 text-zinc-200 rounded px-2.5 py-1 text-xs font-mono-num focus:outline-none focus:border-zinc-500">
-            <option value="spread_pct">Net Margin (%)</option>
-            <option value="spread_hkd">Net Spread</option>
-            <option value="hours_left">Time to Expiry (Asc)</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- 搜尋框與快速篩選膠囊列 -->
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="relative w-full sm:w-72">
-          <input id="search-input" type="text" oninput="renderCurrentView()" placeholder="Search card name or code (e.g. 282/SM-P)..."
-                 class="w-full bg-zinc-900/90 border border-zinc-800 focus:border-zinc-500 rounded px-3 py-1.5 text-xs text-zinc-100 placeholder-zinc-500 font-mono-num focus:outline-none" />
-        </div>
-
-        <div class="flex flex-wrap items-center gap-1.5 font-mono-num text-[11px]">
-          <button onclick="setQuickFilter('ALL')" id="flt-ALL" class="pill-btn pill-active px-2.5 py-1 rounded border border-zinc-700 cursor-pointer">ALL</button>
-          <button onclick="setQuickFilter('URGENT')" id="flt-URGENT" class="pill-btn px-2.5 py-1 rounded border border-zinc-800 bg-zinc-900 text-zinc-300 hover:border-zinc-600 cursor-pointer">ENDING &lt; 3H</button>
-          <button onclick="setQuickFilter('HIGH_MARGIN')" id="flt-HIGH_MARGIN" class="pill-btn px-2.5 py-1 rounded border border-zinc-800 bg-zinc-900 text-zinc-300 hover:border-zinc-600 cursor-pointer">MARGIN ≥ 15%</button>
-          <button onclick="setQuickFilter('LOW_BIDS')" id="flt-LOW_BIDS" class="pill-btn px-2.5 py-1 rounded border border-zinc-800 bg-zinc-900 text-zinc-300 hover:border-zinc-600 cursor-pointer">0–5 BIDS</button>
-        </div>
-      </div>
-
-      <div id="deals-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
-    </section>
-
-    <!-- 區塊二：跨市場基準價差矩陣 (Cross-Market Basis Matrix) -->
-    <section class="space-y-4">
-      <div class="border-b border-zinc-800 pb-3">
-        <div class="flex items-center gap-2.5 flex-wrap">
-          <h2 class="text-base font-semibold tracking-tight text-white uppercase">跨市場基準價差矩陣 · Cross-Market Basis Matrix</h2>
-          <span class="text-[11px] font-mono-num px-2 py-0.5 rounded bg-zinc-800 text-zinc-300 border border-zinc-700">JP Domestic vs. Global Comps</span>
-        </div>
-        <p class="text-xs text-zinc-400 mt-1">點擊下方任一卡牌資產名稱即可直接跳轉至對應 eBay 拍賣詳情頁面</p>
-      </div>
-
-      <div class="terminal-panel rounded-md overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="border-b border-zinc-800 bg-zinc-900/70 text-[11px] font-mono-num uppercase tracking-wider text-zinc-400">
-                <th class="py-3 px-4">Asset / Card Identifier</th>
-                <th class="py-3 px-4">Expiry / Code</th>
-                <th class="py-3 px-4 text-right">eBay Live</th>
-                <th class="py-3 px-4 text-right">SNKRDUNK Benchmark</th>
-                <th class="py-3 px-4 text-right">Net Basis</th>
-              </tr>
-            </thead>
-            <tbody id="insights-tbody" class="divide-y divide-zinc-800/80 text-xs"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <footer class="border-t border-zinc-800/80 py-5 px-4 sm:px-6 text-[11px] font-mono-num text-zinc-500">
-    <div class="max-w-[1400px] mx-auto flex flex-wrap justify-between gap-2">
-      <span>SLABRADAR ANALYTICS // AUTOMATED BI-HOURLY CLOUD PIPELINE</span>
-      <span>DISCLOSURE: OUTBOUND EBAY LINKS INCLUDE EPN AFFILIATE TRACKING PARAMETERS</span>
+    <!-- Section 2 -->
+    <div class="section-head">
+      <h2>日版 PSA 10 實時比價表 · Live Price Comps</h2>
+      <span>所有追蹤中的 24 小時內結標拍賣 vs SNKRDUNK 最新成交參考價</span>
     </div>
-  </footer>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>卡牌資料（實物圖／名稱）</th>
+            <th>卡號</th>
+            <th>eBay 當前出價</th>
+            <th>SNKRDUNK 參考價</th>
+            <th>潛在價差</th>
+            <th>剩餘時間</th>
+            <th>直達連結</th>
+          </tr>
+        </thead>
+        <tbody id="compsBody"></tbody>
+      </table>
+    </div>
+
+    <footer>
+      <span>SlabRadar Price Comparison Tool · 數據僅供市場研究與收藏參考，所有交易均於官方 eBay 平台完成。</span>
+      <span>Affiliate Disclosure: As an eBay Partner, SlabRadar may earn from qualifying purchases.</span>
+    </footer>
+  </div>
 
   <script>
     const EPN_CAMPAIGN_ID = "5339265301";
-    let realPayload = null;
-    let isRealLoaded = false;
-    let isDemoMode = new URLSearchParams(window.location.search).get("demo") === "1";
-    let activeCurrency = "HKD";
-    let activeFilter = "ALL";
+    const FALLBACK_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="80" height="110" viewBox="0 0 80 110">
+        <rect width="80" height="110" rx="6" fill="#131822" stroke="#2a3548"/>
+        <text x="40" y="52" fill="#64748b" font-family="sans-serif" font-size="10" font-weight="bold" text-anchor="middle">PSA 10</text>
+        <text x="40" y="68" fill="#475569" font-family="sans-serif" font-size="8" text-anchor="middle">JP SLAB</text>
+      </svg>`
+    );
 
-    const DEMO_PAYLOAD = {
-      last_updated: "DEMO PREVIEW SNAPSHOT",
+    let currentCurr = "HKD";
+    let appData = null;
+
+    const DEMO_DATA = {
+      last_updated: "DEMO PREVIEW MODE",
       rates: { usd_to_hkd: 7.83, jpy_to_hkd: 0.0491 },
       auction_deals: [
         {
-          card_name: "2018 Pokemon Japanese Yokohama's Pikachu Promo 282/SM-P PSA 10 Gem Mint",
+          card_name: "2018 Pokemon Japanese Yokohama's Pikachu Promo 282/SM-P PSA 10",
           series: "JP PSA 10 · 282/SM-P",
+          image_url: "https://i.ebayimg.com/images/g/5~EAAOSw~kxm1abc/s-l500.jpg",
           ebay_item_id: "377651849662",
           ebay_current_hkd: 5380,
           ebay_shipping_hkd: 150,
@@ -218,36 +320,25 @@
           spread_pct: 19.5
         },
         {
-          card_name: "2016 Pokemon Japanese Mario Pikachu Full Art Promo 294/XY-P PSA 10",
-          series: "JP PSA 10 · 294/XY-P",
-          ebay_item_id: "117524515480",
-          ebay_current_hkd: 21400,
+          card_name: "2019 Pokemon Japanese Kyoto Tea Party Pikachu Promo 325/SM-P PSA 10",
+          series: "JP PSA 10 · 325/SM-P",
+          image_url: "",
+          ebay_item_id: "286192041120",
+          ebay_current_hkd: 4420,
           ebay_shipping_hkd: 150,
-          bids_count: 24,
-          hours_left: 4.8,
-          snkr_last_sold_hkd: 26200,
-          snkr_last_sold_jpy: 533600,
-          spread_hkd: 3733,
-          spread_pct: 17.3
-        },
-        {
-          card_name: "2021 Pokemon Japanese Eevee Heroes Umbreon VMAX Alt Art 095/069 PSA 10",
-          series: "JP PSA 10 · 095/069",
-          ebay_item_id: "377651849662",
-          ebay_current_hkd: 11200,
-          ebay_shipping_hkd: 150,
-          bids_count: 4,
-          hours_left: 11.5,
-          snkr_last_sold_hkd: 13200,
-          snkr_last_sold_jpy: 268800,
-          spread_hkd: 1388,
-          spread_pct: 12.2
+          bids_count: 8,
+          hours_left: 5.2,
+          snkr_last_sold_hkd: 5350,
+          snkr_last_sold_jpy: 108960,
+          spread_hkd: 592,
+          spread_pct: 13.0
         }
       ],
       market_insights: [
         {
-          card_name: "2018 Yokohama's Pikachu Promo 282/SM-P PSA 10",
+          card_name: "2018 Pokemon Japanese Yokohama's Pikachu Promo 282/SM-P PSA 10",
           series: "282/SM-P",
+          image_url: "",
           ebay_item_id: "377651849662",
           ebay_avg_30d_hkd: 5380,
           snkr_avg_30d_hkd: 6850,
@@ -256,284 +347,136 @@
           search_query: "T-1.4h · 282/SM-P"
         },
         {
-          card_name: "2016 Mario Pikachu Full Art Promo 294/XY-P PSA 10",
-          series: "294/XY-P",
-          ebay_item_id: "117524515480",
-          ebay_avg_30d_hkd: 21400,
-          snkr_avg_30d_hkd: 26200,
-          snkr_avg_30d_jpy: 533600,
-          historical_spread_pct: 17.3,
-          search_query: "T-4.8h · 294/XY-P"
-        },
-        {
-          card_name: "2019 Kyoto Tea Party Pikachu Promo 325/SM-P PSA 10",
+          card_name: "2019 Pokemon Japanese Kyoto Tea Party Pikachu Promo 325/SM-P PSA 10",
           series: "325/SM-P",
-          ebay_item_id: "377651849662",
-          ebay_avg_30d_hkd: 4950,
-          snkr_avg_30d_hkd: 5250,
-          snkr_avg_30d_jpy: 106900,
-          historical_spread_pct: 2.1,
-          search_query: "T-8.2h · 325/SM-P"
+          image_url: "",
+          ebay_item_id: "286192041120",
+          ebay_avg_30d_hkd: 4420,
+          snkr_avg_30d_hkd: 5350,
+          snkr_avg_30d_jpy: 108960,
+          historical_spread_pct: 13.0,
+          search_query: "T-5.2h · 325/SM-P"
         }
       ]
     };
 
-    function buildEbayItemUrl(itemId) {
+    function buildEpnUrl(itemId) {
       return `https://www.ebay.com/itm/${itemId}?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=${EPN_CAMPAIGN_ID}&customid=slabradar&toolid=10001&mkevt=1`;
     }
 
-    function buildEbaySearchUrl(keyword) {
-      const q = encodeURIComponent(`${keyword} PSA 10`);
-      return `https://www.ebay.com/sch/i.html?_nkw=${q}&LH_Auction=1&mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=${EPN_CAMPAIGN_ID}&customid=slabradar&toolid=10001&mkevt=1`;
-    }
-
-    function toggleDemoMode() {
-      isDemoMode = !isDemoMode;
-      renderCurrentView();
-    }
-
-    function setCurrency(cur) {
-      activeCurrency = cur;
-      ["HKD", "USD", "JPY"].forEach(c => {
-        const btn = document.getElementById(`cur-${c}`);
-        if (c === cur) {
-          btn.className = "px-2 py-0.5 rounded text-[11px] font-semibold bg-zinc-100 text-zinc-950 transition cursor-pointer";
-        } else {
-          btn.className = "px-2 py-0.5 rounded text-[11px] font-semibold text-zinc-400 hover:text-white transition cursor-pointer";
-        }
-      });
-      renderCurrentView();
-    }
-
-    function setQuickFilter(flt) {
-      activeFilter = flt;
-      ["ALL", "URGENT", "HIGH_MARGIN", "LOW_BIDS"].forEach(f => {
-        const btn = document.getElementById(`flt-${f}`);
-        if (f === flt) {
-          btn.className = "pill-btn pill-active px-2.5 py-1 rounded border border-zinc-700 cursor-pointer";
-        } else {
-          btn.className = "pill-btn px-2.5 py-1 rounded border border-zinc-800 bg-zinc-900 text-zinc-300 hover:border-zinc-600 cursor-pointer";
-        }
-      });
-      renderCurrentView();
-    }
-
-    function fmtPrice(hkdVal, rates) {
-      const val = Number(hkdVal || 0);
-      const usdRate = Number(rates?.usd_to_hkd || 7.83);
-      const jpyRate = Number(rates?.jpy_to_hkd || 0.0491);
-      if (activeCurrency === "USD") {
-        return "$" + Math.round(val / usdRate).toLocaleString("en-US");
+    function fmtMoney(hkdVal) {
+      if (!hkdVal || hkdVal <= 0) return "—";
+      const rates = (appData && appData.rates) || { usd_to_hkd: 7.83, jpy_to_hkd: 0.0491 };
+      if (currentCurr === "USD") {
+        return "US$" + Math.round(hkdVal / rates.usd_to_hkd).toLocaleString();
       }
-      if (activeCurrency === "JPY") {
-        return "¥" + Math.round(val / jpyRate).toLocaleString("en-US");
+      if (currentCurr === "JPY") {
+        return "¥" + Math.round(hkdVal / rates.jpy_to_hkd).toLocaleString();
       }
-      return "HK$" + Math.round(val).toLocaleString("en-US");
+      return "HK$" + Math.round(hkdVal).toLocaleString();
     }
 
-    function formatExpiry(hours) {
-      const h = Math.floor(hours);
-      const m = Math.round((hours - h) * 60);
-      return `T-${String(h).padStart(2, '0')}h ${String(m).padStart(2, '0')}m`;
-    }
+    function render() {
+      if (!appData) return;
+      document.getElementById("lastUpdated").textContent = "更新時間：" + (appData.last_updated || "等待首次掃描");
 
-    function getUrgencyBadge(hours) {
-      if (hours <= 2.0) {
-        return `<span class="px-1.5 py-0.5 rounded bg-rose-500/20 border border-rose-500/40 text-rose-400 font-bold">URGENT · ${formatExpiry(hours)}</span>`;
-      }
-      if (hours <= 6.0) {
-        return `<span class="text-amber-400 font-semibold">${formatExpiry(hours)}</span>`;
-      }
-      return `<span class="text-zinc-400">${formatExpiry(hours)}</span>`;
-    }
+      const dealsEl = document.getElementById("dealsContainer");
+      const deals = appData.auction_deals || [];
 
-    function renderCurrentView() {
-      const data = isDemoMode ? DEMO_PAYLOAD : (realPayload || { last_updated: "OFFLINE", rates: { usd_to_hkd: 7.83, jpy_to_hkd: 0.0491 }, auction_deals: [], market_insights: [] });
-      const rates = data.rates || { usd_to_hkd: 7.83, jpy_to_hkd: 0.0491 };
-
-      const demoBanner = document.getElementById("demo-banner");
-      const offlineBanner = document.getElementById("offline-banner");
-      const syncStatus = document.getElementById("sync-status");
-
-      if (isDemoMode) {
-        demoBanner.classList.remove("hidden");
-        offlineBanner.classList.add("hidden");
-        syncStatus.textContent = "DEMO PREVIEW";
-        syncStatus.className = "hidden sm:block px-2.5 py-1 rounded bg-indigo-950/70 border border-indigo-700/70 text-indigo-300 font-semibold";
-      } else {
-        demoBanner.classList.add("hidden");
-        if (isRealLoaded) {
-          offlineBanner.classList.add("hidden");
-          syncStatus.textContent = `LIVE · ${data.last_updated}`;
-          syncStatus.className = "hidden sm:block px-2.5 py-1 rounded bg-emerald-950/60 border border-emerald-800/70 text-emerald-400 font-semibold";
-        } else {
-          offlineBanner.classList.remove("hidden");
-          syncStatus.textContent = "OFFLINE";
-          syncStatus.className = "hidden sm:block px-2.5 py-1 rounded bg-amber-950/60 border border-amber-800/70 text-amber-400 font-semibold";
-        }
-      }
-
-      const usd = Number(rates.usd_to_hkd || 7.83).toFixed(4);
-      const jpy100 = (Number(rates.jpy_to_hkd || 0.0491) * 100).toFixed(2);
-      document.getElementById("kpi-fx").textContent = `USD/HKD ${usd} · 100 JPY/HKD ${jpy100}`;
-
-      const query = (document.getElementById("search-input").value || "").trim().toLowerCase();
-      let deals = Array.isArray(data.auction_deals) ? [...data.auction_deals] : [];
-
-      document.getElementById("kpi-signals").textContent = deals.length;
-      if (deals.length > 0) {
-        const top = [...deals].sort((a, b) => b.spread_pct - a.spread_pct)[0];
-        document.getElementById("kpi-peak-margin").textContent = `+${Number(top.spread_pct).toFixed(1)}%`;
-        document.getElementById("kpi-peak-spread").textContent = `(+${fmtPrice(top.spread_hkd, rates)})`;
-      } else {
-        document.getElementById("kpi-peak-margin").textContent = "0.0%";
-        document.getElementById("kpi-peak-spread").textContent = `(${fmtPrice(0, rates)})`;
-      }
-
-      deals = deals.filter(d => {
-        if (query && !(`${d.card_name} ${d.series}`).toLowerCase().includes(query)) return false;
-        if (activeFilter === "URGENT" && d.hours_left >= 3.0) return false;
-        if (activeFilter === "HIGH_MARGIN" && d.spread_pct < 15.0) return false;
-        if (activeFilter === "LOW_BIDS" && d.bids_count > 5) return false;
-        return true;
-      });
-
-      const sortBy = document.getElementById("sort-select").value;
-      deals.sort((a, b) => sortBy === "hours_left" ? a.hours_left - b.hours_left : b[sortBy] - a[sortBy]);
-
-      const dealsGrid = document.getElementById("deals-grid");
       if (deals.length === 0) {
-        dealsGrid.innerHTML = `
-          <div class="col-span-full terminal-panel rounded-md p-10 text-center">
-            <div class="font-mono-num text-xs text-zinc-500 uppercase tracking-widest mb-2">[ NO MATCHING ARBITRAGE SIGNALS ]</div>
-            <h3 class="text-sm font-semibold text-zinc-200">目前篩選條件下暫無符合淨價差門檻（≥ 8.0%）之日版 PSA 10 拍賣</h3>
-            <p class="text-xs text-zinc-400 mt-1.5 font-mono-num">
-              LAST CLOUD SCAN: ${data.last_updated} · NEXT SCHEDULED RUN: +2H INTERVAL
-            </p>
-          </div>
-        `;
+        dealsEl.innerHTML = `<div class="empty-state">目前未有高於 8% 淨價差的 24 小時內結標拍賣（系統每 2 小時自動掃描，一有筍盤會同步推播至 Discord）。</div>`;
       } else {
-        dealsGrid.innerHTML = deals.map(deal => {
-          const costTotal = Number(deal.ebay_current_hkd) + Number(deal.ebay_shipping_hkd || 150);
-          const snkrNet = Number(deal.snkr_last_sold_hkd) * 0.965;
-          const costPct = snkrNet > 0 ? Math.min(95, Math.max(40, Math.round((costTotal / snkrNet) * 100))) : 85;
-          const spreadBarPct = 100 - costPct;
-
+        dealsEl.innerHTML = `<div class="deals-grid">${deals.map(d => {
+          const totalCost = (d.ebay_current_hkd || 0) + (d.ebay_shipping_hkd || 0);
+          const imgSrc = d.image_url || FALLBACK_SVG;
+          const isUrgent = d.hours_left <= 2.0;
           return `
-            <article class="terminal-panel rounded-md p-4 flex flex-col justify-between hover:border-zinc-600 transition">
-              <div>
-                <div class="flex items-center justify-between gap-2 pb-3 border-b border-zinc-800/80">
-                  <span class="font-mono-num text-[11px] font-semibold px-2 py-0.5 rounded bg-zinc-800/90 text-zinc-300 border border-zinc-700/80">
-                    ${deal.series || "JP PSA 10"}
-                  </span>
-                  <span class="font-mono-num text-xs font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                    +${Number(deal.spread_pct).toFixed(1)}% NET
-                  </span>
-                </div>
-
-                <div class="mt-3.5 flex gap-3.5 items-start">
-                  <div class="w-12 h-16 bg-zinc-950 border border-zinc-800 rounded flex flex-col items-center justify-center font-mono-num text-[10px] text-zinc-500 shrink-0">
-                    <span>PSA</span>
-                    <span class="text-emerald-400 font-bold text-xs">10</span>
+            <div class="deal-card">
+              <div class="card-top">
+                <img class="slab-thumb" src="${imgSrc}" alt="PSA 10 Card" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_SVG}'" />
+                <div class="card-info">
+                  <div class="tag-row">
+                    <span class="spread-badge">+${d.spread_pct}% (${fmtMoney(d.spread_hkd)})</span>
+                    <span class="time-badge ${isUrgent ? 'urgent' : ''}">剩 ${d.hours_left}h · ${d.bids_count} bids</span>
                   </div>
-                  <div class="min-w-0 flex-1">
-                    <h3 class="text-sm font-semibold text-zinc-100 leading-snug line-clamp-2" title="${deal.card_name}">
-                      ${deal.card_name}
-                    </h3>
-                    <div class="mt-2 flex items-center gap-2 font-mono-num text-[11px] flex-wrap">
-                      ${getUrgencyBadge(deal.hours_left)}
-                      <span class="text-zinc-600">|</span>
-                      <span class="text-zinc-400">${deal.bids_count} BIDS</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="mt-4 pt-3 border-t border-zinc-800/80 space-y-2 text-xs font-mono-num">
-                  <div class="flex justify-between items-baseline">
-                    <span class="text-zinc-400 text-[11px]">EBAY ASK + SHIP</span>
-                    <span class="text-zinc-100 font-semibold">${fmtPrice(deal.ebay_current_hkd, rates)} <span class="text-zinc-500 text-[11px]">(+${fmtPrice(deal.ebay_shipping_hkd, rates)})</span></span>
-                  </div>
-                  <div class="flex justify-between items-baseline">
-                    <span class="text-zinc-400 text-[11px]">SNKRDUNK COMP</span>
-                    <span class="text-amber-300 font-semibold">${fmtPrice(deal.snkr_last_sold_hkd, rates)}</span>
-                  </div>
-
-                  <div class="pt-1">
-                    <div class="w-full h-1.5 bg-zinc-800 rounded-full overflow-hidden flex">
-                      <div style="width: ${costPct}%" class="bg-zinc-600 h-full"></div>
-                      <div style="width: ${spreadBarPct}%" class="bg-emerald-400 h-full"></div>
-                    </div>
-                  </div>
-
-                  <div class="flex justify-between items-baseline pt-1">
-                    <span class="text-zinc-400 text-[11px]">NET SPREAD</span>
-                    <span class="text-emerald-400 font-bold">+${fmtPrice(deal.spread_hkd, rates)}</span>
-                  </div>
+                  <div class="card-title">${d.card_name}</div>
+                  <div class="card-series">${d.series}</div>
                 </div>
               </div>
-
-              <a href="${buildEbayItemUrl(deal.ebay_item_id)}" target="_blank" rel="noopener noreferrer"
-                 class="mt-4 w-full py-2 px-3 rounded bg-zinc-100 hover:bg-white text-zinc-950 font-mono-num text-xs font-bold text-center tracking-wide transition block">
-                VIEW LISTING ON EBAY ↗
-              </a>
-            </article>
+              <div class="price-box">
+                <div>
+                  <span>eBay 連運費總成本</span>
+                  <strong>${fmtMoney(totalCost)}</strong>
+                </div>
+                <div class="highlight">
+                  <span>SNKRDUNK 參考價</span>
+                  <strong>${fmtMoney(d.snkr_last_sold_hkd)}</strong>
+                </div>
+              </div>
+              <a class="btn-ebay" href="${buildEpnUrl(d.ebay_item_id)}" target="_blank" rel="noopener noreferrer">前往 eBay 查看拍賣 →</a>
+            </div>
           `;
-        }).join("");
+        }).join("")}</div>`;
       }
 
-      const insightsBody = document.getElementById("insights-tbody");
-      const insights = Array.isArray(data.market_insights) ? data.market_insights : [];
-      if (insights.length === 0) {
-        insightsBody.innerHTML = `<tr><td colspan="5" class="py-6 px-4 text-center font-mono-num text-xs text-zinc-500">NO BENCHMARK RECORDS IN CURRENT CYCLE</td></tr>`;
+      const tbody = document.getElementById("compsBody");
+      const rows = appData.market_insights || [];
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px;">等待 eBay API 接入後自動填充實時比價數據...</td></tr>`;
       } else {
-        insightsBody.innerHTML = insights.map(item => {
-          const targetUrl = item.ebay_item_id ? buildEbayItemUrl(item.ebay_item_id) : buildEbaySearchUrl(item.series || item.card_name);
-          const hasSnkr = Number(item.snkr_avg_30d_hkd || 0) > 0;
-          const snkrCell = hasSnkr ? fmtPrice(item.snkr_avg_30d_hkd, rates) : `<span class="text-zinc-500">MANUAL COMP</span>`;
-          const basisVal = Number(item.historical_spread_pct || 0);
-          const basisCell = !hasSnkr
-            ? `<span class="text-zinc-500">—</span>`
-            : `<span class="${basisVal >= 8 ? "text-emerald-400 font-bold" : (basisVal > 0 ? "text-zinc-300" : "text-rose-400")}">${basisVal > 0 ? "+" : ""}${basisVal.toFixed(1)}%</span>`;
-
+        tbody.innerHTML = rows.map(r => {
+          const imgSrc = r.image_url || FALLBACK_SVG;
+          const spreadColor = r.historical_spread_pct >= 8 ? "var(--green)" : (r.historical_spread_pct > 0 ? "var(--text)" : "var(--muted)");
+          const timeText = (r.search_query || "").split("·")[0].trim() || "—";
           return `
-            <tr class="terminal-row transition">
-              <td class="py-3 px-4 font-medium max-w-md">
-                <a href="${targetUrl}" target="_blank" rel="noopener noreferrer"
-                   class="text-zinc-100 hover:text-emerald-400 underline decoration-zinc-700 hover:decoration-emerald-400 underline-offset-4 transition inline-flex items-center gap-1.5"
-                   title="${item.card_name}">
-                  <span class="truncate max-w-[340px] sm:max-w-[420px]">${item.card_name}</span>
-                  <span class="text-[10px] font-mono-num text-zinc-500 shrink-0">↗</span>
-                </a>
+            <tr>
+              <td>
+                <div class="tbl-card-cell">
+                  <img class="tbl-thumb" src="${imgSrc}" alt="Card" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_SVG}'" />
+                  <span>${r.card_name}</span>
+                </div>
               </td>
-              <td class="py-3 px-4 font-mono-num text-zinc-400">${item.search_query || item.series || "—"}</td>
-              <td class="py-3 px-4 font-mono-num text-right text-zinc-200">${fmtPrice(item.ebay_avg_30d_hkd, rates)}</td>
-              <td class="py-3 px-4 font-mono-num text-right text-amber-300">${snkrCell}</td>
-              <td class="py-3 px-4 font-mono-num text-right">${basisCell}</td>
+              <td><strong>${r.series || "—"}</strong></td>
+              <td>${fmtMoney(r.ebay_avg_30d_hkd)}</td>
+              <td>${fmtMoney(r.snkr_avg_30d_hkd)}</td>
+              <td style="color:${spreadColor};font-weight:700;">${r.historical_spread_pct ? (r.historical_spread_pct > 0 ? "+" : "") + r.historical_spread_pct + "%" : "—"}</td>
+              <td>${timeText}</td>
+              <td><a class="link-sm" href="${buildEpnUrl(r.ebay_item_id)}" target="_blank" rel="noopener noreferrer">eBay 詳情 ↗</a></td>
             </tr>
           `;
         }).join("");
       }
     }
 
-    async function loadDashboardData() {
+    document.querySelectorAll(".curr-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".curr-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentCurr = btn.dataset.curr;
+        render();
+      });
+    });
+
+    async function init() {
+      const isDemo = new URLSearchParams(window.location.search).get("demo") === "1";
+      if (isDemo) {
+        document.getElementById("modeBadge").textContent = "DEMO PREVIEW";
+        appData = DEMO_DATA;
+        render();
+        return;
+      }
       try {
-        const res = await fetch(`deals_data.json?t=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const json = await res.json();
-        if (json && typeof json.last_updated === "string") {
-          realPayload = json;
-          isRealLoaded = true;
-          renderCurrentView();
-          return;
-        }
-        throw new Error("Invalid JSON");
-      } catch (err) {
-        isRealLoaded = false;
-        renderCurrentView();
+        const res = await fetch(`./deals_data.json?t=${Date.now()}`);
+        if (!res.ok) throw new Error("No data");
+        appData = await res.json();
+        render();
+      } catch (e) {
+        appData = { last_updated: "尚未有掃描紀錄", auction_deals: [], market_insights: [] };
+        render();
       }
     }
 
-    document.addEventListener("DOMContentLoaded", loadDashboardData);
+    init();
   </script>
 </body>
 </html>
