@@ -14,6 +14,7 @@ MAX_HOURS_LEFT = 24.0      # 拍賣剩餘時間窗口 (小時)
 MIN_SPREAD_PCT = 8.0       # 套利訊號最低淨價差 (%)
 SHIPPING_HKD = 150         # 估算國際運費 (HK$)
 EPN_CAMPAIGN_ID = "5339265301"
+MAX_HISTORICAL_ITEMS = 30  # 第二區最多保留最近 30 張 eBay 歷史低水卡款
 
 KEYWORD_TO_CODE = {
     "yokohama": "282/SM-P", "tea party": "325/SM-P", "hakama": "208/SM-P",
@@ -91,7 +92,8 @@ def extract_search_key(title: str) -> str:
     words = [w for w in cleaned.split() if len(w) > 1]
     return " ".join(words[:3])
 
-def get_snkrdunk_price(session, search_key: str, jpy_to_hkd: float):
+def get_snkrdunk_price(session, search_key: str, jpy_to_hkd: float, ebay_ref_hkd: float = 0):
+    """精準抓取 SNKRDUNK PSA 10 成交參考價，自動過濾裸卡低價干擾"""
     if not search_key:
         return 0.0, 0
     try:
@@ -99,33 +101,43 @@ def get_snkrdunk_price(session, search_key: str, jpy_to_hkd: float):
         url = f"https://snkrdunk.com/en/search/result?keyword={q}"
         res = session.get(url, timeout=15)
         if res.status_code == 200:
-            jpy_matches = re.findall(r'"(?:lastSoldPrice|minPrice|psa10MinPrice)":\s*(\d{5,7})', res.text)
-            if not jpy_matches:
-                jpy_matches = [m.replace(",", "") for m in re.findall(r"(?:¥|JPY)\s*([\d,]{5,9})", res.text)]
-            valid = [int(p) for p in jpy_matches if 40000 <= int(p) <= 3000000]
+            # 1. 優先抽取明確標記 PSA10 的成交/掛牌欄位
+            psa_matches = re.findall(r'"(?:psa10LastSoldPrice|psa10MinPrice|lastSoldPrice)":\s*(\d{5,7})', res.text)
+            if not psa_matches:
+                psa_matches = [m.replace(",", "") for m in re.findall(r"(?:¥|JPY)\s*([\d,]{5,9})", res.text)]
+
+            min_valid_hkd = max(ebay_ref_hkd * 0.60, 2800)
+            valid = []
+            for raw_p in psa_matches:
+                p_jpy = int(raw_p)
+                if not (50000 <= p_jpy <= 3500000):
+                    continue
+                p_hkd = p_jpy * jpy_to_hkd
+                # 過濾明顯屬於「裸卡/非PSA10」的異常低價
+                if p_hkd < min_valid_hkd:
+                    continue
+                valid.append(p_jpy)
+
             if valid:
-                ref_jpy = int(sum(valid[:2]) / len(valid[:2]))
+                top_samples = sorted(valid[:3], reverse=True)[:2]
+                ref_jpy = int(sum(top_samples) / len(top_samples))
                 return round(ref_jpy * jpy_to_hkd, 0), ref_jpy
     except Exception:
         pass
     return 0.0, 0
 
-def load_previous_alerted_ids() -> set:
+def load_existing_state() -> dict:
     try:
         if os.path.exists("deals_data.json"):
             with open("deals_data.json", "r", encoding="utf-8") as f:
-                old_data = json.load(f)
-                return set(old_data.get("alerted_ids", []))
+                return json.load(f)
     except Exception:
         pass
-    return set()
+    return {}
 
 def send_discord_alerts(new_deals: list, scan_time_str: str, is_test: bool = False):
     webhook_url = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
-    if not webhook_url:
-        print("Notice: DISCORD_WEBHOOK_URL secret is empty or not set.")
-        return
-    if not new_deals:
+    if not webhook_url or not new_deals:
         return
 
     embeds = []
@@ -180,15 +192,15 @@ def send_discord_alerts(new_deals: list, scan_time_str: str, is_test: bool = Fal
 
     res = cffi_req.post(webhook_url, json=payload, timeout=15)
     if res.status_code in (200, 204):
-        print(f"Discord Webhook sent {len(embeds)} alert(s) successfully (HTTP {res.status_code}).")
+        print(f"Discord Webhook sent {len(embeds)} alert(s) successfully.")
     else:
         raise RuntimeError(f"Discord Webhook failed with HTTP {res.status_code}: {res.text}")
 
 def scan_and_export():
     hk_tz = timezone(timedelta(hours=8))
     now_hk_str = datetime.now(hk_tz).strftime("%Y-%m-%d %H:%M HKT")
+    now_date_str = datetime.now(hk_tz).strftime("%Y-%m-%d")
 
-    # 若手動開啟 TEST_DISCORD=true，直接發送模擬測試卡片驗證 Webhook
     if os.environ.get("TEST_DISCORD", "").strip().lower() == "true":
         print("Running in TEST_DISCORD mode...")
         sample_deal = [{
@@ -213,20 +225,23 @@ def scan_and_export():
         print("Notice: EBAY_CLIENT_ID / EBAY_CLIENT_SECRET not configured yet.")
         return
 
+    old_state = load_existing_state()
+    prev_alerted = set(old_state.get("alerted_ids", []))
+    prev_watchlist = old_state.get("closing_watchlist", {})
+    historical_deals = old_state.get("historical_deals", [])
+
     usd_to_hkd, jpy_to_hkd = get_live_fx_rates()
     now_utc = datetime.now(timezone.utc)
     print(f"Live FX -> 1 USD = {usd_to_hkd} HKD | 100 JPY = {round(jpy_to_hkd * 100, 2)} HKD")
 
     token = get_ebay_oauth_token(client_id, client_secret)
-    print("eBay OAuth2 Token Acquired Successfully.")
-
     api_headers = {
         "Authorization": f"Bearer {token}",
         "X-EBAY-C-MARKETPLACE-ID": "EBAY_US"
     }
     min_usd = int(MIN_EBAY_BID_HKD / usd_to_hkd)
     params = {
-        "q": "psa 10 pokemon",
+        "q": "pokemon japanese psa 10",
         "category_ids": "183454",
         "filter": f"buyingOptions:{{AUCTION}},price:[{min_usd}..],priceCurrency:USD",
         "sort": "endingSoonest",
@@ -241,9 +256,10 @@ def scan_and_export():
     )
     res.raise_for_status()
     summaries = res.json().get("itemSummaries", [])
-    print(f"Step 1: Retrieved {len(summaries)} live auctions from official eBay Browse API.")
+    print(f"Step 1: Retrieved {len(summaries)} live JP auctions from official eBay Browse API.")
 
     candidates = []
+    active_ids = set()
     for item in summaries:
         title = item.get("title", "")
         if not is_japanese_psa10(title):
@@ -269,6 +285,7 @@ def scan_and_export():
         raw_id = item.get("itemId", "")
         id_m = re.search(r"v1\|(\d+)\|", raw_id)
         clean_id = id_m.group(1) if id_m else raw_id
+        active_ids.add(clean_id)
 
         img_url = (item.get("image") or {}).get("imageUrl", "")
         if img_url.startswith("http://"):
@@ -285,17 +302,23 @@ def scan_and_export():
             "hours_left": hours_left
         })
 
-    print(f"Step 1 Filtered: {len(candidates)} JP PSA 10 auctions (<=24h) passed.")
+    # 檢查上一輪臨近結標（<=3h）但今輪已結束的拍賣 -> 轉入「eBay Last Sold vs SNKR Last Sold」歷史參考榜
+    existing_hist_ids = {h.get("ebay_item_id") for h in historical_deals}
+    for item_id, snap in prev_watchlist.items():
+        if item_id not in active_ids and item_id not in existing_hist_ids:
+            if snap.get("snkr_last_sold_hkd", 0) > snap.get("ebay_last_sold_hkd", 0):
+                snap["closed_date"] = now_date_str
+                historical_deals.insert(0, snap)
 
     session = cffi_req.Session(impersonate="chrome124")
     auction_deals = []
-    market_insights = []
+    new_watchlist = {}
     snkr_cache = {}
 
     for c in candidates:
         key = c["search_key"]
         if key not in snkr_cache:
-            snkr_cache[key] = get_snkrdunk_price(session, key, jpy_to_hkd)
+            snkr_cache[key] = get_snkrdunk_price(session, key, jpy_to_hkd, c["ebay_current_hkd"])
             time.sleep(0.6)
 
         snkr_hkd, snkr_jpy = snkr_cache[key]
@@ -303,6 +326,24 @@ def scan_and_export():
         snkr_net = snkr_hkd * 0.965 if snkr_hkd > 0 else 0
         spread_hkd = round(snkr_net - total_cost, 0) if snkr_hkd > 0 else 0
         spread_pct = round((spread_hkd / total_cost) * 100, 1) if (snkr_hkd > 0 and total_cost > 0) else 0
+
+        # 記錄剩餘 <= 3 小時的低水拍賣快照，方便下輪結標後自動轉入歷史參考榜
+        if snkr_hkd >= MIN_SNKR_VALUE_HKD and c["hours_left"] <= 3.0 and snkr_hkd > total_cost:
+            raw_diff_hkd = round(snkr_hkd - total_cost, 0)
+            # 折扣率以 SNKRDUNK 價為分母（例如平 1,120 / 6,900 = -16.2%）
+            raw_diff_pct = round((raw_diff_hkd / snkr_hkd) * 100, 1)
+            new_watchlist[c["ebay_item_id"]] = {
+                "card_name": c["raw_title"][:70],
+                "series": key,
+                "image_url": c["image_url"],
+                "ebay_item_id": c["ebay_item_id"],
+                "ebay_last_sold_hkd": total_cost,
+                "snkr_last_sold_hkd": snkr_hkd,
+                "snkr_last_sold_jpy": snkr_jpy,
+                "edge_hkd": raw_diff_hkd,
+                "edge_pct": raw_diff_pct,
+                "closed_date": now_date_str
+            }
 
         if (snkr_hkd >= MIN_SNKR_VALUE_HKD or c["ebay_current_hkd"] >= MIN_SNKR_VALUE_HKD) and spread_pct >= MIN_SPREAD_PCT:
             auction_deals.append({
@@ -314,44 +355,31 @@ def scan_and_export():
                 "ebay_shipping_hkd": c["ebay_shipping_hkd"],
                 "bids_count": c["bids_count"],
                 "hours_left": c["hours_left"],
-                "ebay_last_sold_avg_hkd": round(snkr_hkd * 0.92, 0),
                 "snkr_last_sold_hkd": snkr_hkd,
                 "snkr_last_sold_jpy": snkr_jpy,
                 "spread_hkd": spread_hkd,
                 "spread_pct": spread_pct
             })
 
-        market_insights.append({
-            "card_name": c["raw_title"][:65],
-            "series": key,
-            "image_url": c["image_url"],
-            "ebay_item_id": c["ebay_item_id"],
-            "ebay_avg_30d_hkd": c["ebay_current_hkd"],
-            "snkr_avg_30d_hkd": snkr_hkd,
-            "snkr_avg_30d_jpy": snkr_jpy,
-            "historical_spread_pct": spread_pct,
-            "search_query": f"T-{c['hours_left']}h · {key}"
-        })
-
     auction_deals.sort(key=lambda x: x["spread_pct"], reverse=True)
+    historical_deals = historical_deals[:MAX_HISTORICAL_ITEMS]
 
-    prev_alerted = load_previous_alerted_ids()
     new_deals_to_alert = [d for d in auction_deals if d["ebay_item_id"] not in prev_alerted]
     send_discord_alerts(new_deals_to_alert, now_hk_str)
 
-    current_deal_ids = [d["ebay_item_id"] for d in auction_deals]
     payload = {
         "last_updated": now_hk_str,
         "rates": {"usd_to_hkd": usd_to_hkd, "jpy_to_hkd": jpy_to_hkd},
-        "alerted_ids": current_deal_ids,
+        "alerted_ids": [d["ebay_item_id"] for d in auction_deals],
+        "closing_watchlist": new_watchlist,
         "auction_deals": auction_deals,
-        "market_insights": market_insights
+        "historical_deals": historical_deals
     }
 
     with open("deals_data.json", "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=2)
 
-    print(f"Done [{now_hk_str}]: {len(auction_deals)} deals found ({len(new_deals_to_alert)} newly alerted), {len(market_insights)} comps logged.")
+    print(f"Done [{now_hk_str}]: {len(auction_deals)} active deals, {len(historical_deals)} historical comps logged.")
 
 if __name__ == "__main__":
     scan_and_export()
