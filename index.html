@@ -16,6 +16,7 @@
       --green-bg: rgba(16, 185, 129, 0.14);
       --amber: #f59e0b;
       --blue: #3b82f6;
+      --blue-bg: rgba(59, 130, 246, 0.15);
       --red: #ef4444;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -33,10 +34,10 @@
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
       padding-bottom: 18px;
       border-bottom: 1px solid var(--border);
-      margin-bottom: 24px;
+      margin-bottom: 20px;
     }
     .brand h1 {
       font-size: 1.45rem;
@@ -84,6 +85,45 @@
       border-radius: 8px;
     }
 
+    /* Toolbar: Search & Sort */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .search-input {
+      flex: 1;
+      min-width: 220px;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--blue); }
+    .sort-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .sort-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .sort-btn.active {
+      background: var(--blue-bg);
+      color: var(--blue);
+      border-color: var(--blue);
+    }
+
     .section-head {
       display: flex;
       justify-content: space-between;
@@ -97,7 +137,7 @@
 
     .deals-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
       gap: 16px;
       margin-bottom: 36px;
     }
@@ -124,13 +164,21 @@
       flex-shrink: 0;
     }
     .card-info { flex: 1; min-width: 0; }
-    .tag-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; }
+    .tag-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; flex-wrap: wrap; }
     .spread-badge {
       background: var(--green-bg);
       color: var(--green);
       font-weight: 700;
       font-size: 0.78rem;
       padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .bin-badge {
+      background: var(--blue-bg);
+      color: var(--blue);
+      font-weight: 700;
+      font-size: 0.72rem;
+      padding: 2px 7px;
       border-radius: 6px;
     }
     .time-badge {
@@ -148,7 +196,16 @@
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
-    .card-series { font-size: 0.76rem; color: var(--muted); margin-top: 4px; }
+    .card-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 5px;
+      gap: 6px;
+    }
+    .seller-warn { color: var(--amber); font-weight: 600; }
 
     .price-box {
       display: grid;
@@ -163,6 +220,15 @@
     .price-box div span { display: block; color: var(--muted); font-size: 0.72rem; }
     .price-box div strong { font-size: 0.95rem; color: var(--text); }
     .price-box div.highlight strong { color: var(--green); }
+    .snkr-check {
+      display: inline-block;
+      margin-left: 4px;
+      color: var(--blue);
+      text-decoration: none;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+    .snkr-check:hover { text-decoration: underline; }
 
     .btn-ebay {
       display: block;
@@ -191,7 +257,7 @@
     tr:last-child td { border-bottom: none; }
     tr:hover td { background: var(--surface-hover); }
 
-    .tbl-card-cell { display: flex; align-items: center; gap: 10px; min-width: 240px; }
+    .tbl-card-cell { display: flex; align-items: center; gap: 10px; min-width: 210px; }
     .tbl-thumb {
       width: 38px;
       height: 52px;
@@ -230,6 +296,17 @@
       flex-wrap: wrap;
       gap: 8px;
     }
+
+    /* 手機版自動隱藏次要欄位，避免左右橫向拉動 */
+    @media (max-width: 768px) {
+      body { padding: 12px; }
+      .deals-grid { grid-template-columns: 1fr; }
+      .hide-mobile { display: none; }
+      th, td { padding: 10px 8px; font-size: 0.78rem; }
+      .tbl-card-cell { min-width: 140px; gap: 8px; }
+      .tbl-thumb { width: 32px; height: 44px; }
+      .search-input { max-width: 100%; }
+    }
   </style>
 </head>
 <body>
@@ -237,7 +314,7 @@
     <header>
       <div class="brand">
         <h1>SLABRADAR <span class="badge-live" id="modeBadge">LIVE SCANNER</span></h1>
-        <p>日版 Pokémon PSA 10 跨市價差追蹤 · 幫你判斷邊張卡喺 eBay 買更抵</p>
+        <p>日版 Pokémon PSA 10 跨市價差追蹤 · 拍賣與一口價實時雷達</p>
       </div>
       <div class="controls">
         <div class="curr-group">
@@ -249,29 +326,39 @@
       </div>
     </header>
 
-    <!-- Section 1: 現役 24H 拍賣狙擊 -->
+    <!-- 搜尋與排序工具列 -->
+    <div class="toolbar">
+      <input type="text" id="searchInput" class="search-input" placeholder="搜尋卡名或卡號（例如 Pikachu、325/SM-P）..." />
+      <div class="sort-group">
+        <button class="sort-btn active" data-sort="spread">價差最高</button>
+        <button class="sort-btn" data-sort="ending">最快結標</button>
+        <button class="sort-btn" data-sort="bin">只看一口價</button>
+      </div>
+    </div>
+
+    <!-- Section 1 -->
     <div class="section-head">
       <h2>24H 價差精選 · Price Gap Alerts</h2>
-      <span>24 小時內即將結標，計入運費及手續費後仍低於 SNKRDUNK 市價 ≥ 8%</span>
+      <span>24 小時內結標拍賣及低水一口價，計入運費及手續費後仍低於 SNKRDUNK ≥ 8%</span>
     </div>
     <div id="dealsContainer"></div>
 
-    <!-- Section 2: 最近 30 張已結標參考榜 -->
+    <!-- Section 2 -->
     <div class="section-head">
       <h2>eBay 常規低水榜（最近 30 筆結標參考）· Historical Price Edge</h2>
-      <span>eBay Last Sold vs SNKRDUNK Last Sold — 顯示平時喺 eBay 入手明顯更平的熱門卡款</span>
+      <span>eBay Last Sold vs SNKRDUNK Last Sold — 顯示平時喺 eBay 入手更平的熱門卡款</span>
     </div>
     <div class="table-wrap">
       <table>
         <thead>
           <tr>
-            <th>卡牌資料（實物圖／名稱）</th>
-            <th>卡號</th>
-            <th>eBay 最近結標價</th>
-            <th>SNKRDUNK 成交價</th>
-            <th>歷史價差優勢</th>
-            <th>結標日期</th>
-            <th>搜尋 eBay 盤源</th>
+            <th>卡牌資料</th>
+            <th class="hide-mobile">卡號</th>
+            <th>eBay 結標價</th>
+            <th>SNKRDUNK 價</th>
+            <th>價差優勢</th>
+            <th class="hide-mobile">結標日期</th>
+            <th>盤源</th>
           </tr>
         </thead>
         <tbody id="histBody"></tbody>
@@ -295,6 +382,8 @@
     );
 
     let currentCurr = "HKD";
+    let currentSort = "spread";
+    let searchQuery = "";
     let appData = null;
 
     const DEMO_DATA = {
@@ -304,12 +393,16 @@
         {
           card_name: "2018 Pokemon Japanese Yokohama's Pikachu Promo 282/SM-P PSA 10",
           series: "JP PSA 10 · 282/SM-P",
+          search_key: "282/SM-P",
+          listing_type: "AUCTION",
           image_url: "",
           ebay_item_id: "377651849662",
           ebay_current_hkd: 5380,
           ebay_shipping_hkd: 150,
           bids_count: 11,
           hours_left: 1.4,
+          seller_feedback_pct: 99.6,
+          seller_feedback_score: 428,
           snkr_last_sold_hkd: 6850,
           snkr_last_sold_jpy: 139500,
           spread_hkd: 1080,
@@ -318,12 +411,16 @@
         {
           card_name: "2019 Pokemon Japanese Kyoto Tea Party Pikachu Promo 325/SM-P PSA 10",
           series: "JP PSA 10 · 325/SM-P",
+          search_key: "325/SM-P",
+          listing_type: "BIN",
           image_url: "",
           ebay_item_id: "286192041120",
           ebay_current_hkd: 5650,
           ebay_shipping_hkd: 150,
-          bids_count: 9,
-          hours_left: 4.8,
+          bids_count: 0,
+          hours_left: null,
+          seller_feedback_pct: 98.9,
+          seller_feedback_score: 164,
           snkr_last_sold_hkd: 6900,
           snkr_last_sold_jpy: 140530,
           spread_hkd: 858,
@@ -385,15 +482,16 @@
       return `https://www.ebay.com/sch/i.html?_nkw=${q}&mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=${EPN_CAMPAIGN_ID}&customid=slabradar&toolid=10001&mkevt=1`;
     }
 
+    function buildSnkrSearchUrl(key) {
+      const q = encodeURIComponent(`${key || ""} PSA10`);
+      return `https://snkrdunk.com/en/search/result?keyword=${q}`;
+    }
+
     function fmtMoney(hkdVal) {
       if (!hkdVal || hkdVal <= 0) return "—";
       const rates = (appData && appData.rates) || { usd_to_hkd: 7.83, jpy_to_hkd: 0.0491 };
-      if (currentCurr === "USD") {
-        return "US$" + Math.round(hkdVal / rates.usd_to_hkd).toLocaleString();
-      }
-      if (currentCurr === "JPY") {
-        return "¥" + Math.round(hkdVal / rates.jpy_to_hkd).toLocaleString();
-      }
+      if (currentCurr === "USD") return "US$" + Math.round(hkdVal / rates.usd_to_hkd).toLocaleString();
+      if (currentCurr === "JPY") return "¥" + Math.round(hkdVal / rates.jpy_to_hkd).toLocaleString();
       return "HK$" + Math.round(hkdVal).toLocaleString();
     }
 
@@ -401,16 +499,38 @@
       if (!appData) return;
       document.getElementById("lastUpdated").textContent = "更新時間：" + (appData.last_updated || "等待首次掃描");
 
-      const dealsEl = document.getElementById("dealsContainer");
-      const deals = appData.auction_deals || [];
+      const q = searchQuery.trim().toLowerCase();
+      let deals = [...(appData.auction_deals || [])];
 
+      if (q) {
+        deals = deals.filter(d =>
+          (d.card_name || "").toLowerCase().includes(q) ||
+          (d.series || "").toLowerCase().includes(q)
+        );
+      }
+
+      if (currentSort === "bin") {
+        deals = deals.filter(d => d.listing_type === "BIN");
+      } else if (currentSort === "ending") {
+        deals.sort((a, b) => (a.hours_left ?? 999) - (b.hours_left ?? 999));
+      } else {
+        deals.sort((a, b) => (b.spread_pct || 0) - (a.spread_pct || 0));
+      }
+
+      const dealsEl = document.getElementById("dealsContainer");
       if (deals.length === 0) {
-        dealsEl.innerHTML = `<div class="empty-state">目前未有高於 8% 淨價差的 24 小時內結標拍賣（系統每 2 小時自動掃描，一有筍盤會同步推播至 Discord）。</div>`;
+        dealsEl.innerHTML = `<div class="empty-state">${q || currentSort === "bin" ? "未有符合篩選條件的卡片。" : "目前未有高於 8% 淨價差的 24 小時內結標拍賣或一口價（系統每 2 小時自動掃描）。"}</div>`;
       } else {
         dealsEl.innerHTML = `<div class="deals-grid">${deals.map(d => {
           const totalCost = (d.ebay_current_hkd || 0) + (d.ebay_shipping_hkd || 0);
           const imgSrc = d.image_url || FALLBACK_SVG;
-          const isUrgent = d.hours_left <= 2.0;
+          const isBin = d.listing_type === "BIN";
+          const isUrgent = !isBin && d.hours_left !== null && d.hours_left <= 2.0;
+          const snkrKey = d.search_key || (d.series || "").replace("JP PSA 10 · ", "");
+          const fbPct = d.seller_feedback_pct || 0;
+          const fbScore = d.seller_feedback_score || 0;
+          const isLowTrust = (fbPct > 0 && fbPct < 97) || (fbScore > 0 && fbScore < 10);
+
           return `
             <div class="deal-card">
               <div class="card-top">
@@ -418,10 +538,16 @@
                 <div class="card-info">
                   <div class="tag-row">
                     <span class="spread-badge">+${d.spread_pct}% (${fmtMoney(d.spread_hkd)})</span>
-                    <span class="time-badge ${isUrgent ? 'urgent' : ''}">剩 ${d.hours_left}h · ${d.bids_count} bids</span>
+                    ${isBin
+                      ? `<span class="bin-badge">一口價 BIN</span>`
+                      : `<span class="time-badge ${isUrgent ? 'urgent' : ''}">剩 ${d.hours_left}h · ${d.bids_count} bids</span>`
+                    }
                   </div>
                   <div class="card-title">${escapeHtml(d.card_name)}</div>
-                  <div class="card-series">${escapeHtml(d.series)}</div>
+                  <div class="card-meta-row">
+                    <span>${escapeHtml(d.series)}</span>
+                    ${fbPct ? `<span class="${isLowTrust ? 'seller-warn' : ''}">賣家 ${fbPct}% (${fbScore})</span>` : ""}
+                  </div>
                 </div>
               </div>
               <div class="price-box">
@@ -430,20 +556,27 @@
                   <strong>${fmtMoney(totalCost)}</strong>
                 </div>
                 <div class="highlight">
-                  <span>SNKRDUNK 參考價</span>
+                  <span>SNKRDUNK 參考價 <a class="snkr-check" href="${buildSnkrSearchUrl(snkrKey)}" target="_blank" rel="noopener noreferrer">核價 ↗</a></span>
                   <strong>${fmtMoney(d.snkr_last_sold_hkd)}</strong>
                 </div>
               </div>
-              <a class="btn-ebay" href="${buildEpnItemUrl(d.ebay_item_id)}" target="_blank" rel="noopener noreferrer">前往 eBay 查看拍賣 →</a>
+              <a class="btn-ebay" href="${buildEpnItemUrl(d.ebay_item_id)}" target="_blank" rel="noopener noreferrer">${isBin ? "前往 eBay 即買 →" : "前往 eBay 查看拍賣 →"}</a>
             </div>
           `;
         }).join("")}</div>`;
       }
 
       const tbody = document.getElementById("histBody");
-      const rows = appData.historical_deals || [];
+      let rows = [...(appData.historical_deals || [])];
+      if (q) {
+        rows = rows.filter(r =>
+          (r.card_name || "").toLowerCase().includes(q) ||
+          (r.series || "").toLowerCase().includes(q)
+        );
+      }
+
       if (rows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px;">系統接入 eBay API 後，每次結標且低於 SNKRDUNK 的成交會自動累積顯示於此（最多保留最近 30 筆）...</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px;">${q ? "搜尋無符合紀錄" : "系統接入 eBay API 後，每次結標且低於 SNKRDUNK 的成交會自動累積顯示於此（最多保留最近 30 筆）..."}</td></tr>`;
       } else {
         tbody.innerHTML = rows.map(r => {
           const imgSrc = r.image_url || FALLBACK_SVG;
@@ -455,12 +588,15 @@
                   <span>${escapeHtml(r.card_name)}</span>
                 </div>
               </td>
-              <td><strong>${escapeHtml(r.series || "—")}</strong></td>
+              <td class="hide-mobile"><strong>${escapeHtml(r.series || "—")}</strong></td>
               <td>${fmtMoney(r.ebay_last_sold_hkd)}</td>
-              <td>${fmtMoney(r.snkr_last_sold_hkd)}</td>
+              <td>
+                ${fmtMoney(r.snkr_last_sold_hkd)}
+                <a class="snkr-check" href="${buildSnkrSearchUrl(r.series)}" target="_blank" rel="noopener noreferrer">核價 ↗</a>
+              </td>
               <td style="color:var(--green);font-weight:700;">平 ${fmtMoney(r.edge_hkd)} (-${r.edge_pct}%)</td>
-              <td>${escapeHtml(r.closed_date || "—")}</td>
-              <td><a class="link-sm" href="${buildEpnSearchUrl(r.series)}" target="_blank" rel="noopener noreferrer">搜尋 eBay 盤源 ↗</a></td>
+              <td class="hide-mobile">${escapeHtml(r.closed_date || "—")}</td>
+              <td><a class="link-sm" href="${buildEpnSearchUrl(r.series)}" target="_blank" rel="noopener noreferrer">eBay ↗</a></td>
             </tr>
           `;
         }).join("");
@@ -474,6 +610,20 @@
         currentCurr = btn.dataset.curr;
         render();
       });
+    });
+
+    document.querySelectorAll(".sort-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".sort-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentSort = btn.dataset.sort;
+        render();
+      });
+    });
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      render();
     });
 
     async function init() {
