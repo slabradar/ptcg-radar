@@ -216,9 +216,8 @@ def _create_and_publish_threads_media(user_id: str, token: str, payload: dict) -
     if not creation_id:
         raise RuntimeError(f"Threads container missing id: {create_res.text}")
 
-    # 圖片串文需稍等 Meta 處理媒體資源再發佈
-    if payload.get("media_type") == "IMAGE":
-        time.sleep(3)
+    # 無論 TEXT 定 IMAGE，統一等 3 秒確保 Meta 伺服器完成索引再發佈
+    time.sleep(3)
 
     pub_res = cffi_req.post(
         f"{THREADS_API_BASE}/{user_id}/threads_publish",
@@ -266,8 +265,9 @@ def post_single_thread(user_id: str, token: str, deal: dict, is_test: bool = Fal
 
     post_id = _create_and_publish_threads_media(user_id, token, container_payload)
 
-    # 嘗試於第一條回覆貼上網站連結（若未開 threads_manage_replies 權限則安全略過）
+    # 等 3 秒確保主文已被 Threads 系統索引，再發佈第一條留言貼連結
     if post_id:
+        time.sleep(3)
         try:
             reply_text = (
                 f"🔍 查看完整比價與即時連結：\n{SITE_URL}\n"
