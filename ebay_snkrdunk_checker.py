@@ -3,6 +3,7 @@ import json
 import re
 import time
 import base64
+import html as html_lib
 import urllib.parse
 from datetime import datetime, timezone, timedelta
 from curl_cffi import requests as cffi_req
@@ -21,6 +22,7 @@ EPN_CAMPAIGN_ID = "5339265301"
 SITE_URL = "https://ptcg-radar.pages.dev"
 MAX_HISTORICAL_ITEMS = 30         # 第二區最多保留最近 30 張 eBay 歷史低水卡款
 ALERT_TTL_SECONDS = 48 * 3600     # 48 小時防重複推播窗口（Discord & Threads 共用）
+MAX_SNKR_LOOKUPS = 80             # 單次最多向 SNKRDUNK 查詢幾多組獨立卡號（控制執行時間）
 THREADS_API_BASE = "https://graph.threads.net/v1.0"
 
 KEYWORD_TO_CODE = {
@@ -33,6 +35,25 @@ KEYWORD_TO_CODE = {
     "lillie": "397/SM-P", "extra battle": "397/SM-P", "acerola": "395/SM-P",
     "guzma": "396/SM-P", "latias": "105/095", "magikarp": "080/073",
     "greninja": "090/066", "charizard ex": "349/190", "van gogh": "085"
+}
+
+EN_TO_JP_NAME = {
+    "pikachu": "ピカチュウ", "charizard": "リザードン", "umbreon": "ブラッキー",
+    "espeon": "エーフィ", "sylveon": "ニンフィア", "glaceon": "グレイシア",
+    "leafeon": "リーフィア", "vaporeon": "シャワーズ", "jolteon": "サンダース",
+    "flareon": "ブースター", "eevee": "イーブイ", "giratina": "ギラティナ",
+    "lugia": "ルギア", "rayquaza": "レックウザ", "gengar": "ゲンガー",
+    "mew": "ミュウ", "mewtwo": "ミュウツー", "lillie": "リーリエ",
+    "acerola": "アセロラ", "misty": "カスミ", "erika": "エリカ",
+    "cynthia": "シロナ", "latias": "ラティアス", "latios": "ラティオス",
+    "magikarp": "コイキング", "gyarados": "ギャラドス", "greninja": "ゲッコウガ",
+    "dragonite": "カイリュー", "blastoise": "カメックス", "venusaur": "フシギバナ",
+    "suicune": "スイクン", "entei": "エンテイ", "raikou": "ライコウ",
+    "ho-oh": "ホウオウ", "arceus": "アルセウス", "dialga": "ディアルガ",
+    "palkia": "パルキア", "mimikyu": "ミミッキュ", "snorlax": "カビゴン",
+    "garchomp": "ガブリアス", "blaziken": "バシャーモ", "gardevoir": "サーナイト",
+    "celebi": "セレビィ", "jirachi": "ジラーチ", "darkrai": "ダークライ",
+    "cramorant": "ウッウ", "psyduck": "コダック", "rowlet": "モクロー"
 }
 
 def get_live_fx_rates():
@@ -99,89 +120,138 @@ def extract_search_key(title: str) -> str:
     words = [w for w in cleaned.split() if len(w) > 1]
     return " ".join(words[:3])
 
-def _extract_prices_from_html(html: str, jpy_to_hkd: float, usd_to_hkd: float, ebay_ref_hkd: float):
-    """同時從 HTML / Embedded JSON 提取 JPY 與 USD 報價，回傳 (hkd_price, jpy_price, debug_samples)"""
-    min_valid_hkd = max(ebay_ref_hkd * 0.60, 1800)
-    candidates_hkd_jpy = []
-    debug_samples = []
+def extract_jp_name_hint(title: str) -> str:
+    t = title.lower()
+    for en_name, jp_name in EN_TO_JP_NAME.items():
+        if re.search(rf"\b{re.escape(en_name)}\b", t):
+            return jp_name
+    return ""
 
-    # 1. 嘗試抓取 JSON 內建日圓欄位
-    json_jpy = re.findall(r'"(?:psa10LastSoldPrice|psa10MinPrice|lastSoldPrice|minPrice)":\s*(\d{5,7})', html)
-    if json_jpy:
-        debug_samples.append(f"json_jpy={json_jpy[:4]}")
-        for raw_p in json_jpy:
-            p_jpy = int(raw_p)
-            if 35000 <= p_jpy <= 3500000:
-                p_hkd = p_jpy * jpy_to_hkd
-                if p_hkd >= min_valid_hkd:
-                    candidates_hkd_jpy.append((p_hkd, p_jpy))
+def _code_matches_text(search_key: str, text: str) -> bool:
+    """檢查區塊文字是否吻合卡號（兼容 282/SM-P 與 SM-P 282 兩種寫法）"""
+    if "/" not in search_key:
+        return True
+    key_up = search_key.upper()
+    text_up = text.upper()
+    if key_up in text_up:
+        return True
+    left, right = key_up.split("/", 1)
+    # Promo 卡喺 SNKRDUNK JP 常顯示為 [SM-P 282] 或 [XY-P 208]
+    if "-P" in right:
+        left_clean = left.lstrip("0") or "0"
+        if right in text_up and (left in text_up or re.search(rf"\b0*{re.escape(left_clean)}\b", text_up)):
+            return True
+    return False
 
-    # 2. 嘗試抓取網頁日圓標價 (¥ / JPY)
-    if not candidates_hkd_jpy:
-        jpy_matches = [m.replace(",", "") for m in re.findall(r"(?:¥|JPY)\s*([\d,]{5,9})", html)]
-        if jpy_matches:
-            debug_samples.append(f"html_jpy={jpy_matches[:4]}")
-            for raw_p in jpy_matches:
-                p_jpy = int(raw_p)
-                if 35000 <= p_jpy <= 3500000:
-                    p_hkd = p_jpy * jpy_to_hkd
-                    if p_hkd >= min_valid_hkd:
-                        candidates_hkd_jpy.append((p_hkd, p_jpy))
+def _parse_snkr_jp_search_html(html: str, search_key: str, jp_name_hint: str, jpy_to_hkd: float, ebay_ref_hkd: float, is_bin: bool):
+    """從 SNKRDUNK JP 搜尋結果 HTML 精準提取 PSA 10 日圓報價"""
+    blocks = re.split(r"<a\b", html)
+    min_valid_hkd = max(ebay_ref_hkd * 0.55, 1800)
+    max_valid_hkd = ebay_ref_hkd * (2.2 if is_bin else 3.5)
 
-    # 3. 嘗試抓取英文版美元標價 (US $ / $)
-    if not candidates_hkd_jpy:
-        usd_matches = [m.replace(",", "") for m in re.findall(r"(?:US\s*\$|USD\s*\$?)\s*([\d,]{3,6})(?:\.\d{2})?", html)]
-        if usd_matches:
-            debug_samples.append(f"html_usd={usd_matches[:4]}")
-            for raw_p in usd_matches:
-                p_usd = int(raw_p)
-                if 200 <= p_usd <= 25000:
-                    p_hkd = p_usd * usd_to_hkd
-                    if p_hkd >= min_valid_hkd:
-                        p_jpy = int(round(p_hkd / jpy_to_hkd))
-                        candidates_hkd_jpy.append((p_hkd, p_jpy))
+    exact_psa10_jpy = []
+    loose_psa10_jpy = []
+    total_yen_blocks = 0
+    total_psa10_blocks = 0
 
-    if candidates_hkd_jpy:
-        top_samples = sorted(candidates_hkd_jpy[:4], key=lambda x: x[0], reverse=True)[:2]
-        avg_hkd = round(sum(x[0] for x in top_samples) / len(top_samples), 0)
-        avg_jpy = int(sum(x[1] for x in top_samples) / len(top_samples))
-        return avg_hkd, avg_jpy, debug_samples
+    for raw_b in blocks[1:]:
+        end_idx = raw_b.find("</a>")
+        chunk = raw_b[:end_idx] if end_idx != -1 else raw_b[:1200]
+        if "¥" not in chunk and "&yen;" not in chunk:
+            continue
 
-    return 0.0, 0, debug_samples
+        clean = html_lib.unescape(re.sub(r"<[^>]+>", " ", chunk))
+        clean = re.sub(r"\s+", " ", clean).strip()
 
-def get_snkrdunk_price(session, search_key: str, jpy_to_hkd: float, usd_to_hkd: float, ebay_ref_hkd: float = 0, debug: bool = False):
-    """抓取 SNKRDUNK 報價（先試日文站 ¥，再試英文站 US$），並附帶首幾張卡嘅診斷輸出"""
+        price_matches = re.findall(r"(?:¥|￥)\s*([\d,]{4,9})", clean)
+        if not price_matches:
+            continue
+        total_yen_blocks += 1
+
+        # 只要 PSA 10（排除 PSA9 / PSA8 / 裸卡 A/B/C/D）
+        if not re.search(r"PSA\s*10", clean, re.IGNORECASE):
+            continue
+        if re.search(r"PSA\s*[1-9]\b(?!0)", clean, re.IGNORECASE):
+            continue
+        total_psa10_blocks += 1
+
+        if not _code_matches_text(search_key, clean):
+            continue
+
+        for pm in price_matches:
+            p_jpy = int(pm.replace(",", ""))
+            if not (25000 <= p_jpy <= 3500000):
+                continue
+            p_hkd = p_jpy * jpy_to_hkd
+            if not (min_valid_hkd <= p_hkd <= max_valid_hkd):
+                continue
+            if jp_name_hint and jp_name_hint in clean:
+                exact_psa10_jpy.append(p_jpy)
+            else:
+                loose_psa10_jpy.append(p_jpy)
+
+    chosen = exact_psa10_jpy if exact_psa10_jpy else loose_psa10_jpy
+    stats = {
+        "yen_blocks": total_yen_blocks,
+        "psa10_blocks": total_psa10_blocks,
+        "exact_hits": len(exact_psa10_jpy),
+        "loose_hits": len(loose_psa10_jpy),
+        "sample_jpy": sorted(chosen)[:4]
+    }
+    if chosen:
+        # 取最平首 2 個合理 PSA 10 掛盤價平均，保守防虛高掛價誤導
+        lowest = sorted(chosen)[:2]
+        ref_jpy = int(sum(lowest) / len(lowest))
+        return round(ref_jpy * jpy_to_hkd, 0), ref_jpy, stats
+
+    return 0.0, 0, stats
+
+def get_snkrdunk_price(session, search_key: str, jp_name_hint: str, jpy_to_hkd: float, ebay_ref_hkd: float, is_bin: bool = False, debug: bool = False):
+    """查詢 SNKRDUNK JP 正統 SSR 搜尋頁 (/search?keywords=...&brandIds=pokemon)"""
     if not search_key:
         return 0.0, 0
 
-    endpoints = [
-        ("JP", f"https://snkrdunk.com/search/result?keyword={urllib.parse.quote(search_key)}"),
-        ("EN", f"https://snkrdunk.com/en/search/result?keyword={urllib.parse.quote(search_key)}")
-    ]
+    # 組合查詢關鍵字：優先「卡號 + 日文名(若有) + PSA10」，若 Promo 卡無結果再試「SM-P 282」格式
+    queries = []
+    if "/" in search_key:
+        q1 = f"{search_key} {jp_name_hint} PSA10".strip() if jp_name_hint else f"{search_key} PSA10"
+        queries.append(q1)
+        left, right = search_key.split("/", 1)
+        if "-P" in right:
+            q2 = f"{right} {left} PSA10"
+            queries.append(q2)
+    elif jp_name_hint:
+        queries.append(f"{jp_name_hint} PSA10")
+    else:
+        queries.append(f"{search_key} PSA10")
 
-    for tag, url in endpoints:
+    for idx, q_str in enumerate(queries):
+        url = f"https://snkrdunk.com/search?keywords={urllib.parse.quote(q_str)}&brandIds=pokemon"
         try:
             res = session.get(url, timeout=15)
             html = res.text or ""
-            title_m = re.search(r"<title>(.*?)</title>", html, re.IGNORECASE | re.DOTALL)
-            page_title = title_m.group(1).strip().replace("\n", " ")[:60] if title_m else "NO_TITLE"
-
-            hkd_p, jpy_p, samples = _extract_prices_from_html(html, jpy_to_hkd, usd_to_hkd, ebay_ref_hkd)
+            hkd_p, jpy_p, stats = _parse_snkr_jp_search_html(
+                html, search_key, jp_name_hint, jpy_to_hkd, ebay_ref_hkd, is_bin
+            )
 
             if debug:
-                has_cf = any(k in html.lower() for k in ["cloudflare", "attention required", "just a moment", "access denied"])
-                has_next = "__NEXT_DATA__" in html or "__NUXT__" in html
+                title_m = re.search(r"<title>(.*?)</title>", html, re.IGNORECASE | re.DOTALL)
+                page_title = title_m.group(1).strip().replace("\n", " ")[:45] if title_m else "NO_TITLE"
                 print(
-                    f"  [SNKR DEBUG {tag}] key='{search_key}' | HTTP={res.status_code} | len={len(html)} "
-                    f"| cf_block={has_cf} | ssr_data={has_next} | title='{page_title}' "
-                    f"| raw_samples={samples} -> HKD={hkd_p}"
+                    f"  [SNKR JP #{idx+1}] q='{q_str}' | HTTP={res.status_code} | len={len(html)} "
+                    f"| title='{page_title}' | yen_blk={stats['yen_blocks']} psa10_blk={stats['psa10_blocks']} "
+                    f"| samples_jpy={stats['sample_jpy']} -> HKD={hkd_p}"
                 )
+                if stats["yen_blocks"] == 0 and ("¥" in html or "￥" in html):
+                    yen_pos = html.find("¥") if "¥" in html else html.find("￥")
+                    snippet = re.sub(r"\s+", " ", html[max(0, yen_pos - 100):yen_pos + 100])
+                    print(f"    [HTML SNIPPET around ¥]: {snippet[:180]}")
 
             if hkd_p > 0:
                 return hkd_p, jpy_p
         except Exception as e:
             if debug:
-                print(f"  [SNKR DEBUG {tag}] key='{search_key}' | Exception: {e}")
+                print(f"  [SNKR JP #{idx+1}] q='{q_str}' | Exception: {e}")
 
     return 0.0, 0
 
@@ -206,8 +276,8 @@ def send_discord_alerts(new_deals: list, scan_time_str: str, is_test: bool = Fal
             f"?mkcid=1&mkrid=711-53200-19255-0&siteid=0"
             f"&campid={EPN_CAMPAIGN_ID}&customid=slabradar&toolid=10001&mkevt=1"
         )
-        snkr_q = urllib.parse.quote(f"{d.get('search_key', '')}")
-        snkr_url = f"https://snkrdunk.com/en/search/result?keyword={snkr_q}"
+        snkr_q = urllib.parse.quote(f"{d.get('search_key', '')} PSA10")
+        snkr_url = f"https://snkrdunk.com/search?keywords={snkr_q}&brandIds=pokemon"
         total_cost = int(d["ebay_current_hkd"] + d["ebay_shipping_hkd"])
         is_bin = d.get("listing_type") == "BIN"
         type_label = "BUY IT NOW" if is_bin else (f"URGENT ({d['hours_left']}h)" if d["hours_left"] <= 2.0 else f"T-{d['hours_left']}h · {d['bids_count']} bids")
@@ -523,9 +593,12 @@ def scan_and_export():
             fb_pct = float(seller.get("feedbackPercentage", 0) or 0)
             fb_score = int(seller.get("feedbackScore", 0) or 0)
 
+            s_key = extract_search_key(title)
             candidates.append({
                 "raw_title": title,
-                "search_key": extract_search_key(title),
+                "search_key": s_key,
+                "jp_name_hint": extract_jp_name_hint(title),
+                "has_code": "/" in s_key,
                 "listing_type": listing_type,
                 "image_url": img_url,
                 "ebay_item_id": clean_id,
@@ -537,8 +610,9 @@ def scan_and_export():
                 "seller_feedback_score": fb_score
             })
 
-    unique_keys = {c["search_key"] for c in candidates if c["search_key"]}
-    print(f"Step 2: {len(candidates)} candidates passed JP PSA 10 & time/price filters ({len(unique_keys)} unique keys).")
+    # 優先掃描帶明確卡號 (如 111/100, 282/SM-P) 及拍賣盤源
+    candidates.sort(key=lambda c: (not c["has_code"], c["listing_type"] != "AUCTION", c["hours_left"] or 99.0))
+    print(f"Step 2: {len(candidates)} candidates passed JP PSA 10 & time/price filters.")
 
     existing_hist_ids = {h.get("ebay_item_id") for h in historical_deals}
     for item_id, snap in prev_watchlist.items():
@@ -556,15 +630,21 @@ def scan_and_export():
 
     for c in candidates:
         key = c["search_key"]
-        if key not in snkr_cache:
-            is_debug = debug_counter < 3
-            debug_counter += 1
-            snkr_cache[key] = get_snkrdunk_price(
-                session, key, jpy_to_hkd, usd_to_hkd, c["ebay_current_hkd"], debug=is_debug
-            )
-            time.sleep(0.5)
+        jp_hint = c["jp_name_hint"]
+        cache_key = (key, jp_hint)
 
-        snkr_hkd, snkr_jpy = snkr_cache[key]
+        if cache_key not in snkr_cache:
+            if len(snkr_cache) >= MAX_SNKR_LOOKUPS:
+                continue
+            is_debug = debug_counter < 5
+            debug_counter += 1
+            snkr_cache[cache_key] = get_snkrdunk_price(
+                session, key, jp_hint, jpy_to_hkd, c["ebay_current_hkd"],
+                is_bin=(c["listing_type"] == "BIN"), debug=is_debug
+            )
+            time.sleep(0.45)
+
+        snkr_hkd, snkr_jpy = snkr_cache[cache_key]
         total_cost = c["ebay_current_hkd"] + c["ebay_shipping_hkd"]
         snkr_net = snkr_hkd * 0.965 if snkr_hkd > 0 else 0
         spread_hkd = round(snkr_net - total_cost, 0) if snkr_hkd > 0 else 0
@@ -610,7 +690,7 @@ def scan_and_export():
             })
 
     snkr_hits = sum(1 for v in snkr_cache.values() if v[0] > 0)
-    print(f"Step 3: SNKRDUNK matched {snkr_hits}/{len(snkr_cache)} unique keys.")
+    print(f"Step 3: SNKRDUNK JP matched {snkr_hits}/{len(snkr_cache)} unique queries.")
     if scored_preview:
         scored_preview.sort(key=lambda x: x[0], reverse=True)
         print("Top 5 priced comps preview:")
