@@ -13,6 +13,7 @@ ENABLE_THREADS_AUTO_POST = False  # 暫停 Threads 自動出文；日後重啟�
 MIN_SNKR_VALUE_HKD = 3000         # SNKRDUNK 參考價值門檻 (HK$3,000+)
 MIN_EBAY_BID_HKD = 1200           # eBay 當前出價/一口價最低門檻 (HK$)
 MAX_HOURS_LEFT = 24.0             # 拍賣剩餘時間窗口 (小時)
+WATCHLIST_MAX_HOURS = 6.0         # 截標前快照追蹤窗口 (放寬至 6 小時防漏接)
 MIN_SPREAD_PCT = 8.0              # 網頁/Discord 套利訊號最低淨價差 (%)
 MIN_THREADS_SPREAD_PCT = 15.0     # Threads 公開出 Post 最低淨價差 (%)（防洗版/限流）
 MAX_THREADS_PER_RUN = 2           # 單次掃描最多自動出幾多篇 Threads Post
@@ -22,7 +23,7 @@ EPN_CAMPAIGN_ID = "5339265301"
 SITE_URL = "https://ptcg-radar.pages.dev"
 MAX_HISTORICAL_ITEMS = 30         # 第二區最多保留最近 30 張 eBay 歷史低水卡款
 ALERT_TTL_SECONDS = 48 * 3600     # 48 小時防重複推播窗口（Discord & Threads 共用）
-MAX_SNKR_LOOKUPS = 80             # 單次最多向 SNKRDUNK 查詢幾多組獨立卡號（控制執行時間）
+MAX_SNKR_LOOKUPS = 80             # 單次最多向 SNKRDUNK 查詢幾多組獨立卡號
 THREADS_API_BASE = "https://graph.threads.net/v1.0"
 
 KEYWORD_TO_CODE = {
@@ -128,7 +129,6 @@ def extract_jp_name_hint(title: str) -> str:
     return ""
 
 def _code_matches_text(search_key: str, text: str) -> bool:
-    """檢查區塊文字是否吻合卡號（兼容 282/SM-P 與 SM-P 282 兩種寫法）"""
     if "/" not in search_key:
         return True
     key_up = search_key.upper()
@@ -136,7 +136,6 @@ def _code_matches_text(search_key: str, text: str) -> bool:
     if key_up in text_up:
         return True
     left, right = key_up.split("/", 1)
-    # Promo 卡喺 SNKRDUNK JP 常顯示為 [SM-P 282] 或 [XY-P 208]
     if "-P" in right:
         left_clean = left.lstrip("0") or "0"
         if right in text_up and (left in text_up or re.search(rf"\b0*{re.escape(left_clean)}\b", text_up)):
@@ -144,15 +143,12 @@ def _code_matches_text(search_key: str, text: str) -> bool:
     return False
 
 def _parse_snkr_jp_search_html(html: str, search_key: str, jp_name_hint: str, jpy_to_hkd: float, ebay_ref_hkd: float, is_bin: bool):
-    """從 SNKRDUNK JP 搜尋結果 HTML 精準提取 PSA 10 日圓報價"""
     blocks = re.split(r"<a\b", html)
     min_valid_hkd = max(ebay_ref_hkd * 0.55, 1800)
     max_valid_hkd = ebay_ref_hkd * (2.2 if is_bin else 3.5)
 
     exact_psa10_jpy = []
     loose_psa10_jpy = []
-    total_yen_blocks = 0
-    total_psa10_blocks = 0
 
     for raw_b in blocks[1:]:
         end_idx = raw_b.find("</a>")
@@ -166,15 +162,10 @@ def _parse_snkr_jp_search_html(html: str, search_key: str, jp_name_hint: str, jp
         price_matches = re.findall(r"(?:¥|￥)\s*([\d,]{4,9})", clean)
         if not price_matches:
             continue
-        total_yen_blocks += 1
-
-        # 只要 PSA 10（排除 PSA9 / PSA8 / 裸卡 A/B/C/D）
         if not re.search(r"PSA\s*10", clean, re.IGNORECASE):
             continue
         if re.search(r"PSA\s*[1-9]\b(?!0)", clean, re.IGNORECASE):
             continue
-        total_psa10_blocks += 1
-
         if not _code_matches_text(search_key, clean):
             continue
 
@@ -191,67 +182,41 @@ def _parse_snkr_jp_search_html(html: str, search_key: str, jp_name_hint: str, jp
                 loose_psa10_jpy.append(p_jpy)
 
     chosen = exact_psa10_jpy if exact_psa10_jpy else loose_psa10_jpy
-    stats = {
-        "yen_blocks": total_yen_blocks,
-        "psa10_blocks": total_psa10_blocks,
-        "exact_hits": len(exact_psa10_jpy),
-        "loose_hits": len(loose_psa10_jpy),
-        "sample_jpy": sorted(chosen)[:4]
-    }
     if chosen:
-        # 取最平首 2 個合理 PSA 10 掛盤價平均，保守防虛高掛價誤導
         lowest = sorted(chosen)[:2]
         ref_jpy = int(sum(lowest) / len(lowest))
-        return round(ref_jpy * jpy_to_hkd, 0), ref_jpy, stats
+        return round(ref_jpy * jpy_to_hkd, 0), ref_jpy
 
-    return 0.0, 0, stats
+    return 0.0, 0
 
-def get_snkrdunk_price(session, search_key: str, jp_name_hint: str, jpy_to_hkd: float, ebay_ref_hkd: float, is_bin: bool = False, debug: bool = False):
-    """查詢 SNKRDUNK JP 正統 SSR 搜尋頁 (/search?keywords=...&brandIds=pokemon)"""
+def get_snkrdunk_price(session, search_key: str, jp_name_hint: str, jpy_to_hkd: float, ebay_ref_hkd: float, is_bin: bool = False):
     if not search_key:
         return 0.0, 0
 
-    # 組合查詢關鍵字：優先「卡號 + 日文名(若有) + PSA10」，若 Promo 卡無結果再試「SM-P 282」格式
     queries = []
     if "/" in search_key:
         q1 = f"{search_key} {jp_name_hint} PSA10".strip() if jp_name_hint else f"{search_key} PSA10"
         queries.append(q1)
         left, right = search_key.split("/", 1)
         if "-P" in right:
-            q2 = f"{right} {left} PSA10"
-            queries.append(q2)
+            queries.append(f"{right} {left} PSA10")
     elif jp_name_hint:
         queries.append(f"{jp_name_hint} PSA10")
     else:
         queries.append(f"{search_key} PSA10")
 
-    for idx, q_str in enumerate(queries):
+    for q_str in queries:
         url = f"https://snkrdunk.com/search?keywords={urllib.parse.quote(q_str)}&brandIds=pokemon"
         try:
             res = session.get(url, timeout=15)
-            html = res.text or ""
-            hkd_p, jpy_p, stats = _parse_snkr_jp_search_html(
-                html, search_key, jp_name_hint, jpy_to_hkd, ebay_ref_hkd, is_bin
-            )
-
-            if debug:
-                title_m = re.search(r"<title>(.*?)</title>", html, re.IGNORECASE | re.DOTALL)
-                page_title = title_m.group(1).strip().replace("\n", " ")[:45] if title_m else "NO_TITLE"
-                print(
-                    f"  [SNKR JP #{idx+1}] q='{q_str}' | HTTP={res.status_code} | len={len(html)} "
-                    f"| title='{page_title}' | yen_blk={stats['yen_blocks']} psa10_blk={stats['psa10_blocks']} "
-                    f"| samples_jpy={stats['sample_jpy']} -> HKD={hkd_p}"
+            if res.status_code == 200:
+                hkd_p, jpy_p = _parse_snkr_jp_search_html(
+                    res.text or "", search_key, jp_name_hint, jpy_to_hkd, ebay_ref_hkd, is_bin
                 )
-                if stats["yen_blocks"] == 0 and ("¥" in html or "￥" in html):
-                    yen_pos = html.find("¥") if "¥" in html else html.find("￥")
-                    snippet = re.sub(r"\s+", " ", html[max(0, yen_pos - 100):yen_pos + 100])
-                    print(f"    [HTML SNIPPET around ¥]: {snippet[:180]}")
-
-            if hkd_p > 0:
-                return hkd_p, jpy_p
-        except Exception as e:
-            if debug:
-                print(f"  [SNKR JP #{idx+1}] q='{q_str}' | Exception: {e}")
+                if hkd_p > 0:
+                    return hkd_p, jpy_p
+        except Exception:
+            pass
 
     return 0.0, 0
 
@@ -610,10 +575,16 @@ def scan_and_export():
                 "seller_feedback_score": fb_score
             })
 
-    # 優先掃描帶明確卡號 (如 111/100, 282/SM-P) 及拍賣盤源
-    candidates.sort(key=lambda c: (not c["has_code"], c["listing_type"] != "AUCTION", c["hours_left"] or 99.0))
+    # 優先順序：已在截標追蹤名單 > 帶明確卡號 > 拍賣(剩餘時間短優先)
+    candidates.sort(key=lambda c: (
+        c["ebay_item_id"] not in prev_watchlist,
+        not c["has_code"],
+        c["listing_type"] != "AUCTION",
+        c["hours_left"] or 99.0
+    ))
     print(f"Step 2: {len(candidates)} candidates passed JP PSA 10 & time/price filters.")
 
+    # 將已從進行中清單消失嘅追蹤拍賣正式轉入歷史低水紀錄
     existing_hist_ids = {h.get("ebay_item_id") for h in historical_deals}
     for item_id, snap in prev_watchlist.items():
         if item_id not in active_ids and item_id not in existing_hist_ids:
@@ -625,8 +596,6 @@ def scan_and_export():
     auction_deals = []
     new_watchlist = {}
     snkr_cache = {}
-    debug_counter = 0
-    scored_preview = []
 
     for c in candidates:
         key = c["search_key"]
@@ -636,11 +605,9 @@ def scan_and_export():
         if cache_key not in snkr_cache:
             if len(snkr_cache) >= MAX_SNKR_LOOKUPS:
                 continue
-            is_debug = debug_counter < 5
-            debug_counter += 1
             snkr_cache[cache_key] = get_snkrdunk_price(
                 session, key, jp_hint, jpy_to_hkd, c["ebay_current_hkd"],
-                is_bin=(c["listing_type"] == "BIN"), debug=is_debug
+                is_bin=(c["listing_type"] == "BIN")
             )
             time.sleep(0.45)
 
@@ -650,24 +617,27 @@ def scan_and_export():
         spread_hkd = round(snkr_net - total_cost, 0) if snkr_hkd > 0 else 0
         spread_pct = round((spread_hkd / total_cost) * 100, 1) if (snkr_hkd > 0 and total_cost > 0) else 0
 
-        if snkr_hkd > 0:
-            scored_preview.append((spread_pct, key, c["listing_type"], total_cost, snkr_hkd))
-
-        if c["listing_type"] == "AUCTION" and snkr_hkd >= MIN_SNKR_VALUE_HKD and c["hours_left"] <= 3.0 and snkr_hkd > total_cost:
-            raw_diff_hkd = round(snkr_hkd - total_cost, 0)
-            raw_diff_pct = round((raw_diff_hkd / snkr_hkd) * 100, 1)
-            new_watchlist[c["ebay_item_id"]] = {
-                "card_name": c["raw_title"][:70],
-                "series": key,
-                "image_url": c["image_url"],
-                "ebay_item_id": c["ebay_item_id"],
-                "ebay_last_sold_hkd": total_cost,
-                "snkr_last_sold_hkd": snkr_hkd,
-                "snkr_last_sold_jpy": snkr_jpy,
-                "edge_hkd": raw_diff_hkd,
-                "edge_pct": raw_diff_pct,
-                "closed_date": now_date_str
-            }
+        # 截標前 6 小時內低於 SNKRDUNK 參考價 -> 寫入/更新追蹤名單
+        if c["listing_type"] == "AUCTION" and c["hours_left"] <= WATCHLIST_MAX_HOURS:
+            if snkr_hkd >= MIN_SNKR_VALUE_HKD and snkr_hkd > total_cost:
+                raw_diff_hkd = round(snkr_hkd - total_cost, 0)
+                raw_diff_pct = round((raw_diff_hkd / snkr_hkd) * 100, 1)
+                new_watchlist[c["ebay_item_id"]] = {
+                    "card_name": c["raw_title"][:70],
+                    "series": key,
+                    "search_key": key,
+                    "image_url": c["image_url"],
+                    "ebay_item_id": c["ebay_item_id"],
+                    "ebay_last_sold_hkd": total_cost,
+                    "snkr_last_sold_hkd": snkr_hkd,
+                    "snkr_last_sold_jpy": snkr_jpy,
+                    "edge_hkd": raw_diff_hkd,
+                    "edge_pct": raw_diff_pct,
+                    "closed_date": now_date_str
+                }
+            elif snkr_hkd == 0 and c["ebay_item_id"] in prev_watchlist:
+                # 若該次 SNKRDUNK 偶發漏抓，保留上一轉快照防中斷追蹤
+                new_watchlist[c["ebay_item_id"]] = prev_watchlist[c["ebay_item_id"]]
 
         if (snkr_hkd >= MIN_SNKR_VALUE_HKD or c["ebay_current_hkd"] >= MIN_SNKR_VALUE_HKD) and spread_pct >= MIN_SPREAD_PCT:
             auction_deals.append({
@@ -691,11 +661,6 @@ def scan_and_export():
 
     snkr_hits = sum(1 for v in snkr_cache.values() if v[0] > 0)
     print(f"Step 3: SNKRDUNK JP matched {snkr_hits}/{len(snkr_cache)} unique queries.")
-    if scored_preview:
-        scored_preview.sort(key=lambda x: x[0], reverse=True)
-        print("Top 5 priced comps preview:")
-        for sp, k, lt, tc, sk in scored_preview[:5]:
-            print(f"  - [{lt}] {k}: eBay Total HK${int(tc):,} vs SNKR HK${int(sk):,} (Net {sp}%)")
 
     auction_deals.sort(key=lambda x: x["spread_pct"], reverse=True)
     historical_deals = historical_deals[:MAX_HISTORICAL_ITEMS]
@@ -706,7 +671,7 @@ def scan_and_export():
     for d in new_deals_to_alert:
         alerted_history[d["ebay_item_id"]] = now_ts
 
-    # 2. Threads 自動出 Post（可透過頂部 ENABLE_THREADS_AUTO_POST 開關控制）
+    # 2. Threads 自動出 Post
     if ENABLE_THREADS_AUTO_POST:
         today_posted_count = sum(
             1 for ts in threads_posted_history.values()
@@ -714,8 +679,6 @@ def scan_and_export():
             and datetime.fromtimestamp(ts, tz=hk_tz).strftime("%Y-%m-%d") == now_date_str
         )
         remaining_threads_quota = max(0, MAX_THREADS_PER_DAY - today_posted_count)
-        print(f"Threads daily quota: {today_posted_count}/{MAX_THREADS_PER_DAY} used today ({remaining_threads_quota} remaining).")
-
         new_deals_for_threads = [d for d in auction_deals if d["ebay_item_id"] not in threads_posted_history]
         posted_thread_ids = send_threads_alerts(
             new_deals_for_threads,
@@ -740,7 +703,10 @@ def scan_and_export():
     with open("deals_data.json", "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=2)
 
-    print(f"Done [{now_hk_str}]: {len(auction_deals)} active deals, {len(historical_deals)} historical comps logged.")
+    print(
+        f"Done [{now_hk_str}]: {len(auction_deals)} active deals, "
+        f"{len(historical_deals)} historical comps, {len(new_watchlist)} watching for close."
+    )
 
 if __name__ == "__main__":
     scan_and_export()
