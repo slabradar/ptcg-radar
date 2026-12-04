@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-04 17:42 HKT",
+  "last_updated": "2026-12-05 03:08 HKT",
   "rates": {
     "usd_to_hkd": 7.8339,
     "jpy_to_hkd": 0.04874
@@ -13,28 +13,37 @@
     "920192357950": 1796358770
   },
   "threads_posted_history": {},
-  "closing_watchlist": {},
-  "auction_deals": [
-    {
-      "card_name": "Pokemon Card PSA 10 Pikachu ex 001/030 Yokohama Promo World Championships 2",
-      "series": "JP PSA 10 · 001/030",
-      "search_key": "001/030",
-      "snkr_url": "https://snkrdunk.com/search?keywords=001/030%20%E3%83%94%E3%82%AB%E3%83%81%E3%83%A5%E3%82%A6%20PSA10&brandIds=pokemon&isSaleOnly=true",
-      "listing_type": "AUCTION",
-      "image_url": "https://i.ebayimg.com/images/g/W9MAAeSwoG9rBYtf/s-l225.jpg",
-      "ebay_item_id": "287755381664",
-      "ebay_current_hkd": 2594.0,
-      "ebay_shipping_hkd": 150,
-      "bids_count": 13,
-      "hours_left": 8.8,
-      "seller_feedback_pct": 100.0,
-      "seller_feedback_score": 213,
-      "snkr_last_sold_hkd": 3197.0,
-      "snkr_last_sold_jpy": 65600,
-      "spread_hkd": 341.0,
-      "spread_pct": 12.4
+  "closing_watchlist": {
+    "920192357950": {
+      "card_name": "Cherry Blossom Afro Pikachu 211/SM-P Japanese Pokemon Promo Gem Mint P",
+      "series": "211/SM-P",
+      "search_key": "211/SM-P",
+      "snkr_url": "https://snkrdunk.com/search?keywords=211/SM-P%20%E3%83%94%E3%82%AB%E3%83%81%E3%83%A5%E3%82%A6%20PSA10&brandIds=pokemon&isSaleOnly=true",
+      "image_url": "https://i.ebayimg.com/images/g/XRAAAeSwqIBqyry9/s-l225.jpg",
+      "ebay_item_id": "920192357950",
+      "ebay_last_sold_hkd": 14251.0,
+      "snkr_last_sold_hkd": 14378.0,
+      "snkr_last_sold_jpy": 295000,
+      "edge_hkd": 127.0,
+      "edge_pct": 0.9,
+      "closed_date": "2026-12-05"
+    },
+    "940127359485": {
+      "card_name": "RED'S PIKACHU 2018 POKEMON SUN & MOON PROMO JAPANESE 270/SM-P PSA 10 Q",
+      "series": "270/SM-P",
+      "search_key": "270/SM-P",
+      "snkr_url": "https://snkrdunk.com/search?keywords=270/SM-P%20%E3%83%94%E3%82%AB%E3%83%81%E3%83%A5%E3%82%A6%20PSA10&brandIds=pokemon&isSaleOnly=true",
+      "image_url": "https://i.ebayimg.com/images/g/oekAAeSwkjlrCbIY/s-l225.jpg",
+      "ebay_item_id": "940127359485",
+      "ebay_last_sold_hkd": 6001.0,
+      "snkr_last_sold_hkd": 6336.0,
+      "snkr_last_sold_jpy": 130000,
+      "edge_hkd": 335.0,
+      "edge_pct": 5.3,
+      "closed_date": "2026-12-05"
     }
-  ],
+  },
+  "auction_deals": [],
   "historical_deals": [
     {
       "card_name": "2001 Pokemon P.M. Japanese VS Rocket's Raikou Holo, 1st Edition #094 P",
