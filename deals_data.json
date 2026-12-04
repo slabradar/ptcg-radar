@@ -1,9 +1,12 @@
 {
-  "last_updated": "2026-11-29 23:51 HKT",
+  "last_updated": "2026-12-04 11:20 HKT",
   "rates": {
-    "usd_to_hkd": 7.8288,
-    "jpy_to_hkd": 0.04908
+    "usd_to_hkd": 7.8339,
+    "jpy_to_hkd": 0.04874
   },
+  "alerted_history": {},
+  "threads_posted_history": {},
+  "closing_watchlist": {},
   "auction_deals": [],
-  "market_insights": []
+  "historical_deals": []
 }
