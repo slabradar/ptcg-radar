@@ -35,11 +35,7 @@
       min-height: 100vh;
     }
 
-    .container {
-      max-width: 1240px;
-      margin: 0 auto;
-      padding: 28px 20px 64px;
-    }
+    .container { max-width: 1240px; margin: 0 auto; padding: 28px 20px 64px; }
 
     .header {
       display: flex;
@@ -122,12 +118,7 @@
     }
 
     .tab-btn:hover { border-color: var(--border-hover); color: var(--text); }
-
-    .tab-btn.active {
-      background: var(--green-bg);
-      color: var(--green);
-      border-color: var(--green-border);
-    }
+    .tab-btn.active { background: var(--green-bg); color: var(--green); border-color: var(--green-border); }
 
     .right-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 
@@ -157,11 +148,7 @@
     .section-note { font-size: 12.5px; color: var(--muted); }
     .section-divider { margin-top: 44px; }
 
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
-      gap: 18px;
-    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 18px; }
 
     .card {
       background: var(--surface);
@@ -307,7 +294,7 @@
             <span class="brand-title">SLABRADAR</span>
             <span class="brand-badge">JP PSA 10 MONITOR</span>
           </div>
-          <div class="brand-sub">自動化跨平台比價終端 · eBay 拍賣／一口價 × 日本 SNKRDUNK 最低掛盤 (Ask)</div>
+          <div class="brand-sub">自動化跨平台比價終端 · eBay 拍賣／一口價 × 日本 SNKRDUNK 在售最低掛盤 (Ask)</div>
         </div>
       </div>
       <div class="status-pills">
@@ -336,7 +323,7 @@
     <section>
       <div class="section-head">
         <h2 class="section-title">⚡ 即時淨價差焦點訊號（淨價差 ≥ 8%）</h2>
-        <span class="section-note">對比日本 SNKRDUNK 最低掛盤價 (Ask) · 已扣估算運費 HK$150 及平台費折算</span>
+        <span class="section-note">對比日本 SNKRDUNK 在售最低掛盤 (Ask) · 已扣估算運費 HK$150 及平台費折算</span>
       </div>
       <div id="active-container"></div>
     </section>
@@ -350,7 +337,7 @@
     </section>
 
     <footer class="footer-note">
-      SLABRADAR · 本站透過 eBay Partner Network (EPN) 提供外部連結；SNKRDUNK 報價為日本站公開最低掛盤價 (Lowest Ask)，實際落標前請自行核對平台近期成交紀錄。
+      SLABRADAR · 本站透過 eBay Partner Network (EPN) 提供外部連結；SNKRDUNK 報價為日本站公開在售最低掛盤價 (Lowest Ask)，實際落標前請自行核對平台近期成交紀錄。
     </footer>
   </div>
 
@@ -382,9 +369,10 @@
       return `https://www.ebay.com/itm/${encodeURIComponent(itemId)}?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=${EPN_CAMP_ID}&customid=slabradar&toolid=10001&mkevt=1`;
     }
 
-    function buildSnkrUrl(searchKey) {
-      const q = `${searchKey || ""} PSA10`.trim();
-      return `https://snkrdunk.com/search?keywords=${encodeURIComponent(q)}&brandIds=pokemon`;
+    function getSnkrUrl(deal) {
+      if (deal.snkr_url && deal.snkr_url.startsWith("https://")) return deal.snkr_url;
+      const q = `${deal.search_key || deal.series || ""} PSA10`.trim();
+      return `https://snkrdunk.com/search?keywords=${encodeURIComponent(q)}&brandIds=pokemon&isSaleOnly=true`;
     }
 
     function renderActiveDeals() {
@@ -426,7 +414,7 @@
       if (!list.length) {
         const msg = q
           ? `找不到符合「${escapeHtml(currentQuery)}」的即時盤源。`
-          : "目前暫無同時符合 HK$3,000 價值門檻及淨價差 ≥ 8% 的即時盤源，系統將持續定時自動更新。";
+          : "目前暫無同時符合 HK$3,000 價值門檻及淨價差 ≥ 8% 的精準配對盤源，系統將持續定時自動更新。";
         container.innerHTML = `<div class="empty-state"><strong>暫無即時訊號</strong>${msg}</div>`;
         return;
       }
@@ -472,7 +460,7 @@
             <div class="card-footer">
               <div class="seller">${escapeHtml(sellerText)}</div>
               <div class="actions">
-                <a class="btn btn-outline" href="${buildSnkrUrl(d.search_key || d.series)}" target="_blank" rel="noopener noreferrer">SNKRDUNK ↗</a>
+                <a class="btn btn-outline" href="${escapeHtml(getSnkrUrl(d))}" target="_blank" rel="noopener noreferrer">SNKRDUNK ↗</a>
                 <a class="btn btn-primary" href="${buildEbayUrl(d.ebay_item_id)}" target="_blank" rel="noopener noreferrer">前往 eBay ↗</a>
               </div>
             </div>
@@ -530,7 +518,7 @@
             <div class="card-footer">
               <div class="seller">截標前快照紀錄</div>
               <div class="actions">
-                <a class="btn btn-outline" href="${buildSnkrUrl(key)}" target="_blank" rel="noopener noreferrer">SNKRDUNK ↗</a>
+                <a class="btn btn-outline" href="${escapeHtml(getSnkrUrl(d))}" target="_blank" rel="noopener noreferrer">SNKRDUNK ↗</a>
                 <a class="btn btn-outline" href="${buildEbayUrl(d.ebay_item_id)}" target="_blank" rel="noopener noreferrer">查看原盤 ↗</a>
               </div>
             </div>
