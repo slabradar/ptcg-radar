@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-04 12:32 HKT",
+  "last_updated": "2026-12-04 17:42 HKT",
   "rates": {
     "usd_to_hkd": 7.8339,
     "jpy_to_hkd": 0.04874
@@ -23,35 +23,16 @@
       "listing_type": "AUCTION",
       "image_url": "https://i.ebayimg.com/images/g/W9MAAeSwoG9rBYtf/s-l225.jpg",
       "ebay_item_id": "287755381664",
-      "ebay_current_hkd": 2602.0,
+      "ebay_current_hkd": 2594.0,
       "ebay_shipping_hkd": 150,
       "bids_count": 13,
-      "hours_left": 14.0,
+      "hours_left": 8.8,
       "seller_feedback_pct": 100.0,
       "seller_feedback_score": 213,
-      "snkr_last_sold_hkd": 3412.0,
-      "snkr_last_sold_jpy": 70000,
-      "spread_hkd": 541.0,
-      "spread_pct": 19.7
-    },
-    {
-      "card_name": "Cherry Blossom Afro Pikachu 211/SM-P Japanese Pokemon Promo Gem Mint PSA 10",
-      "series": "JP PSA 10 · 211/SM-P",
-      "search_key": "211/SM-P",
-      "snkr_url": "https://snkrdunk.com/search?keywords=211/SM-P%20%E3%83%94%E3%82%AB%E3%83%81%E3%83%A5%E3%82%A6%20PSA10&brandIds=pokemon&isSaleOnly=true",
-      "listing_type": "AUCTION",
-      "image_url": "https://i.ebayimg.com/images/g/XRAAAeSwqIBqyry9/s-l225.jpg",
-      "ebay_item_id": "920192357950",
-      "ebay_current_hkd": 14101.0,
-      "ebay_shipping_hkd": 150,
-      "bids_count": 0,
-      "hours_left": 17.4,
-      "seller_feedback_pct": 100.0,
-      "seller_feedback_score": 288,
-      "snkr_last_sold_hkd": 15987.0,
-      "snkr_last_sold_jpy": 328000,
-      "spread_hkd": 1176.0,
-      "spread_pct": 8.3
+      "snkr_last_sold_hkd": 3197.0,
+      "snkr_last_sold_jpy": 65600,
+      "spread_hkd": 341.0,
+      "spread_pct": 12.4
     }
   ],
   "historical_deals": [
