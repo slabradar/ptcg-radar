@@ -10,12 +10,12 @@ from curl_cffi import requests as cffi_req
 
 # ================= 實戰套利參數區 =================
 ENABLE_THREADS_AUTO_POST = False  # 暫停 Threads 自動出文；日後重啟改成 True 即可
-MIN_SNKR_VALUE_HKD = 3000         # SNKRDUNK 參考價值門檻 (HK$3,000+)
+MIN_SNKR_VALUE_HKD = 3000         # SNKRDUNK 最低掛盤價值門檻 (HK$3,000+)
 MIN_EBAY_BID_HKD = 1200           # eBay 當前出價/一口價最低門檻 (HK$)
 MAX_HOURS_LEFT = 24.0             # 拍賣剩餘時間窗口 (小時)
-WATCHLIST_MAX_HOURS = 6.0         # 截標前快照追蹤窗口 (放寬至 6 小時防漏接)
+WATCHLIST_MAX_HOURS = 6.0         # 截標前快照追蹤窗口 (小時)
 MIN_SPREAD_PCT = 8.0              # 網頁/Discord 套利訊號最低淨價差 (%)
-MIN_THREADS_SPREAD_PCT = 15.0     # Threads 公開出 Post 最低淨價差 (%)（防洗版/限流）
+MIN_THREADS_SPREAD_PCT = 15.0     # Threads 公開出 Post 最低淨價差 (%)
 MAX_THREADS_PER_RUN = 2           # 單次掃描最多自動出幾多篇 Threads Post
 MAX_THREADS_PER_DAY = 2           # 每日（HKT 同一日）Threads 出文總上限
 SHIPPING_HKD = 150                # 估算國際運費 (HK$)
@@ -183,8 +183,8 @@ def _parse_snkr_jp_search_html(html: str, search_key: str, jp_name_hint: str, jp
 
     chosen = exact_psa10_jpy if exact_psa10_jpy else loose_psa10_jpy
     if chosen:
-        lowest = sorted(chosen)[:2]
-        ref_jpy = int(sum(lowest) / len(lowest))
+        # 改取最低單一 PSA 10 掛盤價 (Lowest Ask)，避免被較高掛盤拉高平均
+        ref_jpy = min(chosen)
         return round(ref_jpy * jpy_to_hkd, 0), ref_jpy
 
     return 0.0, 0
@@ -250,7 +250,7 @@ def send_discord_alerts(new_deals: list, scan_time_str: str, is_test: bool = Fal
 
         embed = {
             "title": f"[{'一口價' if is_bin else '拍賣'}] +{d['spread_pct']}% NET (+HK${int(d['spread_hkd']):,}) | {d['series']}",
-            "description": f"**[{d['card_name']}]({epn_url})**\n[核對 SNKRDUNK 報價 ↗]({snkr_url})",
+            "description": f"**[{d['card_name']}]({epn_url})**\n[核對 SNKRDUNK 最低掛盤 ↗]({snkr_url})",
             "url": epn_url,
             "color": 3447003 if is_bin else 1096065,
             "fields": [
@@ -260,7 +260,7 @@ def send_discord_alerts(new_deals: list, scan_time_str: str, is_test: bool = Fal
                     "inline": True
                 },
                 {
-                    "name": "SNKRDUNK Comp",
+                    "name": "SNKRDUNK Lowest Ask",
                     "value": f"HK${int(d['snkr_last_sold_hkd']):,}\n(¥{int(d['snkr_last_sold_jpy']):,})",
                     "inline": True
                 },
@@ -336,7 +336,7 @@ def post_single_thread(user_id: str, token: str, deal: dict, is_test: bool = Fal
         f"🏷️ 卡號：{deal.get('search_key') or deal['series']}\n"
         f"{mode_line}\n"
         f"💰 eBay 連運費約：HK${total_cost:,}\n"
-        f"🇯🇵 SNKRDUNK 參考價：約 HK${snkr_hkd:,}\n"
+        f"🇯🇵 SNKRDUNK 最低掛盤：約 HK${snkr_hkd:,}\n"
         f"📉 估算淨價差：+{spread_pct}%\n\n"
         f"完整比價與即時盤源見留言 👇\n"
         f"#PokemonTCG #PSA10 #寶可夢卡牌 #日版卡 #SlabRadar"
@@ -575,7 +575,6 @@ def scan_and_export():
                 "seller_feedback_score": fb_score
             })
 
-    # 優先順序：已在截標追蹤名單 > 帶明確卡號 > 拍賣(剩餘時間短優先)
     candidates.sort(key=lambda c: (
         c["ebay_item_id"] not in prev_watchlist,
         not c["has_code"],
@@ -584,7 +583,6 @@ def scan_and_export():
     ))
     print(f"Step 2: {len(candidates)} candidates passed JP PSA 10 & time/price filters.")
 
-    # 將已從進行中清單消失嘅追蹤拍賣正式轉入歷史低水紀錄
     existing_hist_ids = {h.get("ebay_item_id") for h in historical_deals}
     for item_id, snap in prev_watchlist.items():
         if item_id not in active_ids and item_id not in existing_hist_ids:
@@ -617,7 +615,6 @@ def scan_and_export():
         spread_hkd = round(snkr_net - total_cost, 0) if snkr_hkd > 0 else 0
         spread_pct = round((spread_hkd / total_cost) * 100, 1) if (snkr_hkd > 0 and total_cost > 0) else 0
 
-        # 截標前 6 小時內低於 SNKRDUNK 參考價 -> 寫入/更新追蹤名單
         if c["listing_type"] == "AUCTION" and c["hours_left"] <= WATCHLIST_MAX_HOURS:
             if snkr_hkd >= MIN_SNKR_VALUE_HKD and snkr_hkd > total_cost:
                 raw_diff_hkd = round(snkr_hkd - total_cost, 0)
@@ -636,7 +633,6 @@ def scan_and_export():
                     "closed_date": now_date_str
                 }
             elif snkr_hkd == 0 and c["ebay_item_id"] in prev_watchlist:
-                # 若該次 SNKRDUNK 偶發漏抓，保留上一轉快照防中斷追蹤
                 new_watchlist[c["ebay_item_id"]] = prev_watchlist[c["ebay_item_id"]]
 
         if (snkr_hkd >= MIN_SNKR_VALUE_HKD or c["ebay_current_hkd"] >= MIN_SNKR_VALUE_HKD) and spread_pct >= MIN_SPREAD_PCT:
@@ -665,13 +661,11 @@ def scan_and_export():
     auction_deals.sort(key=lambda x: x["spread_pct"], reverse=True)
     historical_deals = historical_deals[:MAX_HISTORICAL_ITEMS]
 
-    # 1. Discord 推播
     new_deals_to_alert = [d for d in auction_deals if d["ebay_item_id"] not in alerted_history]
     send_discord_alerts(new_deals_to_alert, now_hk_str)
     for d in new_deals_to_alert:
         alerted_history[d["ebay_item_id"]] = now_ts
 
-    # 2. Threads 自動出 Post
     if ENABLE_THREADS_AUTO_POST:
         today_posted_count = sum(
             1 for ts in threads_posted_history.values()
