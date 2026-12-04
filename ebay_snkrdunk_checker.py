@@ -8,18 +8,19 @@ from datetime import datetime, timezone, timedelta
 from curl_cffi import requests as cffi_req
 
 # ================= 實戰套利參數區 =================
-MIN_SNKR_VALUE_HKD = 5000      # SNKRDUNK 參考價值門檻 (HK$5,000+)
-MIN_EBAY_BID_HKD = 1200        # eBay 當前出價/一口價最低門檻 (HK$)
-MAX_HOURS_LEFT = 24.0          # 拍賣剩餘時間窗口 (小時)
-MIN_SPREAD_PCT = 8.0           # 網頁/Discord 套利訊號最低淨價差 (%)
-MIN_THREADS_SPREAD_PCT = 15.0  # Threads 公開出 Post 最低淨價差 (%)（防洗版/限流）
-MAX_THREADS_PER_RUN = 2        # 單次掃描最多自動出幾多篇 Threads Post
-MAX_THREADS_PER_DAY = 2        # 每日（HKT 同一日）Threads 出文總上限
-SHIPPING_HKD = 150             # 估算國際運費 (HK$)
+ENABLE_THREADS_AUTO_POST = False  # 暫停 Threads 自動出文；日後重啟改成 True 即可
+MIN_SNKR_VALUE_HKD = 3000         # SNKRDUNK 參考價值門檻 (HK$3,000+)
+MIN_EBAY_BID_HKD = 1200           # eBay 當前出價/一口價最低門檻 (HK$)
+MAX_HOURS_LEFT = 24.0             # 拍賣剩餘時間窗口 (小時)
+MIN_SPREAD_PCT = 8.0              # 網頁/Discord 套利訊號最低淨價差 (%)
+MIN_THREADS_SPREAD_PCT = 15.0     # Threads 公開出 Post 最低淨價差 (%)（防洗版/限流）
+MAX_THREADS_PER_RUN = 2           # 單次掃描最多自動出幾多篇 Threads Post
+MAX_THREADS_PER_DAY = 2           # 每日（HKT 同一日）Threads 出文總上限
+SHIPPING_HKD = 150                # 估算國際運費 (HK$)
 EPN_CAMPAIGN_ID = "5339265301"
 SITE_URL = "https://ptcg-radar.pages.dev"
-MAX_HISTORICAL_ITEMS = 30      # 第二區最多保留最近 30 張 eBay 歷史低水卡款
-ALERT_TTL_SECONDS = 48 * 3600  # 48 小時防重複推播窗口（Discord & Threads 共用）
+MAX_HISTORICAL_ITEMS = 30         # 第二區最多保留最近 30 張 eBay 歷史低水卡款
+ALERT_TTL_SECONDS = 48 * 3600     # 48 小時防重複推播窗口（Discord & Threads 共用）
 THREADS_API_BASE = "https://graph.threads.net/v1.0"
 
 KEYWORD_TO_CODE = {
@@ -111,11 +112,11 @@ def get_snkrdunk_price(session, search_key: str, jpy_to_hkd: float, ebay_ref_hkd
             if not psa_matches:
                 psa_matches = [m.replace(",", "") for m in re.findall(r"(?:¥|JPY)\s*([\d,]{5,9})", res.text)]
 
-            min_valid_hkd = max(ebay_ref_hkd * 0.60, 2800)
+            min_valid_hkd = max(ebay_ref_hkd * 0.60, 1800)
             valid = []
             for raw_p in psa_matches:
                 p_jpy = int(raw_p)
-                if not (50000 <= p_jpy <= 3500000):
+                if not (35000 <= p_jpy <= 3500000):
                     continue
                 p_hkd = p_jpy * jpy_to_hkd
                 if p_hkd < min_valid_hkd:
@@ -217,7 +218,6 @@ def _create_and_publish_threads_media(user_id: str, token: str, payload: dict) -
     if not creation_id:
         raise RuntimeError(f"Threads container missing id: {create_res.text}")
 
-    # 無論 TEXT 定 IMAGE，統一等 3 秒確保 Meta 伺服器完成索引再發佈
     time.sleep(3)
 
     pub_res = cffi_req.post(
@@ -266,7 +266,6 @@ def post_single_thread(user_id: str, token: str, deal: dict, is_test: bool = Fal
 
     post_id = _create_and_publish_threads_media(user_id, token, container_payload)
 
-    # 等 3 秒確保主文已被 Threads 系統索引，再發佈第一條留言貼連結（帶 ?q= 自動定位）
     if post_id:
         time.sleep(3)
         try:
@@ -553,23 +552,26 @@ def scan_and_export():
     for d in new_deals_to_alert:
         alerted_history[d["ebay_item_id"]] = now_ts
 
-    # 2. Threads 自動出 Post（淨價差 >= 15%，且每日總上限 2 篇）
-    today_posted_count = sum(
-        1 for ts in threads_posted_history.values()
-        if isinstance(ts, (int, float))
-        and datetime.fromtimestamp(ts, tz=hk_tz).strftime("%Y-%m-%d") == now_date_str
-    )
-    remaining_threads_quota = max(0, MAX_THREADS_PER_DAY - today_posted_count)
-    print(f"Threads daily quota: {today_posted_count}/{MAX_THREADS_PER_DAY} used today ({remaining_threads_quota} remaining).")
+    # 2. Threads 自動出 Post（可透過頂部 ENABLE_THREADS_AUTO_POST 開關控制）
+    if ENABLE_THREADS_AUTO_POST:
+        today_posted_count = sum(
+            1 for ts in threads_posted_history.values()
+            if isinstance(ts, (int, float))
+            and datetime.fromtimestamp(ts, tz=hk_tz).strftime("%Y-%m-%d") == now_date_str
+        )
+        remaining_threads_quota = max(0, MAX_THREADS_PER_DAY - today_posted_count)
+        print(f"Threads daily quota: {today_posted_count}/{MAX_THREADS_PER_DAY} used today ({remaining_threads_quota} remaining).")
 
-    new_deals_for_threads = [d for d in auction_deals if d["ebay_item_id"] not in threads_posted_history]
-    posted_thread_ids = send_threads_alerts(
-        new_deals_for_threads,
-        remaining_quota=remaining_threads_quota,
-        is_test=False
-    )
-    for item_id in posted_thread_ids:
-        threads_posted_history[item_id] = now_ts
+        new_deals_for_threads = [d for d in auction_deals if d["ebay_item_id"] not in threads_posted_history]
+        posted_thread_ids = send_threads_alerts(
+            new_deals_for_threads,
+            remaining_quota=remaining_threads_quota,
+            is_test=False
+        )
+        for item_id in posted_thread_ids:
+            threads_posted_history[item_id] = now_ts
+    else:
+        print("Threads auto-post is currently paused (ENABLE_THREADS_AUTO_POST = False).")
 
     payload = {
         "last_updated": now_hk_str,
