@@ -41,7 +41,6 @@
       padding: 28px 20px 64px;
     }
 
-    /* Header */
     .header {
       display: flex;
       justify-content: space-between;
@@ -53,11 +52,7 @@
       margin-bottom: 24px;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
+    .brand { display: flex; align-items: center; gap: 14px; }
 
     .brand-icon {
       width: 46px;
@@ -75,18 +70,8 @@
       flex-shrink: 0;
     }
 
-    .brand-title-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .brand-title {
-      font-size: 22px;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-    }
+    .brand-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .brand-title { font-size: 22px; font-weight: 800; letter-spacing: 0.5px; }
 
     .brand-badge {
       font-size: 11px;
@@ -99,17 +84,8 @@
       letter-spacing: 0.5px;
     }
 
-    .brand-sub {
-      font-size: 13px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .status-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
+    .brand-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .status-pills { display: flex; flex-wrap: wrap; gap: 10px; }
 
     .pill {
       background: var(--surface);
@@ -122,7 +98,6 @@
 
     .pill strong { color: var(--text); font-weight: 600; }
 
-    /* Controls */
     .controls {
       display: flex;
       justify-content: space-between;
@@ -132,11 +107,7 @@
       margin-bottom: 28px;
     }
 
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
 
     .tab-btn {
       background: var(--surface);
@@ -158,12 +129,7 @@
       border-color: var(--green-border);
     }
 
-    .right-controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-    }
+    .right-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 
     .select-input, .search-input {
       background: var(--surface);
@@ -178,7 +144,6 @@
     .search-input { width: 250px; }
     .select-input:focus, .search-input:focus { border-color: var(--green-border); }
 
-    /* Section */
     .section-head {
       display: flex;
       justify-content: space-between;
@@ -188,24 +153,10 @@
       margin-bottom: 16px;
     }
 
-    .section-title {
-      font-size: 17px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .section-title { font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .section-note { font-size: 12.5px; color: var(--muted); }
+    .section-divider { margin-top: 44px; }
 
-    .section-note {
-      font-size: 12.5px;
-      color: var(--muted);
-    }
-
-    .section-divider {
-      margin-top: 44px;
-    }
-
-    /* Grid & Cards */
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
@@ -223,16 +174,8 @@
       transition: border-color 0.15s ease, transform 0.15s ease;
     }
 
-    .card:hover {
-      border-color: var(--border-hover);
-      transform: translateY(-2px);
-    }
-
-    .card-top {
-      display: flex;
-      gap: 14px;
-      align-items: flex-start;
-    }
+    .card:hover { border-color: var(--border-hover); transform: translateY(-2px); }
+    .card-top { display: flex; gap: 14px; align-items: flex-start; }
 
     .thumb {
       width: 78px;
@@ -245,13 +188,7 @@
     }
 
     .card-meta { flex: 1; min-width: 0; }
-
-    .badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 8px;
-    }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 
     .badge {
       font-size: 11.5px;
@@ -280,10 +217,7 @@
       margin-bottom: 4px;
     }
 
-    .card-series {
-      font-size: 12px;
-      color: var(--muted);
-    }
+    .card-series { font-size: 12px; color: var(--muted); }
 
     .price-box {
       background: var(--surface-inner);
@@ -295,18 +229,8 @@
       gap: 12px;
     }
 
-    .price-label {
-      font-size: 11.5px;
-      color: var(--muted);
-      margin-bottom: 3px;
-    }
-
-    .price-val {
-      font-size: 18px;
-      font-weight: 800;
-      letter-spacing: -0.3px;
-    }
-
+    .price-label { font-size: 11.5px; color: var(--muted); margin-bottom: 3px; }
+    .price-val { font-size: 18px; font-weight: 800; letter-spacing: -0.3px; }
     .price-val.green { color: var(--green); }
 
     .card-footer {
@@ -325,11 +249,7 @@
       text-overflow: ellipsis;
     }
 
-    .actions {
-      display: flex;
-      gap: 8px;
-      flex-shrink: 0;
-    }
+    .actions { display: flex; gap: 8px; flex-shrink: 0; }
 
     .btn {
       text-decoration: none;
@@ -344,22 +264,10 @@
     }
 
     .btn:hover { opacity: 0.9; }
-
-    .btn-outline {
-      background: var(--surface-inner);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
+    .btn-outline { background: var(--surface-inner); color: var(--text); border: 1px solid var(--border); }
     .btn-outline:hover { border-color: var(--border-hover); }
+    .btn-primary { background: var(--green); color: #052e1e; border: 1px solid var(--green); }
 
-    .btn-primary {
-      background: var(--green);
-      color: #052e1e;
-      border: 1px solid var(--green);
-    }
-
-    /* Empty State */
     .empty-state {
       background: var(--surface);
       border: 1px dashed var(--border-hover);
@@ -370,12 +278,7 @@
       font-size: 13.5px;
     }
 
-    .empty-state strong {
-      display: block;
-      color: var(--text);
-      font-size: 15px;
-      margin-bottom: 6px;
-    }
+    .empty-state strong { display: block; color: var(--text); font-size: 15px; margin-bottom: 6px; }
 
     .footer-note {
       margin-top: 48px;
@@ -404,7 +307,7 @@
             <span class="brand-title">SLABRADAR</span>
             <span class="brand-badge">JP PSA 10 MONITOR</span>
           </div>
-          <div class="brand-sub">自動化跨平台比價終端 · eBay 拍賣／一口價 × 日本 SNKRDUNK 行情參考</div>
+          <div class="brand-sub">自動化跨平台比價終端 · eBay 拍賣／一口價 × 日本 SNKRDUNK 最低掛盤 (Ask)</div>
         </div>
       </div>
       <div class="status-pills">
@@ -433,7 +336,7 @@
     <section>
       <div class="section-head">
         <h2 class="section-title">⚡ 即時淨價差焦點訊號（淨價差 ≥ 8%）</h2>
-        <span class="section-note">已扣除估算運費 HK$150 及平台費率折算</span>
+        <span class="section-note">對比日本 SNKRDUNK 最低掛盤價 (Ask) · 已扣估算運費 HK$150 及平台費折算</span>
       </div>
       <div id="active-container"></div>
     </section>
@@ -441,13 +344,13 @@
     <section class="section-divider">
       <div class="section-head">
         <h2 class="section-title">📊 近期已截標低水參考紀錄</h2>
-        <span class="section-note">追蹤拍賣結束前低於日本參考價之盤源</span>
+        <span class="section-note">追蹤拍賣結束前低於日本最低掛盤價之盤源</span>
       </div>
       <div id="historical-container"></div>
     </section>
 
     <footer class="footer-note">
-      SLABRADAR · 本站透過 eBay Partner Network (EPN) 提供外部連結，所有比價與匯率數據僅供收藏及市場研究參考，實際成交價格以官方平台為準。
+      SLABRADAR · 本站透過 eBay Partner Network (EPN) 提供外部連結；SNKRDUNK 報價為日本站公開最低掛盤價 (Lowest Ask)，實際落標前請自行核對平台近期成交紀錄。
     </footer>
   </div>
 
@@ -562,7 +465,7 @@
                 <div class="price-val">HK$${fmtNum(totalCost)}</div>
               </div>
               <div>
-                <div class="price-label">SNKRDUNK 參考 (¥${fmtNum(d.snkr_last_sold_jpy)})</div>
+                <div class="price-label">SNKRDUNK 最低掛盤 (¥${fmtNum(d.snkr_last_sold_jpy)})</div>
                 <div class="price-val green">HK$${fmtNum(d.snkr_last_sold_hkd)}</div>
               </div>
             </div>
@@ -620,7 +523,7 @@
                 <div class="price-val">HK$${fmtNum(d.ebay_last_sold_hkd)}</div>
               </div>
               <div>
-                <div class="price-label">SNKRDUNK 參考 (¥${fmtNum(d.snkr_last_sold_jpy)})</div>
+                <div class="price-label">SNKRDUNK 最低掛盤 (¥${fmtNum(d.snkr_last_sold_jpy)})</div>
                 <div class="price-val green">HK$${fmtNum(d.snkr_last_sold_hkd)}</div>
               </div>
             </div>
@@ -663,7 +566,6 @@
       renderHistoricalDeals();
     }
 
-    // 支援 Threads 留言帶入 ?q=卡號 自動定位搜尋
     const urlParams = new URLSearchParams(window.location.search);
     const initQ = urlParams.get("q");
     if (initQ) {
