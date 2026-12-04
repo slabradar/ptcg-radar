@@ -1,12 +1,108 @@
 {
-  "last_updated": "2026-12-04 11:44 HKT",
+  "last_updated": "2026-12-04 11:52 HKT",
   "rates": {
     "usd_to_hkd": 7.8339,
     "jpy_to_hkd": 0.04874
   },
-  "alerted_history": {},
+  "alerted_history": {
+    "800966415015": 1796356378,
+    "287755381664": 1796356378,
+    "800966415069": 1796356378
+  },
   "threads_posted_history": {},
-  "closing_watchlist": {},
-  "auction_deals": [],
+  "closing_watchlist": {
+    "820403865073": {
+      "card_name": "Houndoom 069/088 Mysterious Mountains Regular (Japanese) PSA 10 VERY L",
+      "series": "069/088",
+      "image_url": "https://i.ebayimg.com/images/g/DFEAAeSweBpqyFkb/s-l225.jpg",
+      "ebay_item_id": "820403865073",
+      "ebay_last_sold_hkd": 9551.0,
+      "snkr_last_sold_hkd": 9651.0,
+      "snkr_last_sold_jpy": 198000,
+      "edge_hkd": 100.0,
+      "edge_pct": 1.0,
+      "closed_date": "2026-12-04"
+    },
+    "800966415069": {
+      "card_name": "2001 Pokemon P.M. Japanese VS Rocket's Raikou Holo, 1st Edition #094 P",
+      "series": "VS Rocket Raikou",
+      "image_url": "https://i.ebayimg.com/images/g/FysAAeSwgD9rBz83/s-l225.jpg",
+      "ebay_item_id": "800966415069",
+      "ebay_last_sold_hkd": 8875.0,
+      "snkr_last_sold_hkd": 10235.0,
+      "snkr_last_sold_jpy": 210000,
+      "edge_hkd": 1360.0,
+      "edge_pct": 13.3,
+      "closed_date": "2026-12-04"
+    },
+    "800966415015": {
+      "card_name": "2009 Pokemon P.M. Japanese Promo Slowbro Holo #029 PSA 10",
+      "series": "Slowbro 029",
+      "image_url": "https://i.ebayimg.com/images/g/xXcAAeSwGQNrBz82/s-l225.jpg",
+      "ebay_item_id": "800966415015",
+      "ebay_last_sold_hkd": 31789.0,
+      "snkr_last_sold_hkd": 38992.0,
+      "snkr_last_sold_jpy": 800000,
+      "edge_hkd": 7203.0,
+      "edge_pct": 18.5,
+      "closed_date": "2026-12-04"
+    }
+  },
+  "auction_deals": [
+    {
+      "card_name": "2009 Pokemon P.M. Japanese Promo Slowbro Holo #029 PSA 10",
+      "series": "JP PSA 10 · Slowbro 029",
+      "search_key": "Slowbro 029",
+      "listing_type": "AUCTION",
+      "image_url": "https://i.ebayimg.com/images/g/xXcAAeSwGQNrBz82/s-l225.jpg",
+      "ebay_item_id": "800966415015",
+      "ebay_current_hkd": 31727.0,
+      "ebay_shipping_hkd": 62.0,
+      "bids_count": 13,
+      "hours_left": 1.3,
+      "seller_feedback_pct": 100.0,
+      "seller_feedback_score": 51033,
+      "snkr_last_sold_hkd": 38992.0,
+      "snkr_last_sold_jpy": 800000,
+      "spread_hkd": 5838.0,
+      "spread_pct": 18.4
+    },
+    {
+      "card_name": "Pokemon Card PSA 10 Pikachu ex 001/030 Yokohama Promo World Championships 2",
+      "series": "JP PSA 10 · 001/030",
+      "search_key": "001/030",
+      "listing_type": "AUCTION",
+      "image_url": "https://i.ebayimg.com/images/g/W9MAAeSwoG9rBYtf/s-l225.jpg",
+      "ebay_item_id": "287755381664",
+      "ebay_current_hkd": 2602.0,
+      "ebay_shipping_hkd": 150,
+      "bids_count": 13,
+      "hours_left": 14.6,
+      "seller_feedback_pct": 100.0,
+      "seller_feedback_score": 213,
+      "snkr_last_sold_hkd": 3197.0,
+      "snkr_last_sold_jpy": 65600,
+      "spread_hkd": 333.0,
+      "spread_pct": 12.1
+    },
+    {
+      "card_name": "2001 Pokemon P.M. Japanese VS Rocket's Raikou Holo, 1st Edition #094 PSA 10",
+      "series": "JP PSA 10 · VS Rocket Raikou",
+      "search_key": "VS Rocket Raikou",
+      "listing_type": "AUCTION",
+      "image_url": "https://i.ebayimg.com/images/g/FysAAeSwgD9rBz83/s-l225.jpg",
+      "ebay_item_id": "800966415069",
+      "ebay_current_hkd": 8813.0,
+      "ebay_shipping_hkd": 62.0,
+      "bids_count": 17,
+      "hours_left": 0.7,
+      "seller_feedback_pct": 100.0,
+      "seller_feedback_score": 51033,
+      "snkr_last_sold_hkd": 10235.0,
+      "snkr_last_sold_jpy": 210000,
+      "spread_hkd": 1002.0,
+      "spread_pct": 11.3
+    }
+  ],
   "historical_deals": []
 }
