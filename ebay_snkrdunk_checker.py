@@ -79,9 +79,13 @@ EN_TO_JP_NAME = {
 
 SORTED_EN_TO_JP = sorted(EN_TO_JP_NAME.items(), key=lambda x: len(x[0]), reverse=True)
 
-# 避免誤殺卡包官方名入面嘅「30枚デッキ」「60枚デッキ」
 SNKR_BUNDLE_BAN_RE = re.compile(
     r"(?:連番|まとめ|枚組|枚セット|オリパ|福袋)",
+    re.IGNORECASE
+)
+
+SNKR_1ED_RE = re.compile(
+    r"(?:^|[^A-Z0-9])(?:1ED|1ST\s*EDITION)(?:$|[^A-Z0-9])",
     re.IGNORECASE
 )
 
@@ -177,6 +181,15 @@ def extract_variant_tag(title: str) -> str:
             return tag
     return ""
 
+def extract_edition_tag(title: str) -> str:
+    """區分舊世代日版卡初版 (1ED) 與再販 (UNLI)，防止跨版本錯價"""
+    t = title.lower()
+    if re.search(r"\b(?:1st(?:\s*ed(?:ition)?)?|first\s+edition|1ed)\b", t):
+        return "1ED"
+    if re.search(r"\b(?:unlimited|unli)\b", t) or "再販" in t:
+        return "UNLI"
+    return ""
+
 def _code_matches_text(search_key: str, text: str) -> bool:
     if "/" not in search_key:
         return False
@@ -205,7 +218,17 @@ def _variant_compatible(variant_tag: str, text: str) -> bool:
             return False
     return True
 
-def _parse_snkr_jp_search_html(html: str, search_key: str, jp_name_hint: str, variant_tag: str, jpy_to_hkd: float):
+def _edition_compatible(edition_tag: str, is_promo: bool, text: str) -> bool:
+    """非 Promo 卡嚴格隔離 1ED 初版與無 1ED（再販/現代卡）掛盤"""
+    if is_promo:
+        return True
+    has_1ed = bool(SNKR_1ED_RE.search(text))
+    if edition_tag == "1ED":
+        return has_1ed
+    # eBay 標明 UNLI 或無寫 1st 時，一律拒絕 SNKRDUNK 帶 1ED 標記嘅初版掛盤
+    return not has_1ed
+
+def _parse_snkr_jp_search_html(html: str, search_key: str, jp_name_hint: str, variant_tag: str, edition_tag: str, jpy_to_hkd: float):
     blocks = re.split(r"<a\b", html)
     is_promo = "-P" in search_key.upper()
     exact_psa10_jpy = []
@@ -234,6 +257,8 @@ def _parse_snkr_jp_search_html(html: str, search_key: str, jp_name_hint: str, va
             continue
         if not _variant_compatible(variant_tag, clean):
             continue
+        if not _edition_compatible(edition_tag, is_promo, clean):
+            continue
 
         name_ok = bool(jp_name_hint and jp_name_hint in clean)
         if not is_promo and not name_ok:
@@ -255,7 +280,7 @@ def _parse_snkr_jp_search_html(html: str, search_key: str, jp_name_hint: str, va
 
     return 0.0, 0
 
-def get_snkrdunk_price(session, search_key: str, jp_name_hint: str, variant_tag: str, jpy_to_hkd: float):
+def get_snkrdunk_price(session, search_key: str, jp_name_hint: str, variant_tag: str, edition_tag: str, jpy_to_hkd: float):
     if not search_key or "/" not in search_key:
         return 0.0, 0, ""
 
@@ -269,13 +294,17 @@ def get_snkrdunk_price(session, search_key: str, jp_name_hint: str, variant_tag:
     queries = []
     if jp_name_hint:
         queries.append(f"{norm_key} {jp_name_hint}")
+        if not is_promo and edition_tag == "1ED":
+            queries.append(f"{norm_key} {jp_name_hint} 1ED")
+        elif not is_promo and edition_tag == "UNLI":
+            queries.append(f"{norm_key} {jp_name_hint} 再販")
     queries.append(f"{norm_key}")
 
     if is_promo:
         q_promo = f"{right} {left} {jp_name_hint}".strip() if jp_name_hint else f"{right} {left}"
         queries.append(q_promo)
 
-    for q_str in queries:
+    for q_str in dict.fromkeys(queries):
         url = (
             f"https://snkrdunk.com/search?keywords={urllib.parse.quote(q_str)}"
             f"&brandIds=pokemon&itemConditions=psa_10&isSaleOnly=true"
@@ -284,7 +313,7 @@ def get_snkrdunk_price(session, search_key: str, jp_name_hint: str, variant_tag:
             res = session.get(url, timeout=15)
             if res.status_code == 200:
                 hkd_p, jpy_p = _parse_snkr_jp_search_html(
-                    res.text or "", norm_key, jp_name_hint, variant_tag, jpy_to_hkd
+                    res.text or "", norm_key, jp_name_hint, variant_tag, edition_tag, jpy_to_hkd
                 )
                 if hkd_p > 0:
                     return hkd_p, jpy_p, url
@@ -583,7 +612,6 @@ def scan_and_export():
     min_usd = int(MIN_EBAY_BID_HKD / usd_to_hkd)
     min_aud = int(MIN_EBAY_BID_HKD / fx_to_hkd["AUD"])
 
-    # 使用 OR 語法同時抓齊標題寫 Japanese / JPN / JP 嘅盤源
     auction_summaries = fetch_ebay_listings(token, "EBAY_US", "USD", min_usd, "AUCTION", "pokemon (japanese,jpn,jp) psa 10", limit=200)
     bin_summaries = fetch_ebay_listings(token, "EBAY_US", "USD", min_usd, "BIN", "pokemon (japanese,jpn,jp) psa 10", limit=100)
 
@@ -667,6 +695,7 @@ def scan_and_export():
                 "search_key": s_key,
                 "jp_name_hint": extract_jp_name_hint(title),
                 "variant_tag": extract_variant_tag(title),
+                "edition_tag": extract_edition_tag(title),
                 "listing_type": listing_type,
                 "image_url": img_url,
                 "ebay_item_id": clean_id,
@@ -702,12 +731,15 @@ def scan_and_export():
         key = c["search_key"]
         jp_hint = c["jp_name_hint"]
         v_tag = c["variant_tag"]
-        cache_key = (key, jp_hint, v_tag)
+        ed_tag = c["edition_tag"]
+        is_promo = "-P" in key.upper()
+        eff_ed_tag = "" if is_promo else ed_tag
+        cache_key = (key, jp_hint, v_tag, eff_ed_tag)
 
         if cache_key not in snkr_cache:
             if len(snkr_cache) >= MAX_SNKR_LOOKUPS:
                 continue
-            snkr_cache[cache_key] = get_snkrdunk_price(session, key, jp_hint, v_tag, jpy_to_hkd)
+            snkr_cache[cache_key] = get_snkrdunk_price(session, key, jp_hint, v_tag, eff_ed_tag, jpy_to_hkd)
             time.sleep(0.35)
 
         snkr_hkd, snkr_jpy, snkr_url = snkr_cache[cache_key]
@@ -716,7 +748,7 @@ def scan_and_export():
         spread_pct = round((spread_hkd / total_cost) * 100, 1) if (snkr_hkd > 0 and total_cost > 0) else 0
 
         if snkr_hkd > 0:
-            scored_preview.append((spread_pct, key, jp_hint, c["listing_type"], total_cost, snkr_hkd, snkr_jpy))
+            scored_preview.append((spread_pct, key, jp_hint, eff_ed_tag, c["listing_type"], total_cost, snkr_hkd, snkr_jpy))
 
         if c["listing_type"] == "AUCTION" and c["hours_left"] <= WATCHLIST_MAX_HOURS:
             if snkr_hkd >= MIN_SNKR_VALUE_HKD and snkr_hkd > total_cost:
@@ -743,9 +775,10 @@ def scan_and_export():
             continue
 
         if snkr_hkd >= MIN_SNKR_VALUE_HKD and spread_pct >= MIN_SPREAD_PCT:
+            series_str = f"JP PSA 10 · {key} · {eff_ed_tag}" if eff_ed_tag else f"JP PSA 10 · {key}"
             auction_deals.append({
                 "card_name": c["raw_title"][:75],
-                "series": f"JP PSA 10 · {key}",
+                "series": series_str,
                 "search_key": key,
                 "snkr_url": snkr_url,
                 "listing_type": c["listing_type"],
@@ -768,8 +801,9 @@ def scan_and_export():
     if scored_preview:
         scored_preview.sort(key=lambda x: x[0], reverse=True)
         print("Top 5 matched comps:")
-        for sp, k, jh, lt, tc, sk, sj in scored_preview[:5]:
-            print(f"  - [{lt}] {k} ({jh}): eBay HK${int(tc):,} vs SNKR HK${int(sk):,} (¥{int(sj):,}) -> {sp:+.1f}%")
+        for sp, k, jh, ed, lt, tc, sk, sj in scored_preview[:5]:
+            ed_disp = f" {ed}" if ed else ""
+            print(f"  - [{lt}] {k}{ed_disp} ({jh}): eBay HK${int(tc):,} vs SNKR HK${int(sk):,} (¥{int(sj):,}) -> {sp:+.1f}%")
 
     auction_deals.sort(key=lambda x: x["spread_pct"], reverse=True)
     historical_deals = historical_deals[:MAX_HISTORICAL_ITEMS]
