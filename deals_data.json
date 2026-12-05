@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-05 15:10 HKT",
+  "last_updated": "2026-12-05 15:24 HKT",
   "rates": {
     "usd_to_hkd": 7.8343,
     "jpy_to_hkd": 0.04874
@@ -20,20 +20,20 @@
       "card_name": "PSA 10 Tohoku Pikachu Promo 088/SM-P Japanese Pokemon Card 2017 Gem Mint",
       "series": "JP PSA 10 · 088/SM-P",
       "search_key": "088/SM-P",
-      "snkr_url": "https://snkrdunk.com/search?keywords=088/SM-P%20%E3%83%94%E3%82%AB%E3%83%81%E3%83%A5%E3%82%A6%20PSA10&brandIds=pokemon&isSaleOnly=true",
+      "snkr_url": "https://snkrdunk.com/search?keywords=088/SM-P%20%E3%83%94%E3%82%AB%E3%83%81%E3%83%A5%E3%82%A6&brandIds=pokemon&itemConditions=psa_10&isSaleOnly=true",
       "listing_type": "AUCTION",
       "image_url": "https://i.ebayimg.com/images/g/4sYAAeSwJVdrDgoz/s-l225.jpg",
       "ebay_item_id": "860191669771",
       "ebay_current_hkd": 10380.0,
       "ebay_shipping_hkd": 78.0,
       "bids_count": 84,
-      "hours_left": 16.6,
+      "hours_left": 16.4,
       "seller_feedback_pct": 97.9,
       "seller_feedback_score": 93,
       "snkr_last_sold_hkd": 14232.0,
       "snkr_last_sold_jpy": 292000,
-      "spread_hkd": 3276.0,
-      "spread_pct": 31.3
+      "spread_hkd": 3774.0,
+      "spread_pct": 36.1
     }
   ],
   "historical_deals": [
