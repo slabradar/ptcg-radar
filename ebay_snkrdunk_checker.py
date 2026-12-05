@@ -24,7 +24,7 @@ EPN_CAMPAIGN_ID = "5339265301"
 SITE_URL = "https://ptcg-radar.pages.dev"
 MAX_HISTORICAL_ITEMS = 30         # 第二區最多保留最近 30 張 eBay 歷史低水卡款
 ALERT_TTL_SECONDS = 48 * 3600     # 48 小時防重複推播窗口（Discord & Threads 共用）
-MAX_SNKR_LOOKUPS = 90             # 單次最多向 SNKRDUNK 查詢幾多組獨立卡號
+MAX_SNKR_LOOKUPS = 120            # 單次最多向 SNKRDUNK 查詢幾多組獨立卡號
 THREADS_API_BASE = "https://graph.threads.net/v1.0"
 
 KEYWORD_TO_CODE = {
@@ -73,15 +73,15 @@ EN_TO_JP_NAME = {
     "lapras": "ラプラス", "arcanine": "ウインディ", "ninetales": "キュウコン",
     "starmie": "スターミー", "porygon": "ポリゴン", "ditto": "メタモン",
     "braixen": "テールナー", "piplup": "ポッチャマ", "blissey": "ハピナス",
-    "kingdra": "キングドラ", "ampharos": "デンリュウ",
+    "kingdra": "キングドラ", "ampharos": "デンリュウ", "hoopa": "フーパ",
     "roaring moon": "トドロクツキ", "raging bolt": "タケルライコ", "hydreigon": "サザンドラ"
 }
 
 SORTED_EN_TO_JP = sorted(EN_TO_JP_NAME.items(), key=lambda x: len(x[0]), reverse=True)
 
-# 只過濾真正多張連番／福袋（唔再誤殺「拡張パック」「BOX」「セット」「1枚」）
+# 避免誤殺卡包官方名入面嘅「30枚デッキ」「60枚デッキ」
 SNKR_BUNDLE_BAN_RE = re.compile(
-    r"(?:連番|まとめ|枚組|(?:[2-9]|\d{2,})\s*枚|オリパ|福袋)",
+    r"(?:連番|まとめ|枚組|枚セット|オリパ|福袋)",
     re.IGNORECASE
 )
 
@@ -190,7 +190,6 @@ def _code_matches_text(search_key: str, text: str) -> bool:
         if right in text_up and (left in text_up or re.search(rf"\b0*{re.escape(left_clean)}\b", text_up)):
             return True
     elif left.isdigit() and right.isdigit():
-        # 兼容 eBay 少寫前置零（例如 68/64 配對 SNKRDUNK 嘅 068/064）
         padded = f"{left.zfill(3)}/{right.zfill(3)}"
         unpadded = f"{int(left)}/{int(right)}"
         if padded in text_up or unpadded in text_up:
@@ -584,13 +583,14 @@ def scan_and_export():
     min_usd = int(MIN_EBAY_BID_HKD / usd_to_hkd)
     min_aud = int(MIN_EBAY_BID_HKD / fx_to_hkd["AUD"])
 
-    auction_summaries = fetch_ebay_listings(token, "EBAY_US", "USD", min_usd, "AUCTION", "pokemon japanese psa 10", limit=200)
-    bin_summaries = fetch_ebay_listings(token, "EBAY_US", "USD", min_usd, "BIN", "pokemon japanese psa 10", limit=100)
+    # 使用 OR 語法同時抓齊標題寫 Japanese / JPN / JP 嘅盤源
+    auction_summaries = fetch_ebay_listings(token, "EBAY_US", "USD", min_usd, "AUCTION", "pokemon (japanese,jpn,jp) psa 10", limit=200)
+    bin_summaries = fetch_ebay_listings(token, "EBAY_US", "USD", min_usd, "BIN", "pokemon (japanese,jpn,jp) psa 10", limit=100)
 
     extra_sources = [
-        ("EBAY_US (no-pokemon title)", "EBAY_US", "USD", min_usd, "AUCTION", "japanese psa 10", 100),
-        ("EBAY_AU (AU auctions)", "EBAY_AU", "AUD", min_aud, "AUCTION", "japanese psa 10", 200),
-        ("EBAY_AU (AU BIN)", "EBAY_AU", "AUD", min_aud, "BIN", "japanese psa 10", 50),
+        ("EBAY_US (no-pokemon title)", "EBAY_US", "USD", min_usd, "AUCTION", "(japanese,jpn,jp) psa 10", 100),
+        ("EBAY_AU (AU auctions)", "EBAY_AU", "AUD", min_aud, "AUCTION", "(japanese,jpn,jp) psa 10", 200),
+        ("EBAY_AU (AU BIN)", "EBAY_AU", "AUD", min_aud, "BIN", "(japanese,jpn,jp) psa 10", 50),
     ]
     for label, mkt, curr, mp, ltype, q_str, lim in extra_sources:
         try:
@@ -708,7 +708,7 @@ def scan_and_export():
             if len(snkr_cache) >= MAX_SNKR_LOOKUPS:
                 continue
             snkr_cache[cache_key] = get_snkrdunk_price(session, key, jp_hint, v_tag, jpy_to_hkd)
-            time.sleep(0.45)
+            time.sleep(0.35)
 
         snkr_hkd, snkr_jpy, snkr_url = snkr_cache[cache_key]
         total_cost = c["ebay_current_hkd"] + c["ebay_shipping_hkd"]
