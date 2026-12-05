@@ -73,14 +73,15 @@ EN_TO_JP_NAME = {
     "lapras": "ラプラス", "arcanine": "ウインディ", "ninetales": "キュウコン",
     "starmie": "スターミー", "porygon": "ポリゴン", "ditto": "メタモン",
     "braixen": "テールナー", "piplup": "ポッチャマ", "blissey": "ハピナス",
-    "kingdra": "キングドラ", "ampharos": "デンリュウ", "dark": "わるい",
+    "kingdra": "キングドラ", "ampharos": "デンリュウ",
     "roaring moon": "トドロクツキ", "raging bolt": "タケルライコ", "hydreigon": "サザンドラ"
 }
 
 SORTED_EN_TO_JP = sorted(EN_TO_JP_NAME.items(), key=lambda x: len(x[0]), reverse=True)
 
+# 只過濾真正多張連番／福袋（唔再誤殺「拡張パック」「BOX」「セット」「1枚」）
 SNKR_BUNDLE_BAN_RE = re.compile(
-    r"(?:連番|セット|まとめ|枚組|枚セット|\d+\s*枚|オリパ|福袋|BOX|パック|未開封)",
+    r"(?:連番|まとめ|枚組|(?:[2-9]|\d{2,})\s*枚|オリパ|福袋)",
     re.IGNORECASE
 )
 
@@ -125,8 +126,6 @@ def get_ebay_oauth_token(client_id: str, client_secret: str) -> str:
 def extract_jp_name_hint(title: str) -> str:
     t = title.lower()
     for en_name, jp_name in SORTED_EN_TO_JP:
-        if en_name == "dark":
-            continue
         if re.search(rf"\b{re.escape(en_name)}\b", t):
             return jp_name
     return ""
@@ -147,7 +146,7 @@ def is_japanese_psa10(title: str) -> bool:
 
     jp_markers = ["japanese", "japan", "jpn", "jp", "sm-p", "s-p", "sv-p", "xy-p", "bw-p", "m-p", "promo"]
     has_jp_promo = bool(re.search(r"\b\d{1,4}/(?:sm-p|s-p|sv-p|xy-p|bw-p|m-p)\b", t))
-    has_jp_code = bool(re.search(r"\b\d{1,4}/(?:sm-p|s-p|sv-p|xy-p|bw-p|m-p|0\d{2}|1\d{2})\b", t))
+    has_jp_code = bool(re.search(r"\b\d{1,4}/(?:sm-p|s-p|sv-p|xy-p|bw-p|m-p|\d{2,3})\b", t))
     if not (any(m in t for m in jp_markers) or has_jp_code or any(re.search(rf"\b{re.escape(kw)}\b", t) for kw in KEYWORD_TO_CODE)):
         return False
 
@@ -162,7 +161,7 @@ def is_japanese_psa10(title: str) -> bool:
     return is_pkmn
 
 def extract_strict_card_code(title: str) -> str:
-    code_match = re.search(r"\b(\d{1,4}/(?:SM-P|S-P|SV-P|XY-P|BW-P|M-P|\d{3}))\b", title, re.IGNORECASE)
+    code_match = re.search(r"\b(\d{1,4}/(?:SM-P|S-P|SV-P|XY-P|BW-P|M-P|\d{2,3}))\b", title, re.IGNORECASE)
     if code_match:
         return code_match.group(1).upper()
     t_lower = title.lower()
@@ -189,6 +188,12 @@ def _code_matches_text(search_key: str, text: str) -> bool:
     if "-P" in right:
         left_clean = left.lstrip("0") or "0"
         if right in text_up and (left in text_up or re.search(rf"\b0*{re.escape(left_clean)}\b", text_up)):
+            return True
+    elif left.isdigit() and right.isdigit():
+        # 兼容 eBay 少寫前置零（例如 68/64 配對 SNKRDUNK 嘅 068/064）
+        padded = f"{left.zfill(3)}/{right.zfill(3)}"
+        unpadded = f"{int(left)}/{int(right)}"
+        if padded in text_up or unpadded in text_up:
             return True
     return False
 
@@ -252,7 +257,6 @@ def _parse_snkr_jp_search_html(html: str, search_key: str, jp_name_hint: str, va
     return 0.0, 0
 
 def get_snkrdunk_price(session, search_key: str, jp_name_hint: str, variant_tag: str, jpy_to_hkd: float):
-    """使用 SNKRDUNK 原生 itemConditions=psa_10&isSaleOnly=true，唔再將 PSA10 塞入 keywords"""
     if not search_key or "/" not in search_key:
         return 0.0, 0, ""
 
@@ -260,12 +264,14 @@ def get_snkrdunk_price(session, search_key: str, jp_name_hint: str, variant_tag:
     if not is_promo and not jp_name_hint:
         return 0.0, 0, ""
 
+    left, right = search_key.split("/", 1)
+    norm_key = f"{left.zfill(3)}/{right.zfill(3)}" if (left.isdigit() and right.isdigit()) else search_key
+
     queries = []
     if jp_name_hint:
-        queries.append(f"{search_key} {jp_name_hint}")
-    queries.append(f"{search_key}")
+        queries.append(f"{norm_key} {jp_name_hint}")
+    queries.append(f"{norm_key}")
 
-    left, right = search_key.split("/", 1)
     if is_promo:
         q_promo = f"{right} {left} {jp_name_hint}".strip() if jp_name_hint else f"{right} {left}"
         queries.append(q_promo)
@@ -279,7 +285,7 @@ def get_snkrdunk_price(session, search_key: str, jp_name_hint: str, variant_tag:
             res = session.get(url, timeout=15)
             if res.status_code == 200:
                 hkd_p, jpy_p = _parse_snkr_jp_search_html(
-                    res.text or "", search_key, jp_name_hint, variant_tag, jpy_to_hkd
+                    res.text or "", norm_key, jp_name_hint, variant_tag, jpy_to_hkd
                 )
                 if hkd_p > 0:
                     return hkd_p, jpy_p, url
@@ -706,7 +712,6 @@ def scan_and_export():
 
         snkr_hkd, snkr_jpy, snkr_url = snkr_cache[cache_key]
         total_cost = c["ebay_current_hkd"] + c["ebay_shipping_hkd"]
-        # 100% 原價直對，唔再擅自扣 3.5%
         spread_hkd = round(snkr_hkd - total_cost, 0) if snkr_hkd > 0 else 0
         spread_pct = round((spread_hkd / total_cost) * 100, 1) if (snkr_hkd > 0 and total_cost > 0) else 0
 
