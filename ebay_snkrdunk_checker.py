@@ -14,12 +14,12 @@ MIN_SNKR_VALUE_HKD = 3000         # SNKRDUNK 最低掛盤價值門檻 (HK$3,000+
 MIN_EBAY_BID_HKD = 1200           # eBay 當前出價/一口價最低門檻 (HK$)
 MAX_HOURS_LEFT = 24.0             # 拍賣剩餘時間窗口 (小時)
 WATCHLIST_MAX_HOURS = 6.0         # 截標前快照追蹤窗口 (小時)
-MIN_SPREAD_PCT = 8.0              # 網頁/Discord 套利訊號最低淨價差 (%)
+MIN_SPREAD_PCT = 8.0              # 網頁/Discord 套利訊號最低價差 (%)
 MAX_BIN_SPREAD_PCT = 65.0         # 一口價異常價差熔斷上限 (%)
-MIN_THREADS_SPREAD_PCT = 15.0     # Threads 公開出 Post 最低淨價差 (%)
+MIN_THREADS_SPREAD_PCT = 15.0     # Threads 公開出 Post 最低價差 (%)
 MAX_THREADS_PER_RUN = 2           # 單次掃描最多自動出幾多篇 Threads Post
 MAX_THREADS_PER_DAY = 2           # 每日（HKT 同一日）Threads 出文總上限
-SHIPPING_HKD = 150                # 估算國際運費 (HK$)
+SHIPPING_HKD = 150                # eBay 無標示運費時嘅預設估算 (HK$)
 EPN_CAMPAIGN_ID = "5339265301"
 SITE_URL = "https://ptcg-radar.pages.dev"
 MAX_HISTORICAL_ITEMS = 30         # 第二區最多保留最近 30 張 eBay 歷史低水卡款
@@ -72,8 +72,8 @@ EN_TO_JP_NAME = {
     "absol": "アブソル", "togepi": "トゲピー", "clefairy": "ピッピ",
     "lapras": "ラプラス", "arcanine": "ウインディ", "ninetales": "キュウコン",
     "starmie": "スターミー", "porygon": "ポリゴン", "ditto": "メタモン",
-    "braixen": "テールナー", "reshiram": "レシラム", "piplup": "ポッチャマ",
-    "blissey": "ハピナス", "kingdra": "キングドラ", "ampharos": "デンリュウ",
+    "braixen": "テールナー", "piplup": "ポッチャマ", "blissey": "ハピナス",
+    "kingdra": "キングドラ", "ampharos": "デンリュウ", "dark": "わるい",
     "roaring moon": "トドロクツキ", "raging bolt": "タケルライコ", "hydreigon": "サザンドラ"
 }
 
@@ -125,6 +125,8 @@ def get_ebay_oauth_token(client_id: str, client_secret: str) -> str:
 def extract_jp_name_hint(title: str) -> str:
     t = title.lower()
     for en_name, jp_name in SORTED_EN_TO_JP:
+        if en_name == "dark":
+            continue
         if re.search(rf"\b{re.escape(en_name)}\b", t):
             return jp_name
     return ""
@@ -149,7 +151,6 @@ def is_japanese_psa10(title: str) -> bool:
     if not (any(m in t for m in jp_markers) or has_jp_code or any(re.search(rf"\b{re.escape(kw)}\b", t) for kw in KEYWORD_TO_CODE)):
         return False
 
-    # 補掃無 "pokemon" 字眼標題時，必須確認為寶可夢相關卡（含 pokemon/p.m.、日版 Promo 編號、或命中精靈/訓練家名）
     is_pkmn = (
         "pokemon" in t
         or "p.m." in t
@@ -251,7 +252,7 @@ def _parse_snkr_jp_search_html(html: str, search_key: str, jp_name_hint: str, va
     return 0.0, 0
 
 def get_snkrdunk_price(session, search_key: str, jp_name_hint: str, variant_tag: str, jpy_to_hkd: float):
-    """查詢 SNKRDUNK 在售中 PSA 10 最低掛盤（唔再將 GX/VMAX 塞入搜尋詞，防 Tag Team 搜唔出）"""
+    """使用 SNKRDUNK 原生 itemConditions=psa_10&isSaleOnly=true，唔再將 PSA10 塞入 keywords"""
     if not search_key or "/" not in search_key:
         return 0.0, 0, ""
 
@@ -261,16 +262,19 @@ def get_snkrdunk_price(session, search_key: str, jp_name_hint: str, variant_tag:
 
     queries = []
     if jp_name_hint:
-        queries.append(f"{search_key} {jp_name_hint} PSA10")
-    queries.append(f"{search_key} PSA10")
+        queries.append(f"{search_key} {jp_name_hint}")
+    queries.append(f"{search_key}")
 
     left, right = search_key.split("/", 1)
     if is_promo:
-        q_promo = f"{right} {left} {jp_name_hint} PSA10".strip() if jp_name_hint else f"{right} {left} PSA10"
+        q_promo = f"{right} {left} {jp_name_hint}".strip() if jp_name_hint else f"{right} {left}"
         queries.append(q_promo)
 
     for q_str in queries:
-        url = f"https://snkrdunk.com/search?keywords={urllib.parse.quote(q_str)}&brandIds=pokemon&isSaleOnly=true"
+        url = (
+            f"https://snkrdunk.com/search?keywords={urllib.parse.quote(q_str)}"
+            f"&brandIds=pokemon&itemConditions=psa_10&isSaleOnly=true"
+        )
         try:
             res = session.get(url, timeout=15)
             if res.status_code == 200:
@@ -305,15 +309,15 @@ def send_discord_alerts(new_deals: list, scan_time_str: str, is_test: bool = Fal
             f"?mkcid=1&mkrid=711-53200-19255-0&siteid=0"
             f"&campid={EPN_CAMPAIGN_ID}&customid=slabradar&toolid=10001&mkevt=1"
         )
-        fallback_q = urllib.parse.quote(f"{d.get('search_key', '')} PSA10")
-        snkr_url = d.get("snkr_url") or f"https://snkrdunk.com/search?keywords={fallback_q}&brandIds=pokemon&isSaleOnly=true"
+        fallback_q = urllib.parse.quote(f"{d.get('search_key', '')}")
+        snkr_url = d.get("snkr_url") or f"https://snkrdunk.com/search?keywords={fallback_q}&brandIds=pokemon&itemConditions=psa_10&isSaleOnly=true"
         total_cost = int(d["ebay_current_hkd"] + d["ebay_shipping_hkd"])
         is_bin = d.get("listing_type") == "BIN"
         type_label = "BUY IT NOW" if is_bin else (f"URGENT ({d['hours_left']}h)" if d["hours_left"] <= 2.0 else f"T-{d['hours_left']}h · {d['bids_count']} bids")
         seller_str = f"{d.get('seller_feedback_pct', '—')}% ({d.get('seller_feedback_score', 0)})"
 
         embed = {
-            "title": f"[{'一口價' if is_bin else '拍賣'}] +{d['spread_pct']}% NET (+HK${int(d['spread_hkd']):,}) | {d['series']}",
+            "title": f"[{'一口價' if is_bin else '拍賣'}] +{d['spread_pct']}% (+HK${int(d['spread_hkd']):,}) | {d['series']}",
             "description": f"**[{d['card_name']}]({epn_url})**\n[核對 SNKRDUNK 在售最低掛盤 ↗]({snkr_url})",
             "url": epn_url,
             "color": 3447003 if is_bin else 1096065,
@@ -401,7 +405,7 @@ def post_single_thread(user_id: str, token: str, deal: dict, is_test: bool = Fal
         f"{mode_line}\n"
         f"💰 eBay 連運費約：HK${total_cost:,}\n"
         f"🇯🇵 SNKRDUNK 最低掛盤：約 HK${snkr_hkd:,}\n"
-        f"📉 估算淨價差：+{spread_pct}%\n\n"
+        f"📉 估算價差：+{spread_pct}%\n\n"
         f"完整比價與即時盤源見留言 👇\n"
         f"#PokemonTCG #PSA10 #寶可夢卡牌 #日版卡 #SlabRadar"
     )[:495]
@@ -519,7 +523,7 @@ def scan_and_export():
         "card_name": "[TEST] 2018 Pokemon Japanese Yokohama's Pikachu Promo 282/SM-P PSA 10",
         "series": "JP PSA 10 · 282/SM-P",
         "search_key": "282/SM-P",
-        "snkr_url": "https://snkrdunk.com/search?keywords=282%2FSM-P%20%E3%83%94%E3%82%AB%E3%83%81%E3%83%A5%E3%82%A6%20PSA10&brandIds=pokemon&isSaleOnly=true",
+        "snkr_url": "https://snkrdunk.com/search?keywords=282%2FSM-P%20%E3%83%94%E3%82%AB%E3%83%81%E3%83%A5%E3%82%A6&brandIds=pokemon&itemConditions=psa_10&isSaleOnly=true",
         "listing_type": "AUCTION",
         "image_url": "",
         "ebay_item_id": "377651849662",
@@ -531,8 +535,8 @@ def scan_and_export():
         "seller_feedback_score": 428,
         "snkr_last_sold_hkd": 6850,
         "snkr_last_sold_jpy": 139500,
-        "spread_hkd": 1080,
-        "spread_pct": 19.5
+        "spread_hkd": 1320,
+        "spread_pct": 23.9
     }
 
     if os.environ.get("TEST_THREADS", "").strip().lower() == "true":
@@ -574,13 +578,12 @@ def scan_and_export():
     min_usd = int(MIN_EBAY_BID_HKD / usd_to_hkd)
     min_aud = int(MIN_EBAY_BID_HKD / fx_to_hkd["AUD"])
 
-    # 主掃 EBAY_US，並補掃唔寫 "pokemon" 字眼嘅標題同澳洲站 (EBAY_AU) 拍賣
     auction_summaries = fetch_ebay_listings(token, "EBAY_US", "USD", min_usd, "AUCTION", "pokemon japanese psa 10", limit=200)
     bin_summaries = fetch_ebay_listings(token, "EBAY_US", "USD", min_usd, "BIN", "pokemon japanese psa 10", limit=100)
 
     extra_sources = [
         ("EBAY_US (no-pokemon title)", "EBAY_US", "USD", min_usd, "AUCTION", "japanese psa 10", 100),
-        ("EBAY_AU (AU auctions)", "EBAY_AU", "AUD", min_aud, "AUCTION", "japanese psa 10", 100),
+        ("EBAY_AU (AU auctions)", "EBAY_AU", "AUD", min_aud, "AUCTION", "japanese psa 10", 200),
         ("EBAY_AU (AU BIN)", "EBAY_AU", "AUD", min_aud, "BIN", "japanese psa 10", 50),
     ]
     for label, mkt, curr, mp, ltype, q_str, lim in extra_sources:
@@ -687,6 +690,7 @@ def scan_and_export():
     auction_deals = []
     new_watchlist = {}
     snkr_cache = {}
+    scored_preview = []
 
     for c in candidates:
         key = c["search_key"]
@@ -702,9 +706,12 @@ def scan_and_export():
 
         snkr_hkd, snkr_jpy, snkr_url = snkr_cache[cache_key]
         total_cost = c["ebay_current_hkd"] + c["ebay_shipping_hkd"]
-        snkr_net = snkr_hkd * 0.965 if snkr_hkd > 0 else 0
-        spread_hkd = round(snkr_net - total_cost, 0) if snkr_hkd > 0 else 0
+        # 100% 原價直對，唔再擅自扣 3.5%
+        spread_hkd = round(snkr_hkd - total_cost, 0) if snkr_hkd > 0 else 0
         spread_pct = round((spread_hkd / total_cost) * 100, 1) if (snkr_hkd > 0 and total_cost > 0) else 0
+
+        if snkr_hkd > 0:
+            scored_preview.append((spread_pct, key, jp_hint, c["listing_type"], total_cost, snkr_hkd, snkr_jpy))
 
         if c["listing_type"] == "AUCTION" and c["hours_left"] <= WATCHLIST_MAX_HOURS:
             if snkr_hkd >= MIN_SNKR_VALUE_HKD and snkr_hkd > total_cost:
@@ -753,6 +760,11 @@ def scan_and_export():
 
     snkr_hits = sum(1 for v in snkr_cache.values() if v[0] > 0)
     print(f"Step 3: SNKRDUNK JP matched {snkr_hits}/{len(snkr_cache)} strict queries.")
+    if scored_preview:
+        scored_preview.sort(key=lambda x: x[0], reverse=True)
+        print("Top 5 matched comps:")
+        for sp, k, jh, lt, tc, sk, sj in scored_preview[:5]:
+            print(f"  - [{lt}] {k} ({jh}): eBay HK${int(tc):,} vs SNKR HK${int(sk):,} (¥{int(sj):,}) -> {sp:+.1f}%")
 
     auction_deals.sort(key=lambda x: x["spread_pct"], reverse=True)
     historical_deals = historical_deals[:MAX_HISTORICAL_ITEMS]
