@@ -24,10 +24,9 @@ EPN_CAMPAIGN_ID = "5339265301"
 SITE_URL = "https://ptcg-radar.pages.dev"
 MAX_HISTORICAL_ITEMS = 30         # 第二區最多保留最近 30 張 eBay 歷史低水卡款
 ALERT_TTL_SECONDS = 48 * 3600     # 48 小時防重複推播窗口（Discord & Threads 共用）
-MAX_SNKR_LOOKUPS = 80             # 單次最多向 SNKRDUNK 查詢幾多組獨立卡號
+MAX_SNKR_LOOKUPS = 90             # 單次最多向 SNKRDUNK 查詢幾多組獨立卡號
 THREADS_API_BASE = "https://graph.threads.net/v1.0"
 
-# 僅保留「一對一唯一卡號」嘅精準別名，並以完整單詞比對
 KEYWORD_TO_CODE = {
     "tea party": "325/SM-P",
     "hakama": "208/SM-P",
@@ -39,7 +38,6 @@ KEYWORD_TO_CODE = {
     "extra battle lillie": "397/SM-P"
 }
 
-# 英文精靈／訓練家名 -> 日文站對照（用於防止同卡號撞不同系列，例如 S12 110/098 洛奇亞 vs SV10 110/098 袋獸）
 EN_TO_JP_NAME = {
     "pikachu": "ピカチュウ", "charizard": "リザードン", "umbreon": "ブラッキー",
     "espeon": "エーフィ", "sylveon": "ニンフィア", "glaceon": "グレイシア",
@@ -74,6 +72,8 @@ EN_TO_JP_NAME = {
     "absol": "アブソル", "togepi": "トゲピー", "clefairy": "ピッピ",
     "lapras": "ラプラス", "arcanine": "ウインディ", "ninetales": "キュウコン",
     "starmie": "スターミー", "porygon": "ポリゴン", "ditto": "メタモン",
+    "braixen": "テールナー", "reshiram": "レシラム", "piplup": "ポッチャマ",
+    "blissey": "ハピナス", "kingdra": "キングドラ", "ampharos": "デンリュウ",
     "roaring moon": "トドロクツキ", "raging bolt": "タケルライコ", "hydreigon": "サザンドラ"
 }
 
@@ -85,18 +85,22 @@ SNKR_BUNDLE_BAN_RE = re.compile(
 )
 
 def get_live_fx_rates():
-    usd_hkd, jpy_hkd = 7.83, 0.0491
+    fx_to_hkd = {
+        "HKD": 1.0, "USD": 7.83, "JPY": 0.0491,
+        "AUD": 5.10, "GBP": 9.95, "EUR": 8.25, "CAD": 5.55
+    }
     try:
         res = cffi_req.get("https://open.er-api.com/v6/latest/USD", timeout=8)
         if res.status_code == 200:
             rates = res.json().get("rates", {})
             hkd_per_usd = float(rates.get("HKD", 7.83))
-            jpy_per_usd = float(rates.get("JPY", 159.4))
-            usd_hkd = round(hkd_per_usd, 4)
-            jpy_hkd = round(hkd_per_usd / jpy_per_usd, 5)
+            fx_to_hkd["USD"] = round(hkd_per_usd, 4)
+            for curr in ("JPY", "AUD", "GBP", "EUR", "CAD"):
+                if rates.get(curr):
+                    fx_to_hkd[curr] = round(hkd_per_usd / float(rates[curr]), 5)
     except Exception:
         pass
-    return usd_hkd, jpy_hkd
+    return fx_to_hkd["USD"], fx_to_hkd["JPY"], fx_to_hkd
 
 def get_ebay_oauth_token(client_id: str, client_secret: str) -> str:
     auth_str = f"{client_id}:{client_secret}"
@@ -118,6 +122,13 @@ def get_ebay_oauth_token(client_id: str, client_secret: str) -> str:
     res.raise_for_status()
     return res.json()["access_token"]
 
+def extract_jp_name_hint(title: str) -> str:
+    t = title.lower()
+    for en_name, jp_name in SORTED_EN_TO_JP:
+        if re.search(rf"\b{re.escape(en_name)}\b", t):
+            return jp_name
+    return ""
+
 def is_japanese_psa10(title: str) -> bool:
     t = title.lower()
     if "psa 10" not in t and "psa10" not in t:
@@ -125,16 +136,31 @@ def is_japanese_psa10(title: str) -> bool:
     banned = [
         "english", "chinese", "korean", "thai", "indonesian",
         "bgs", "cgc", "sgc", "tag", "raw", "proxy", "custom",
-        "reprint", "metal", "sticker", "empty", "box", "pack", "lot", "bundle", "set of"
+        "reprint", "metal", "sticker", "empty", "box", "pack", "lot", "bundle", "set of",
+        "one piece", "op0", "op1", "eb0", "prb0", "luffy", "boa hancock", "roronoa zoro",
+        "yugioh", "yu-gi-oh", "weiss", "digimon", "dragon ball", "union arena", "lorcana"
     ]
     if any(w in t for w in banned):
         return False
-    jp_markers = ["japanese", "japan", "jpn", "jp", "sm-p", "s-p", "sv-p", "xy-p", "bw-p", "promo"]
+
+    jp_markers = ["japanese", "japan", "jpn", "jp", "sm-p", "s-p", "sv-p", "xy-p", "bw-p", "m-p", "promo"]
+    has_jp_promo = bool(re.search(r"\b\d{1,4}/(?:sm-p|s-p|sv-p|xy-p|bw-p|m-p)\b", t))
     has_jp_code = bool(re.search(r"\b\d{1,4}/(?:sm-p|s-p|sv-p|xy-p|bw-p|m-p|0\d{2}|1\d{2})\b", t))
-    return any(m in t for m in jp_markers) or has_jp_code or any(re.search(rf"\b{re.escape(kw)}\b", t) for kw in KEYWORD_TO_CODE)
+    if not (any(m in t for m in jp_markers) or has_jp_code or any(re.search(rf"\b{re.escape(kw)}\b", t) for kw in KEYWORD_TO_CODE)):
+        return False
+
+    # 補掃無 "pokemon" 字眼標題時，必須確認為寶可夢相關卡（含 pokemon/p.m.、日版 Promo 編號、或命中精靈/訓練家名）
+    is_pkmn = (
+        "pokemon" in t
+        or "p.m." in t
+        or "pocket monsters" in t
+        or has_jp_promo
+        or bool(extract_jp_name_hint(title))
+        or any(re.search(rf"\b{re.escape(kw)}\b", t) for kw in KEYWORD_TO_CODE)
+    )
+    return is_pkmn
 
 def extract_strict_card_code(title: str) -> str:
-    """嚴格提取標準卡號（必須帶 /，或屬於唯一一對一 Promo 別名）；無明確卡號則回傳空字串直接跳過"""
     code_match = re.search(r"\b(\d{1,4}/(?:SM-P|S-P|SV-P|XY-P|BW-P|M-P|\d{3}))\b", title, re.IGNORECASE)
     if code_match:
         return code_match.group(1).upper()
@@ -144,15 +170,7 @@ def extract_strict_card_code(title: str) -> str:
             return mapped_code
     return ""
 
-def extract_jp_name_hint(title: str) -> str:
-    t = title.lower()
-    for en_name, jp_name in SORTED_EN_TO_JP:
-        if re.search(rf"\b{re.escape(en_name)}\b", t):
-            return jp_name
-    return ""
-
 def extract_variant_tag(title: str) -> str:
-    """提取 VSTAR / VMAX / GX 等大版本標記，防止不同形態錯配"""
     t = title.upper()
     for tag in ("VSTAR", "VMAX", "GX"):
         if re.search(rf"\b{tag}\b", t):
@@ -177,14 +195,12 @@ def _variant_compatible(variant_tag: str, text: str) -> bool:
     text_up = text.upper()
     if variant_tag:
         return variant_tag in text_up
-    # 若 eBay 標題唔係 VSTAR/VMAX，則拒絕 SNKRDUNK 上嘅 VSTAR/VMAX 卡
     for heavy_tag in ("VSTAR", "VMAX"):
         if heavy_tag in text_up:
             return False
     return True
 
 def _parse_snkr_jp_search_html(html: str, search_key: str, jp_name_hint: str, variant_tag: str, jpy_to_hkd: float):
-    """精準抓取 SNKRDUNK 單張在售 PSA 10 最低掛盤價（非 Promo 卡強制同時核對卡號＋日文名）"""
     blocks = re.split(r"<a\b", html)
     is_promo = "-P" in search_key.upper()
     exact_psa10_jpy = []
@@ -215,7 +231,6 @@ def _parse_snkr_jp_search_html(html: str, search_key: str, jp_name_hint: str, va
             continue
 
         name_ok = bool(jp_name_hint and jp_name_hint in clean)
-        # 非 Promo 數字卡號（如 110/098）極易跨系列撞號，強制要求日文精靈／訓練家名一致
         if not is_promo and not name_ok:
             continue
 
@@ -236,31 +251,23 @@ def _parse_snkr_jp_search_html(html: str, search_key: str, jp_name_hint: str, va
     return 0.0, 0
 
 def get_snkrdunk_price(session, search_key: str, jp_name_hint: str, variant_tag: str, jpy_to_hkd: float):
-    """查詢 SNKRDUNK 在售中 (isSaleOnly=true) PSA 10 最低掛盤，並回傳實際查詢網址確保前後端一致"""
+    """查詢 SNKRDUNK 在售中 PSA 10 最低掛盤（唔再將 GX/VMAX 塞入搜尋詞，防 Tag Team 搜唔出）"""
     if not search_key or "/" not in search_key:
         return 0.0, 0, ""
 
     is_promo = "-P" in search_key.upper()
     if not is_promo and not jp_name_hint:
-        # 非 Promo 卡如果認唔出精靈／訓練家名，寧願跳過都唔亂配撞號卡
         return 0.0, 0, ""
 
     queries = []
-    q1_parts = [search_key]
     if jp_name_hint:
-        q1_parts.append(jp_name_hint)
-    if variant_tag:
-        q1_parts.append(variant_tag)
-    q1_parts.append("PSA10")
-    queries.append(" ".join(q1_parts))
+        queries.append(f"{search_key} {jp_name_hint} PSA10")
+    queries.append(f"{search_key} PSA10")
 
     left, right = search_key.split("/", 1)
     if is_promo:
-        q2_parts = [right, left]
-        if jp_name_hint:
-            q2_parts.append(jp_name_hint)
-        q2_parts.append("PSA10")
-        queries.append(" ".join(q2_parts))
+        q_promo = f"{right} {left} {jp_name_hint} PSA10".strip() if jp_name_hint else f"{right} {left} PSA10"
+        queries.append(q_promo)
 
     for q_str in queries:
         url = f"https://snkrdunk.com/search?keywords={urllib.parse.quote(q_str)}&brandIds=pokemon&isSaleOnly=true"
@@ -471,22 +478,26 @@ def send_threads_alerts(deals: list, remaining_quota: int = MAX_THREADS_PER_DAY,
 
     return posted_ids
 
-def fetch_ebay_listings(api_headers: dict, min_usd: int, listing_type: str):
+def fetch_ebay_listings(token: str, marketplace_id: str, currency: str, min_price: int, listing_type: str, query: str, limit: int = 200):
+    api_headers = {
+        "Authorization": f"Bearer {token}",
+        "X-EBAY-C-MARKETPLACE-ID": marketplace_id
+    }
     if listing_type == "AUCTION":
         params = {
-            "q": "pokemon japanese psa 10",
+            "q": query,
             "category_ids": "183454",
-            "filter": f"buyingOptions:{{AUCTION}},price:[{min_usd}..],priceCurrency:USD",
+            "filter": f"buyingOptions:{{AUCTION}},price:[{min_price}..],priceCurrency:{currency}",
             "sort": "endingSoonest",
-            "limit": "200"
+            "limit": str(limit)
         }
     else:
         params = {
-            "q": "pokemon japanese psa 10",
+            "q": query,
             "category_ids": "183454",
-            "filter": f"buyingOptions:{{FIXED_PRICE}},price:[{min_usd}..],priceCurrency:USD",
+            "filter": f"buyingOptions:{{FIXED_PRICE}},price:[{min_price}..],priceCurrency:{currency}",
             "sort": "newlyListed",
-            "limit": "100"
+            "limit": str(limit)
         }
 
     res = cffi_req.get(
@@ -555,20 +566,35 @@ def scan_and_export():
     prev_watchlist = old_state.get("closing_watchlist", {})
     historical_deals = old_state.get("historical_deals", [])
 
-    usd_to_hkd, jpy_to_hkd = get_live_fx_rates()
+    usd_to_hkd, jpy_to_hkd, fx_to_hkd = get_live_fx_rates()
     now_utc = datetime.now(timezone.utc)
-    print(f"Live FX -> 1 USD = {usd_to_hkd} HKD | 100 JPY = {round(jpy_to_hkd * 100, 2)} HKD")
+    print(f"Live FX -> 1 USD = {usd_to_hkd} HKD | 100 JPY = {round(jpy_to_hkd * 100, 2)} HKD | 1 AUD = {round(fx_to_hkd['AUD'], 4)} HKD")
 
     token = get_ebay_oauth_token(client_id, client_secret)
-    api_headers = {
-        "Authorization": f"Bearer {token}",
-        "X-EBAY-C-MARKETPLACE-ID": "EBAY_US"
-    }
     min_usd = int(MIN_EBAY_BID_HKD / usd_to_hkd)
+    min_aud = int(MIN_EBAY_BID_HKD / fx_to_hkd["AUD"])
 
-    auction_summaries = fetch_ebay_listings(api_headers, min_usd, "AUCTION")
-    bin_summaries = fetch_ebay_listings(api_headers, min_usd, "BIN")
-    print(f"Step 1: Retrieved {len(auction_summaries)} auctions + {len(bin_summaries)} Buy It Now items.")
+    # 主掃 EBAY_US，並補掃唔寫 "pokemon" 字眼嘅標題同澳洲站 (EBAY_AU) 拍賣
+    auction_summaries = fetch_ebay_listings(token, "EBAY_US", "USD", min_usd, "AUCTION", "pokemon japanese psa 10", limit=200)
+    bin_summaries = fetch_ebay_listings(token, "EBAY_US", "USD", min_usd, "BIN", "pokemon japanese psa 10", limit=100)
+
+    extra_sources = [
+        ("EBAY_US (no-pokemon title)", "EBAY_US", "USD", min_usd, "AUCTION", "japanese psa 10", 100),
+        ("EBAY_AU (AU auctions)", "EBAY_AU", "AUD", min_aud, "AUCTION", "japanese psa 10", 100),
+        ("EBAY_AU (AU BIN)", "EBAY_AU", "AUD", min_aud, "BIN", "japanese psa 10", 50),
+    ]
+    for label, mkt, curr, mp, ltype, q_str, lim in extra_sources:
+        try:
+            extra_items = fetch_ebay_listings(token, mkt, curr, mp, ltype, q_str, limit=lim)
+            if ltype == "AUCTION":
+                auction_summaries.extend(extra_items)
+            else:
+                bin_summaries.extend(extra_items)
+            print(f"  + Extra fetch [{label}]: {len(extra_items)} items")
+        except Exception as e:
+            print(f"  ! Extra fetch [{label}] skipped: {e}")
+
+    print(f"Step 1: Retrieved {len(auction_summaries)} auction entries + {len(bin_summaries)} Buy It Now entries (pre-dedupe).")
 
     candidates = []
     active_ids = set()
@@ -600,8 +626,11 @@ def scan_and_export():
                     continue
 
             price_obj = item.get("currentBidPrice") if listing_type == "AUCTION" else item.get("price")
-            bid_val = float((price_obj or item.get("price") or {}).get("value", 0))
-            ebay_hkd = round(bid_val * usd_to_hkd, 0)
+            p_data = price_obj or item.get("price") or {}
+            bid_val = float(p_data.get("value", 0))
+            bid_curr = p_data.get("currency", "USD").upper()
+            rate_hkd = fx_to_hkd.get(bid_curr, usd_to_hkd)
+            ebay_hkd = round(bid_val * rate_hkd, 0)
             if ebay_hkd < MIN_EBAY_BID_HKD:
                 continue
 
@@ -611,8 +640,10 @@ def scan_and_export():
                 continue
 
             ship_opts = item.get("shippingOptions") or []
-            ship_usd = float(ship_opts[0].get("shippingCost", {}).get("value", 0)) if ship_opts else 0
-            ship_hkd = round(ship_usd * usd_to_hkd, 0) if ship_usd > 0 else SHIPPING_HKD
+            ship_cost_obj = ship_opts[0].get("shippingCost", {}) if ship_opts else {}
+            ship_val = float(ship_cost_obj.get("value", 0))
+            ship_curr = ship_cost_obj.get("currency", bid_curr).upper()
+            ship_hkd = round(ship_val * fx_to_hkd.get(ship_curr, rate_hkd), 0) if ship_val > 0 else SHIPPING_HKD
 
             img_url = (item.get("image") or {}).get("imageUrl", "")
             if img_url.startswith("http://"):
