@@ -1,7 +1,7 @@
 {
-  "last_updated": "2026-12-05 03:08 HKT",
+  "last_updated": "2026-12-05 10:28 HKT",
   "rates": {
-    "usd_to_hkd": 7.8339,
+    "usd_to_hkd": 7.8343,
     "jpy_to_hkd": 0.04874
   },
   "alerted_history": {
@@ -13,8 +13,24 @@
     "920192357950": 1796358770
   },
   "threads_posted_history": {},
-  "closing_watchlist": {
-    "920192357950": {
+  "closing_watchlist": {},
+  "auction_deals": [],
+  "historical_deals": [
+    {
+      "card_name": "RED'S PIKACHU 2018 POKEMON SUN & MOON PROMO JAPANESE 270/SM-P PSA 10 Q",
+      "series": "270/SM-P",
+      "search_key": "270/SM-P",
+      "snkr_url": "https://snkrdunk.com/search?keywords=270/SM-P%20%E3%83%94%E3%82%AB%E3%83%81%E3%83%A5%E3%82%A6%20PSA10&brandIds=pokemon&isSaleOnly=true",
+      "image_url": "https://i.ebayimg.com/images/g/oekAAeSwkjlrCbIY/s-l225.jpg",
+      "ebay_item_id": "940127359485",
+      "ebay_last_sold_hkd": 6001.0,
+      "snkr_last_sold_hkd": 6336.0,
+      "snkr_last_sold_jpy": 130000,
+      "edge_hkd": 335.0,
+      "edge_pct": 5.3,
+      "closed_date": "2026-12-05"
+    },
+    {
       "card_name": "Cherry Blossom Afro Pikachu 211/SM-P Japanese Pokemon Promo Gem Mint P",
       "series": "211/SM-P",
       "search_key": "211/SM-P",
@@ -28,23 +44,6 @@
       "edge_pct": 0.9,
       "closed_date": "2026-12-05"
     },
-    "940127359485": {
-      "card_name": "RED'S PIKACHU 2018 POKEMON SUN & MOON PROMO JAPANESE 270/SM-P PSA 10 Q",
-      "series": "270/SM-P",
-      "search_key": "270/SM-P",
-      "snkr_url": "https://snkrdunk.com/search?keywords=270/SM-P%20%E3%83%94%E3%82%AB%E3%83%81%E3%83%A5%E3%82%A6%20PSA10&brandIds=pokemon&isSaleOnly=true",
-      "image_url": "https://i.ebayimg.com/images/g/oekAAeSwkjlrCbIY/s-l225.jpg",
-      "ebay_item_id": "940127359485",
-      "ebay_last_sold_hkd": 6001.0,
-      "snkr_last_sold_hkd": 6336.0,
-      "snkr_last_sold_jpy": 130000,
-      "edge_hkd": 335.0,
-      "edge_pct": 5.3,
-      "closed_date": "2026-12-05"
-    }
-  },
-  "auction_deals": [],
-  "historical_deals": [
     {
       "card_name": "2001 Pokemon P.M. Japanese VS Rocket's Raikou Holo, 1st Edition #094 P",
       "series": "VS Rocket Raikou",
