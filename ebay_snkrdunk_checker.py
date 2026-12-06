@@ -104,6 +104,16 @@ EBAY_SOLD_PRICE_RE = re.compile(
     re.IGNORECASE,
 )
 
+EBAY_UNSOLD_RE = re.compile(
+    r"(?:0\s+bids|Ended\s+without\s+a\s+winner|Reserve\s+not\s+met|was\s+ended\s+by\s+the\s+seller)",
+    re.IGNORECASE,
+)
+
+JSON_LD_SCRIPT_RE = re.compile(
+    r"<script[^>]*type=[\"']application/ld\+json[\"'][^>]*>(.*?)</script>",
+    re.IGNORECASE | re.DOTALL,
+)
+
 def get_live_fx_rates():
     fx_to_hkd = {
         "HKD": 1.0, "USD": 7.83, "JPY": 0.0491,
@@ -158,33 +168,162 @@ def _map_ebay_currency(symbol: str) -> str:
         return "EUR"
     return "USD"
 
-def fetch_ebay_final_sold_price(session, item_id: str, fx_to_hkd: dict):
+def _extract_offer_from_json_ld_node(node):
+    """遞迴搜尋 JSON-LD 物件內嘅 offers 價錢、貨幣與庫存狀態"""
+    if isinstance(node, list):
+        for item in node:
+            found = _extract_offer_from_json_ld_node(item)
+            if found:
+                return found
+        return None
+
+    if not isinstance(node, dict):
+        return None
+
+    offers = node.get("offers")
+    if isinstance(offers, list) and offers:
+        offers = offers[0]
+    if isinstance(offers, dict):
+        raw_price = offers.get("price") or offers.get("lowPrice")
+        raw_curr = offers.get("priceCurrency") or "USD"
+        avail = str(offers.get("availability") or "")
+        if raw_price is not None:
+            try:
+                val = float(str(raw_price).replace(",", ""))
+                if val > 0:
+                    return val, str(raw_curr).upper(), avail
+            except ValueError:
+                pass
+
+    for v in node.values():
+        if isinstance(v, (dict, list)):
+            found = _extract_offer_from_json_ld_node(v)
+            if found:
+                return found
+    return None
+
+def _parse_json_ld_sold_price(raw_html: str, clean_text: str, fx_to_hkd: dict) -> float:
+    """從 eBay 網頁內嵌 JSON-LD 抽取已結束拍賣價格（僅限確認已截標頁面）"""
+    page_marked_ended = bool(
+        re.search(r"(?:Winning\s+bid|Sold\s+for|Bidding\s+has\s+ended|This\s+listing\s+has\s+ended)", clean_text, re.IGNORECASE)
+    )
+    for match in JSON_LD_SCRIPT_RE.finditer(raw_html or ""):
+        script_body = html_lib.unescape(match.group(1)).strip()
+        if not script_body:
+            continue
+        try:
+            data = json.loads(script_body)
+        except Exception:
+            continue
+
+        offer = _extract_offer_from_json_ld_node(data)
+        if not offer:
+            continue
+
+        price_val, curr, avail = offer
+        avail_ended = any(k in avail.lower() for k in ("outofstock", "soldout", "discontinued"))
+        if page_marked_ended or avail_ended:
+            rate = fx_to_hkd.get(curr, fx_to_hkd.get("USD", 7.83))
+            return round(price_val * rate, 0)
+
+    return 0.0
+
+def fetch_ebay_final_sold_price(token: str, session, item_id: str, marketplace_id: str, fx_to_hkd: dict, now_utc: datetime):
     """
-    拍賣截標後讀取 eBay 原盤頁面，抓取真實 Winning bid / Sold for 落槌價。
-    回傳 (final_bid_hkd, status)，status 可為 SOLD / ENDED_UNSOLD / UNKNOWN。
+    三層補抓已截標拍賣真實成交價：
+    1) eBay Browse API getItem
+    2) HTML 頁面 Winning bid / Sold for 文字
+    3) HTML 內嵌 JSON-LD (application/ld+json)
+    回傳 (final_bid_hkd, detail_status)
     """
+    mkt = marketplace_id or "EBAY_US"
+    api_reason = "API_SKIPPED"
+
+    # 第一層：eBay 官方 getItem API
+    if token:
+        try:
+            api_res = cffi_req.get(
+                f"https://api.ebay.com/buy/browse/v1/item/v1|{item_id}|0",
+                headers={
+                    "Authorization": f"Bearer {token}",
+                    "X-EBAY-C-MARKETPLACE-ID": mkt
+                },
+                timeout=15
+            )
+            if api_res.status_code == 200:
+                item_data = api_res.json()
+                end_str = item_data.get("itemEndDate", "")
+                ended_ok = True
+                if end_str:
+                    end_dt = datetime.fromisoformat(end_str.replace("Z", "+00:00"))
+                    ended_ok = end_dt <= now_utc
+
+                if not ended_ok:
+                    return 0.0, "STILL_ACTIVE_IN_API"
+
+                bid_count = int(item_data.get("bidCount", 0) or 0)
+                if bid_count == 0:
+                    return 0.0, "ENDED_UNSOLD (API: 0 bids)"
+
+                p_obj = item_data.get("currentBidPrice") or item_data.get("price") or {}
+                val = float(p_obj.get("value", 0) or 0)
+                curr = (p_obj.get("currency") or "USD").upper()
+                if val > 0:
+                    rate = fx_to_hkd.get(curr, fx_to_hkd.get("USD", 7.83))
+                    return round(val * rate, 0), f"SOLD (API_GET_ITEM, {bid_count} bids)"
+                api_reason = "API_200_NO_PRICE"
+            else:
+                err_code = ""
+                try:
+                    errs = api_res.json().get("errors") or []
+                    if errs:
+                        err_code = f":{errs[0].get('errorId', '')}"
+                except Exception:
+                    pass
+                api_reason = f"API_HTTP_{api_res.status_code}{err_code}"
+        except Exception as e:
+            api_reason = f"API_ERR:{type(e).__name__}"
+
+    # 第二層 & 第三層：HTML 頁面 + JSON-LD
     url = f"https://www.ebay.com/itm/{item_id}"
     try:
         res = session.get(url, timeout=15)
         if res.status_code != 200:
-            return 0.0, "UNKNOWN"
+            return 0.0, f"{api_reason} -> HTML_HTTP_{res.status_code}"
 
-        clean_text = html_lib.unescape(re.sub(r"<[^>]+>", " ", res.text or ""))
+        raw_html = res.text or ""
+        lower_html = raw_html.lower()
+        if (
+            "pardon our interruption" in lower_html
+            or "splashui/challenge" in lower_html
+            or "verify you are a human" in lower_html
+        ):
+            return 0.0, f"{api_reason} -> CAPTCHA_BLOCKED"
+
+        clean_text = html_lib.unescape(re.sub(r"<[^>]+>", " ", raw_html))
         clean_text = re.sub(r"\s+", " ", clean_text)
 
+        if EBAY_UNSOLD_RE.search(clean_text):
+            return 0.0, f"{api_reason} -> ENDED_UNSOLD (HTML)"
+
+        # 第二層：直接匹配 Winning bid / Sold for
         m = EBAY_SOLD_PRICE_RE.search(clean_text)
         if m:
             curr = _map_ebay_currency(m.group(1))
             val = float(m.group(2).replace(",", ""))
             rate = fx_to_hkd.get(curr, fx_to_hkd.get("USD", 7.83))
-            return round(val * rate, 0), "SOLD"
+            return round(val * rate, 0), f"{api_reason} -> SOLD (HTML_TEXT)"
 
-        if re.search(r"(?:0\s+bids|Ended\s+without\s+a\s+winner|Reserve\s+not\s+met|was\s+ended\s+by\s+the\s+seller)", clean_text, re.IGNORECASE):
-            return 0.0, "ENDED_UNSOLD"
+        # 第三層：JSON-LD 結構化資料解析
+        json_ld_hkd = _parse_json_ld_sold_price(raw_html, clean_text, fx_to_hkd)
+        if json_ld_hkd > 0:
+            return json_ld_hkd, f"{api_reason} -> SOLD (JSON_LD)"
 
-        return 0.0, "UNKNOWN"
-    except Exception:
-        return 0.0, "UNKNOWN"
+        title_m = re.search(r"<title[^>]*>(.*?)</title>", raw_html, re.IGNORECASE | re.DOTALL)
+        page_title = re.sub(r"\s+", " ", html_lib.unescape(title_m.group(1))).strip()[:55] if title_m else "NO_TITLE"
+        return 0.0, f"{api_reason} -> NO_PRICE_FOUND (title={page_title})"
+    except Exception as e:
+        return 0.0, f"{api_reason} -> HTML_ERR:{type(e).__name__}"
 
 def extract_jp_name_hint(title: str) -> str:
     t = title.lower()
@@ -607,7 +746,10 @@ def fetch_ebay_listings(token: str, marketplace_id: str, currency: str, min_pric
         timeout=20
     )
     res.raise_for_status()
-    return res.json().get("itemSummaries", [])
+    items = res.json().get("itemSummaries", [])
+    for it in items:
+        it["_marketplace_id"] = marketplace_id
+    return items
 
 def scan_and_export():
     hk_tz = timezone(timedelta(hours=8))
@@ -664,7 +806,6 @@ def scan_and_export():
     }
 
     prev_watchlist = old_state.get("closing_watchlist", {})
-    # 只保留已核實真實落槌價 (verified_sold=True) 嘅歷史紀錄，自動清走舊有未核實快照
     historical_deals = [
         h for h in old_state.get("historical_deals", [])
         if h.get("verified_sold") is True
@@ -763,6 +904,7 @@ def scan_and_export():
                 "variant_tag": extract_variant_tag(title),
                 "edition_tag": extract_edition_tag(title),
                 "listing_type": listing_type,
+                "marketplace_id": item.get("_marketplace_id", "EBAY_US"),
                 "image_url": img_url,
                 "ebay_item_id": clean_id,
                 "ebay_current_hkd": ebay_hkd,
@@ -782,13 +924,21 @@ def scan_and_export():
 
     session = cffi_req.Session(impersonate="chrome124")
 
-    # 補抓剛截標拍賣嘅真實 Winning bid，確認依然低於 SNKRDUNK 先收錄入 Section 2
+    # 三層補抓剛截標拍賣嘅真實成交價，並印出具體診斷原因
     existing_hist_ids = {h.get("ebay_item_id") for h in historical_deals}
     for item_id, snap in prev_watchlist.items():
         if item_id not in active_ids and item_id not in existing_hist_ids:
-            final_bid_hkd, status = fetch_ebay_final_sold_price(session, item_id, fx_to_hkd)
+            mkt_id = snap.get("marketplace_id", "EBAY_US")
+            final_bid_hkd, detail_status = fetch_ebay_final_sold_price(
+                token, session, item_id, mkt_id, fx_to_hkd, now_utc
+            )
             time.sleep(0.5)
-            if status == "SOLD" and final_bid_hkd > 0:
+            if detail_status == "STILL_ACTIVE_IN_API":
+                # 尚未真正結束（僅暫時跌出前 200 筆），保留喺 watchlist 繼續追蹤
+                new_watchlist_carry = snap
+                continue
+
+            if final_bid_hkd > 0 and "SOLD" in detail_status:
                 ship_hkd = snap.get("ebay_shipping_hkd", SHIPPING_HKD)
                 final_total_hkd = round(final_bid_hkd + ship_hkd, 0)
                 snkr_hkd = snap.get("snkr_last_sold_hkd", 0)
@@ -800,12 +950,19 @@ def scan_and_export():
                     snap["edge_pct"] = edge_pct
                     snap["closed_date"] = now_date_str
                     snap["verified_sold"] = True
+                    snap["sold_source"] = detail_status
                     historical_deals.insert(0, snap)
-                    print(f"  ✓ Verified sold [{snap.get('search_key')}]: final HK${int(final_total_hkd):,} vs SNKR HK${int(snkr_hkd):,} (-{edge_pct}%)")
+                    print(
+                        f"  ✓ Verified sold [{snap.get('search_key')}] ({detail_status}): "
+                        f"final HK${int(final_total_hkd):,} vs SNKR HK${int(snkr_hkd):,} (-{edge_pct}%)"
+                    )
                 else:
-                    print(f"  ✗ Closed above SNKR [{snap.get('search_key')}]: final HK${int(final_total_hkd):,} vs SNKR HK${int(snkr_hkd):,} (discarded)")
+                    print(
+                        f"  ✗ Closed above SNKR [{snap.get('search_key')}] ({detail_status}): "
+                        f"final HK${int(final_total_hkd):,} vs SNKR HK${int(snkr_hkd):,} (discarded)"
+                    )
             else:
-                print(f"  - Skipped closed item {item_id} ({snap.get('search_key')}): status={status}")
+                print(f"  - Skipped closed item {item_id} ({snap.get('search_key')}): {detail_status}")
 
     auction_deals = []
     new_watchlist = {}
@@ -844,6 +1001,7 @@ def scan_and_export():
                     "series": key,
                     "search_key": key,
                     "snkr_url": snkr_url,
+                    "marketplace_id": c["marketplace_id"],
                     "image_url": c["image_url"],
                     "ebay_item_id": c["ebay_item_id"],
                     "ebay_shipping_hkd": c["ebay_shipping_hkd"],
