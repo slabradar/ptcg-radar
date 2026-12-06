@@ -99,6 +99,11 @@ NON_PSA_GRADER_PATTERN = re.compile(
     re.IGNORECASE,
 )
 
+EBAY_SOLD_PRICE_RE = re.compile(
+    r"(?:Winning\s+bid|Sold\s+for)\s*:?\s*(US\s*\$|AU\s*\$|C\s*\$|HK\s*\$|GBP|£|EUR|€|\$)\s*([\d,]+(?:\.\d{1,2})?)",
+    re.IGNORECASE,
+)
+
 def get_live_fx_rates():
     fx_to_hkd = {
         "HKD": 1.0, "USD": 7.83, "JPY": 0.0491,
@@ -136,6 +141,50 @@ def get_ebay_oauth_token(client_id: str, client_secret: str) -> str:
     )
     res.raise_for_status()
     return res.json()["access_token"]
+
+def _map_ebay_currency(symbol: str) -> str:
+    s = re.sub(r"\s+", "", (symbol or "").upper())
+    if s in ("US$", "$", "USD"):
+        return "USD"
+    if s in ("AU$", "AUD"):
+        return "AUD"
+    if s in ("C$", "CAD"):
+        return "CAD"
+    if s in ("HK$", "HKD"):
+        return "HKD"
+    if s in ("£", "GBP"):
+        return "GBP"
+    if s in ("€", "EUR"):
+        return "EUR"
+    return "USD"
+
+def fetch_ebay_final_sold_price(session, item_id: str, fx_to_hkd: dict):
+    """
+    拍賣截標後讀取 eBay 原盤頁面，抓取真實 Winning bid / Sold for 落槌價。
+    回傳 (final_bid_hkd, status)，status 可為 SOLD / ENDED_UNSOLD / UNKNOWN。
+    """
+    url = f"https://www.ebay.com/itm/{item_id}"
+    try:
+        res = session.get(url, timeout=15)
+        if res.status_code != 200:
+            return 0.0, "UNKNOWN"
+
+        clean_text = html_lib.unescape(re.sub(r"<[^>]+>", " ", res.text or ""))
+        clean_text = re.sub(r"\s+", " ", clean_text)
+
+        m = EBAY_SOLD_PRICE_RE.search(clean_text)
+        if m:
+            curr = _map_ebay_currency(m.group(1))
+            val = float(m.group(2).replace(",", ""))
+            rate = fx_to_hkd.get(curr, fx_to_hkd.get("USD", 7.83))
+            return round(val * rate, 0), "SOLD"
+
+        if re.search(r"(?:0\s+bids|Ended\s+without\s+a\s+winner|Reserve\s+not\s+met|was\s+ended\s+by\s+the\s+seller)", clean_text, re.IGNORECASE):
+            return 0.0, "ENDED_UNSOLD"
+
+        return 0.0, "UNKNOWN"
+    except Exception:
+        return 0.0, "UNKNOWN"
 
 def extract_jp_name_hint(title: str) -> str:
     t = title.lower()
@@ -237,7 +286,6 @@ def _edition_compatible(edition_tag: str, is_promo: bool, text: str) -> bool:
     has_1ed = bool(SNKR_1ED_RE.search(text))
     if edition_tag == "1ED":
         return has_1ed
-    # eBay 標明 UNLI 或無寫 1st 時，一律拒絕 SNKRDUNK 帶 1ED 標記嘅初版掛盤
     return not has_1ed
 
 def _parse_snkr_jp_search_html(html: str, search_key: str, jp_name_hint: str, variant_tag: str, edition_tag: str, jpy_to_hkd: float):
@@ -616,7 +664,11 @@ def scan_and_export():
     }
 
     prev_watchlist = old_state.get("closing_watchlist", {})
-    historical_deals = old_state.get("historical_deals", [])
+    # 只保留已核實真實落槌價 (verified_sold=True) 嘅歷史紀錄，自動清走舊有未核實快照
+    historical_deals = [
+        h for h in old_state.get("historical_deals", [])
+        if h.get("verified_sold") is True
+    ]
 
     usd_to_hkd, jpy_to_hkd, fx_to_hkd = get_live_fx_rates()
     now_utc = datetime.now(timezone.utc)
@@ -728,14 +780,33 @@ def scan_and_export():
     ))
     print(f"Step 2: {len(candidates)} strict-coded candidates passed filters ({skipped_no_code} skipped without card code).")
 
+    session = cffi_req.Session(impersonate="chrome124")
+
+    # 補抓剛截標拍賣嘅真實 Winning bid，確認依然低於 SNKRDUNK 先收錄入 Section 2
     existing_hist_ids = {h.get("ebay_item_id") for h in historical_deals}
     for item_id, snap in prev_watchlist.items():
         if item_id not in active_ids and item_id not in existing_hist_ids:
-            if snap.get("snkr_last_sold_hkd", 0) > snap.get("ebay_last_sold_hkd", 0):
-                snap["closed_date"] = now_date_str
-                historical_deals.insert(0, snap)
+            final_bid_hkd, status = fetch_ebay_final_sold_price(session, item_id, fx_to_hkd)
+            time.sleep(0.5)
+            if status == "SOLD" and final_bid_hkd > 0:
+                ship_hkd = snap.get("ebay_shipping_hkd", SHIPPING_HKD)
+                final_total_hkd = round(final_bid_hkd + ship_hkd, 0)
+                snkr_hkd = snap.get("snkr_last_sold_hkd", 0)
+                if snkr_hkd > final_total_hkd:
+                    edge_hkd = round(snkr_hkd - final_total_hkd, 0)
+                    edge_pct = round((edge_hkd / snkr_hkd) * 100, 1)
+                    snap["ebay_last_sold_hkd"] = final_total_hkd
+                    snap["edge_hkd"] = edge_hkd
+                    snap["edge_pct"] = edge_pct
+                    snap["closed_date"] = now_date_str
+                    snap["verified_sold"] = True
+                    historical_deals.insert(0, snap)
+                    print(f"  ✓ Verified sold [{snap.get('search_key')}]: final HK${int(final_total_hkd):,} vs SNKR HK${int(snkr_hkd):,} (-{edge_pct}%)")
+                else:
+                    print(f"  ✗ Closed above SNKR [{snap.get('search_key')}]: final HK${int(final_total_hkd):,} vs SNKR HK${int(snkr_hkd):,} (discarded)")
+            else:
+                print(f"  - Skipped closed item {item_id} ({snap.get('search_key')}): status={status}")
 
-    session = cffi_req.Session(impersonate="chrome124")
     auction_deals = []
     new_watchlist = {}
     snkr_cache = {}
@@ -775,6 +846,7 @@ def scan_and_export():
                     "snkr_url": snkr_url,
                     "image_url": c["image_url"],
                     "ebay_item_id": c["ebay_item_id"],
+                    "ebay_shipping_hkd": c["ebay_shipping_hkd"],
                     "ebay_last_sold_hkd": total_cost,
                     "snkr_last_sold_hkd": snkr_hkd,
                     "snkr_last_sold_jpy": snkr_jpy,
