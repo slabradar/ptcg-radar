@@ -13,7 +13,7 @@ ENABLE_THREADS_AUTO_POST = False  # 暫停 Threads 自動出文；日後重啟�
 MIN_SNKR_VALUE_HKD = 3000         # SNKRDUNK 最低掛盤價值門檻 (HK$3,000+)
 MIN_EBAY_BID_HKD = 1200           # eBay 當前出價/一口價最低門檻 (HK$)
 MAX_HOURS_LEFT = 24.0             # 拍賣剩餘時間窗口 (小時)
-WATCHLIST_MAX_HOURS = 6.0         # 截標前快照追蹤窗口 (小時)
+WATCHLIST_MAX_HOURS = 24.0        # 截標前快照追蹤窗口 (小時)，同步監察全部 24h 內截標拍賣
 MIN_SPREAD_PCT = 8.0              # 網頁/Discord 套利訊號最低價差 (%)
 MAX_BIN_SPREAD_PCT = 65.0         # 一口價異常價差熔斷上限 (%)
 MIN_THREADS_SPREAD_PCT = 15.0     # Threads 公開出 Post 最低價差 (%)
@@ -923,6 +923,10 @@ def scan_and_export():
     print(f"Step 2: {len(candidates)} strict-coded candidates passed filters ({skipped_no_code} skipped without card code).")
 
     session = cffi_req.Session(impersonate="chrome124")
+    auction_deals = []
+    new_watchlist = {}
+    snkr_cache = {}
+    scored_preview = []
 
     # 三層補抓剛截標拍賣嘅真實成交價，並印出具體診斷原因
     existing_hist_ids = {h.get("ebay_item_id") for h in historical_deals}
@@ -934,8 +938,7 @@ def scan_and_export():
             )
             time.sleep(0.5)
             if detail_status == "STILL_ACTIVE_IN_API":
-                # 尚未真正結束（僅暫時跌出前 200 筆），保留喺 watchlist 繼續追蹤
-                new_watchlist_carry = snap
+                new_watchlist[item_id] = snap
                 continue
 
             if final_bid_hkd > 0 and "SOLD" in detail_status:
@@ -963,11 +966,6 @@ def scan_and_export():
                     )
             else:
                 print(f"  - Skipped closed item {item_id} ({snap.get('search_key')}): {detail_status}")
-
-    auction_deals = []
-    new_watchlist = {}
-    snkr_cache = {}
-    scored_preview = []
 
     for c in candidates:
         key = c["search_key"]
