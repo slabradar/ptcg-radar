@@ -89,6 +89,16 @@ SNKR_1ED_RE = re.compile(
     re.IGNORECASE
 )
 
+# 攔截次級／非 PSA 評級公司（支援單獨出現、連數字如 TCC10、或斜線如 PGS/PSA）
+NON_PSA_GRADER_PATTERN = re.compile(
+    r"\b("
+    r"bgs|beckett|cgc|csg|sgc|ars|ace|tag|pcg|pgs|tcc|gma|hga|mnt|ksa|ags|isa|deg|"
+    r"aog|graad|egs|pca|cga|ccc|gsg|pgc|ap\s*grading|"
+    r"non[\s-]?psa|not\s+psa|like\s+psa|psa\?"
+    r")(\s*[\d\.]+|/|\\|\b)",
+    re.IGNORECASE,
+)
+
 def get_live_fx_rates():
     fx_to_hkd = {
         "HKD": 1.0, "USD": 7.83, "JPY": 0.0491,
@@ -135,12 +145,14 @@ def extract_jp_name_hint(title: str) -> str:
     return ""
 
 def is_japanese_psa10(title: str) -> bool:
-    t = title.lower()
-    if "psa 10" not in t and "psa10" not in t:
+    t = (title or "").lower()
+    if not re.search(r"\bpsa\s*10\b", t):
+        return False
+    if NON_PSA_GRADER_PATTERN.search(t):
         return False
     banned = [
         "english", "chinese", "korean", "thai", "indonesian",
-        "bgs", "cgc", "sgc", "tag", "raw", "proxy", "custom",
+        "raw", "proxy", "custom",
         "reprint", "metal", "sticker", "empty", "box", "pack", "lot", "bundle", "set of",
         "one piece", "op0", "op1", "eb0", "prb0", "luffy", "boa hancock", "roronoa zoro",
         "yugioh", "yu-gi-oh", "weiss", "digimon", "dragon ball", "union arena", "lorcana"
@@ -525,6 +537,7 @@ def fetch_ebay_listings(token: str, marketplace_id: str, currency: str, min_pric
         params = {
             "q": query,
             "category_ids": "183454",
+            "aspect_filter": "categoryId:183454,Professional Grader:{Professional Sports Authenticator (PSA)}",
             "filter": f"buyingOptions:{{AUCTION}},price:[{min_price}..],priceCurrency:{currency}",
             "sort": "endingSoonest",
             "limit": str(limit)
@@ -533,6 +546,7 @@ def fetch_ebay_listings(token: str, marketplace_id: str, currency: str, min_pric
         params = {
             "q": query,
             "category_ids": "183454",
+            "aspect_filter": "categoryId:183454,Professional Grader:{Professional Sports Authenticator (PSA)}",
             "filter": f"buyingOptions:{{FIXED_PRICE}},price:[{min_price}..],priceCurrency:{currency}",
             "sort": "newlyListed",
             "limit": str(limit)
