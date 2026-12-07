@@ -12,6 +12,7 @@ from curl_cffi import requests as cffi_req
 ENABLE_THREADS_AUTO_POST = False
 MIN_SNKR_VALUE_HKD = 1500
 MIN_EBAY_BID_HKD = 1200
+HIGH_VALUE_PRIORITY_HKD = 8000    # 高單價優先通道及查價排序門檻 (HK$)
 MAX_HOURS_LEFT = 24.0
 WATCHLIST_MAX_HOURS = 24.0
 MIN_SPREAD_PCT = 8.0
@@ -26,8 +27,10 @@ EPN_CUSTOM_ID = "slabradar"
 SITE_URL = "https://ptcg-radar.pages.dev"
 MAX_HISTORICAL_ITEMS = 30
 ALERT_TTL_SECONDS = 48 * 3600
-MAX_SNKR_LOOKUPS = 140
+MAX_SNKR_LOOKUPS = 160
 THREADS_API_BASE = "https://graph.threads.net/v1.0"
+
+PROMO_SUFFIX_RE_STR = r"SM-P|S-P|SV-P|XY-P|BW-P|M-P|DP-P|ADV-P|PCG-P|L-P|PLAY|T"
 
 KEYWORD_TO_CODE = {
     "tea party": "325/SM-P",
@@ -44,6 +47,8 @@ KEYWORD_TO_CODE = {
     "poncho wearing pikachu 203": "203/XY-P",
     "megatouhoku": "088/SM-P",
     "tohoku pikachu": "088/SM-P",
+    "maiko-han pikachu": "221/XY-P",
+    "maiko han pikachu": "221/XY-P",
 }
 
 PLAY_PROMO_NAME_TO_CODE = {
@@ -67,6 +72,12 @@ SET_TO_DENOM = {
     "soulsilver collection": "070",
     "xy starter pack": "072",
     "theater limited vs": "018",
+    "japanese vs": "141",
+    "japanese web": "048",
+    "holon research tower": "086",
+    "clash at the summit": "080",
+    "pokemon scramble": "016",
+    "charizard half deck": "016",
 }
 
 EN_TO_JP_NAME = {
@@ -110,7 +121,8 @@ EN_TO_JP_NAME = {
     "roaring moon": "トドロクツキ", "raging bolt": "タケルライコ", "hydreigon": "サザンドラ",
     "vileplume": "ラフレシア", "regice": "レジアイス", "octillery": "オクタン",
     "weezing": "マタドガス", "magneton": "レアコイル", "exeggutor": "ナッシー",
-    "arbok": "アーボック", "electrode": "マルマイン"
+    "arbok": "アーボック", "electrode": "マルマイン", "mudkip": "ミズゴロウ",
+    "wartortle": "カメール"
 }
 
 SORTED_EN_TO_JP = sorted(EN_TO_JP_NAME.items(), key=lambda x: len(x[0]), reverse=True)
@@ -118,7 +130,7 @@ SORTED_EN_TO_JP = sorted(EN_TO_JP_NAME.items(), key=lambda x: len(x[0]), reverse
 OLD_BACK_SET_RE = re.compile(
     r"\b(?:gym\s*[12]?|challenge\s+from\s+the\s+darkness|leaders\s+stadium|"
     r"neo(?:\s+(?:genesis|discovery|revelation|destiny))?|"
-    r"team\s+rocket|rocket|jungle|fossil|base\s+set|old\s+back|pmcg|199[6-9]|2000)\b",
+    r"team\s+rocket|rocket|jungle|fossil|base\s+set|basic|old\s+back|pmcg|199[6-9]|2000)\b",
     re.IGNORECASE,
 )
 
@@ -423,9 +435,9 @@ def is_japanese_psa10(title: str) -> bool:
     if any(w in t for w in banned):
         return False
 
-    jp_markers = ["japanese", "japan", "jpn", "jp", "sm-p", "s-p", "sv-p", "xy-p", "bw-p", "m-p", "promo", "pmcg"]
-    has_jp_promo = bool(re.search(r"\b\d{1,4}/(?:sm-p|s-p|sv-p|xy-p|bw-p|m-p|play)\b", t))
-    has_jp_code = bool(re.search(r"\b\d{1,4}/(?:sm-p|s-p|sv-p|xy-p|bw-p|m-p|play|\d{2,3})\b", t))
+    jp_markers = ["japanese", "japan", "jpn", "jp", "sm-p", "s-p", "sv-p", "xy-p", "bw-p", "m-p", "dp-p", "adv-p", "pcg-p", "l-p", "promo", "pmcg"]
+    has_jp_promo = bool(re.search(rf"\b\d{{1,4}}/(?:{PROMO_SUFFIX_RE_STR})\b", t))
+    has_jp_code = bool(re.search(rf"\b\d{{1,4}}/(?:{PROMO_SUFFIX_RE_STR}|\d{{2,3}})\b", t))
     has_play_match = bool(_match_play_promo_code(title))
 
     if not (any(m in t for m in jp_markers) or has_jp_code or has_play_match or any(re.search(rf"\b{re.escape(kw)}\b", t) for kw in KEYWORD_TO_CODE)):
@@ -440,7 +452,7 @@ def is_japanese_psa10(title: str) -> bool:
 
 
 def extract_strict_card_code(title: str) -> str:
-    code_match = re.search(r"\b(\d{1,4}/(?:SM-P|S-P|SV-P|XY-P|BW-P|M-P|PLAY|\d{2,3}))\b", title, re.IGNORECASE)
+    code_match = re.search(rf"\b(\d{{1,4}}/(?:{PROMO_SUFFIX_RE_STR}|\d{{2,3}}))\b", title, re.IGNORECASE)
     if code_match:
         return code_match.group(1).upper()
 
@@ -456,8 +468,8 @@ def extract_strict_card_code(title: str) -> str:
     if re.search(r"\bplay\b", t_lower) and hash_m:
         return f"{hash_m.group(1).zfill(3)}/PLAY"
 
-    # 規則 1b：SV-P / SM-P / S-P / XY-P + #098 -> 098/SV-P（撈晒美國大賣家格式）
-    promo_series_m = re.search(r"\b(SM-P|S-P|SV-P|XY-P|BW-P|M-P)\b", title, re.IGNORECASE)
+    # 規則 1b：各代 Promo 字尾 + #098 -> 098/SV-P / 126/DP-P / 019/ADV-P
+    promo_series_m = re.search(r"\b(SM-P|S-P|SV-P|XY-P|BW-P|M-P|DP-P|ADV-P|PCG-P|L-P)\b", title, re.IGNORECASE)
     if promo_series_m and hash_m:
         return f"{hash_m.group(1).zfill(3)}/{promo_series_m.group(1).upper()}"
 
@@ -465,7 +477,7 @@ def extract_strict_card_code(title: str) -> str:
     if play_code:
         return play_code
 
-    # 規則 2：經典系列名 + #數字 -> 自動補齊分母（如 Theater Limited VS #011 -> 011/018）
+    # 規則 2：經典系列名 + #數字 -> 自動補齊分母
     if hash_m:
         for set_kw, denom in SET_TO_DENOM.items():
             if set_kw in t_lower:
@@ -513,7 +525,7 @@ def _code_matches_text(search_key: str, text: str) -> bool:
     if key_up in text_up:
         return True
     left, right = key_up.split("/", 1)
-    if "-P" in right or right == "PLAY":
+    if "-P" in right or right in ("PLAY", "T"):
         left_clean = left.lstrip("0") or "0"
         if right in text_up and (left in text_up or re.search(rf"\b0*{re.escape(left_clean)}\b", text_up)):
             return True
@@ -540,7 +552,7 @@ def _edition_compatible(edition_tag: str, is_promo_or_no: bool, text: str) -> bo
 def _parse_snkr_jp_search_html(html: str, search_key: str, jp_name_hint: str, variant_tag: str, edition_tag: str, jpy_to_hkd: float):
     blocks = re.split(r"<a\b", html)
     key_up = search_key.upper()
-    is_promo = ("-P" in key_up) or key_up.endswith("/PLAY")
+    is_promo = ("-P" in key_up) or key_up.endswith("/PLAY") or key_up.endswith("/T")
     is_no_code = key_up.startswith("NO.")
     exact_psa10_jpy, promo_fallback_jpy = [], []
 
@@ -594,7 +606,7 @@ def get_snkrdunk_price(session, search_key: str, jp_name_hint: str, variant_tag:
 
     key_up = search_key.upper()
     is_no_code = key_up.startswith("NO.")
-    is_promo = ("-P" in key_up) or key_up.endswith("/PLAY")
+    is_promo = ("-P" in key_up) or key_up.endswith("/PLAY") or key_up.endswith("/T")
 
     if not is_no_code and "/" not in search_key:
         return 0.0, 0, ""
@@ -860,13 +872,18 @@ def scan_and_export():
     min_aud = int(MIN_EBAY_BID_HKD / fx_to_hkd["AUD"])
     min_gbp = int(MIN_EBAY_BID_HKD / fx_to_hkd["GBP"])
 
+    high_min_usd = int(HIGH_VALUE_PRIORITY_HKD / usd_to_hkd)
+    high_min_gbp = int(HIGH_VALUE_PRIORITY_HKD / fx_to_hkd["GBP"])
+
     auction_summaries = fetch_ebay_listings(token, "EBAY_US", "USD", min_usd, "AUCTION", "pokemon (japanese,jpn,jp) psa 10", limit=200)
     bin_summaries = fetch_ebay_listings(token, "EBAY_US", "USD", min_usd, "BIN", "pokemon (japanese,jpn,jp) psa 10", limit=100)
 
     extra_sources = [
+        ("EBAY_US (high-value >=HK$8k)", "EBAY_US", "USD", high_min_usd, "AUCTION", "(japanese,jpn,jp) psa 10", 200),
         ("EBAY_US (no-pokemon title)", "EBAY_US", "USD", min_usd, "AUCTION", "(japanese,jpn,jp) psa 10", 100),
         ("EBAY_AU (AU auctions)", "EBAY_AU", "AUD", min_aud, "AUCTION", "(japanese,jpn,jp) psa 10", 200),
         ("EBAY_AU (AU BIN)", "EBAY_AU", "AUD", min_aud, "BIN", "(japanese,jpn,jp) psa 10", 50),
+        ("EBAY_GB (UK high-value >=HK$8k)", "EBAY_GB", "GBP", high_min_gbp, "AUCTION", "(japanese,jpn,jp) psa 10", 150),
         ("EBAY_GB (UK auctions)", "EBAY_GB", "GBP", min_gbp, "AUCTION", "(japanese,jpn,jp) psa 10", 150),
         ("EBAY_GB (UK BIN)", "EBAY_GB", "GBP", min_gbp, "BIN", "(japanese,jpn,jp) psa 10", 50),
     ]
@@ -944,7 +961,13 @@ def scan_and_export():
                 "seller_feedback_score": int(seller.get("feedbackScore", 0) or 0)
             })
 
-    candidates.sort(key=lambda c: (c["ebay_item_id"] not in prev_watchlist, c["listing_type"] != "AUCTION", c["hours_left"] or 99.0))
+    # 高單價卡（>= HK$8,000）優先排最前查 SNKRDUNK，避免被低價卡消耗額度
+    candidates.sort(key=lambda c: (
+        c["ebay_current_hkd"] < HIGH_VALUE_PRIORITY_HKD,
+        c["ebay_item_id"] not in prev_watchlist,
+        c["listing_type"] != "AUCTION",
+        c["hours_left"] or 99.0
+    ))
     print(f"Step 2: {len(candidates)} strict-coded candidates passed filters ({skipped_no_code} skipped without card code).")
 
     session = cffi_req.Session(impersonate="chrome124")
@@ -1000,7 +1023,7 @@ def scan_and_export():
         key = c["search_key"]
         key_up = key.upper()
         jp_hint, v_tag, ed_tag = c["jp_name_hint"], c["variant_tag"], c["edition_tag"]
-        is_promo_or_no = ("-P" in key_up) or key_up.endswith("/PLAY") or key_up.startswith("NO.")
+        is_promo_or_no = ("-P" in key_up) or key_up.endswith("/PLAY") or key_up.endswith("/T") or key_up.startswith("NO.")
         eff_ed_tag = "" if is_promo_or_no else ed_tag
         cache_key = (key, jp_hint, v_tag, eff_ed_tag)
 
