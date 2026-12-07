@@ -45,6 +45,15 @@ KEYWORD_TO_CODE = {
     "tohoku pikachu": "088/SM-P",
 }
 
+# 必須同時包含 "play" 字眼先對應 PLAY Promo，防止誤中普通卡包版
+PLAY_PROMO_NAME_TO_CODE = {
+    "articuno ex": "010/PLAY",
+    "zapdos ex": "011/PLAY",
+    "moltres ex": "012/PLAY",
+    "espeon gold star": "024/PLAY",
+    "umbreon gold star": "025/PLAY",
+}
+
 EN_TO_JP_NAME = {
     "pikachu": "ピカチュウ", "charizard": "リザードン", "umbreon": "ブラッキー",
     "espeon": "エーフィ", "sylveon": "ニンフィア", "glaceon": "グレイシア",
@@ -430,6 +439,17 @@ def extract_jp_name_hint(title: str) -> str:
     return pokemon_hit or trainer_hit
 
 
+def _match_play_promo_code(title: str) -> str:
+    """僅當標題同時包含 'play' 與指定 PLAY Promo 角色全名時先回傳對應編號，防止誤中普通版"""
+    t_lower = (title or "").lower()
+    if not re.search(r"\bplay\b", t_lower):
+        return ""
+    for card_kw, mapped_code in PLAY_PROMO_NAME_TO_CODE.items():
+        if re.search(rf"\b{re.escape(card_kw)}\b", t_lower):
+            return mapped_code
+    return ""
+
+
 def is_japanese_psa10(title: str) -> bool:
     t = (title or "").lower()
     if not re.search(r"\bpsa\s*10\b", t):
@@ -447,14 +467,17 @@ def is_japanese_psa10(title: str) -> bool:
         return False
 
     jp_markers = ["japanese", "japan", "jpn", "jp", "sm-p", "s-p", "sv-p", "xy-p", "bw-p", "m-p", "promo", "pmcg"]
-    has_jp_promo = bool(re.search(r"\b\d{1,4}/(?:sm-p|s-p|sv-p|xy-p|bw-p|m-p)\b", t))
-    has_jp_code = bool(re.search(r"\b\d{1,4}/(?:sm-p|s-p|sv-p|xy-p|bw-p|m-p|\d{2,3})\b", t))
-    has_old_back = bool(OLD_BACK_SET_RE.search(title) and re.search(r"(?:#|no\.?\s*)0*\d{1,3}\b", t))
+    has_jp_promo = bool(re.search(r"\b\d{1,4}/(?:sm-p|s-p|sv-p|xy-p|bw-p|m-p|play)\b", t))
+    has_jp_code = bool(re.search(r"\b\d{1,4}/(?:sm-p|s-p|sv-p|xy-p|bw-p|m-p|play|\d{2,3})\b", t))
+    cleaned_hash = re.sub(r"\bpop\s*#?\d+\b", "", title or "", flags=re.IGNORECASE)
+    has_hash_num = bool(re.search(r"(?:#|no\.?\s*)0*\d{1,3}\b", cleaned_hash, re.IGNORECASE))
+    has_play_match = bool(_match_play_promo_code(title))
 
     if not (
         any(m in t for m in jp_markers)
         or has_jp_code
-        or has_old_back
+        or has_play_match
+        or (has_hash_num and any(m in t for m in ("japanese", "japan", "jpn", "jp", "pmcg")))
         or any(re.search(rf"\b{re.escape(kw)}\b", t) for kw in KEYWORD_TO_CODE)
     ):
         return False
@@ -464,7 +487,7 @@ def is_japanese_psa10(title: str) -> bool:
         or "p.m." in t
         or "pocket monsters" in t
         or has_jp_promo
-        or has_old_back
+        or has_play_match
         or bool(extract_jp_name_hint(title))
         or any(re.search(rf"\b{re.escape(kw)}\b", t) for kw in KEYWORD_TO_CODE)
     )
@@ -472,7 +495,7 @@ def is_japanese_psa10(title: str) -> bool:
 
 
 def extract_strict_card_code(title: str) -> str:
-    code_match = re.search(r"\b(\d{1,4}/(?:SM-P|S-P|SV-P|XY-P|BW-P|M-P|\d{2,3}))\b", title, re.IGNORECASE)
+    code_match = re.search(r"\b(\d{1,4}/(?:SM-P|S-P|SV-P|XY-P|BW-P|M-P|PLAY|\d{2,3}))\b", title, re.IGNORECASE)
     if code_match:
         return code_match.group(1).upper()
 
@@ -481,11 +504,20 @@ def extract_strict_card_code(title: str) -> str:
         if re.search(rf"\b{re.escape(kw)}\b", t_lower):
             return mapped_code
 
-    # 舊裏（1996–2001 無斜線卡號系列）支援 #65 / No.65 格式 -> NO.065
-    if OLD_BACK_SET_RE.search(title):
-        no_m = re.search(r"(?:#|no\.?\s*)0*(\d{1,3})\b", title, re.IGNORECASE)
+    play_code = _match_play_promo_code(title)
+    if play_code:
+        return play_code
+
+    # 支援舊裏及單編號卡 #65 / #020 / No.65 -> NO.065 / NO.020（排除 POP 數字與 4 位數年份）
+    cleaned_hash = re.sub(r"\bpop\s*#?\d+\b", "", title, flags=re.IGNORECASE)
+    if OLD_BACK_SET_RE.search(cleaned_hash):
+        no_m = re.search(r"(?:#|no\.?\s*)0*(\d{1,3})\b", cleaned_hash, re.IGNORECASE)
         if no_m:
             return f"NO.{no_m.group(1).zfill(3)}"
+
+    hash_m = re.search(r"#\s*0*(\d{1,3})\b", cleaned_hash)
+    if hash_m:
+        return f"NO.{hash_m.group(1).zfill(3)}"
 
     return ""
 
@@ -512,14 +544,15 @@ def _code_matches_text(search_key: str, text: str) -> bool:
     key_up = search_key.upper()
     text_up = text.upper()
 
-    # 舊裏 NO.065 格式匹配（支援 No.065 / No.65 / NO.065）
+    # NO.020 / NO.065 格式：同時匹配舊裏 No.065 與現代無分母標題如 020/072
     if key_up.startswith("NO."):
         num_str = key_up[3:].lstrip("0") or "0"
-        padded_no = f"NO.{num_str.zfill(3)}"
-        unpadded_no = f"NO.{num_str}"
-        if padded_no in text_up or unpadded_no in text_up:
+        padded_3 = num_str.zfill(3)
+        if f"NO.{padded_3}" in text_up or f"NO.{num_str}" in text_up:
             return True
         if re.search(rf"\bNO\.?\s*0*{re.escape(num_str)}\b", text_up):
+            return True
+        if re.search(rf"\b0*{re.escape(num_str)}/\d{{2,3}}\b", text_up):
             return True
         return False
 
@@ -528,7 +561,7 @@ def _code_matches_text(search_key: str, text: str) -> bool:
     if key_up in text_up:
         return True
     left, right = key_up.split("/", 1)
-    if "-P" in right:
+    if "-P" in right or right == "PLAY":
         left_clean = left.lstrip("0") or "0"
         if right in text_up and (left in text_up or re.search(rf"\b0*{re.escape(left_clean)}\b", text_up)):
             return True
@@ -550,9 +583,9 @@ def _variant_compatible(variant_tag: str, text: str) -> bool:
     return True
 
 
-def _edition_compatible(edition_tag: str, is_promo_or_oldback: bool, text: str) -> bool:
-    """非 Promo/舊裏卡嚴格隔離 1ED 初版與無 1ED（再販/現代卡）掛盤"""
-    if is_promo_or_oldback:
+def _edition_compatible(edition_tag: str, is_promo_or_no: bool, text: str) -> bool:
+    """非 Promo/單編號卡嚴格隔離 1ED 初版與無 1ED（再販/現代卡）掛盤"""
+    if is_promo_or_no:
         return True
     has_1ed = bool(SNKR_1ED_RE.search(text))
     if edition_tag == "1ED":
@@ -562,8 +595,9 @@ def _edition_compatible(edition_tag: str, is_promo_or_oldback: bool, text: str) 
 
 def _parse_snkr_jp_search_html(html: str, search_key: str, jp_name_hint: str, variant_tag: str, edition_tag: str, jpy_to_hkd: float):
     blocks = re.split(r"<a\b", html)
-    is_promo = "-P" in search_key.upper()
-    is_old_back = search_key.upper().startswith("NO.")
+    key_up = search_key.upper()
+    is_promo = ("-P" in key_up) or key_up.endswith("/PLAY")
+    is_no_code = key_up.startswith("NO.")
     exact_psa10_jpy = []
     promo_fallback_jpy = []
 
@@ -590,7 +624,7 @@ def _parse_snkr_jp_search_html(html: str, search_key: str, jp_name_hint: str, va
             continue
         if not _variant_compatible(variant_tag, clean):
             continue
-        if not _edition_compatible(edition_tag, (is_promo or is_old_back), clean):
+        if not _edition_compatible(edition_tag, (is_promo or is_no_code), clean):
             continue
 
         name_ok = bool(jp_name_hint and jp_name_hint in clean)
@@ -618,20 +652,23 @@ def get_snkrdunk_price(session, search_key: str, jp_name_hint: str, variant_tag:
     if not search_key:
         return 0.0, 0, ""
 
-    is_old_back = search_key.upper().startswith("NO.")
-    is_promo = "-P" in search_key.upper()
+    key_up = search_key.upper()
+    is_no_code = key_up.startswith("NO.")
+    is_promo = ("-P" in key_up) or key_up.endswith("/PLAY")
 
-    if not is_old_back and "/" not in search_key:
+    if not is_no_code and "/" not in search_key:
         return 0.0, 0, ""
     if (not is_promo) and (not jp_name_hint):
         return 0.0, 0, ""
 
     queries = []
-    if is_old_back:
+    if is_no_code:
         num_part = search_key.split(".", 1)[1]
-        norm_key = f"NO.{num_part.zfill(3)}"
-        snkr_no_str = f"No.{num_part.zfill(3)}"
-        queries.append(f"{snkr_no_str} {jp_name_hint}".strip())
+        padded_3 = num_part.zfill(3)
+        norm_key = f"NO.{padded_3}"
+        # 同時搜舊裏 No.065 與現代卡 020 + 日文名
+        queries.append(f"No.{padded_3} {jp_name_hint}".strip())
+        queries.append(f"{padded_3} {jp_name_hint}".strip())
         queries.append(f"No.{int(num_part)} {jp_name_hint}".strip())
     else:
         left, right = search_key.split("/", 1)
@@ -687,7 +724,7 @@ def send_discord_alerts(new_deals: list, scan_time_str: str, is_test: bool = Fal
     for d in new_deals[:5]:
         epn_url = d.get("ebay_url") or build_ebay_itm_url(d["ebay_item_id"], with_epn=True)
         fallback_q = urllib.parse.quote(f"{d.get('search_key', '')}")
-        snkr_url = d.get("snkr_url") or f"https://snkrdunk.com/search?keywords={fallback_q}&brandIds=pokemon&itemConditions=psa_10&isSaleOnly=true"
+        snkr_url = d.get("snkr_url") or f"https://snkrdunk.com/en/search?keywords={fallback_q}&brandIds=pokemon&itemConditions=psa_10&isSaleOnly=true"
         total_cost = int(d["ebay_current_hkd"] + d["ebay_shipping_hkd"])
         is_bin = d.get("listing_type") == "BIN"
         type_label = "BUY IT NOW" if is_bin else (f"URGENT ({d['hours_left']}h)" if d["hours_left"] <= 2.0 else f"T-{d['hours_left']}h · {d['bids_count']} bids")
@@ -1159,11 +1196,12 @@ def scan_and_export():
 
     for c in candidates:
         key = c["search_key"]
+        key_up = key.upper()
         jp_hint = c["jp_name_hint"]
         v_tag = c["variant_tag"]
         ed_tag = c["edition_tag"]
-        is_promo_or_oldback = ("-P" in key.upper()) or key.upper().startswith("NO.")
-        eff_ed_tag = "" if is_promo_or_oldback else ed_tag
+        is_promo_or_no = ("-P" in key_up) or key_up.endswith("/PLAY") or key_up.startswith("NO.")
+        eff_ed_tag = "" if is_promo_or_no else ed_tag
         cache_key = (key, jp_hint, v_tag, eff_ed_tag)
 
         if cache_key not in snkr_cache:
