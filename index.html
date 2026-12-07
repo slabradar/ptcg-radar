@@ -402,9 +402,55 @@
       return `sr${cleanSrc}${cleanCode}`.slice(0, 64);
     }
 
-    function buildEbayUrl(itemId, cardCode) {
-      const cid = buildCustomId(trafficSource, cardCode);
-      return `https://www.ebay.com/itm/${encodeURIComponent(itemId)}?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=${EPN_CAMP_ID}&customid=${encodeURIComponent(cid)}&toolid=10001&mkevt=1`;
+    function extractCleanEbayItemId(rawId, rawUrl) {
+      const idStr = String(rawId || "").trim();
+      const mV1 = idStr.match(/v1\|(\d{9,15})\|/);
+      if (mV1) return mV1[1];
+      if (/^\d{9,15}$/.test(idStr)) return idStr;
+
+      const mNum = idStr.match(/\b(\d{10,15})\b/);
+      if (mNum) return mNum[1];
+
+      const urlStr = String(rawUrl || "").trim();
+      if (/ebay\.[^/]+\/p\//i.test(urlStr)) return "";
+
+      const mItm = urlStr.match(/\/itm\/(?:[^/?#]+\/)?(\d{9,15})/);
+      if (mItm) return mItm[1];
+
+      const mParam = urlStr.match(/[?&]item=(\d{9,15})/);
+      if (mParam) return mParam[1];
+
+      return "";
+    }
+
+    function getSafeEbayUrl(deal) {
+      const d = deal || {};
+      const cid = buildCustomId(trafficSource, d.search_key || d.series || "");
+
+      // 1. 優先用後端產出嘅 d.ebay_url（但必須係 /itm/ 而唔係 /p/）
+      if (typeof d.ebay_url === "string" && d.ebay_url.trim()) {
+        const rawCandidate = d.ebay_url.trim();
+        if (/ebay\.[^/]+\/itm\/\d+/i.test(rawCandidate) && !/ebay\.[^/]+\/p\//i.test(rawCandidate)) {
+          try {
+            const u = new URL(rawCandidate);
+            u.searchParams.set("campid", EPN_CAMP_ID);
+            u.searchParams.set("customid", cid);
+            return u.toString();
+          } catch (_) {
+            return rawCandidate;
+          }
+        }
+      }
+
+      // 2. 用純數字 itemId 砌標準 /itm/ 連結
+      const cleanId = extractCleanEbayItemId(d.ebay_item_id, d.ebay_url);
+      if (cleanId) {
+        return `https://www.ebay.com/itm/${encodeURIComponent(cleanId)}?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=${EPN_CAMP_ID}&customid=${encodeURIComponent(cid)}&toolid=10001&mkevt=1`;
+      }
+
+      // 3. 最後保底去 eBay 搜尋頁，絕唔落入 /p/
+      const q = encodeURIComponent((d.search_key || d.card_name || "pokemon psa 10").trim());
+      return `https://www.ebay.com/sch/i.html?_nkw=${q}`;
     }
 
     function getSnkrUrl(deal) {
@@ -473,6 +519,7 @@
           : "eBay 賣家";
         const cardCode = d.search_key || d.series || "";
         const shortName = String(d.card_name || "").slice(0, 50);
+        const safeEbayHref = getSafeEbayUrl(d);
 
         return `
           <article class="card">
@@ -506,16 +553,16 @@
                    data-track-event="snkr_click"
                    data-card-code="${escapeHtml(cardCode)}"
                    data-card-name="${escapeHtml(shortName)}"
-                   data-item-id="${escapeHtml(d.ebay_item_id)}"
+                   data-item-id="${escapeHtml(extractCleanEbayItemId(d.ebay_item_id, d.ebay_url) || d.ebay_item_id || '')}"
                    data-listing-type="${escapeHtml(d.listing_type || 'AUCTION')}"
                    data-spread-pct="${escapeHtml(d.spread_pct)}">SNKRDUNK ↗</a>
                 <a class="btn btn-primary"
-                   href="${buildEbayUrl(d.ebay_item_id, cardCode)}"
+                   href="${escapeHtml(safeEbayHref)}"
                    target="_blank" rel="noopener noreferrer"
                    data-track-event="ebay_click"
                    data-card-code="${escapeHtml(cardCode)}"
                    data-card-name="${escapeHtml(shortName)}"
-                   data-item-id="${escapeHtml(d.ebay_item_id)}"
+                   data-item-id="${escapeHtml(extractCleanEbayItemId(d.ebay_item_id, d.ebay_url) || d.ebay_item_id || '')}"
                    data-listing-type="${escapeHtml(d.listing_type || 'AUCTION')}"
                    data-spread-pct="${escapeHtml(d.spread_pct)}">前往 eBay ↗</a>
               </div>
@@ -539,8 +586,8 @@
 
       if (!list.length) {
         const trackNote = watchlistCount > 0
-          ? `目前正追蹤 <strong>${watchlistCount} 張</strong> 6 小時內即將截標之低水拍賣，待拍賣結束並完成下一輪掃描後將自動收錄於此。`
-          : "系統正持續監測 6 小時內即將截標之日版 PSA 10 低水拍賣，首輪截標紀錄將於拍賣結束後自動顯示。";
+          ? `目前正追蹤 <strong>${watchlistCount} 張</strong> 24 小時內即將截標之低水拍賣，待拍賣結束並完成下一輪掃描後將自動收錄於此。`
+          : "系統正持續監測 24 小時內即將截標之日版 PSA 10 低水拍賣，首輪截標紀錄將於拍賣結束後自動顯示。";
         container.innerHTML = `<div class="empty-state"><strong>⏳ 截標低水紀錄收錄中</strong>${trackNote}</div>`;
         return;
       }
@@ -549,6 +596,7 @@
         const imgSrc = (d.image_url && d.image_url.startsWith("https://")) ? d.image_url : FALLBACK_IMG;
         const key = d.search_key || d.series || "";
         const shortName = String(d.card_name || "").slice(0, 50);
+        const safeEbayHref = getSafeEbayUrl(d);
 
         return `
           <article class="card">
@@ -582,16 +630,16 @@
                    data-track-event="snkr_hist_click"
                    data-card-code="${escapeHtml(key)}"
                    data-card-name="${escapeHtml(shortName)}"
-                   data-item-id="${escapeHtml(d.ebay_item_id)}"
+                   data-item-id="${escapeHtml(extractCleanEbayItemId(d.ebay_item_id, d.ebay_url) || d.ebay_item_id || '')}"
                    data-listing-type="HIST"
                    data-spread-pct="${escapeHtml(d.edge_pct)}">SNKRDUNK ↗</a>
                 <a class="btn btn-outline"
-                   href="${buildEbayUrl(d.ebay_item_id, key)}"
+                   href="${escapeHtml(safeEbayHref)}"
                    target="_blank" rel="noopener noreferrer"
                    data-track-event="ebay_hist_click"
                    data-card-code="${escapeHtml(key)}"
                    data-card-name="${escapeHtml(shortName)}"
-                   data-item-id="${escapeHtml(d.ebay_item_id)}"
+                   data-item-id="${escapeHtml(extractCleanEbayItemId(d.ebay_item_id, d.ebay_url) || d.ebay_item_id || '')}"
                    data-listing-type="HIST"
                    data-spread-pct="${escapeHtml(d.edge_pct)}">查看原盤 ↗</a>
               </div>
