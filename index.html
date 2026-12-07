@@ -412,21 +412,26 @@
       return "";
     }
 
-    function getSafeEbayUrl(deal, useEpn = true) {
+    function getSafeEbayUrl(deal) {
       const d = deal || {};
       const cid = buildCustomId(trafficSource, d.search_key || d.series || "");
 
-      // 永遠優先從 ebay_item_id 抽純數字 ID 砌標準 /itm/ 連結，唔信可能帶 /p/ 嘅舊 ebay_url
       const cleanId = extractCleanEbayItemId(d.ebay_item_id);
       if (cleanId) {
-        return useEpn
-          ? `https://www.ebay.com/itm/${encodeURIComponent(cleanId)}?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=${EPN_CAMP_ID}&customid=${encodeURIComponent(cid)}&toolid=10001&mkevt=1`
-          : `https://www.ebay.com/itm/${encodeURIComponent(cleanId)}`;
+        return `https://www.ebay.com/itm/${encodeURIComponent(cleanId)}?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=${EPN_CAMP_ID}&customid=${encodeURIComponent(cid)}&toolid=10001&mkevt=1`;
       }
 
-      // 只有連 ebay_item_id 都無，先退回 eBay 搜尋頁
       const q = encodeURIComponent((d.search_key || d.card_name || "pokemon psa 10").trim());
       return `https://www.ebay.com/sch/i.html?_nkw=${q}`;
+    }
+
+    function getEbaySoldSearchUrl(deal) {
+      const d = deal || {};
+      const cid = buildCustomId(trafficSource, d.search_key || d.series || "");
+      const code = (d.search_key || "").trim();
+      const rawQuery = code ? `pokemon ${code} psa 10` : `${d.card_name || "pokemon"} psa 10`;
+      const q = encodeURIComponent(rawQuery.trim());
+      return `https://www.ebay.com/sch/i.html?_nkw=${q}&LH_Sold=1&LH_Complete=1&_sop=13&mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=${EPN_CAMP_ID}&customid=${encodeURIComponent(cid)}&toolid=10001&mkevt=1`;
     }
 
     function getSnkrUrl(deal) {
@@ -496,7 +501,7 @@
         const cardCode = d.search_key || d.series || "";
         const shortName = String(d.card_name || "").slice(0, 50);
         const cleanItemId = extractCleanEbayItemId(d.ebay_item_id) || String(d.ebay_item_id || "");
-        const safeEbayHref = getSafeEbayUrl(d, true);
+        const safeEbayHref = getSafeEbayUrl(d);
 
         return `
           <article class="card">
@@ -574,7 +579,7 @@
         const key = d.search_key || d.series || "";
         const shortName = String(d.card_name || "").slice(0, 50);
         const cleanItemId = extractCleanEbayItemId(d.ebay_item_id) || String(d.ebay_item_id || "");
-        const safeEbayHref = getSafeEbayUrl(d, false);
+        const soldSearchHref = getEbaySoldSearchUrl(d);
 
         return `
           <article class="card">
@@ -612,14 +617,14 @@
                    data-listing-type="HIST"
                    data-spread-pct="${escapeHtml(d.edge_pct)}">SNKRDUNK ↗</a>
                 <a class="btn btn-outline"
-                   href="${escapeHtml(safeEbayHref)}"
+                   href="${escapeHtml(soldSearchHref)}"
                    target="_blank" rel="noopener noreferrer"
                    data-track-event="ebay_hist_click"
                    data-card-code="${escapeHtml(key)}"
                    data-card-name="${escapeHtml(shortName)}"
                    data-item-id="${escapeHtml(cleanItemId)}"
                    data-listing-type="HIST"
-                   data-spread-pct="${escapeHtml(d.edge_pct)}">查看原盤 ↗</a>
+                   data-spread-pct="${escapeHtml(d.edge_pct)}">eBay 已售紀錄 ↗</a>
               </div>
             </div>
           </article>
