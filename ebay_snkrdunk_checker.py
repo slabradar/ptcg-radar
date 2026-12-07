@@ -54,6 +54,20 @@ PLAY_PROMO_NAME_TO_CODE = {
     "umbreon gold star": "025/PLAY",
 }
 
+# 經典系列名 + #數字 -> 自動補齊分母（防跨世代撞價）
+SET_TO_DENOM = {
+    "town on no map": "092",
+    "wind from the sea": "087",
+    "expedition": "128",
+    "mysterious mountains": "088",
+    "gold sky silver ocean": "106",
+    "reviving legends": "080",
+    "advent of arceus": "090",
+    "megalocannon": "076",
+    "soulsilver collection": "070",
+    "xy starter pack": "072",
+}
+
 EN_TO_JP_NAME = {
     "pikachu": "ピカチュウ", "charizard": "リザードン", "umbreon": "ブラッキー",
     "espeon": "エーフィ", "sylveon": "ニンフィア", "glaceon": "グレイシア",
@@ -92,7 +106,10 @@ EN_TO_JP_NAME = {
     "starmie": "スターミー", "porygon": "ポリゴン", "ditto": "メタモン",
     "braixen": "テールナー", "piplup": "ポッチャマ", "blissey": "ハピナス",
     "kingdra": "キングドラ", "ampharos": "デンリュウ", "hoopa": "フーパ",
-    "roaring moon": "トドロクツキ", "raging bolt": "タケルライコ", "hydreigon": "サザンドラ"
+    "roaring moon": "トドロクツキ", "raging bolt": "タケルライコ", "hydreigon": "サザンドラ",
+    "vileplume": "ラフレシア", "regice": "レジアイス", "octillery": "オクタン",
+    "weezing": "マタドガス", "magneton": "レアコイル", "exeggutor": "ナッシー",
+    "arbok": "アーボック", "electrode": "マルマイン"
 }
 
 SORTED_EN_TO_JP = sorted(EN_TO_JP_NAME.items(), key=lambda x: len(x[0]), reverse=True)
@@ -100,7 +117,7 @@ SORTED_EN_TO_JP = sorted(EN_TO_JP_NAME.items(), key=lambda x: len(x[0]), reverse
 OLD_BACK_SET_RE = re.compile(
     r"\b(?:gym\s*[12]?|challenge\s+from\s+the\s+darkness|leaders\s+stadium|"
     r"neo(?:\s+(?:genesis|discovery|revelation|destiny))?|"
-    r"team\s+rocket|jungle|fossil|base\s+set|old\s+back|pmcg|199[6-9]|2000)\b",
+    r"team\s+rocket|rocket|jungle|fossil|base\s+set|old\s+back|pmcg|199[6-9]|2000)\b",
     re.IGNORECASE,
 )
 
@@ -394,7 +411,7 @@ def _match_play_promo_code(title: str) -> str:
 
 def is_japanese_psa10(title: str) -> bool:
     t = (title or "").lower()
-    if not re.search(r"\bpsa\s*10\b", t) or NON_PSA_GRADER_PATTERN.search(t):
+    if not re.search(r"\bpsa(?:\s+gem\s+m(?:in)?t)?\s*10\b", t) or NON_PSA_GRADER_PATTERN.search(t):
         return False
     banned = [
         "english", "chinese", "korean", "thai", "indonesian",
@@ -431,16 +448,26 @@ def extract_strict_card_code(title: str) -> str:
         if re.search(rf"\b{re.escape(kw)}\b", t_lower):
             return mapped_code
 
+    cleaned_hash = re.sub(r"\bpop\s*#?\d+\b", "", title, flags=re.IGNORECASE)
+    hash_m = re.search(r"(?:#|no\.?\s*)0*(\d{1,3})\b", cleaned_hash, re.IGNORECASE)
+
+    # 規則 1：PLAY + #001 -> 001/PLAY
+    if re.search(r"\bplay\b", t_lower) and hash_m:
+        return f"{hash_m.group(1).zfill(3)}/PLAY"
+
     play_code = _match_play_promo_code(title)
     if play_code:
         return play_code
 
-    # 嚴格只限 1996–2001 舊裏卡（排除任何現代系列）先可以轉 NO.XXX
-    cleaned_hash = re.sub(r"\bpop\s*#?\d+\b", "", title, flags=re.IGNORECASE)
-    if OLD_BACK_SET_RE.search(cleaned_hash) and not MODERN_ERA_RE.search(cleaned_hash):
-        no_m = re.search(r"(?:#|no\.?\s*)0*(\d{1,3})\b", cleaned_hash, re.IGNORECASE)
-        if no_m:
-            return f"NO.{no_m.group(1).zfill(3)}"
+    # 規則 2：經典系列名 + #數字 -> 自動補齊分母（如 Town on No Map #031 -> 031/092）
+    if hash_m:
+        for set_kw, denom in SET_TO_DENOM.items():
+            if set_kw in t_lower:
+                return f"{hash_m.group(1).zfill(3)}/{denom}"
+
+    # 嚴格只限 1996–2000 舊裏卡（排除任何現代系列）先可以轉 NO.XXX
+    if OLD_BACK_SET_RE.search(cleaned_hash) and not MODERN_ERA_RE.search(cleaned_hash) and hash_m:
+        return f"NO.{hash_m.group(1).zfill(3)}"
 
     return ""
 
@@ -834,8 +861,8 @@ def scan_and_export():
         ("EBAY_US (no-pokemon title)", "EBAY_US", "USD", min_usd, "AUCTION", "(japanese,jpn,jp) psa 10", 100),
         ("EBAY_AU (AU auctions)", "EBAY_AU", "AUD", min_aud, "AUCTION", "(japanese,jpn,jp) psa 10", 200),
         ("EBAY_AU (AU BIN)", "EBAY_AU", "AUD", min_aud, "BIN", "(japanese,jpn,jp) psa 10", 50),
-        ("EBAY_GB (UK auctions)", "EBAY_GB", "GBP", min_gbp, "AUCTION", "pokemon (japanese,jpn,jp) psa 10", 150),
-        ("EBAY_GB (UK BIN)", "EBAY_GB", "GBP", min_gbp, "BIN", "pokemon (japanese,jpn,jp) psa 10", 50),
+        ("EBAY_GB (UK auctions)", "EBAY_GB", "GBP", min_gbp, "AUCTION", "(japanese,jpn,jp) psa 10", 150),
+        ("EBAY_GB (UK BIN)", "EBAY_GB", "GBP", min_gbp, "BIN", "(japanese,jpn,jp) psa 10", 50),
     ]
     for label, mkt, curr, mp, ltype, q_str, lim in extra_sources:
         try:
