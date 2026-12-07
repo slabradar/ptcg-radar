@@ -101,12 +101,26 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 12px;
-      margin-bottom: 28px;
+      margin-bottom: 12px;
+    }
+
+    .price-filter-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .filter-label {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-right: 4px;
     }
 
     .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
 
-    .tab-btn {
+    .tab-btn, .tier-btn {
       background: var(--surface);
       color: var(--muted);
       border: 1px solid var(--border);
@@ -118,8 +132,11 @@
       transition: all 0.15s ease;
     }
 
-    .tab-btn:hover { border-color: var(--border-hover); color: var(--text); }
+    .tier-btn { padding: 6px 14px; font-size: 12.5px; }
+
+    .tab-btn:hover, .tier-btn:hover { border-color: var(--border-hover); color: var(--text); }
     .tab-btn.active { background: var(--green-bg); color: var(--green); border-color: var(--green-border); }
+    .tier-btn.active { background: var(--blue-bg); color: var(--blue); border-color: rgba(56, 189, 248, 0.45); }
 
     .right-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 
@@ -321,6 +338,13 @@
       </div>
     </div>
 
+    <div class="price-filter-row">
+      <span class="filter-label">SNKR 價位：</span>
+      <button class="tier-btn active" data-tier="ALL" id="tier-all">全部價位 (0)</button>
+      <button class="tier-btn" data-tier="HIGH" id="tier-high">💎 高單價 ≥ HK$10,000 (0)</button>
+      <button class="tier-btn" data-tier="MID" id="tier-mid">中價 &lt; HK$10,000 (0)</button>
+    </div>
+
     <section>
       <div class="section-head">
         <h2 class="section-title">⚡ 即時價差焦點訊號（價差 ≥ 8%）</h2>
@@ -344,12 +368,14 @@
 
   <script>
     const EPN_CAMP_ID = "5339265301";
+    const HIGH_TIER_THRESHOLD_HKD = 10000;
     const FALLBACK_IMG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 156'%3E%3Crect width='120' height='156' fill='%230d1512'/%3E%3Ctext x='50%25' y='52%25' dominant-baseline='middle' text-anchor='middle' fill='%2310b981' font-family='system-ui,sans-serif' font-weight='800' font-size='36' letter-spacing='-1'%3ESR%3C/text%3E%3C/svg%3E";
 
     let activeDeals = [];
     let historicalDeals = [];
     let watchlistCount = 0;
     let currentFilter = "ALL";
+    let currentPriceTier = "ALL";
     let currentSort = "spread_desc";
     let currentQuery = "";
 
@@ -440,6 +466,13 @@
       return `https://snkrdunk.com/search?keywords=${encodeURIComponent(q)}&brandIds=pokemon&itemConditions=psa_10&isSaleOnly=true`;
     }
 
+    function matchesPriceTier(deal, tier) {
+      const snkrHkd = Number(deal.snkr_last_sold_hkd || 0);
+      if (tier === "HIGH") return snkrHkd >= HIGH_TIER_THRESHOLD_HKD;
+      if (tier === "MID") return snkrHkd < HIGH_TIER_THRESHOLD_HKD;
+      return true;
+    }
+
     function renderActiveDeals() {
       const container = document.getElementById("active-container");
       const q = currentQuery.trim().toLowerCase();
@@ -450,17 +483,27 @@
         return hay.includes(q);
       });
 
-      const auctionCount = filteredByQuery.filter(d => d.listing_type !== "BIN").length;
-      const binCount = filteredByQuery.filter(d => d.listing_type === "BIN").length;
-      document.getElementById("tab-all").textContent = `全部盤源 (${filteredByQuery.length})`;
+      // 第一排（全部盤源 / 拍賣 / BIN）計數：按當前 SNKR 價位篩選
+      const filteredByTier = filteredByQuery.filter(d => matchesPriceTier(d, currentPriceTier));
+      const auctionCount = filteredByTier.filter(d => d.listing_type !== "BIN").length;
+      const binCount = filteredByTier.filter(d => d.listing_type === "BIN").length;
+      document.getElementById("tab-all").textContent = `全部盤源 (${filteredByTier.length})`;
       document.getElementById("tab-auction").textContent = `24h 內拍賣 (${auctionCount})`;
       document.getElementById("tab-bin").textContent = `一口價 BIN (${binCount})`;
 
-      let list = filteredByQuery.filter(d => {
+      // 第二排（SNKR 價位）計數：按當前盤源類型篩選
+      const filteredByType = filteredByQuery.filter(d => {
         if (currentFilter === "AUCTION") return d.listing_type !== "BIN";
         if (currentFilter === "BIN") return d.listing_type === "BIN";
         return true;
       });
+      const highCount = filteredByType.filter(d => matchesPriceTier(d, "HIGH")).length;
+      const midCount = filteredByType.filter(d => matchesPriceTier(d, "MID")).length;
+      document.getElementById("tier-all").textContent = `全部價位 (${filteredByType.length})`;
+      document.getElementById("tier-high").textContent = `💎 高單價 ≥ HK$10,000 (${highCount})`;
+      document.getElementById("tier-mid").textContent = `中價 < HK$10,000 (${midCount})`;
+
+      let list = filteredByType.filter(d => matchesPriceTier(d, currentPriceTier));
 
       list.sort((a, b) => {
         if (currentSort === "profit_desc") return (b.spread_hkd || 0) - (a.spread_hkd || 0);
@@ -479,8 +522,8 @@
       if (!list.length) {
         const msg = q
           ? `找不到符合「${escapeHtml(currentQuery)}」的即時盤源。`
-          : "目前暫無同時符合價值門檻及價差 ≥ 8% 的精準配對盤源，系統將持續定時自動更新。";
-        container.innerHTML = `<div class="empty-state"><strong>暫無即時訊號</strong>${msg}</div>`;
+          : "目前暫無符合此篩選條件的即時盤源，可切換其他價位或盤源類型查看。";
+        container.innerHTML = `<div class="empty-state"><strong>暫無符合條件的訊號</strong>${msg}</div>`;
         return;
       }
 
@@ -561,6 +604,7 @@
       const q = currentQuery.trim().toLowerCase();
 
       const list = historicalDeals.filter(d => {
+        if (!matchesPriceTier(d, currentPriceTier)) return false;
         if (!q) return true;
         const hay = `${d.card_name || ""} ${d.series || ""} ${d.search_key || ""}`.toLowerCase();
         return hay.includes(q);
@@ -687,6 +731,16 @@
         btn.classList.add("active");
         currentFilter = btn.dataset.filter;
         renderActiveDeals();
+      });
+    });
+
+    document.querySelectorAll(".tier-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tier-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentPriceTier = btn.dataset.tier;
+        renderActiveDeals();
+        renderHistoricalDeals();
       });
     });
 
