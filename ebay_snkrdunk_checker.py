@@ -10,7 +10,7 @@ from curl_cffi import requests as cffi_req
 
 # ================= 實戰套利參數區 =================
 ENABLE_THREADS_AUTO_POST = False  # 暫停 Threads 自動出文；日後重啟改成 True 即可
-MIN_SNKR_VALUE_HKD = 3000         # SNKRDUNK 最低掛盤價值門檻 (HK$3,000+)
+MIN_SNKR_VALUE_HKD = 1500         # [已調低] SNKRDUNK 最低掛盤價值門檻 (HK$1,500+)，放出更多中價位低水盤
 MIN_EBAY_BID_HKD = 1200           # eBay 當前出價/一口價最低門檻 (HK$)
 MAX_HOURS_LEFT = 24.0             # 拍賣剩餘時間窗口 (小時)
 WATCHLIST_MAX_HOURS = 24.0        # 截標前快照追蹤窗口 (小時)，同步監察全部 24h 內截標拍賣
@@ -28,15 +28,22 @@ ALERT_TTL_SECONDS = 48 * 3600     # 48 小時防重複推播窗口（Discord & T
 MAX_SNKR_LOOKUPS = 120            # 單次最多向 SNKRDUNK 查詢幾多組獨立卡號
 THREADS_API_BASE = "https://graph.threads.net/v1.0"
 
+# [已擴充] 補入常見無寫卡號之日版 Promo 關鍵字
 KEYWORD_TO_CODE = {
     "tea party": "325/SM-P",
+    "kyoto pikachu": "325/SM-P",
     "hakama": "208/SM-P",
     "kanazawa": "144/S-P",
     "shibuya": "002/S-P",
+    "yokohama pikachu": "282/SM-P",
     "mario pikachu": "294/XY-P",
     "luigi pikachu": "296/XY-P",
     "moonbreon": "095/069",
-    "extra battle lillie": "397/SM-P"
+    "extra battle lillie": "397/SM-P",
+    "20th anniversary pikachu": "224/SM-P",
+    "poncho wearing pikachu 203": "203/XY-P",
+    "megatouhoku": "088/SM-P",
+    "tohoku pikachu": "088/SM-P",
 }
 
 EN_TO_JP_NAME = {
@@ -132,14 +139,15 @@ def extract_clean_ebay_item_id(raw_id: str | None, raw_url: str | None = None) -
 
     if raw_url:
         s_url = str(raw_url).strip()
-        m_itm = re.search(r"/itm/(?:[^/?#]+/)?(\d{9,15})", s_url)
-        if m_itm:
-            return m_itm.group(1)
-        m_param = re.search(r"[?&]item=(\d{9,15})", s_url)
-        if m_param:
-            return m_param.group(1)
+        if not re.search(r"ebay\.[^/]+/p/", s_url, re.IGNORECASE):
+            m_itm = re.search(r"/itm/(?:[^/?#]+/)?(\d{9,15})", s_url)
+            if m_itm:
+                return m_itm.group(1)
+            m_param = re.search(r"[?&]item=(\d{9,15})", s_url)
+            if m_param:
+                return m_param.group(1)
 
-    return str(raw_id or "").strip()
+    return ""
 
 
 def build_ebay_itm_url(item_id: str, raw_url: str | None = None, with_epn: bool = True) -> str:
@@ -892,11 +900,24 @@ def scan_and_export():
         if isinstance(v, (int, float)) and (now_ts - v) < ALERT_TTL_SECONDS
     }
 
-    prev_watchlist = old_state.get("closing_watchlist", {})
-    historical_deals = [
-        h for h in old_state.get("historical_deals", [])
-        if h.get("verified_sold") is True
-    ]
+    # [已優化] 保留並清洗現有 closing_watchlist 連結，唔洗走舊數據
+    prev_watchlist = {}
+    for raw_k, snap in (old_state.get("closing_watchlist") or {}).items():
+        cid = extract_clean_ebay_item_id(snap.get("ebay_item_id") or raw_k, snap.get("ebay_url"))
+        if cid:
+            snap["ebay_item_id"] = cid
+            snap["ebay_url"] = build_ebay_itm_url(cid, snap.get("ebay_url"), with_epn=True)
+            prev_watchlist[cid] = snap
+
+    # [已優化] 完整保留現有 21 條已結標紀錄，同時將舊 ID 與 ebay_url 洗成純淨 /itm/<id>
+    historical_deals = []
+    for h in old_state.get("historical_deals", []):
+        if h.get("verified_sold") is True:
+            cid = extract_clean_ebay_item_id(h.get("ebay_item_id"), h.get("ebay_url"))
+            if cid:
+                h["ebay_item_id"] = cid
+                h["ebay_url"] = build_ebay_itm_url(cid, h.get("ebay_url"), with_epn=False)
+            historical_deals.append(h)
 
     usd_to_hkd, jpy_to_hkd, fx_to_hkd = get_live_fx_rates()
     now_utc = datetime.now(timezone.utc)
@@ -1042,7 +1063,7 @@ def scan_and_export():
                     sold_usd = round(final_bid_hkd / usd_to_hkd, 2) if usd_to_hkd > 0 else 0.0
                     status_line = f"已於 {now_mmdd_str} 結標"
                     snap["ebay_item_id"] = clean_watch_id
-                    snap["ebay_url"] = build_ebay_itm_url(clean_watch_id, snap.get("ebay_url"), with_epn=True)
+                    snap["ebay_url"] = build_ebay_itm_url(clean_watch_id, snap.get("ebay_url"), with_epn=False)
                     snap["ebay_winning_bid_hkd"] = int(final_bid_hkd)
                     snap["ebay_winning_bid_usd"] = sold_usd
                     snap["ebay_last_sold_hkd"] = final_total_hkd
