@@ -435,12 +435,12 @@
     }
 
     function getSnkrUrl(deal) {
-      // 前端按鈕統一轉往 SNKRDUNK 國際／香港英語港幣版 (/en/)，方便香港訪客直接瀏覽港幣價
-      if (deal.snkr_url && deal.snkr_url.startsWith("https://snkrdunk.com/")) {
-        return deal.snkr_url.replace("https://snkrdunk.com/search", "https://snkrdunk.com/en/search");
-      }
-      const q = `${deal.search_key || deal.series || ""}`.trim();
-      return `https://snkrdunk.com/en/search?keywords=${encodeURIComponent(q)}&brandIds=pokemon&itemConditions=psa_10&isSaleOnly=true`;
+      // SNKRDUNK 國際／香港版搜尋結果頁格式：/en/search/result?keyword=（單數 keyword）
+      const rawKey = String(deal.search_key || "").trim();
+      const q = rawKey
+        ? rawKey.replace(/^NO\./i, "No.")
+        : String(deal.card_name || "").slice(0, 40).trim();
+      return `https://snkrdunk.com/en/search/result?keyword=${encodeURIComponent(q)}`;
     }
 
     function renderActiveDeals() {
