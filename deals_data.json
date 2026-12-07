@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-07 21:07 HKT",
+  "last_updated": "2026-12-07 21:14 HKT",
   "rates": {
     "usd_to_hkd": 7.8334,
     "jpy_to_hkd": 0.04874
@@ -35,7 +35,10 @@
     "800991904522": 1796614360,
     "800991894665": 1796614360,
     "800991747056": 1796614360,
-    "287771954983": 1796614360
+    "287771954983": 1796614360,
+    "377682071472": 1796649249,
+    "377691180607": 1796649249,
+    "366842898391": 1796649249
   },
   "threads_posted_history": {},
   "closing_watchlist": {
@@ -89,6 +92,91 @@
       "edge_hkd": 7614.0,
       "edge_pct": 54.2,
       "closed_date": "2026-12-07"
+    },
+    "407399896886": {
+      "card_name": "PSA 10 Charizard EX 349/190 Shiny Treasure SAR Special Art Rare Japane",
+      "series": "349/190",
+      "search_key": "349/190",
+      "ebay_url": "https://www.ebay.com/itm/407399896886?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1",
+      "snkr_url": "https://snkrdunk.com/search?keywords=349/190%20%E3%83%AA%E3%82%B6%E3%83%BC%E3%83%89%E3%83%B3&brandIds=pokemon&itemConditions=psa_10&isSaleOnly=true",
+      "marketplace_id": "EBAY_US",
+      "image_url": "https://i.ebayimg.com/images/g/CkkAAeSwBBxrBL~u/s-l225.jpg",
+      "ebay_item_id": "407399896886",
+      "ebay_shipping_hkd": 150,
+      "ebay_last_sold_hkd": 2383.0,
+      "snkr_last_sold_hkd": 2572.0,
+      "snkr_last_sold_jpy": 52777,
+      "edge_hkd": 189.0,
+      "edge_pct": 7.3,
+      "closed_date": "2026-12-07"
+    },
+    "940135202038": {
+      "card_name": "Pokemon TCG Detective Pikachu Holo Promo 098/SV-P SV-P JP 2023 PSA 10",
+      "series": "098/SV-P",
+      "search_key": "098/SV-P",
+      "ebay_url": "https://www.ebay.com/itm/940135202038?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1",
+      "snkr_url": "https://snkrdunk.com/search?keywords=098/SV-P%20%E3%83%94%E3%82%AB%E3%83%81%E3%83%A5%E3%82%A6&brandIds=pokemon&itemConditions=psa_10&isSaleOnly=true",
+      "marketplace_id": "EBAY_US",
+      "image_url": "https://i.ebayimg.com/images/g/V0IAAeSw9MxrBMRX/s-l225.jpg",
+      "ebay_item_id": "940135202038",
+      "ebay_shipping_hkd": 150,
+      "ebay_last_sold_hkd": 2500.0,
+      "snkr_last_sold_hkd": 2681.0,
+      "snkr_last_sold_jpy": 55000,
+      "edge_hkd": 181.0,
+      "edge_pct": 6.8,
+      "closed_date": "2026-12-07"
+    },
+    "377691180607": {
+      "card_name": "Pokemon TCG PSA 10 2021 M Rayquaza EX 024/025 PCP 25th JP Holo",
+      "series": "024/025",
+      "search_key": "024/025",
+      "ebay_url": "https://www.ebay.com/itm/377691180607?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1",
+      "snkr_url": "https://snkrdunk.com/search?keywords=024/025%20%E3%83%AC%E3%83%83%E3%82%AF%E3%82%A6%E3%82%B6&brandIds=pokemon&itemConditions=psa_10&isSaleOnly=true",
+      "marketplace_id": "EBAY_US",
+      "image_url": "https://i.ebayimg.com/images/g/QwAAAeSwBHVq2TPt/s-l225.jpg",
+      "ebay_item_id": "377691180607",
+      "ebay_shipping_hkd": 150,
+      "ebay_last_sold_hkd": 1482.0,
+      "snkr_last_sold_hkd": 1625.0,
+      "snkr_last_sold_jpy": 33333,
+      "edge_hkd": 143.0,
+      "edge_pct": 8.8,
+      "closed_date": "2026-12-07"
+    },
+    "366842898391": {
+      "card_name": "2026 Pokemon Mega Rayquaza ex SAR #110/076 M6 Storm Emeralda JPN PSA 1",
+      "series": "110/076",
+      "search_key": "110/076",
+      "ebay_url": "https://www.ebay.com/itm/366842898391?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1",
+      "snkr_url": "https://snkrdunk.com/search?keywords=110/076%20%E3%83%AC%E3%83%83%E3%82%AF%E3%82%A6%E3%82%B6&brandIds=pokemon&itemConditions=psa_10&isSaleOnly=true",
+      "marketplace_id": "EBAY_US",
+      "image_url": "https://i.ebayimg.com/images/g/1A4AAeSwLSdrCcFI/s-l225.jpg",
+      "ebay_item_id": "366842898391",
+      "ebay_shipping_hkd": 63.0,
+      "ebay_last_sold_hkd": 2217.0,
+      "snkr_last_sold_hkd": 2403.0,
+      "snkr_last_sold_jpy": 49300,
+      "edge_hkd": 186.0,
+      "edge_pct": 7.7,
+      "closed_date": "2026-12-07"
+    },
+    "377682071472": {
+      "card_name": "2026 Pokemon Mega Rayquaza ex SAR #110/076 M6 Storm Emeralda JPN PSA 1",
+      "series": "110/076",
+      "search_key": "110/076",
+      "ebay_url": "https://www.ebay.com/itm/377682071472?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1",
+      "snkr_url": "https://snkrdunk.com/search?keywords=110/076%20%E3%83%AC%E3%83%83%E3%82%AF%E3%82%A6%E3%82%B6&brandIds=pokemon&itemConditions=psa_10&isSaleOnly=true",
+      "marketplace_id": "EBAY_US",
+      "image_url": "https://i.ebayimg.com/images/g/fR8AAeSwi01rCcF8/s-l225.jpg",
+      "ebay_item_id": "377682071472",
+      "ebay_shipping_hkd": 63.0,
+      "ebay_last_sold_hkd": 2002.0,
+      "snkr_last_sold_hkd": 2403.0,
+      "snkr_last_sold_jpy": 49300,
+      "edge_hkd": 401.0,
+      "edge_pct": 16.7,
+      "closed_date": "2026-12-07"
     }
   },
   "auction_deals": [
@@ -104,13 +192,73 @@
       "ebay_current_hkd": 6345.0,
       "ebay_shipping_hkd": 78.0,
       "bids_count": 85,
-      "hours_left": 13.0,
-      "seller_feedback_pct": 98.0,
-      "seller_feedback_score": 95,
+      "hours_left": 12.9,
+      "seller_feedback_pct": 97.9,
+      "seller_feedback_score": 94,
       "snkr_last_sold_hkd": 14037.0,
       "snkr_last_sold_jpy": 288000,
       "spread_hkd": 7614.0,
       "spread_pct": 118.5
+    },
+    {
+      "card_name": "2026 Pokemon Mega Rayquaza ex SAR #110/076 M6 Storm Emeralda JPN PSA 10 GEM",
+      "series": "JP PSA 10 · 110/076",
+      "search_key": "110/076",
+      "ebay_url": "https://www.ebay.com/itm/377682071472?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1",
+      "snkr_url": "https://snkrdunk.com/search?keywords=110/076%20%E3%83%AC%E3%83%83%E3%82%AF%E3%82%A6%E3%82%B6&brandIds=pokemon&itemConditions=psa_10&isSaleOnly=true",
+      "listing_type": "AUCTION",
+      "image_url": "https://i.ebayimg.com/images/g/fR8AAeSwi01rCcF8/s-l225.jpg",
+      "ebay_item_id": "377682071472",
+      "ebay_current_hkd": 1939.0,
+      "ebay_shipping_hkd": 63.0,
+      "bids_count": 7,
+      "hours_left": 13.8,
+      "seller_feedback_pct": 99.6,
+      "seller_feedback_score": 1760594,
+      "snkr_last_sold_hkd": 2403.0,
+      "snkr_last_sold_jpy": 49300,
+      "spread_hkd": 401.0,
+      "spread_pct": 20.0
+    },
+    {
+      "card_name": "Pokemon TCG PSA 10 2021 M Rayquaza EX 024/025 PCP 25th JP Holo",
+      "series": "JP PSA 10 · 024/025",
+      "search_key": "024/025",
+      "ebay_url": "https://www.ebay.com/itm/377691180607?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1",
+      "snkr_url": "https://snkrdunk.com/search?keywords=024/025%20%E3%83%AC%E3%83%83%E3%82%AF%E3%82%A6%E3%82%B6&brandIds=pokemon&itemConditions=psa_10&isSaleOnly=true",
+      "listing_type": "AUCTION",
+      "image_url": "https://i.ebayimg.com/images/g/QwAAAeSwBHVq2TPt/s-l225.jpg",
+      "ebay_item_id": "377691180607",
+      "ebay_current_hkd": 1332.0,
+      "ebay_shipping_hkd": 150,
+      "bids_count": 0,
+      "hours_left": 12.3,
+      "seller_feedback_pct": 100.0,
+      "seller_feedback_score": 84,
+      "snkr_last_sold_hkd": 1625.0,
+      "snkr_last_sold_jpy": 33333,
+      "spread_hkd": 143.0,
+      "spread_pct": 9.6
+    },
+    {
+      "card_name": "2026 Pokemon Mega Rayquaza ex SAR #110/076 M6 Storm Emeralda JPN PSA 10 GEM",
+      "series": "JP PSA 10 · 110/076",
+      "search_key": "110/076",
+      "ebay_url": "https://www.ebay.com/itm/366842898391?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1",
+      "snkr_url": "https://snkrdunk.com/search?keywords=110/076%20%E3%83%AC%E3%83%83%E3%82%AF%E3%82%A6%E3%82%B6&brandIds=pokemon&itemConditions=psa_10&isSaleOnly=true",
+      "listing_type": "AUCTION",
+      "image_url": "https://i.ebayimg.com/images/g/1A4AAeSwLSdrCcFI/s-l225.jpg",
+      "ebay_item_id": "366842898391",
+      "ebay_current_hkd": 2154.0,
+      "ebay_shipping_hkd": 63.0,
+      "bids_count": 9,
+      "hours_left": 13.8,
+      "seller_feedback_pct": 99.6,
+      "seller_feedback_score": 1760594,
+      "snkr_last_sold_hkd": 2403.0,
+      "snkr_last_sold_jpy": 49300,
+      "spread_hkd": 186.0,
+      "spread_pct": 8.4
     }
   ],
   "historical_deals": [
@@ -130,7 +278,8 @@
       "edge_pct": 22.9,
       "closed_date": "2026-12-07",
       "verified_sold": true,
-      "sold_source": "SOLD (API_GET_ITEM, 9 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 9 bids)",
+      "ebay_url": "https://www.ebay.com/itm/287771954983"
     },
     {
       "card_name": "Pokemon PSA 10 Ho-Oh Promo 2016 224/XY-P Ho-Oh/Lugia Special Set Japan",
@@ -148,7 +297,8 @@
       "edge_pct": 36.1,
       "closed_date": "2026-12-07",
       "verified_sold": true,
-      "sold_source": "SOLD (API_GET_ITEM, 39 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 39 bids)",
+      "ebay_url": "https://www.ebay.com/itm/800991904522"
     },
     {
       "card_name": "Pokemon PSA 10 Magikarp C 2001 012/128 Expansion 1ST ED. Japanese",
@@ -166,7 +316,8 @@
       "edge_pct": 17.8,
       "closed_date": "2026-12-07",
       "verified_sold": true,
-      "sold_source": "SOLD (API_GET_ITEM, 25 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 25 bids)",
+      "ebay_url": "https://www.ebay.com/itm/800991894665"
     },
     {
       "card_name": "Pokemon PSA 10 Meowth Promo 2019 375/SM-P Pokemon Card Station Event J",
@@ -184,7 +335,8 @@
       "edge_pct": 32.0,
       "closed_date": "2026-12-07",
       "verified_sold": true,
-      "sold_source": "SOLD (API_GET_ITEM, 17 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 17 bids)",
+      "ebay_url": "https://www.ebay.com/itm/800991824500"
     },
     {
       "card_name": "Pokemon PSA 10 AUTO 9 Mewtwo Kimiya Masago 2001 118/128 Expansion 1ST ",
@@ -202,7 +354,8 @@
       "edge_pct": 9.5,
       "closed_date": "2026-12-07",
       "verified_sold": true,
-      "sold_source": "SOLD (API_GET_ITEM, 53 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 53 bids)",
+      "ebay_url": "https://www.ebay.com/itm/800991747056"
     },
     {
       "card_name": "Pokemon TCG Japanese Charizard Holo 1st Ed PSA 10 CP6 011/087 (2016)",
@@ -220,7 +373,8 @@
       "edge_pct": 30.8,
       "closed_date": "2026-12-07",
       "verified_sold": true,
-      "sold_source": "SOLD (API_GET_ITEM, 31 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 31 bids)",
+      "ebay_url": "https://www.ebay.com/itm/940132398494"
     },
     {
       "card_name": "Pokemon Charizard EX Sv2a 151 201/165 Special Art Rare Japanese PSA 10",
@@ -238,7 +392,8 @@
       "edge_pct": 16.9,
       "closed_date": "2026-12-07",
       "verified_sold": true,
-      "sold_source": "SOLD (API_GET_ITEM, 11 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 11 bids)",
+      "ebay_url": "https://www.ebay.com/itm/287763465117"
     },
     {
       "card_name": "Pokemon Charizard Holo 25th Promo 001/025 Japanese PSA 10 Gem Mint",
@@ -256,7 +411,8 @@
       "edge_pct": 3.1,
       "closed_date": "2026-12-07",
       "verified_sold": true,
-      "sold_source": "SOLD (API_GET_ITEM, 28 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 28 bids)",
+      "ebay_url": "https://www.ebay.com/itm/287763465103"
     },
     {
       "card_name": "Pokemon Dragonite Holo Expedition 126/128 1st Edition Japanese PSA 10 ",
@@ -274,7 +430,8 @@
       "edge_pct": 25.4,
       "closed_date": "2026-12-07",
       "verified_sold": true,
-      "sold_source": "SOLD (API_GET_ITEM, 31 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 31 bids)",
+      "ebay_url": "https://www.ebay.com/itm/287763460645"
     },
     {
       "card_name": "Pokemon Psyduck The Town On No Map 020/092 1st Edition Japanese PSA 10",
@@ -292,7 +449,8 @@
       "edge_pct": 12.1,
       "closed_date": "2026-12-07",
       "verified_sold": true,
-      "sold_source": "SOLD (API_GET_ITEM, 23 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 23 bids)",
+      "ebay_url": "https://www.ebay.com/itm/287763458606"
     },
     {
       "card_name": "Pokemon M Gengar EX Phantom Gate 034/088 1st Edition Japanese PSA 10 G",
@@ -310,7 +468,8 @@
       "edge_pct": 19.7,
       "closed_date": "2026-12-07",
       "verified_sold": true,
-      "sold_source": "SOLD (API_GET_ITEM, 28 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 28 bids)",
+      "ebay_url": "https://www.ebay.com/itm/287763464823"
     },
     {
       "card_name": "Pokemon XY Promos JP - XY-P Poncho-wearing Pikachu #203/XY-P PSA 10 GE",
@@ -328,7 +487,8 @@
       "edge_pct": 12.2,
       "closed_date": "2026-12-07",
       "verified_sold": true,
-      "sold_source": "SOLD (API_GET_ITEM, 44 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 44 bids)",
+      "ebay_url": "https://www.ebay.com/itm/128226923651"
     },
     {
       "card_name": "UMBREON V 2021 POKEMON JPN SWSH 085/069 SUPER RARE FULL ART HOLO PSA 1",
@@ -346,7 +506,8 @@
       "edge_pct": 27.5,
       "closed_date": "2026-12-07",
       "verified_sold": true,
-      "sold_source": "SOLD (API_GET_ITEM, 28 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 28 bids)",
+      "ebay_url": "https://www.ebay.com/itm/940131734753"
     },
     {
       "card_name": "Pokemon 2016 M Charizard EX 011/072 Holo XY Starter Japanese GEM MINT ",
@@ -364,7 +525,8 @@
       "edge_pct": 28.7,
       "closed_date": "2026-12-07",
       "verified_sold": true,
-      "sold_source": "SOLD (API_GET_ITEM, 22 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 22 bids)",
+      "ebay_url": "https://www.ebay.com/itm/407398292914"
     },
     {
       "card_name": "Pokemon Rayquaza Holo Holon Research Tower 043/086 1st Edition Japanes",
@@ -382,7 +544,8 @@
       "edge_pct": 29.7,
       "closed_date": "2026-12-07",
       "verified_sold": true,
-      "sold_source": "SOLD (API_GET_ITEM, 13 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 13 bids)",
+      "ebay_url": "https://www.ebay.com/itm/287766771962"
     },
     {
       "card_name": "Pokemon Charizard Holo 20th Anniversary 011/087 1st Edition Japanese P",
@@ -400,7 +563,8 @@
       "edge_pct": 24.6,
       "closed_date": "2026-12-07",
       "verified_sold": true,
-      "sold_source": "SOLD (API_GET_ITEM, 24 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 24 bids)",
+      "ebay_url": "https://www.ebay.com/itm/287763458525"
     },
     {
       "card_name": "Pokemon Darkrai Mythical & Legendary Dream Shine Coll. 024/036 1st Ed ",
@@ -418,7 +582,8 @@
       "edge_pct": 6.8,
       "closed_date": "2026-12-07",
       "verified_sold": true,
-      "sold_source": "SOLD (API_GET_ITEM, 12 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 12 bids)",
+      "ebay_url": "https://www.ebay.com/itm/287763463730"
     },
     {
       "card_name": "Pokemon Shibuya's Pikachu Promo 002 Pokemon Center Opening Japanese PS",
@@ -436,7 +601,8 @@
       "edge_pct": 20.5,
       "closed_date": "2026-12-07",
       "verified_sold": true,
-      "sold_source": "SOLD (API_GET_ITEM, 18 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 18 bids)",
+      "ebay_url": "https://www.ebay.com/itm/287763465549"
     },
     {
       "card_name": "Pokemon Pikachu Holo Shiny Coll. 007/020 1st Edition Japanese PSA 10 G",
@@ -454,7 +620,8 @@
       "edge_pct": 16.9,
       "closed_date": "2026-12-07",
       "verified_sold": true,
-      "sold_source": "SOLD (API_GET_ITEM, 24 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 24 bids)",
+      "ebay_url": "https://www.ebay.com/itm/287763465535"
     },
     {
       "card_name": "Pokemon Gyarados Holo Clash Of The Blue Sky 024/082 Japanese PSA 10 Ge",
@@ -472,7 +639,8 @@
       "edge_pct": 33.6,
       "closed_date": "2026-12-07",
       "verified_sold": true,
-      "sold_source": "SOLD (API_GET_ITEM, 27 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 27 bids)",
+      "ebay_url": "https://www.ebay.com/itm/287763465524"
     },
     {
       "card_name": "2022 Pokemon LUGIA V #110/098 Paradigm Trigger Super Rare Japanese PSA",
@@ -490,7 +658,8 @@
       "edge_pct": 22.8,
       "closed_date": "2026-12-07",
       "verified_sold": true,
-      "sold_source": "SOLD (API_GET_ITEM, 28 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 28 bids)",
+      "ebay_url": "https://www.ebay.com/itm/307302105517"
     }
   ]
 }
