@@ -435,12 +435,9 @@
     }
 
     function getSnkrUrl(deal) {
-      // SNKRDUNK 國際／香港版搜尋結果頁格式：/en/search/result?keyword=（單數 keyword）
-      const rawKey = String(deal.search_key || "").trim();
-      const q = rawKey
-        ? rawKey.replace(/^NO\./i, "No.")
-        : String(deal.card_name || "").slice(0, 40).trim();
-      return `https://snkrdunk.com/en/search/result?keyword=${encodeURIComponent(q)}`;
+      if (deal.snkr_url && deal.snkr_url.startsWith("https://")) return deal.snkr_url;
+      const q = `${deal.search_key || deal.series || ""}`.trim();
+      return `https://snkrdunk.com/search?keywords=${encodeURIComponent(q)}&brandIds=pokemon&itemConditions=psa_10&isSaleOnly=true`;
     }
 
     function renderActiveDeals() {
