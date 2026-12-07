@@ -21,6 +21,7 @@ MAX_THREADS_PER_RUN = 2           # 單次掃描最多自動出幾多篇 Threads
 MAX_THREADS_PER_DAY = 2           # 每日（HKT 同一日）Threads 出文總上限
 SHIPPING_HKD = 150                # eBay 無標示運費時嘅預設估算 (HK$)
 EPN_CAMPAIGN_ID = "5339265301"
+EPN_CUSTOM_ID = "slabradar"
 SITE_URL = "https://ptcg-radar.pages.dev"
 MAX_HISTORICAL_ITEMS = 30         # 第二區最多保留最近 30 張 eBay 歷史低水卡款
 ALERT_TTL_SECONDS = 48 * 3600     # 48 小時防重複推播窗口（Discord & Threads 共用）
@@ -89,11 +90,12 @@ SNKR_1ED_RE = re.compile(
     re.IGNORECASE
 )
 
-# 攔截次級／非 PSA 評級公司（支援單獨出現、連數字如 TCC10、或斜線如 PGS/PSA）
+# 攔截次級／非 PSA 評級公司及 AUTO 簽名分級（支援單獨出現、連數字如 TCC10/AUTO9、或斜線如 PGS/PSA）
 NON_PSA_GRADER_PATTERN = re.compile(
     r"\b("
     r"bgs|beckett|cgc|csg|sgc|ars|ace|tag|pcg|pgs|tcc|gma|hga|mnt|ksa|ags|isa|deg|"
     r"aog|graad|egs|pca|cga|ccc|gsg|pgc|ap\s*grading|"
+    r"auto|autograph|signed|"
     r"non[\s-]?psa|not\s+psa|like\s+psa|psa\?"
     r")(\s*[\d\.]+|/|\\|\b)",
     re.IGNORECASE,
@@ -114,6 +116,69 @@ JSON_LD_SCRIPT_RE = re.compile(
     re.IGNORECASE | re.DOTALL,
 )
 
+
+def extract_clean_ebay_item_id(raw_id: str | None, raw_url: str | None = None) -> str:
+    """從 eBay Browse API itemId（如 v1|377651849662|0）或 itemWebUrl 抽出純數字商品編號"""
+    if raw_id:
+        s_id = str(raw_id).strip()
+        m_v1 = re.search(r"v1\|(\d{9,15})\|", s_id)
+        if m_v1:
+            return m_v1.group(1)
+        if s_id.isdigit():
+            return s_id
+        m_num = re.search(r"\b(\d{10,15})\b", s_id)
+        if m_num:
+            return m_num.group(1)
+
+    if raw_url:
+        s_url = str(raw_url).strip()
+        m_itm = re.search(r"/itm/(?:[^/?#]+/)?(\d{9,15})", s_url)
+        if m_itm:
+            return m_itm.group(1)
+        m_param = re.search(r"[?&]item=(\d{9,15})", s_url)
+        if m_param:
+            return m_param.group(1)
+
+    return str(raw_id or "").strip()
+
+
+def build_ebay_itm_url(item_id: str, raw_url: str | None = None, with_epn: bool = True) -> str:
+    """強制產生標準 /itm/<id> 連結，避免落入 /p/ Catalog 產品目錄頁"""
+    clean_id = extract_clean_ebay_item_id(item_id, raw_url)
+    if clean_id and clean_id.isdigit():
+        if with_epn:
+            return (
+                f"https://www.ebay.com/itm/{clean_id}"
+                f"?mkcid=1&mkrid=711-53200-19255-0&siteid=0"
+                f"&campid={EPN_CAMPAIGN_ID}&customid={EPN_CUSTOM_ID}&toolid=10001&mkevt=1"
+            )
+        return f"https://www.ebay.com/itm/{clean_id}"
+    return (raw_url or "").strip()
+
+
+def format_threads_sold_post(
+    index_label: str,
+    card_label: str,
+    sold_hkd: int,
+    sold_usd: float,
+    snkr_hkd: int,
+    edge_pct: float,
+    edge_hkd: int,
+    status_text: str,
+) -> str:
+    """按定稿格式產生 Threads 已結標紀錄貼文文字"""
+    usd_str = f"{sold_usd:,.0f}" if float(sold_usd).is_integer() else f"{sold_usd:,.2f}"
+    return (
+        "幫你搵低水 PTCG！\n"
+        f"✅ eBay 結標紀錄｜{index_label}\n"
+        f"卡款：{card_label}\n"
+        f"成交價：HK${int(sold_hkd):,}（US${usd_str}）\n"
+        f"SNKR：HK${int(snkr_hkd):,}\n"
+        f"價差：-{abs(float(edge_pct)):.0f}%（平 HK${abs(int(edge_hkd)):,}）\n"
+        f"狀態：{status_text}"
+    )
+
+
 def get_live_fx_rates():
     fx_to_hkd = {
         "HKD": 1.0, "USD": 7.83, "JPY": 0.0491,
@@ -131,6 +196,7 @@ def get_live_fx_rates():
     except Exception:
         pass
     return fx_to_hkd["USD"], fx_to_hkd["JPY"], fx_to_hkd
+
 
 def get_ebay_oauth_token(client_id: str, client_secret: str) -> str:
     auth_str = f"{client_id}:{client_secret}"
@@ -152,6 +218,7 @@ def get_ebay_oauth_token(client_id: str, client_secret: str) -> str:
     res.raise_for_status()
     return res.json()["access_token"]
 
+
 def _map_ebay_currency(symbol: str) -> str:
     s = re.sub(r"\s+", "", (symbol or "").upper())
     if s in ("US$", "$", "USD"):
@@ -167,6 +234,7 @@ def _map_ebay_currency(symbol: str) -> str:
     if s in ("€", "EUR"):
         return "EUR"
     return "USD"
+
 
 def _extract_offer_from_json_ld_node(node):
     """遞迴搜尋 JSON-LD 物件內嘅 offers 價錢、貨幣與庫存狀態"""
@@ -202,6 +270,7 @@ def _extract_offer_from_json_ld_node(node):
                 return found
     return None
 
+
 def _parse_json_ld_sold_price(raw_html: str, clean_text: str, fx_to_hkd: dict) -> float:
     """從 eBay 網頁內嵌 JSON-LD 抽取已結束拍賣價格（僅限確認已截標頁面）"""
     page_marked_ended = bool(
@@ -228,6 +297,7 @@ def _parse_json_ld_sold_price(raw_html: str, clean_text: str, fx_to_hkd: dict) -
 
     return 0.0
 
+
 def fetch_ebay_final_sold_price(token: str, session, item_id: str, marketplace_id: str, fx_to_hkd: dict, now_utc: datetime):
     """
     三層補抓已截標拍賣真實成交價：
@@ -236,14 +306,15 @@ def fetch_ebay_final_sold_price(token: str, session, item_id: str, marketplace_i
     3) HTML 內嵌 JSON-LD (application/ld+json)
     回傳 (final_bid_hkd, detail_status)
     """
+    clean_id = extract_clean_ebay_item_id(item_id)
     mkt = marketplace_id or "EBAY_US"
     api_reason = "API_SKIPPED"
 
     # 第一層：eBay 官方 getItem API
-    if token:
+    if token and clean_id:
         try:
             api_res = cffi_req.get(
-                f"https://api.ebay.com/buy/browse/v1/item/v1|{item_id}|0",
+                f"https://api.ebay.com/buy/browse/v1/item/v1|{clean_id}|0",
                 headers={
                     "Authorization": f"Bearer {token}",
                     "X-EBAY-C-MARKETPLACE-ID": mkt
@@ -285,7 +356,7 @@ def fetch_ebay_final_sold_price(token: str, session, item_id: str, marketplace_i
             api_reason = f"API_ERR:{type(e).__name__}"
 
     # 第二層 & 第三層：HTML 頁面 + JSON-LD
-    url = f"https://www.ebay.com/itm/{item_id}"
+    url = build_ebay_itm_url(clean_id, with_epn=False)
     try:
         res = session.get(url, timeout=15)
         if res.status_code != 200:
@@ -325,12 +396,14 @@ def fetch_ebay_final_sold_price(token: str, session, item_id: str, marketplace_i
     except Exception as e:
         return 0.0, f"{api_reason} -> HTML_ERR:{type(e).__name__}"
 
+
 def extract_jp_name_hint(title: str) -> str:
     t = title.lower()
     for en_name, jp_name in SORTED_EN_TO_JP:
         if re.search(rf"\b{re.escape(en_name)}\b", t):
             return jp_name
     return ""
+
 
 def is_japanese_psa10(title: str) -> bool:
     t = (title or "").lower()
@@ -364,6 +437,7 @@ def is_japanese_psa10(title: str) -> bool:
     )
     return is_pkmn
 
+
 def extract_strict_card_code(title: str) -> str:
     code_match = re.search(r"\b(\d{1,4}/(?:SM-P|S-P|SV-P|XY-P|BW-P|M-P|\d{2,3}))\b", title, re.IGNORECASE)
     if code_match:
@@ -374,12 +448,14 @@ def extract_strict_card_code(title: str) -> str:
             return mapped_code
     return ""
 
+
 def extract_variant_tag(title: str) -> str:
     t = title.upper()
     for tag in ("VSTAR", "VMAX", "GX"):
         if re.search(rf"\b{tag}\b", t):
             return tag
     return ""
+
 
 def extract_edition_tag(title: str) -> str:
     """區分舊世代日版卡初版 (1ED) 與再販 (UNLI)，防止跨版本錯價"""
@@ -389,6 +465,7 @@ def extract_edition_tag(title: str) -> str:
     if re.search(r"\b(?:unlimited|unli)\b", t) or "再販" in t:
         return "UNLI"
     return ""
+
 
 def _code_matches_text(search_key: str, text: str) -> bool:
     if "/" not in search_key:
@@ -409,6 +486,7 @@ def _code_matches_text(search_key: str, text: str) -> bool:
             return True
     return False
 
+
 def _variant_compatible(variant_tag: str, text: str) -> bool:
     text_up = text.upper()
     if variant_tag:
@@ -418,6 +496,7 @@ def _variant_compatible(variant_tag: str, text: str) -> bool:
             return False
     return True
 
+
 def _edition_compatible(edition_tag: str, is_promo: bool, text: str) -> bool:
     """非 Promo 卡嚴格隔離 1ED 初版與無 1ED（再販/現代卡）掛盤"""
     if is_promo:
@@ -426,6 +505,7 @@ def _edition_compatible(edition_tag: str, is_promo: bool, text: str) -> bool:
     if edition_tag == "1ED":
         return has_1ed
     return not has_1ed
+
 
 def _parse_snkr_jp_search_html(html: str, search_key: str, jp_name_hint: str, variant_tag: str, edition_tag: str, jpy_to_hkd: float):
     blocks = re.split(r"<a\b", html)
@@ -479,6 +559,7 @@ def _parse_snkr_jp_search_html(html: str, search_key: str, jp_name_hint: str, va
 
     return 0.0, 0
 
+
 def get_snkrdunk_price(session, search_key: str, jp_name_hint: str, variant_tag: str, edition_tag: str, jpy_to_hkd: float):
     if not search_key or "/" not in search_key:
         return 0.0, 0, ""
@@ -521,6 +602,7 @@ def get_snkrdunk_price(session, search_key: str, jp_name_hint: str, variant_tag:
 
     return 0.0, 0, ""
 
+
 def load_existing_state() -> dict:
     try:
         if os.path.exists("deals_data.json"):
@@ -530,6 +612,7 @@ def load_existing_state() -> dict:
         pass
     return {}
 
+
 def send_discord_alerts(new_deals: list, scan_time_str: str, is_test: bool = False):
     webhook_url = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
     if not webhook_url or not new_deals:
@@ -537,11 +620,7 @@ def send_discord_alerts(new_deals: list, scan_time_str: str, is_test: bool = Fal
 
     embeds = []
     for d in new_deals[:5]:
-        epn_url = (
-            f"https://www.ebay.com/itm/{d['ebay_item_id']}"
-            f"?mkcid=1&mkrid=711-53200-19255-0&siteid=0"
-            f"&campid={EPN_CAMPAIGN_ID}&customid=slabradar&toolid=10001&mkevt=1"
-        )
+        epn_url = d.get("ebay_url") or build_ebay_itm_url(d["ebay_item_id"], with_epn=True)
         fallback_q = urllib.parse.quote(f"{d.get('search_key', '')}")
         snkr_url = d.get("snkr_url") or f"https://snkrdunk.com/search?keywords={fallback_q}&brandIds=pokemon&itemConditions=psa_10&isSaleOnly=true"
         total_cost = int(d["ebay_current_hkd"] + d["ebay_shipping_hkd"])
@@ -595,6 +674,7 @@ def send_discord_alerts(new_deals: list, scan_time_str: str, is_test: bool = Fal
     else:
         raise RuntimeError(f"Discord Webhook failed with HTTP {res.status_code}: {res.text}")
 
+
 def _create_and_publish_threads_media(user_id: str, token: str, payload: dict) -> str:
     create_res = cffi_req.post(
         f"{THREADS_API_BASE}/{user_id}/threads",
@@ -619,6 +699,7 @@ def _create_and_publish_threads_media(user_id: str, token: str, payload: dict) -
         raise RuntimeError(f"Threads publish failed ({pub_res.status_code}): {pub_res.text}")
 
     return pub_res.json().get("id", "")
+
 
 def post_single_thread(user_id: str, token: str, deal: dict, is_test: bool = False) -> str:
     total_cost = int(deal["ebay_current_hkd"] + deal["ebay_shipping_hkd"])
@@ -679,6 +760,7 @@ def post_single_thread(user_id: str, token: str, deal: dict, is_test: bool = Fal
 
     return post_id
 
+
 def send_threads_alerts(deals: list, remaining_quota: int = MAX_THREADS_PER_DAY, is_test: bool = False) -> list:
     user_id = os.environ.get("THREADS_USER_ID", "").strip()
     token = os.environ.get("THREADS_ACCESS_TOKEN", "").strip()
@@ -714,6 +796,7 @@ def send_threads_alerts(deals: list, remaining_quota: int = MAX_THREADS_PER_DAY,
             print(f"Threads post failed for item {d.get('ebay_item_id')}: {e}")
 
     return posted_ids
+
 
 def fetch_ebay_listings(token: str, marketplace_id: str, currency: str, min_price: int, listing_type: str, query: str, limit: int = 200):
     api_headers = {
@@ -751,16 +834,20 @@ def fetch_ebay_listings(token: str, marketplace_id: str, currency: str, min_pric
         it["_marketplace_id"] = marketplace_id
     return items
 
+
 def scan_and_export():
     hk_tz = timezone(timedelta(hours=8))
-    now_hk_str = datetime.now(hk_tz).strftime("%Y-%m-%d %H:%M HKT")
-    now_date_str = datetime.now(hk_tz).strftime("%Y-%m-%d")
+    now_hk_dt = datetime.now(hk_tz)
+    now_hk_str = now_hk_dt.strftime("%Y-%m-%d %H:%M HKT")
+    now_date_str = now_hk_dt.strftime("%Y-%m-%d")
+    now_mmdd_str = now_hk_dt.strftime("%m/%d")
     now_ts = int(time.time())
 
     sample_deal = {
         "card_name": "[TEST] 2018 Pokemon Japanese Yokohama's Pikachu Promo 282/SM-P PSA 10",
         "series": "JP PSA 10 · 282/SM-P",
         "search_key": "282/SM-P",
+        "ebay_url": build_ebay_itm_url("377651849662", with_epn=True),
         "snkr_url": "https://snkrdunk.com/search?keywords=282%2FSM-P%20%E3%83%94%E3%82%AB%E3%83%81%E3%83%A5%E3%82%A6&brandIds=pokemon&itemConditions=psa_10&isSaleOnly=true",
         "listing_type": "AUCTION",
         "image_url": "",
@@ -852,9 +939,9 @@ def scan_and_export():
                 continue
 
             raw_id = item.get("itemId", "")
-            id_m = re.search(r"v1\|(\d+)\|", raw_id)
-            clean_id = id_m.group(1) if id_m else raw_id
-            if clean_id in seen_ids:
+            raw_web_url = item.get("itemWebUrl", "")
+            clean_id = extract_clean_ebay_item_id(raw_id, raw_web_url)
+            if not clean_id or clean_id in seen_ids:
                 continue
             seen_ids.add(clean_id)
             active_ids.add(clean_id)
@@ -907,6 +994,7 @@ def scan_and_export():
                 "marketplace_id": item.get("_marketplace_id", "EBAY_US"),
                 "image_url": img_url,
                 "ebay_item_id": clean_id,
+                "ebay_url": build_ebay_itm_url(clean_id, raw_web_url, with_epn=True),
                 "ebay_current_hkd": ebay_hkd,
                 "ebay_shipping_hkd": ship_hkd,
                 "bids_count": int(item.get("bidCount", 0)),
@@ -929,16 +1017,19 @@ def scan_and_export():
     scored_preview = []
 
     # 三層補抓剛截標拍賣嘅真實成交價，並印出具體診斷原因
-    existing_hist_ids = {h.get("ebay_item_id") for h in historical_deals}
-    for item_id, snap in prev_watchlist.items():
-        if item_id not in active_ids and item_id not in existing_hist_ids:
+    existing_hist_ids = {extract_clean_ebay_item_id(h.get("ebay_item_id")) for h in historical_deals}
+    for raw_watch_id, snap in prev_watchlist.items():
+        clean_watch_id = extract_clean_ebay_item_id(snap.get("ebay_item_id") or raw_watch_id)
+        if clean_watch_id and clean_watch_id not in active_ids and clean_watch_id not in existing_hist_ids:
             mkt_id = snap.get("marketplace_id", "EBAY_US")
             final_bid_hkd, detail_status = fetch_ebay_final_sold_price(
-                token, session, item_id, mkt_id, fx_to_hkd, now_utc
+                token, session, clean_watch_id, mkt_id, fx_to_hkd, now_utc
             )
             time.sleep(0.5)
             if detail_status == "STILL_ACTIVE_IN_API":
-                new_watchlist[item_id] = snap
+                snap["ebay_item_id"] = clean_watch_id
+                snap["ebay_url"] = build_ebay_itm_url(clean_watch_id, snap.get("ebay_url"), with_epn=True)
+                new_watchlist[clean_watch_id] = snap
                 continue
 
             if final_bid_hkd > 0 and "SOLD" in detail_status:
@@ -948,24 +1039,41 @@ def scan_and_export():
                 if snkr_hkd > final_total_hkd:
                     edge_hkd = round(snkr_hkd - final_total_hkd, 0)
                     edge_pct = round((edge_hkd / snkr_hkd) * 100, 1)
+                    sold_usd = round(final_bid_hkd / usd_to_hkd, 2) if usd_to_hkd > 0 else 0.0
+                    status_line = f"已於 {now_mmdd_str} 結標"
+                    snap["ebay_item_id"] = clean_watch_id
+                    snap["ebay_url"] = build_ebay_itm_url(clean_watch_id, snap.get("ebay_url"), with_epn=True)
+                    snap["ebay_winning_bid_hkd"] = int(final_bid_hkd)
+                    snap["ebay_winning_bid_usd"] = sold_usd
                     snap["ebay_last_sold_hkd"] = final_total_hkd
                     snap["edge_hkd"] = edge_hkd
                     snap["edge_pct"] = edge_pct
                     snap["closed_date"] = now_date_str
                     snap["verified_sold"] = True
                     snap["sold_source"] = detail_status
+                    snap["threads_sold_post"] = format_threads_sold_post(
+                        index_label=f"#{len(historical_deals) + 1:03d}",
+                        card_label=f"{snap.get('card_name', '')} ({snap.get('search_key', '')}) PSA 10",
+                        sold_hkd=int(final_bid_hkd),
+                        sold_usd=sold_usd,
+                        snkr_hkd=int(snkr_hkd),
+                        edge_pct=edge_pct,
+                        edge_hkd=int(edge_hkd),
+                        status_text=status_line,
+                    )
                     historical_deals.insert(0, snap)
+                    existing_hist_ids.add(clean_watch_id)
                     print(
                         f"  ✓ Verified sold [{snap.get('search_key')}] ({detail_status}): "
-                        f"final HK${int(final_total_hkd):,} vs SNKR HK${int(snkr_hkd):,} (-{edge_pct}%)"
+                        f"bid HK${int(final_bid_hkd):,} (total HK${int(final_total_hkd):,}) vs SNKR HK${int(snkr_hkd):,} (-{edge_pct}%)"
                     )
                 else:
                     print(
                         f"  ✗ Closed above SNKR [{snap.get('search_key')}] ({detail_status}): "
-                        f"final HK${int(final_total_hkd):,} vs SNKR HK${int(snkr_hkd):,} (discarded)"
+                        f"total HK${int(final_total_hkd):,} vs SNKR HK${int(snkr_hkd):,} (discarded)"
                     )
             else:
-                print(f"  - Skipped closed item {item_id} ({snap.get('search_key')}): {detail_status}")
+                print(f"  - Skipped closed item {clean_watch_id} ({snap.get('search_key')}): {detail_status}")
 
     for c in candidates:
         key = c["search_key"]
@@ -998,6 +1106,7 @@ def scan_and_export():
                     "card_name": c["raw_title"][:70],
                     "series": key,
                     "search_key": key,
+                    "ebay_url": c["ebay_url"],
                     "snkr_url": snkr_url,
                     "marketplace_id": c["marketplace_id"],
                     "image_url": c["image_url"],
@@ -1022,6 +1131,7 @@ def scan_and_export():
                 "card_name": c["raw_title"][:75],
                 "series": series_str,
                 "search_key": key,
+                "ebay_url": c["ebay_url"],
                 "snkr_url": snkr_url,
                 "listing_type": c["listing_type"],
                 "image_url": c["image_url"],
@@ -1090,6 +1200,7 @@ def scan_and_export():
         f"Done [{now_hk_str}]: {len(auction_deals)} active deals, "
         f"{len(historical_deals)} historical comps, {len(new_watchlist)} watching for close."
     )
+
 
 if __name__ == "__main__":
     scan_and_export()
