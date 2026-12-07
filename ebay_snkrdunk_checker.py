@@ -66,6 +66,7 @@ SET_TO_DENOM = {
     "megalocannon": "076",
     "soulsilver collection": "070",
     "xy starter pack": "072",
+    "theater limited vs": "018",
 }
 
 EN_TO_JP_NAME = {
@@ -455,11 +456,16 @@ def extract_strict_card_code(title: str) -> str:
     if re.search(r"\bplay\b", t_lower) and hash_m:
         return f"{hash_m.group(1).zfill(3)}/PLAY"
 
+    # 規則 1b：SV-P / SM-P / S-P / XY-P + #098 -> 098/SV-P（撈晒美國大賣家格式）
+    promo_series_m = re.search(r"\b(SM-P|S-P|SV-P|XY-P|BW-P|M-P)\b", title, re.IGNORECASE)
+    if promo_series_m and hash_m:
+        return f"{hash_m.group(1).zfill(3)}/{promo_series_m.group(1).upper()}"
+
     play_code = _match_play_promo_code(title)
     if play_code:
         return play_code
 
-    # 規則 2：經典系列名 + #數字 -> 自動補齊分母（如 Town on No Map #031 -> 031/092）
+    # 規則 2：經典系列名 + #數字 -> 自動補齊分母（如 Theater Limited VS #011 -> 011/018）
     if hash_m:
         for set_kw, denom in SET_TO_DENOM.items():
             if set_kw in t_lower:
@@ -652,7 +658,7 @@ def send_discord_alerts(new_deals: list, scan_time_str: str, is_test: bool = Fal
     for d in new_deals[:5]:
         epn_url = d.get("ebay_url") or build_ebay_itm_url(d["ebay_item_id"], with_epn=True)
         fallback_q = urllib.parse.quote(f"{d.get('search_key', '')}")
-        snkr_url = d.get("snkr_url") or f"https://snkrdunk.com/en/search?keywords={fallback_q}&brandIds=pokemon&itemConditions=psa_10&isSaleOnly=true"
+        snkr_url = d.get("snkr_url") or f"https://snkrdunk.com/search?keywords={fallback_q}&brandIds=pokemon&itemConditions=psa_10&isSaleOnly=true"
         total_cost = int(d["ebay_current_hkd"] + d["ebay_shipping_hkd"])
         is_bin = d.get("listing_type") == "BIN"
         type_label = "BUY IT NOW" if is_bin else (f"URGENT ({d['hours_left']}h)" if d["hours_left"] <= 2.0 else f"T-{d['hours_left']}h · {d['bids_count']} bids")
