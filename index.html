@@ -222,15 +222,6 @@
       margin-bottom: 4px;
     }
 
-    .card-name a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    .card-name a:hover {
-      text-decoration: underline;
-    }
-
     .card-series { font-size: 12px; color: var(--muted); }
 
     .price-box {
@@ -658,7 +649,6 @@
         const key = d.search_key || d.series || "";
         const shortName = String(d.card_name || "").slice(0, 50);
         const cleanItemId = extractCleanEbayItemId(d.ebay_item_id) || String(d.ebay_item_id || "");
-        const origEbayHref = getSafeEbayUrl(d);
         const soldSearchHref = getEbaySoldSearchUrl(d);
         const snkrTitle = d.snkr_price_type === "ASK" ? "SNKRDUNK 最低掛盤" : "SNKRDUNK 最新已售價";
 
@@ -671,7 +661,7 @@
                   <span class="badge badge-green">低水參考 -${d.edge_pct}% (-HK$${fmtNum(d.edge_hkd)})</span>
                   <span class="badge badge-gray">${escapeHtml(d.closed_date || "近期截標")}</span>
                 </div>
-                <div class="card-name" title="${escapeHtml(d.card_name)}"><a href="${escapeHtml(origEbayHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(d.card_name)}</a></div>
+                <div class="card-name" title="${escapeHtml(d.card_name)}">${escapeHtml(d.card_name)}</div>
                 <div class="card-series">JP PSA 10 · ${escapeHtml(d.series || key)}</div>
               </div>
             </div>
