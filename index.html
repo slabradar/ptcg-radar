@@ -329,9 +329,9 @@
       </div>
       <div class="right-controls">
         <select class="select-input" id="sort-select">
+          <option value="ending_asc" selected>排序：拍賣剩餘時間最短</option>
           <option value="spread_desc">排序：價差 % 最高</option>
           <option value="profit_desc">排序：價差金額最高</option>
-          <option value="ending_asc">排序：拍賣剩餘時間最短</option>
           <option value="price_asc">排序：總價由低至高</option>
         </select>
         <input type="text" class="search-input" id="search-input" placeholder="搜尋卡名或編號（例如 282/SM-P）" />
@@ -376,7 +376,7 @@
     let watchlistCount = 0;
     let currentFilter = "ALL";
     let currentPriceTier = "ALL";
-    let currentSort = "spread_desc";
+    let currentSort = "ending_asc";
     let currentQuery = "";
 
     function detectTrafficSource() {
@@ -512,7 +512,8 @@
         if (currentSort === "ending_asc") {
           const ha = a.listing_type === "BIN" ? 9999 : (a.hours_left ?? 999);
           const hb = b.listing_type === "BIN" ? 9999 : (b.hours_left ?? 999);
-          return ha - hb;
+          if (ha !== hb) return ha - hb;
+          return (b.spread_pct || 0) - (a.spread_pct || 0);
         }
         return (b.spread_pct || 0) - (a.spread_pct || 0);
       });
