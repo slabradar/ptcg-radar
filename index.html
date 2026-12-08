@@ -463,7 +463,7 @@
     function getSnkrUrl(deal) {
       if (deal.snkr_url && deal.snkr_url.startsWith("https://")) return deal.snkr_url;
       const q = `${deal.search_key || deal.series || ""}`.trim();
-      return `https://snkrdunk.com/search?keywords=${encodeURIComponent(q)}&brandIds=pokemon&itemConditions=psa_10`;
+      return `https://snkrdunk.com/search?keywords=${encodeURIComponent(q)}&brandIds=pokemon&itemConditions=psa10`;
     }
 
     function matchesPriceTier(deal, tier) {
@@ -548,7 +548,7 @@
         return `
           <article class="card">
             <div class="card-top">
-              <img class="thumb" src="${escapeHtml(imgSrc)}" alt="${escapeHtml(d.card_name)}" loading="lazy" onerror="this.src='${FALLBACK_IMG}'" />
+              <img class="thumb" src="${escapeHtml(imgSrc)}" alt="${escapeHtml(d.card_name)}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" />
               <div class="card-meta">
                 <div class="badges">
                   <span class="badge badge-green">+${d.spread_pct}% 價差 (+HK$${fmtNum(d.spread_hkd)})</span>
@@ -628,7 +628,7 @@
         return `
           <article class="card">
             <div class="card-top">
-              <img class="thumb" src="${escapeHtml(imgSrc)}" alt="${escapeHtml(d.card_name)}" loading="lazy" onerror="this.src='${FALLBACK_IMG}'" />
+              <img class="thumb" src="${escapeHtml(imgSrc)}" alt="${escapeHtml(d.card_name)}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" />
               <div class="card-meta">
                 <div class="badges">
                   <span class="badge badge-green">低水參考 -${d.edge_pct}% (-HK$${fmtNum(d.edge_hkd)})</span>
