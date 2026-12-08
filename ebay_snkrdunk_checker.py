@@ -8,11 +8,11 @@ import urllib.parse
 from datetime import datetime, timezone, timedelta
 from curl_cffi import requests as cffi_req
 
-# ================= 實戰套利參數區 =================
+# ================= 實戰套利參數區（高單價佣金優先版） =================
 ENABLE_THREADS_AUTO_POST = False
-MIN_SNKR_VALUE_HKD = 1500
-MIN_EBAY_BID_HKD = 1200
-HIGH_VALUE_PRIORITY_HKD = 8000    # 高單價優先通道及查價排序門檻 (HK$)
+MIN_SNKR_VALUE_HKD = 3000         # 最低 SNKRDUNK 市值門檻 (HK$)
+MIN_EBAY_BID_HKD = 2500           # 提高 eBay 最低門檻，過濾低佣金平卡
+HIGH_VALUE_PRIORITY_HKD = 7500    # 高單價專線門檻 (約 US$960，對應 SNKR ~HK$10,000+)
 MAX_HOURS_LEFT = 24.0
 WATCHLIST_MAX_HOURS = 24.0
 MIN_SPREAD_PCT = 8.0
@@ -27,7 +27,7 @@ EPN_CUSTOM_ID = "slabradar"
 SITE_URL = "https://ptcg-radar.pages.dev"
 MAX_HISTORICAL_ITEMS = 30
 ALERT_TTL_SECONDS = 48 * 3600
-MAX_SNKR_LOOKUPS = 160
+MAX_SNKR_LOOKUPS = 180
 THREADS_API_BASE = "https://graph.threads.net/v1.0"
 
 PROMO_SUFFIX_RE_STR = r"SM-P|S-P|SV-P|XY-P|BW-P|M-P|DP-P|ADV-P|PCG-P|L-P|P|PLAY|T"
@@ -65,7 +65,6 @@ PLAY_PROMO_NAME_TO_CODE = {
     "umbreon gold star": "025/PLAY",
 }
 
-# 經典系列名 + #數字 -> 自動補齊分母（防跨世代撞價）
 SET_TO_DENOM = {
     "split earth": "088",
     "the town on no map": "092",
@@ -153,7 +152,6 @@ MODERN_ERA_RE = re.compile(
     re.IGNORECASE,
 )
 
-# 舊裏（NO.XXX）名稱前綴對應表：防止 Dark / Blaine's / Shining 等同編號卡互撞
 OLD_BACK_PREFIX_RULES = [
     (re.compile(r"\bdark\b", re.IGNORECASE), "わるい", "DARK"),
     (re.compile(r"\bshining\b", re.IGNORECASE), "ひかる", "SHINING"),
@@ -170,7 +168,6 @@ OLD_BACK_PREFIX_RULES = [
 ]
 ALL_OLD_BACK_JP_PREFIXES = tuple(r[1] for r in OLD_BACK_PREFIX_RULES)
 
-# 舊裏（NO.XXX）系列碼對應表：對應 SNKRDUNK 標題內 [PMCG-P No.006] / [neoP2 No.006] 等
 OLD_BACK_SET_RULES = [
     (re.compile(r"\b(?:cd\s+promo|trade\s+please|pmcg-p)\b", re.IGNORECASE), "PMCG-P", "プロモ", "PMCG-P"),
     (re.compile(r"\b(?:premium\s+file\s*2|neo\s*2\s+promo|neop2)\b", re.IGNORECASE), "NEOP2", "プレミアムファイル2", "NEOP2"),
@@ -539,11 +536,9 @@ def extract_strict_card_code(title: str) -> str:
     cleaned_hash = re.sub(r"\bpop\s*#?\d+\b", "", title, flags=re.IGNORECASE)
     hash_m = re.search(r"(?:#|no\.?\s*)0*(\d{1,3})\b", cleaned_hash, re.IGNORECASE)
 
-    # 規則 1：PLAY + #001 -> 001/PLAY
     if re.search(r"\bplay\b", t_lower) and hash_m:
         return f"{hash_m.group(1).zfill(3)}/PLAY"
 
-    # 規則 1b：各代 Promo 字尾 + #098 -> 098/SV-P / 126/DP-P / 004/P
     promo_series_m = re.search(r"\b(SM-P|S-P|SV-P|XY-P|BW-P|M-P|DP-P|ADV-P|PCG-P|L-P)\b", title, re.IGNORECASE)
     if promo_series_m and hash_m:
         return f"{hash_m.group(1).zfill(3)}/{promo_series_m.group(1).upper()}"
@@ -555,13 +550,11 @@ def extract_strict_card_code(title: str) -> str:
     if play_code:
         return play_code
 
-    # 規則 2：經典系列名 + #數字 -> 自動補齊分母（如 Split Earth #072 -> 072/088, McDonald's #004 -> 004/018）
     if hash_m:
         for set_kw, denom in SET_TO_DENOM.items():
             if set_kw in t_lower:
                 return f"{hash_m.group(1).zfill(3)}/{denom}"
 
-    # 嚴格只限 1996–2000 舊裏卡（排除任何現代系列）先可以轉 NO.XXX
     if OLD_BACK_SET_RE.search(cleaned_hash) and not MODERN_ERA_RE.search(cleaned_hash) and hash_m:
         return f"NO.{hash_m.group(1).zfill(3)}"
 
@@ -1105,18 +1098,23 @@ def scan_and_export():
     min_gbp = int(MIN_EBAY_BID_HKD / fx_to_hkd["GBP"])
 
     high_min_usd = int(HIGH_VALUE_PRIORITY_HKD / usd_to_hkd)
+    high_min_aud = int(HIGH_VALUE_PRIORITY_HKD / fx_to_hkd["AUD"])
     high_min_gbp = int(HIGH_VALUE_PRIORITY_HKD / fx_to_hkd["GBP"])
 
+    # 主掃描（底線已升至 HK$2,500，過濾低佣金碎卡）
     auction_summaries = fetch_ebay_listings(token, "EBAY_US", "USD", min_usd, "AUCTION", "pokemon (japanese,jpn,jp) psa 10", limit=200)
     bin_summaries = fetch_ebay_listings(token, "EBAY_US", "USD", min_usd, "BIN", "pokemon (japanese,jpn,jp) psa 10", limit=100)
 
+    # 高單價專線（>= HK$7,500，對應 SNKR ~HK$10,000+）全站掃描，不限標題有無 japanese 字眼
     extra_sources = [
-        ("EBAY_US (high-value >=HK$8k)", "EBAY_US", "USD", high_min_usd, "AUCTION", "(japanese,jpn,jp) psa 10", 200),
+        ("EBAY_US (HIGH-VALUE >=HK$7.5k ALL)", "EBAY_US", "USD", high_min_usd, "AUCTION", "psa 10", 200),
+        ("EBAY_US (HIGH-VALUE BIN >=HK$7.5k)", "EBAY_US", "USD", high_min_usd, "BIN", "psa 10", 100),
         ("EBAY_US (promo-suffix no-jp title)", "EBAY_US", "USD", min_usd, "AUCTION", "(sm-p,s-p,sv-p,xy-p,bw-p,dp-p,adv-p,pcg-p) psa 10", 150),
-        ("EBAY_US (no-pokemon title)", "EBAY_US", "USD", min_usd, "AUCTION", "(japanese,jpn,jp) psa 10", 100),
-        ("EBAY_AU (AU auctions)", "EBAY_AU", "AUD", min_aud, "AUCTION", "(japanese,jpn,jp) psa 10", 200),
+        ("EBAY_US (no-pokemon title >=HK$2.5k)", "EBAY_US", "USD", min_usd, "AUCTION", "(japanese,jpn,jp) psa 10", 100),
+        ("EBAY_AU (AU high-value >=HK$7.5k)", "EBAY_AU", "AUD", high_min_aud, "AUCTION", "psa 10", 150),
+        ("EBAY_AU (AU auctions)", "EBAY_AU", "AUD", min_aud, "AUCTION", "(japanese,jpn,jp) psa 10", 150),
         ("EBAY_AU (AU BIN)", "EBAY_AU", "AUD", min_aud, "BIN", "(japanese,jpn,jp) psa 10", 50),
-        ("EBAY_GB (UK high-value >=HK$8k)", "EBAY_GB", "GBP", high_min_gbp, "AUCTION", "(japanese,jpn,jp) psa 10", 150),
+        ("EBAY_GB (UK high-value >=HK$7.5k)", "EBAY_GB", "GBP", high_min_gbp, "AUCTION", "psa 10", 150),
         ("EBAY_GB (UK auctions)", "EBAY_GB", "GBP", min_gbp, "AUCTION", "(japanese,jpn,jp) psa 10", 150),
         ("EBAY_GB (UK BIN)", "EBAY_GB", "GBP", min_gbp, "BIN", "(japanese,jpn,jp) psa 10", 50),
     ]
@@ -1204,7 +1202,7 @@ def scan_and_export():
                 "seller_feedback_score": int(seller.get("feedbackScore", 0) or 0)
             })
 
-    # 高單價卡（>= HK$8,000）優先排最前查 SNKRDUNK，避免被低價卡消耗額度
+    # 高單價卡（>= HK$7,500）永遠排最前查 SNKRDUNK，確保零遺漏
     candidates.sort(key=lambda c: (
         c["ebay_current_hkd"] < HIGH_VALUE_PRIORITY_HKD,
         c["ebay_item_id"] not in prev_watchlist,
@@ -1346,7 +1344,6 @@ def scan_and_export():
     snkr_hits = sum(1 for v in snkr_cache.values() if v[0] > 0)
     print(f"Step 3: SNKRDUNK JP matched {snkr_hits}/{len(snkr_cache)} strict queries. HTTP stats: {snkr_http_stats}")
 
-    # Fail-Closed 保護：若 SNKRDUNK 查詢全部無回應/零命中，絕不覆蓋現有 deals_data.json
     if len(snkr_cache) > 0 and snkr_hits == 0:
         print("[FAIL-CLOSED] SNKRDUNK returned 0 matches across all queries. Keeping existing deals_data.json unchanged.")
         return
