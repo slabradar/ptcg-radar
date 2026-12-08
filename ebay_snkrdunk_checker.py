@@ -30,7 +30,7 @@ ALERT_TTL_SECONDS = 48 * 3600
 MAX_SNKR_LOOKUPS = 160
 THREADS_API_BASE = "https://graph.threads.net/v1.0"
 
-PROMO_SUFFIX_RE_STR = r"SM-P|S-P|SV-P|XY-P|BW-P|M-P|DP-P|ADV-P|PCG-P|L-P|PLAY|T"
+PROMO_SUFFIX_RE_STR = r"SM-P|S-P|SV-P|XY-P|BW-P|M-P|DP-P|ADV-P|PCG-P|L-P|P|PLAY|T"
 
 KEYWORD_TO_CODE = {
     "tea party": "325/SM-P",
@@ -52,6 +52,9 @@ KEYWORD_TO_CODE = {
     "cd promo charizard": "NO.006",
     "cd promo blastoise": "NO.009",
     "cd promo venusaur": "NO.003",
+    "skytree rayquaza": "232/XY-P",
+    "all nippon airways pikachu": "004/P",
+    "ana pikachu 2001": "004/P",
 }
 
 PLAY_PROMO_NAME_TO_CODE = {
@@ -64,10 +67,16 @@ PLAY_PROMO_NAME_TO_CODE = {
 
 # 經典系列名 + #數字 -> 自動補齊分母（防跨世代撞價）
 SET_TO_DENOM = {
+    "split earth": "088",
+    "the town on no map": "092",
     "town on no map": "092",
     "wind from the sea": "087",
     "expedition": "128",
+    "base expansion pack": "128",
     "mysterious mountains": "088",
+    "mcdonald's": "018",
+    "mcdonalds": "018",
+    "mcdonald": "018",
     "gold sky silver ocean": "106",
     "reviving legends": "080",
     "advent of arceus": "090",
@@ -100,7 +109,8 @@ EN_TO_JP_NAME = {
     "guzma": "グズマ", "giovanni": "サカキ", "latias": "ラティアス",
     "latios": "ラティオス", "magikarp": "コイキング", "gyarados": "ギャラドス",
     "greninja": "ゲッコウガ", "dragonite": "カイリュー", "blastoise": "カメックス",
-    "venusaur": "フシギバナ", "suicune": "スイクン", "entei": "エンテイ",
+    "venusaur": "フシギバナ", "charmander": "ヒトカゲ", "squirtle": "ゼニガメ",
+    "bulbasaur": "フシギダネ", "suicune": "スイクン", "entei": "エンテイ",
     "raikou": "ライコウ", "ho-oh": "ホウオウ", "arceus": "アルセウス",
     "dialga": "ディアルガ", "palkia": "パルキア", "mimikyu": "ミミッキュ",
     "snorlax": "カビゴン", "garchomp": "ガブリアス", "blaziken": "バシャーモ",
@@ -125,7 +135,7 @@ EN_TO_JP_NAME = {
     "vileplume": "ラフレシア", "regice": "レジアイス", "octillery": "オクタン",
     "weezing": "マタドガス", "magneton": "レアコイル", "exeggutor": "ナッシー",
     "arbok": "アーボック", "electrode": "マルマイン", "mudkip": "ミズゴロウ",
-    "wartortle": "カメール"
+    "wartortle": "カメール", "dewgong": "ジュゴン"
 }
 
 SORTED_EN_TO_JP = sorted(EN_TO_JP_NAME.items(), key=lambda x: len(x[0]), reverse=True)
@@ -533,16 +543,19 @@ def extract_strict_card_code(title: str) -> str:
     if re.search(r"\bplay\b", t_lower) and hash_m:
         return f"{hash_m.group(1).zfill(3)}/PLAY"
 
-    # 規則 1b：各代 Promo 字尾 + #098 -> 098/SV-P / 126/DP-P / 019/ADV-P
+    # 規則 1b：各代 Promo 字尾 + #098 -> 098/SV-P / 126/DP-P / 004/P
     promo_series_m = re.search(r"\b(SM-P|S-P|SV-P|XY-P|BW-P|M-P|DP-P|ADV-P|PCG-P|L-P)\b", title, re.IGNORECASE)
     if promo_series_m and hash_m:
         return f"{hash_m.group(1).zfill(3)}/{promo_series_m.group(1).upper()}"
+
+    if re.search(r"\bp\s+promo\b", t_lower) and hash_m:
+        return f"{hash_m.group(1).zfill(3)}/P"
 
     play_code = _match_play_promo_code(title)
     if play_code:
         return play_code
 
-    # 規則 2：經典系列名 + #數字 -> 自動補齊分母
+    # 規則 2：經典系列名 + #數字 -> 自動補齊分母（如 Split Earth #072 -> 072/088, McDonald's #004 -> 004/018）
     if hash_m:
         for set_kw, denom in SET_TO_DENOM.items():
             if set_kw in t_lower:
@@ -556,11 +569,6 @@ def extract_strict_card_code(title: str) -> str:
 
 
 def extract_old_back_spec(title: str) -> dict | None:
-    """
-    拆解舊裏（NO.XXX）卡嘅明確系列碼（如 PMCG-P / PMCG1 / NEOP2）及名稱前綴（如 わるい / カツラの），
-    防止同一圖鑑編號（如 No.006 噴火龍）喺 SNKRDUNK 撞去其他版本。
-    若完全無法辨識所屬舊裏版本，回傳 None（Fail-Closed 跳過）。
-    """
     prefix_jp, prefix_tag = "", ""
     for pat, jp_p, p_tag in OLD_BACK_PREFIX_RULES:
         if pat.search(title):
@@ -624,9 +632,8 @@ def _code_matches_text(search_key: str, text: str) -> bool:
     if key_up in text_up:
         return True
     left, right = key_up.split("/", 1)
-    if "-P" in right or right in ("PLAY", "T"):
+    if "-P" in right or right in ("PLAY", "T", "P"):
         left_clean = left.lstrip("0") or "0"
-        # 要求 Promo 編號與字尾必須相鄰（如 289/SV-P 或 [SV-P 289]），避免 010/SV-P 撞中 PSA 10
         promo_adj_re = re.compile(
             rf"(?:(?<!\d)0*{re.escape(left_clean)}\s*[/\-\s]\s*{re.escape(right)}(?![A-Z0-9-])|"
             rf"(?<![A-Z0-9-]){re.escape(right)}\s*[/\-\s#]*0*{re.escape(left_clean)}(?!\d))"
@@ -649,7 +656,6 @@ def _old_back_compatible(old_back_spec: dict | None, text: str) -> bool:
     no_rarity = bool(old_back_spec.get("no_rarity", False))
     text_up = text.upper()
 
-    # 1. 名稱前綴嚴格隔離（わるい / カツラの / ひかる 等絕不混用）
     if prefix:
         if prefix not in text:
             return False
@@ -660,12 +666,10 @@ def _old_back_compatible(old_back_spec: dict | None, text: str) -> bool:
         if any(p in text for p in ALL_OLD_BACK_JP_PREFIXES):
             return False
 
-    # 2. No Rarity（初版／マークなし）與普通版嚴格隔離
     has_no_rarity = bool(NO_RARITY_JP_RE.search(text))
     if no_rarity != has_no_rarity:
         return False
 
-    # 3. 舊裏系列碼（如 PMCG-P / PMCG1 / PMCG4 / PMCG-G2 / NEOP2）嚴格匹配
     if set_code:
         if not re.search(rf"(?<![A-Z0-9-]){re.escape(set_code)}(?![A-Z0-9-])", text_up):
             return False
@@ -673,13 +677,11 @@ def _old_back_compatible(old_back_spec: dict | None, text: str) -> bool:
         if jp_set_kw.upper() not in text_up:
             return False
     else:
-        # 僅靠前綴匹配（如 Blaine's / Dark）時，排除 Premium File 與非 Shining 嘅 Promo
         if "プレミアムファイル" in text or "NEOP" in text_up:
             return False
         if prefix != "ひかる" and ("PMCG-P" in text_up or "プロモ" in text):
             return False
 
-    # 4. 非 Premium File 版本一律排除 プレミアムファイル / NEOP
     if set_code not in ("NEOP1", "NEOP2", "NEOP3") and jp_set_kw != "コロコロ":
         if "プレミアムファイル" in text or re.search(r"\bNEOP[123]\b", text_up):
             return False
@@ -702,7 +704,6 @@ def _edition_compatible(edition_tag: str, is_promo_or_no: bool, text: str) -> bo
 
 
 def _select_robust_active_floor(prices: list[int]) -> int:
-    """從在售掛盤取最低價；若有 >=3 個在售盤源，自動踢走低於中位數 65% 的異常低價雜訊。"""
     if not prices:
         return 0
     s = sorted(prices)
@@ -715,13 +716,6 @@ def _select_robust_active_floor(prices: list[int]) -> int:
 
 
 def _select_robust_last_sold(prices: list[int], active_floor_jpy: int = 0) -> tuple[int, str]:
-    """
-    優先取最新已售價（第一筆，因網址已加 sort=latest）；
-    若近期有 >=3 筆成交且最新一筆偏離中位數逾 40%，改取中位數。
-    雙向校驗現役最低掛盤：
-    1) 若最新已售價高過現役最低掛盤（跌價卡），改用較低的現役掛盤封頂，杜絕假低水；
-    2) 若最新已售價低於現役最低掛盤 65%（過時舊價或瑕疵成交），改用現役掛盤。
-    """
     if not prices:
         return (active_floor_jpy, "ASK") if active_floor_jpy > 0 else (0, "")
 
@@ -747,7 +741,7 @@ def _parse_snkr_jp_search_html(
 ):
     blocks = re.split(r"<a\b", html)
     key_up = search_key.upper()
-    is_promo = ("-P" in key_up) or key_up.endswith("/PLAY") or key_up.endswith("/T")
+    is_promo = ("-P" in key_up) or key_up.endswith("/PLAY") or key_up.endswith("/T") or key_up.endswith("/P")
     is_no_code = key_up.startswith("NO.")
 
     exact_sold_jpy, exact_active_jpy = [], []
@@ -759,7 +753,6 @@ def _parse_snkr_jp_search_html(
         if "¥" not in chunk and "&yen;" not in chunk and "￥" not in chunk:
             continue
 
-        # 必須喺清除 HTML 標籤前偵測 SOLD 徽章（class / src / alt / data-*）
         has_sold_html = bool(SNKR_SOLD_HTML_RE.search(chunk))
 
         clean = re.sub(r"\s+", " ", html_lib.unescape(re.sub(r"<[^>]+>", " ", chunk))).strip()
@@ -821,7 +814,7 @@ def get_snkrdunk_price(
 
     key_up = search_key.upper()
     is_no_code = key_up.startswith("NO.")
-    is_promo = ("-P" in key_up) or key_up.endswith("/PLAY") or key_up.endswith("/T")
+    is_promo = ("-P" in key_up) or key_up.endswith("/PLAY") or key_up.endswith("/T") or key_up.endswith("/P")
 
     if not is_no_code and "/" not in search_key:
         return 0.0, 0, "", ""
@@ -864,7 +857,6 @@ def get_snkrdunk_price(
             queries.append(f"{right} {left} {jp_name_hint}".strip() if jp_name_hint else f"{right} {left}")
 
     for q_str in dict.fromkeys(queries):
-        # SNKRDUNK 官方支援參數：itemConditions=psa_10（必須有底線）+ sort=latest（新着順）
         url = (
             f"https://snkrdunk.com/search?keywords={urllib.parse.quote(q_str)}"
             f"&brandIds=pokemon&itemConditions=psa_10&sort=latest"
@@ -1120,6 +1112,7 @@ def scan_and_export():
 
     extra_sources = [
         ("EBAY_US (high-value >=HK$8k)", "EBAY_US", "USD", high_min_usd, "AUCTION", "(japanese,jpn,jp) psa 10", 200),
+        ("EBAY_US (promo-suffix no-jp title)", "EBAY_US", "USD", min_usd, "AUCTION", "(sm-p,s-p,sv-p,xy-p,bw-p,dp-p,adv-p,pcg-p) psa 10", 150),
         ("EBAY_US (no-pokemon title)", "EBAY_US", "USD", min_usd, "AUCTION", "(japanese,jpn,jp) psa 10", 100),
         ("EBAY_AU (AU auctions)", "EBAY_AU", "AUD", min_aud, "AUCTION", "(japanese,jpn,jp) psa 10", 200),
         ("EBAY_AU (AU BIN)", "EBAY_AU", "AUD", min_aud, "BIN", "(japanese,jpn,jp) psa 10", 50),
@@ -1275,7 +1268,7 @@ def scan_and_export():
         key_up = key.upper()
         ob_spec = c["old_back_spec"]
         jp_hint, v_tag, ed_tag = c["jp_name_hint"], c["variant_tag"], c["edition_tag"]
-        is_promo_or_no = ("-P" in key_up) or key_up.endswith("/PLAY") or key_up.endswith("/T") or key_up.startswith("NO.")
+        is_promo_or_no = ("-P" in key_up) or key_up.endswith("/PLAY") or key_up.endswith("/T") or key_up.endswith("/P") or key_up.startswith("NO.")
         eff_ed_tag = "" if is_promo_or_no else ed_tag
         ob_cache = ob_spec["cache_key"] if ob_spec else None
         cache_key = (key, jp_hint, v_tag, eff_ed_tag, ob_cache)
