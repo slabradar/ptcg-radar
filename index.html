@@ -222,6 +222,15 @@
       margin-bottom: 4px;
     }
 
+    .card-name a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .card-name a:hover {
+      text-decoration: underline;
+    }
+
     .card-series { font-size: 12px; color: var(--muted); }
 
     .price-box {
@@ -451,11 +460,37 @@
       return `https://www.ebay.com/sch/i.html?_nkw=${q}`;
     }
 
+    function buildOldBackEbayQuery(cardName) {
+      const cleaned = String(cardName || "")
+        .replace(/\[[^\]]*\]|\([^)]*\)/g, " ")
+        .replace(/\bp\.m\.?(?!\w)/gi, " ")
+        .replace(/\b(?:psa(?:\s+gem\s+m(?:in)?t)?\s*10|gem\s+m(?:in)?t|199\d|20[0-2]\d|tcg|non-holo|holo|foil|card|cards|graded|slab|swirl|rare|vintage|nm|mint|pop\s*\d+|pocket\s+monsters?|fast\s+ship(?:ping)?|free\s+ship(?:ping)?)\b/gi, " ")
+        .replace(/(?:#|\bno\.?\s*)\d+\b/gi, " ")
+        .replace(/[^a-zA-Z0-9\s'-]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+
+      const words = cleaned.split(" ").filter(Boolean);
+      const deduped = [];
+      const seen = new Set();
+      for (const w of words) {
+        const lw = w.toLowerCase();
+        if (!seen.has(lw)) {
+          seen.add(lw);
+          deduped.push(w);
+        }
+      }
+      if (!seen.has("pokemon")) deduped.unshift("Pokemon");
+      return `${deduped.slice(0, 7).join(" ")} PSA 10`;
+    }
+
     function getEbaySoldSearchUrl(deal) {
       const d = deal || {};
       const cid = buildCustomId(trafficSource, d.search_key || d.series || "");
       const code = (d.search_key || "").trim();
-      const rawQuery = code ? `pokemon ${code} psa 10` : `${d.card_name || "pokemon"} psa 10`;
+      const rawQuery = (code && !/^NO\./i.test(code))
+        ? `pokemon ${code} psa 10`
+        : buildOldBackEbayQuery(d.card_name || "pokemon");
       const q = encodeURIComponent(rawQuery.trim());
       return `https://www.ebay.com/sch/i.html?_nkw=${q}&LH_Sold=1&LH_Complete=1&_sop=13&mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=${EPN_CAMP_ID}&customid=${encodeURIComponent(cid)}&toolid=10001&mkevt=1`;
     }
@@ -623,6 +658,7 @@
         const key = d.search_key || d.series || "";
         const shortName = String(d.card_name || "").slice(0, 50);
         const cleanItemId = extractCleanEbayItemId(d.ebay_item_id) || String(d.ebay_item_id || "");
+        const origEbayHref = getSafeEbayUrl(d);
         const soldSearchHref = getEbaySoldSearchUrl(d);
         const snkrTitle = d.snkr_price_type === "ASK" ? "SNKRDUNK 最低掛盤" : "SNKRDUNK 最新已售價";
 
@@ -635,8 +671,8 @@
                   <span class="badge badge-green">低水參考 -${d.edge_pct}% (-HK$${fmtNum(d.edge_hkd)})</span>
                   <span class="badge badge-gray">${escapeHtml(d.closed_date || "近期截標")}</span>
                 </div>
-                <div class="card-name" title="${escapeHtml(d.card_name)}">${escapeHtml(d.card_name)}</div>
-                <div class="card-series">JP PSA 10 · ${escapeHtml(key)}</div>
+                <div class="card-name" title="${escapeHtml(d.card_name)}"><a href="${escapeHtml(origEbayHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(d.card_name)}</a></div>
+                <div class="card-series">JP PSA 10 · ${escapeHtml(d.series || key)}</div>
               </div>
             </div>
             <div class="price-box">
