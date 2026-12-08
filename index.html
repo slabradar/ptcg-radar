@@ -312,7 +312,7 @@
             <span class="brand-title">SLABRADAR</span>
             <span class="brand-badge">JP PSA 10 MONITOR</span>
           </div>
-          <div class="brand-sub">自動化跨平台比價終端 · eBay 拍賣／一口價 × 日本 SNKRDUNK 在售最低掛盤 (Ask)</div>
+          <div class="brand-sub">自動化跨平台比價終端 · eBay 拍賣／一口價 × 日本 SNKRDUNK 最新已售價 (Last Sold)</div>
         </div>
       </div>
       <div class="status-pills">
@@ -348,7 +348,7 @@
     <section>
       <div class="section-head">
         <h2 class="section-title">⚡ 即時價差焦點訊號（價差 ≥ 8%）</h2>
-        <span class="section-note">100% 原價直對日本 SNKRDUNK 在售最低掛盤 (Ask) · 已計入 eBay 運費估算</span>
+        <span class="section-note">100% 原價直對日本 SNKRDUNK 最新已售價 (Last Sold) · 已計入 eBay 運費估算</span>
       </div>
       <div id="active-container"></div>
     </section>
@@ -356,13 +356,13 @@
     <section class="section-divider">
       <div class="section-head">
         <h2 class="section-title">📊 近期已截標低水參考紀錄</h2>
-        <span class="section-note">追蹤拍賣結束前低於日本最低掛盤價之盤源</span>
+        <span class="section-note">追蹤拍賣結束前低於日本最新已售價之盤源</span>
       </div>
       <div id="historical-container"></div>
     </section>
 
     <footer class="footer-note">
-      SLABRADAR · 本站透過 eBay Partner Network (EPN) 提供外部連結；SNKRDUNK 報價為日本站公開在售最低掛盤價 (Lowest Ask)，實際落標前請自行核對平台近期成交紀錄。
+      SLABRADAR · 本站透過 eBay Partner Network (EPN) 提供外部連結；SNKRDUNK 報價為日本站公開最新已售價 (Last Sold)，實際落標前請自行核對平台最新成交及掛盤。
     </footer>
   </div>
 
@@ -463,7 +463,7 @@
     function getSnkrUrl(deal) {
       if (deal.snkr_url && deal.snkr_url.startsWith("https://")) return deal.snkr_url;
       const q = `${deal.search_key || deal.series || ""}`.trim();
-      return `https://snkrdunk.com/search?keywords=${encodeURIComponent(q)}&brandIds=pokemon&itemConditions=psa_10&isSaleOnly=true`;
+      return `https://snkrdunk.com/search?keywords=${encodeURIComponent(q)}&brandIds=pokemon&itemConditions=psa_10`;
     }
 
     function matchesPriceTier(deal, tier) {
@@ -483,7 +483,6 @@
         return hay.includes(q);
       });
 
-      // 第一排（全部盤源 / 拍賣 / BIN）計數：按當前 SNKR 價位篩選
       const filteredByTier = filteredByQuery.filter(d => matchesPriceTier(d, currentPriceTier));
       const auctionCount = filteredByTier.filter(d => d.listing_type !== "BIN").length;
       const binCount = filteredByTier.filter(d => d.listing_type === "BIN").length;
@@ -491,7 +490,6 @@
       document.getElementById("tab-auction").textContent = `24h 內拍賣 (${auctionCount})`;
       document.getElementById("tab-bin").textContent = `一口價 BIN (${binCount})`;
 
-      // 第二排（SNKR 價位）計數：按當前盤源類型篩選
       const filteredByType = filteredByQuery.filter(d => {
         if (currentFilter === "AUCTION") return d.listing_type !== "BIN";
         if (currentFilter === "BIN") return d.listing_type === "BIN";
@@ -545,6 +543,7 @@
         const shortName = String(d.card_name || "").slice(0, 50);
         const cleanItemId = extractCleanEbayItemId(d.ebay_item_id) || String(d.ebay_item_id || "");
         const safeEbayHref = getSafeEbayUrl(d);
+        const snkrTitle = d.snkr_price_type === "ASK" ? "SNKRDUNK 最低掛盤" : "SNKRDUNK 最新已售價";
 
         return `
           <article class="card">
@@ -565,7 +564,7 @@
                 <div class="price-val">HK$${fmtNum(totalCost)}</div>
               </div>
               <div>
-                <div class="price-label">SNKRDUNK 最低掛盤 (¥${fmtNum(d.snkr_last_sold_jpy)})</div>
+                <div class="price-label">${snkrTitle} (¥${fmtNum(d.snkr_last_sold_jpy)})</div>
                 <div class="price-val green">HK$${fmtNum(d.snkr_last_sold_hkd)}</div>
               </div>
             </div>
@@ -624,6 +623,7 @@
         const shortName = String(d.card_name || "").slice(0, 50);
         const cleanItemId = extractCleanEbayItemId(d.ebay_item_id) || String(d.ebay_item_id || "");
         const soldSearchHref = getEbaySoldSearchUrl(d);
+        const snkrTitle = d.snkr_price_type === "ASK" ? "SNKRDUNK 最低掛盤" : "SNKRDUNK 最新已售價";
 
         return `
           <article class="card">
@@ -644,7 +644,7 @@
                 <div class="price-val">HK$${fmtNum(d.ebay_last_sold_hkd)}</div>
               </div>
               <div>
-                <div class="price-label">SNKRDUNK 最低掛盤 (¥${fmtNum(d.snkr_last_sold_jpy)})</div>
+                <div class="price-label">${snkrTitle} (¥${fmtNum(d.snkr_last_sold_jpy)})</div>
                 <div class="price-val green">HK$${fmtNum(d.snkr_last_sold_hkd)}</div>
               </div>
             </div>
@@ -756,6 +756,7 @@
     });
 
     loadData();
+    setInterval(loadData, 5 * 60 * 1000);
   </script>
 </body>
 </html>
