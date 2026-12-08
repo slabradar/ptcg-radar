@@ -546,7 +546,7 @@ def _code_matches_text(search_key: str, text: str) -> bool:
     left, right = key_up.split("/", 1)
     if "-P" in right or right in ("PLAY", "T"):
         left_clean = left.lstrip("0") or "0"
-        # 要求 Promo 編號與字尾必須相鄰（如 289/SV-P 或 SV-P 289），避免 010/SV-P 撞中 PSA 10
+        # 要求 Promo 編號與字尾必須相鄰（如 289/SV-P 或 [SV-P 289]），避免 010/SV-P 撞中 PSA 10
         promo_adj_re = re.compile(
             rf"(?:(?<!\d)0*{re.escape(left_clean)}\s*[/\-\s]\s*{re.escape(right)}(?![A-Z0-9-])|"
             rf"(?<![A-Z0-9-]){re.escape(right)}\s*[/\-\s#]*0*{re.escape(left_clean)}(?!\d))"
@@ -588,8 +588,11 @@ def _select_robust_active_floor(prices: list[int]) -> int:
 
 def _select_robust_last_sold(prices: list[int], active_floor_jpy: int = 0) -> tuple[int, str]:
     """
-    優先取最新已售價（第一筆）；若近期有 >=3 筆成交且最新一筆偏離中位數逾 40%，改取中位數。
-    若選出嘅已售價低於現役最低掛盤（active_floor_jpy）嘅 72%，代表屬於過時舊成交，自動改用現役最低掛盤。
+    優先取最新已售價（第一筆，因網址已加 sort=latest）；
+    若近期有 >=3 筆成交且最新一筆偏離中位數逾 40%，改取中位數。
+    雙向校驗現役最低掛盤：
+    1) 若最新已售價高過現役最低掛盤（跌價卡），改用較低的現役掛盤封頂，杜絕假低水；
+    2) 若最新已售價低於現役最低掛盤 65%（過時舊價或瑕疵成交），改用現役掛盤。
     """
     if not prices:
         return (active_floor_jpy, "ASK") if active_floor_jpy > 0 else (0, "")
@@ -601,8 +604,11 @@ def _select_robust_last_sold(prices: list[int], active_floor_jpy: int = 0) -> tu
         if chosen < median * 0.60 or chosen > median * 1.65:
             chosen = median
 
-    if active_floor_jpy > 0 and chosen < active_floor_jpy * 0.72:
-        return active_floor_jpy, "ASK"
+    if active_floor_jpy > 0:
+        if chosen > active_floor_jpy:
+            return active_floor_jpy, "ASK"
+        if chosen < active_floor_jpy * 0.65:
+            return active_floor_jpy, "ASK"
 
     return chosen, "SOLD"
 
@@ -673,7 +679,10 @@ def _parse_snkr_jp_search_html(html: str, search_key: str, jp_name_hint: str, va
     return 0.0, 0, ""
 
 
-def get_snkrdunk_price(session, search_key: str, jp_name_hint: str, variant_tag: str, edition_tag: str, jpy_to_hkd: float):
+def get_snkrdunk_price(
+    session, search_key: str, jp_name_hint: str, variant_tag: str, edition_tag: str,
+    jpy_to_hkd: float, http_stats: dict | None = None
+):
     if not search_key:
         return 0.0, 0, "", ""
 
@@ -707,20 +716,26 @@ def get_snkrdunk_price(session, search_key: str, jp_name_hint: str, variant_tag:
             queries.append(f"{right} {left} {jp_name_hint}".strip() if jp_name_hint else f"{right} {left}")
 
     for q_str in dict.fromkeys(queries):
+        # SNKRDUNK 官方支援參數：itemConditions=psa_10（必須有底線）+ sort=latest（新着順）
         url = (
             f"https://snkrdunk.com/search?keywords={urllib.parse.quote(q_str)}"
-            f"&brandIds=pokemon&itemConditions=psa10"
+            f"&brandIds=pokemon&itemConditions=psa_10&sort=latest"
         )
         try:
             res = session.get(url, timeout=15)
+            code_key = f"HTTP_{res.status_code}"
+            if http_stats is not None:
+                http_stats[code_key] = http_stats.get(code_key, 0) + 1
             if res.status_code == 200:
                 hkd_p, jpy_p, price_type = _parse_snkr_jp_search_html(
                     res.text or "", norm_key, jp_name_hint, variant_tag, edition_tag, jpy_to_hkd
                 )
                 if hkd_p > 0:
                     return hkd_p, jpy_p, url, price_type
-        except Exception:
-            pass
+        except Exception as e:
+            if http_stats is not None:
+                err_key = f"ERR_{type(e).__name__}"
+                http_stats[err_key] = http_stats.get(err_key, 0) + 1
     return 0.0, 0, "", ""
 
 
@@ -743,7 +758,7 @@ def send_discord_alerts(new_deals: list, scan_time_str: str, is_test: bool = Fal
     for d in new_deals[:5]:
         epn_url = d.get("ebay_url") or build_ebay_itm_url(d["ebay_item_id"], with_epn=True)
         fallback_q = urllib.parse.quote(f"{d.get('search_key', '')}")
-        snkr_url = d.get("snkr_url") or f"https://snkrdunk.com/search?keywords={fallback_q}&brandIds=pokemon&itemConditions=psa10"
+        snkr_url = d.get("snkr_url") or f"https://snkrdunk.com/search?keywords={fallback_q}&brandIds=pokemon&itemConditions=psa_10&sort=latest"
         total_cost = int(d["ebay_current_hkd"] + d["ebay_shipping_hkd"])
         is_bin = d.get("listing_type") == "BIN"
         type_label = "BUY IT NOW" if is_bin else (f"URGENT ({d['hours_left']}h)" if d["hours_left"] <= 2.0 else f"T-{d['hours_left']}h · {d['bids_count']} bids")
@@ -888,7 +903,7 @@ def scan_and_export():
         "series": "JP PSA 10 · 282/SM-P",
         "search_key": "282/SM-P",
         "ebay_url": build_ebay_itm_url("377651849662", with_epn=True),
-        "snkr_url": "https://snkrdunk.com/search?keywords=282%2FSM-P%20%E3%83%94%E3%82%AB%E3%83%81%E3%83%A5%E3%82%A6&brandIds=pokemon&itemConditions=psa10",
+        "snkr_url": "https://snkrdunk.com/search?keywords=282%2FSM-P%20%E3%83%94%E3%82%AB%E3%83%81%E3%83%A5%E3%82%A6&brandIds=pokemon&itemConditions=psa_10&sort=latest",
         "snkr_price_type": "SOLD",
         "listing_type": "AUCTION",
         "image_url": "",
@@ -1048,6 +1063,7 @@ def scan_and_export():
 
     session = cffi_req.Session(impersonate="chrome124")
     auction_deals, new_watchlist, snkr_cache, scored_preview = [], {}, {}, []
+    snkr_http_stats = {}
 
     existing_hist_ids = {extract_clean_ebay_item_id(h.get("ebay_item_id")) for h in historical_deals}
     for raw_watch_id, snap in prev_watchlist.items():
@@ -1106,7 +1122,9 @@ def scan_and_export():
         if cache_key not in snkr_cache:
             if len(snkr_cache) >= MAX_SNKR_LOOKUPS:
                 continue
-            snkr_cache[cache_key] = get_snkrdunk_price(session, key, jp_hint, v_tag, eff_ed_tag, jpy_to_hkd)
+            snkr_cache[cache_key] = get_snkrdunk_price(
+                session, key, jp_hint, v_tag, eff_ed_tag, jpy_to_hkd, http_stats=snkr_http_stats
+            )
             time.sleep(0.35)
 
         snkr_hkd, snkr_jpy, snkr_url, snkr_price_type = snkr_cache[cache_key]
@@ -1170,7 +1188,13 @@ def scan_and_export():
             })
 
     snkr_hits = sum(1 for v in snkr_cache.values() if v[0] > 0)
-    print(f"Step 3: SNKRDUNK JP matched {snkr_hits}/{len(snkr_cache)} strict queries.")
+    print(f"Step 3: SNKRDUNK JP matched {snkr_hits}/{len(snkr_cache)} strict queries. HTTP stats: {snkr_http_stats}")
+
+    # Fail-Closed 保護：若 SNKRDUNK 查詢全部無回應/零命中，絕不覆蓋現有 deals_data.json
+    if len(snkr_cache) > 0 and snkr_hits == 0:
+        print("[FAIL-CLOSED] SNKRDUNK returned 0 matches across all queries. Keeping existing deals_data.json unchanged.")
+        return
+
     if scored_preview:
         scored_preview.sort(key=lambda x: x[0], reverse=True)
         print("Top 5 matched comps:")
