@@ -139,12 +139,32 @@ MODERN_ERA_RE = re.compile(
     re.IGNORECASE,
 )
 
-SNKR_NOISE_BAN_RE = re.compile(
-    r"(?:連番|まとめ|枚組|枚セット|オリパ|福袋|空箱|未開封BOX|未開封ボックス|シュリンク|サプライ|ケース割れ|ヒビ|傷あり|汚れ|凹み|訳あり|ジャンク)",
+BANNED_TITLE_RE = re.compile(
+    r"\b(?:english|chinese|korean|thai|indonesian|"
+    r"raw|proxy|custom|reprint|metal|sticker|empty|"
+    r"booster\s+box|sealed\s+box|empty\s+box|display\s+box|"
+    r"booster\s+pack|sealed\s+pack|foil\s+pack|"
+    r"lot|bundle|set\s+of|"
+    r"one\s+piece|op0\d|op1\d|eb0\d|prb0\d|luffy|boa\s+hancock|roronoa\s+zoro|"
+    r"yugioh|yu-gi-oh|weiss|digimon|dragon\s+ball|union\s+arena|lorcana)\b",
     re.IGNORECASE,
 )
-SNKR_SOLD_RE = re.compile(r"(?:\bSOLD\b|売り切れ|取引完了|出品終了|成約済)", re.IGNORECASE)
-SNKR_SOLD_ATTR_RE = re.compile(r"(?:alt|aria-label)=[\"'][^\"']*\bSOLD\b[^\"']*[\"']", re.IGNORECASE)
+
+SNKR_NOISE_BAN_RE = re.compile(
+    r"(?:連番|まとめ|枚組|枚セット|オリパ|福袋|空箱|未開封BOX|未開封ボックス|シュリンク|サプライ|"
+    r"ケース割れ|ヒビ|傷あり|汚れ|凹み|訳あり|ジャンク|PSA\s*10\s*(?:候補|相当|狙い|級|ではあり|ではな)|素体|未鑑定)",
+    re.IGNORECASE,
+)
+SNKR_SOLD_TEXT_RE = re.compile(
+    r"(?:\bSOLD(?:\s*OUT)?\b|売り切れ|売却済|販売終了|取引完了|出品終了|成約済)",
+    re.IGNORECASE,
+)
+SNKR_SOLD_HTML_RE = re.compile(
+    r"(?:class|alt|aria-label|data-[a-z0-9_-]+)=[\"'][^\"']*(?<![a-z])(?:is[_-]?)?sold"
+    r"(?:out|badge|label|icon|overlay|banner|mark|tag|item|status|card|[\s_\"'-])"
+    r"|/sold(?:[_-]?out)?\.(?:svg|png|webp|jpg)",
+    re.IGNORECASE,
+)
 SNKR_1ED_RE = re.compile(r"(?:^|[^A-Z0-9])(?:1ED|1ST\s*EDITION)(?:$|[^A-Z0-9])", re.IGNORECASE)
 
 NON_PSA_GRADER_PATTERN = re.compile(
@@ -431,13 +451,7 @@ def is_japanese_psa10(title: str) -> bool:
     t = (title or "").lower()
     if not re.search(r"\bpsa(?:\s+gem\s+m(?:in)?t)?\s*10\b", t) or NON_PSA_GRADER_PATTERN.search(t):
         return False
-    banned = [
-        "english", "chinese", "korean", "thai", "indonesian",
-        "raw", "proxy", "custom", "reprint", "metal", "sticker", "empty", "box", "pack", "lot", "bundle", "set of",
-        "one piece", "op0", "op1", "eb0", "prb0", "luffy", "boa hancock", "roronoa zoro",
-        "yugioh", "yu-gi-oh", "weiss", "digimon", "dragon ball", "union arena", "lorcana"
-    ]
-    if any(w in t for w in banned):
+    if BANNED_TITLE_RE.search(t):
         return False
 
     jp_markers = ["japanese", "japan", "jpn", "jp", "sm-p", "s-p", "sv-p", "xy-p", "bw-p", "m-p", "dp-p", "adv-p", "pcg-p", "l-p", "promo", "pmcg"]
@@ -532,7 +546,12 @@ def _code_matches_text(search_key: str, text: str) -> bool:
     left, right = key_up.split("/", 1)
     if "-P" in right or right in ("PLAY", "T"):
         left_clean = left.lstrip("0") or "0"
-        if right in text_up and (left in text_up or re.search(rf"\b0*{re.escape(left_clean)}\b", text_up)):
+        # 要求 Promo 編號與字尾必須相鄰（如 289/SV-P 或 SV-P 289），避免 010/SV-P 撞中 PSA 10
+        promo_adj_re = re.compile(
+            rf"(?:(?<!\d)0*{re.escape(left_clean)}\s*[/\-\s]\s*{re.escape(right)}(?![A-Z0-9-])|"
+            rf"(?<![A-Z0-9-]){re.escape(right)}\s*[/\-\s#]*0*{re.escape(left_clean)}(?!\d))"
+        )
+        if promo_adj_re.search(text_up):
             return True
     elif left.isdigit() and right.isdigit():
         if f"{left.zfill(3)}/{right.zfill(3)}" in text_up or f"{int(left)}/{int(right)}" in text_up:
@@ -554,17 +573,38 @@ def _edition_compatible(edition_tag: str, is_promo_or_no: bool, text: str) -> bo
     return has_1ed if edition_tag == "1ED" else (not has_1ed)
 
 
-def _select_robust_last_sold(prices: list[int]) -> int:
-    """取最新已售價（第一筆）；若近期有 >=3 筆成交且最新一筆偏離中位數逾 45%，改取中位數防異常誤差。"""
+def _select_robust_active_floor(prices: list[int]) -> int:
+    """從在售掛盤取最低價；若有 >=3 個在售盤源，自動踢走低於中位數 65% 的異常低價雜訊。"""
     if not prices:
         return 0
-    latest = prices[0]
+    s = sorted(prices)
+    if len(s) >= 3:
+        median = s[len(s) // 2]
+        valid = [p for p in s if p >= median * 0.65]
+        if valid:
+            return valid[0]
+    return s[0]
+
+
+def _select_robust_last_sold(prices: list[int], active_floor_jpy: int = 0) -> tuple[int, str]:
+    """
+    優先取最新已售價（第一筆）；若近期有 >=3 筆成交且最新一筆偏離中位數逾 40%，改取中位數。
+    若選出嘅已售價低於現役最低掛盤（active_floor_jpy）嘅 72%，代表屬於過時舊成交，自動改用現役最低掛盤。
+    """
+    if not prices:
+        return (active_floor_jpy, "ASK") if active_floor_jpy > 0 else (0, "")
+
+    chosen = prices[0]
     if len(prices) >= 3:
         sample = sorted(prices[:5])
         median = sample[len(sample) // 2]
-        if latest < median * 0.55 or latest > median * 1.80:
-            return median
-    return latest
+        if chosen < median * 0.60 or chosen > median * 1.65:
+            chosen = median
+
+    if active_floor_jpy > 0 and chosen < active_floor_jpy * 0.72:
+        return active_floor_jpy, "ASK"
+
+    return chosen, "SOLD"
 
 
 def _parse_snkr_jp_search_html(html: str, search_key: str, jp_name_hint: str, variant_tag: str, edition_tag: str, jpy_to_hkd: float):
@@ -578,9 +618,12 @@ def _parse_snkr_jp_search_html(html: str, search_key: str, jp_name_hint: str, va
 
     for raw_b in blocks[1:]:
         end_idx = raw_b.find("</a>")
-        chunk = raw_b[:end_idx] if end_idx != -1 else raw_b[:1200]
-        if "¥" not in chunk and "&yen;" not in chunk:
+        chunk = raw_b[:end_idx] if end_idx != -1 else raw_b[:1500]
+        if "¥" not in chunk and "&yen;" not in chunk and "￥" not in chunk:
             continue
+
+        # 必須喺清除 HTML 標籤前偵測 SOLD 徽章（class / src / alt / data-*）
+        has_sold_html = bool(SNKR_SOLD_HTML_RE.search(chunk))
 
         clean = re.sub(r"\s+", " ", html_lib.unescape(re.sub(r"<[^>]+>", " ", chunk))).strip()
         if SNKR_NOISE_BAN_RE.search(clean):
@@ -604,32 +647,28 @@ def _parse_snkr_jp_search_html(html: str, search_key: str, jp_name_hint: str, va
         if not is_promo and not name_ok:
             continue
 
-        is_sold = bool(SNKR_SOLD_RE.search(clean) or SNKR_SOLD_ATTR_RE.search(chunk))
+        is_sold = has_sold_html or bool(SNKR_SOLD_TEXT_RE.search(clean))
+        p_jpy = int(price_matches[-1].replace(",", ""))
+        if not (3000 <= p_jpy <= 5000000):
+            continue
 
-        for pm in price_matches:
-            p_jpy = int(pm.replace(",", ""))
-            if not (3000 <= p_jpy <= 5000000):
-                continue
-            if name_ok:
-                (exact_sold_jpy if is_sold else exact_active_jpy).append(p_jpy)
-            elif is_promo:
-                (promo_sold_jpy if is_sold else promo_active_jpy).append(p_jpy)
+        if name_ok:
+            (exact_sold_jpy if is_sold else exact_active_jpy).append(p_jpy)
+        elif is_promo:
+            (promo_sold_jpy if is_sold else promo_active_jpy).append(p_jpy)
 
-    # 1. 優先採用最新已售價（Last Sold），並以近期中位數防異常誤差
-    if exact_sold_jpy:
-        ref_jpy = _select_robust_last_sold(exact_sold_jpy)
-        return round(ref_jpy * jpy_to_hkd, 0), ref_jpy, "SOLD"
-    if is_promo and promo_sold_jpy:
-        ref_jpy = _select_robust_last_sold(promo_sold_jpy)
-        return round(ref_jpy * jpy_to_hkd, 0), ref_jpy, "SOLD"
+    exact_floor = _select_robust_active_floor(exact_active_jpy)
+    if exact_sold_jpy or exact_floor > 0:
+        ref_jpy, p_type = _select_robust_last_sold(exact_sold_jpy, exact_floor)
+        if ref_jpy > 0:
+            return round(ref_jpy * jpy_to_hkd, 0), ref_jpy, p_type
 
-    # 2. 若暫無近期已售價，退回採用在售最低掛盤價（Lowest Ask）
-    if exact_active_jpy:
-        ref_jpy = min(exact_active_jpy)
-        return round(ref_jpy * jpy_to_hkd, 0), ref_jpy, "ASK"
-    if is_promo and promo_active_jpy:
-        ref_jpy = min(promo_active_jpy)
-        return round(ref_jpy * jpy_to_hkd, 0), ref_jpy, "ASK"
+    if is_promo:
+        promo_floor = _select_robust_active_floor(promo_active_jpy)
+        if promo_sold_jpy or promo_floor > 0:
+            ref_jpy, p_type = _select_robust_last_sold(promo_sold_jpy, promo_floor)
+            if ref_jpy > 0:
+                return round(ref_jpy * jpy_to_hkd, 0), ref_jpy, p_type
 
     return 0.0, 0, ""
 
@@ -670,7 +709,7 @@ def get_snkrdunk_price(session, search_key: str, jp_name_hint: str, variant_tag:
     for q_str in dict.fromkeys(queries):
         url = (
             f"https://snkrdunk.com/search?keywords={urllib.parse.quote(q_str)}"
-            f"&brandIds=pokemon&itemConditions=psa_10"
+            f"&brandIds=pokemon&itemConditions=psa10"
         )
         try:
             res = session.get(url, timeout=15)
@@ -704,7 +743,7 @@ def send_discord_alerts(new_deals: list, scan_time_str: str, is_test: bool = Fal
     for d in new_deals[:5]:
         epn_url = d.get("ebay_url") or build_ebay_itm_url(d["ebay_item_id"], with_epn=True)
         fallback_q = urllib.parse.quote(f"{d.get('search_key', '')}")
-        snkr_url = d.get("snkr_url") or f"https://snkrdunk.com/search?keywords={fallback_q}&brandIds=pokemon&itemConditions=psa_10"
+        snkr_url = d.get("snkr_url") or f"https://snkrdunk.com/search?keywords={fallback_q}&brandIds=pokemon&itemConditions=psa10"
         total_cost = int(d["ebay_current_hkd"] + d["ebay_shipping_hkd"])
         is_bin = d.get("listing_type") == "BIN"
         type_label = "BUY IT NOW" if is_bin else (f"URGENT ({d['hours_left']}h)" if d["hours_left"] <= 2.0 else f"T-{d['hours_left']}h · {d['bids_count']} bids")
@@ -849,7 +888,7 @@ def scan_and_export():
         "series": "JP PSA 10 · 282/SM-P",
         "search_key": "282/SM-P",
         "ebay_url": build_ebay_itm_url("377651849662", with_epn=True),
-        "snkr_url": "https://snkrdunk.com/search?keywords=282%2FSM-P%20%E3%83%94%E3%82%AB%E3%83%81%E3%83%A5%E3%82%A6&brandIds=pokemon&itemConditions=psa_10",
+        "snkr_url": "https://snkrdunk.com/search?keywords=282%2FSM-P%20%E3%83%94%E3%82%AB%E3%83%81%E3%83%A5%E3%82%A6&brandIds=pokemon&itemConditions=psa10",
         "snkr_price_type": "SOLD",
         "listing_type": "AUCTION",
         "image_url": "",
