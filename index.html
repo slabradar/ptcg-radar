@@ -463,7 +463,7 @@
     function getSnkrUrl(deal) {
       if (deal.snkr_url && deal.snkr_url.startsWith("https://")) return deal.snkr_url;
       const q = `${deal.search_key || deal.series || ""}`.trim();
-      return `https://snkrdunk.com/search?keywords=${encodeURIComponent(q)}&brandIds=pokemon&itemConditions=psa10`;
+      return `https://snkrdunk.com/search?keywords=${encodeURIComponent(q)}&brandIds=pokemon&itemConditions=psa_10&sort=latest`;
     }
 
     function matchesPriceTier(deal, tier) {
