@@ -49,6 +49,9 @@ KEYWORD_TO_CODE = {
     "tohoku pikachu": "088/SM-P",
     "maiko-han pikachu": "221/XY-P",
     "maiko han pikachu": "221/XY-P",
+    "cd promo charizard": "NO.006",
+    "cd promo blastoise": "NO.009",
+    "cd promo venusaur": "NO.003",
 }
 
 PLAY_PROMO_NAME_TO_CODE = {
@@ -129,7 +132,8 @@ SORTED_EN_TO_JP = sorted(EN_TO_JP_NAME.items(), key=lambda x: len(x[0]), reverse
 
 OLD_BACK_SET_RE = re.compile(
     r"\b(?:gym\s*[12]?|challenge\s+from\s+the\s+darkness|leaders\s+stadium|"
-    r"neo(?:\s+(?:genesis|discovery|revelation|destiny))?|"
+    r"neo(?:\s+(?:genesis|discovery|revelation|destiny))?|premium\s+file|"
+    r"cd\s+promo|corocoro|vending|southern\s+islands|game\s*boy|"
     r"team\s+rocket|rocket|jungle|fossil|base\s+set|basic|old\s+back|pmcg|199[6-9]|2000)\b",
     re.IGNORECASE,
 )
@@ -138,6 +142,48 @@ MODERN_ERA_RE = re.compile(
     r"\b(?:201\d|202\d|sv\d*[a-z]?|sv-p|swsh|s\d+[a-z]?|sm\d+|xy\d*|151|yu\s+nagaba|star\s+birth|vstar|vmax|gx|ex)\b",
     re.IGNORECASE,
 )
+
+# 舊裏（NO.XXX）名稱前綴對應表：防止 Dark / Blaine's / Shining 等同編號卡互撞
+OLD_BACK_PREFIX_RULES = [
+    (re.compile(r"\bdark\b", re.IGNORECASE), "わるい", "DARK"),
+    (re.compile(r"\bshining\b", re.IGNORECASE), "ひかる", "SHINING"),
+    (re.compile(r"\blight\b", re.IGNORECASE), "やさしい", "LIGHT"),
+    (re.compile(r"\brocket(?:'s|’s)\b", re.IGNORECASE), "ロケット団の", "ROCKETS"),
+    (re.compile(r"\bblaine(?:'s|’s)?\b", re.IGNORECASE), "カツラの", "BLAINE"),
+    (re.compile(r"\bsabrina(?:'s|’s)?\b", re.IGNORECASE), "ナツメの", "SABRINA"),
+    (re.compile(r"\berika(?:'s|’s)?\b", re.IGNORECASE), "エリカの", "ERIKA"),
+    (re.compile(r"\bmisty(?:'s|’s)?\b", re.IGNORECASE), "カスミの", "MISTY"),
+    (re.compile(r"\bbrock(?:'s|’s)?\b", re.IGNORECASE), "タケシの", "BROCK"),
+    (re.compile(r"\blt\.?\s*surge(?:'s|’s)?\b", re.IGNORECASE), "マチスの", "SURGE"),
+    (re.compile(r"\bkoga(?:'s|’s)?\b", re.IGNORECASE), "キョウの", "KOGA"),
+    (re.compile(r"\bgiovanni(?:'s|’s)?\b", re.IGNORECASE), "サカキの", "GIOVANNI"),
+]
+ALL_OLD_BACK_JP_PREFIXES = tuple(r[1] for r in OLD_BACK_PREFIX_RULES)
+
+# 舊裏（NO.XXX）系列碼對應表：對應 SNKRDUNK 標題內 [PMCG-P No.006] / [neoP2 No.006] 等
+OLD_BACK_SET_RULES = [
+    (re.compile(r"\b(?:cd\s+promo|trade\s+please|pmcg-p)\b", re.IGNORECASE), "PMCG-P", "プロモ", "PMCG-P"),
+    (re.compile(r"\b(?:premium\s+file\s*2|neo\s*2\s+promo|neop2)\b", re.IGNORECASE), "NEOP2", "プレミアムファイル2", "NEOP2"),
+    (re.compile(r"\b(?:premium\s+file\s*3|neo\s*3\s+promo|neop3)\b", re.IGNORECASE), "NEOP3", "プレミアムファイル3", "NEOP3"),
+    (re.compile(r"\b(?:premium\s+file(?:\s*1)?|neop1)\b", re.IGNORECASE), "NEOP1", "プレミアムファイル", "NEOP1"),
+    (re.compile(r"\bcorocoro\b", re.IGNORECASE), "", "コロコロ", "COROCORO"),
+    (re.compile(r"\bvending\b", re.IGNORECASE), "", "拡張シート", "VENDING"),
+    (re.compile(r"\bsouthern\s+islands\b", re.IGNORECASE), "", "サザンアイランド", "SOUTHERN"),
+    (re.compile(r"\b(?:game\s*boy|gb\s+promo)\b", re.IGNORECASE), "", "GB", "GB"),
+    (re.compile(r"\b(?:challenge\s+from\s+the\s+darkness|gym\s*2|pmcg-g2)\b", re.IGNORECASE), "PMCG-G2", "", "PMCG-G2"),
+    (re.compile(r"\b(?:leaders\s+stadium|gym\s*1|pmcg-g1)\b", re.IGNORECASE), "PMCG-G1", "", "PMCG-G1"),
+    (re.compile(r"\b(?:neo\s+genesis|neo1)\b", re.IGNORECASE), "NEO1", "", "NEO1"),
+    (re.compile(r"\b(?:neo\s+discovery|neo2)\b", re.IGNORECASE), "NEO2", "", "NEO2"),
+    (re.compile(r"\b(?:neo\s+revelation|neo3)\b", re.IGNORECASE), "NEO3", "", "NEO3"),
+    (re.compile(r"\b(?:neo\s+destiny|neo4)\b", re.IGNORECASE), "NEO4", "", "NEO4"),
+    (re.compile(r"\b(?:team\s+rocket|pmcg4)\b", re.IGNORECASE), "PMCG4", "", "PMCG4"),
+    (re.compile(r"\b(?:fossil|pmcg3)\b", re.IGNORECASE), "PMCG3", "", "PMCG3"),
+    (re.compile(r"\b(?:jungle|pmcg2)\b", re.IGNORECASE), "PMCG2", "", "PMCG2"),
+    (re.compile(r"\b(?:base\s+set|pmcg1|basic)\b", re.IGNORECASE), "PMCG1", "", "PMCG1"),
+]
+
+NO_RARITY_EN_RE = re.compile(r"\bno\s+(?:rarity|symbol)\b", re.IGNORECASE)
+NO_RARITY_JP_RE = re.compile(r"(?:マークなし|初版)")
 
 BANNED_TITLE_RE = re.compile(
     r"\b(?:english|chinese|korean|thai|indonesian|"
@@ -509,6 +555,40 @@ def extract_strict_card_code(title: str) -> str:
     return ""
 
 
+def extract_old_back_spec(title: str) -> dict | None:
+    """
+    拆解舊裏（NO.XXX）卡嘅明確系列碼（如 PMCG-P / PMCG1 / NEOP2）及名稱前綴（如 わるい / カツラの），
+    防止同一圖鑑編號（如 No.006 噴火龍）喺 SNKRDUNK 撞去其他版本。
+    若完全無法辨識所屬舊裏版本，回傳 None（Fail-Closed 跳過）。
+    """
+    prefix_jp, prefix_tag = "", ""
+    for pat, jp_p, p_tag in OLD_BACK_PREFIX_RULES:
+        if pat.search(title):
+            prefix_jp, prefix_tag = jp_p, p_tag
+            break
+
+    set_code, jp_set_kw, set_tag = "", "", ""
+    for pat, s_code, jp_kw, s_tag in OLD_BACK_SET_RULES:
+        if pat.search(title):
+            set_code, jp_set_kw, set_tag = s_code, jp_kw, s_tag
+            break
+
+    no_rarity = bool(NO_RARITY_EN_RE.search(title))
+
+    if not (set_code or jp_set_kw or prefix_jp or no_rarity):
+        return None
+
+    display_parts = [p for p in (set_tag, prefix_tag, "NO-RARITY" if no_rarity else "") if p]
+    return {
+        "set_code": set_code,
+        "jp_set_kw": jp_set_kw,
+        "prefix": prefix_jp,
+        "no_rarity": no_rarity,
+        "display_tag": "·".join(display_parts),
+        "cache_key": (set_code, jp_set_kw, prefix_jp, no_rarity),
+    }
+
+
 def extract_variant_tag(title: str) -> str:
     t = title.upper()
     for tag in ("VSTAR", "VMAX", "GX"):
@@ -557,6 +637,54 @@ def _code_matches_text(search_key: str, text: str) -> bool:
         if f"{left.zfill(3)}/{right.zfill(3)}" in text_up or f"{int(left)}/{int(right)}" in text_up:
             return True
     return False
+
+
+def _old_back_compatible(old_back_spec: dict | None, text: str) -> bool:
+    if old_back_spec is None:
+        return True
+
+    prefix = old_back_spec.get("prefix", "")
+    set_code = old_back_spec.get("set_code", "")
+    jp_set_kw = old_back_spec.get("jp_set_kw", "")
+    no_rarity = bool(old_back_spec.get("no_rarity", False))
+    text_up = text.upper()
+
+    # 1. 名稱前綴嚴格隔離（わるい / カツラの / ひかる 等絕不混用）
+    if prefix:
+        if prefix not in text:
+            return False
+        for other_p in ALL_OLD_BACK_JP_PREFIXES:
+            if other_p != prefix and other_p in text:
+                return False
+    else:
+        if any(p in text for p in ALL_OLD_BACK_JP_PREFIXES):
+            return False
+
+    # 2. No Rarity（初版／マークなし）與普通版嚴格隔離
+    has_no_rarity = bool(NO_RARITY_JP_RE.search(text))
+    if no_rarity != has_no_rarity:
+        return False
+
+    # 3. 舊裏系列碼（如 PMCG-P / PMCG1 / PMCG4 / PMCG-G2 / NEOP2）嚴格匹配
+    if set_code:
+        if not re.search(rf"(?<![A-Z0-9-]){re.escape(set_code)}(?![A-Z0-9-])", text_up):
+            return False
+    elif jp_set_kw:
+        if jp_set_kw.upper() not in text_up:
+            return False
+    else:
+        # 僅靠前綴匹配（如 Blaine's / Dark）時，排除 Premium File 與非 Shining 嘅 Promo
+        if "プレミアムファイル" in text or "NEOP" in text_up:
+            return False
+        if prefix != "ひかる" and ("PMCG-P" in text_up or "プロモ" in text):
+            return False
+
+    # 4. 非 Premium File 版本一律排除 プレミアムファイル / NEOP
+    if set_code not in ("NEOP1", "NEOP2", "NEOP3") and jp_set_kw != "コロコロ":
+        if "プレミアムファイル" in text or re.search(r"\bNEOP[123]\b", text_up):
+            return False
+
+    return True
 
 
 def _variant_compatible(variant_tag: str, text: str) -> bool:
@@ -613,7 +741,10 @@ def _select_robust_last_sold(prices: list[int], active_floor_jpy: int = 0) -> tu
     return chosen, "SOLD"
 
 
-def _parse_snkr_jp_search_html(html: str, search_key: str, jp_name_hint: str, variant_tag: str, edition_tag: str, jpy_to_hkd: float):
+def _parse_snkr_jp_search_html(
+    html: str, search_key: str, jp_name_hint: str, variant_tag: str,
+    edition_tag: str, jpy_to_hkd: float, old_back_spec: dict | None = None
+):
     blocks = re.split(r"<a\b", html)
     key_up = search_key.upper()
     is_promo = ("-P" in key_up) or key_up.endswith("/PLAY") or key_up.endswith("/T")
@@ -643,6 +774,8 @@ def _parse_snkr_jp_search_html(html: str, search_key: str, jp_name_hint: str, va
         if re.search(r"PSA\s*[1-9]\b(?!0)", clean, re.IGNORECASE):
             continue
         if not _code_matches_text(search_key, clean):
+            continue
+        if is_no_code and not _old_back_compatible(old_back_spec, clean):
             continue
         if not _variant_compatible(variant_tag, clean):
             continue
@@ -681,7 +814,7 @@ def _parse_snkr_jp_search_html(html: str, search_key: str, jp_name_hint: str, va
 
 def get_snkrdunk_price(
     session, search_key: str, jp_name_hint: str, variant_tag: str, edition_tag: str,
-    jpy_to_hkd: float, http_stats: dict | None = None
+    jpy_to_hkd: float, old_back_spec: dict | None = None, http_stats: dict | None = None
 ):
     if not search_key:
         return 0.0, 0, "", ""
@@ -694,14 +827,29 @@ def get_snkrdunk_price(
         return 0.0, 0, "", ""
     if (not is_promo) and (not jp_name_hint):
         return 0.0, 0, "", ""
+    if is_no_code and old_back_spec is None:
+        return 0.0, 0, "", ""
 
     queries = []
     if is_no_code:
         num_part = search_key.split(".", 1)[1]
         padded_3 = num_part.zfill(3)
         norm_key = f"NO.{padded_3}"
-        queries.append(f"No.{padded_3} {jp_name_hint}".strip())
-        queries.append(f"No.{int(num_part)} {jp_name_hint}".strip())
+        ob_prefix = old_back_spec.get("prefix", "")
+        ob_set = old_back_spec.get("set_code", "")
+        ob_jp_kw = old_back_spec.get("jp_set_kw", "")
+        ob_no_rarity = old_back_spec.get("no_rarity", False)
+        full_jp_name = f"{ob_prefix}{jp_name_hint}".strip()
+
+        if ob_no_rarity:
+            queries.append(f"No.{padded_3} {full_jp_name} マークなし".strip())
+        if ob_set:
+            queries.append(f"{ob_set} No.{padded_3} {full_jp_name}".strip())
+        if ob_jp_kw:
+            queries.append(f"No.{padded_3} {full_jp_name} {ob_jp_kw}".strip())
+        queries.append(f"No.{padded_3} {full_jp_name}".strip())
+        if ob_prefix:
+            queries.append(f"{full_jp_name} 旧裏".strip())
     else:
         left, right = search_key.split("/", 1)
         norm_key = f"{left.zfill(3)}/{right.zfill(3)}" if (left.isdigit() and right.isdigit()) else search_key
@@ -728,7 +876,8 @@ def get_snkrdunk_price(
                 http_stats[code_key] = http_stats.get(code_key, 0) + 1
             if res.status_code == 200:
                 hkd_p, jpy_p, price_type = _parse_snkr_jp_search_html(
-                    res.text or "", norm_key, jp_name_hint, variant_tag, edition_tag, jpy_to_hkd
+                    res.text or "", norm_key, jp_name_hint, variant_tag,
+                    edition_tag, jpy_to_hkd, old_back_spec=old_back_spec
                 )
                 if hkd_p > 0:
                     return hkd_p, jpy_p, url, price_type
@@ -988,7 +1137,9 @@ def scan_and_export():
 
     print(f"Step 1: Retrieved {len(auction_summaries)} auction entries + {len(bin_summaries)} Buy It Now entries (pre-dedupe).")
 
-    candidates, active_ids, seen_ids, skipped_no_code = [], set(), set(), 0
+    candidates, active_ids, seen_ids = [], set(), set()
+    skipped_no_code, skipped_ambiguous_old_back = 0, 0
+
     for listing_type, items in [("AUCTION", auction_summaries), ("BIN", bin_summaries)]:
         for item in items:
             title = item.get("title", "")
@@ -1022,6 +1173,13 @@ def scan_and_export():
                 skipped_no_code += 1
                 continue
 
+            ob_spec = None
+            if s_key.upper().startswith("NO."):
+                ob_spec = extract_old_back_spec(title)
+                if ob_spec is None:
+                    skipped_ambiguous_old_back += 1
+                    continue
+
             ship_opts = item.get("shippingOptions") or []
             ship_cost_obj = ship_opts[0].get("shippingCost", {}) if ship_opts else {}
             ship_val = float(ship_cost_obj.get("value", 0))
@@ -1036,6 +1194,7 @@ def scan_and_export():
             candidates.append({
                 "raw_title": title,
                 "search_key": s_key,
+                "old_back_spec": ob_spec,
                 "jp_name_hint": extract_jp_name_hint(title),
                 "variant_tag": extract_variant_tag(title),
                 "edition_tag": extract_edition_tag(title),
@@ -1059,7 +1218,7 @@ def scan_and_export():
         c["listing_type"] != "AUCTION",
         c["hours_left"] or 99.0
     ))
-    print(f"Step 2: {len(candidates)} strict-coded candidates passed filters ({skipped_no_code} skipped without card code).")
+    print(f"Step 2: {len(candidates)} strict-coded candidates passed filters ({skipped_no_code} skipped no code, {skipped_ambiguous_old_back} skipped ambiguous old-back).")
 
     session = cffi_req.Session(impersonate="chrome124")
     auction_deals, new_watchlist, snkr_cache, scored_preview = [], {}, {}, []
@@ -1114,16 +1273,19 @@ def scan_and_export():
     for c in candidates:
         key = c["search_key"]
         key_up = key.upper()
+        ob_spec = c["old_back_spec"]
         jp_hint, v_tag, ed_tag = c["jp_name_hint"], c["variant_tag"], c["edition_tag"]
         is_promo_or_no = ("-P" in key_up) or key_up.endswith("/PLAY") or key_up.endswith("/T") or key_up.startswith("NO.")
         eff_ed_tag = "" if is_promo_or_no else ed_tag
-        cache_key = (key, jp_hint, v_tag, eff_ed_tag)
+        ob_cache = ob_spec["cache_key"] if ob_spec else None
+        cache_key = (key, jp_hint, v_tag, eff_ed_tag, ob_cache)
 
         if cache_key not in snkr_cache:
             if len(snkr_cache) >= MAX_SNKR_LOOKUPS:
                 continue
             snkr_cache[cache_key] = get_snkrdunk_price(
-                session, key, jp_hint, v_tag, eff_ed_tag, jpy_to_hkd, http_stats=snkr_http_stats
+                session, key, jp_hint, v_tag, eff_ed_tag, jpy_to_hkd,
+                old_back_spec=ob_spec, http_stats=snkr_http_stats
             )
             time.sleep(0.35)
 
@@ -1132,15 +1294,16 @@ def scan_and_export():
         spread_hkd = round(snkr_hkd - total_cost, 0) if snkr_hkd > 0 else 0
         spread_pct = round((spread_hkd / total_cost) * 100, 1) if (snkr_hkd > 0 and total_cost > 0) else 0
 
+        extra_tag = ob_spec["display_tag"] if ob_spec else eff_ed_tag
         if snkr_hkd > 0:
-            scored_preview.append((spread_pct, key, jp_hint, eff_ed_tag, c["listing_type"], total_cost, snkr_hkd, snkr_jpy, snkr_price_type))
+            scored_preview.append((spread_pct, key, jp_hint, extra_tag, c["listing_type"], total_cost, snkr_hkd, snkr_jpy, snkr_price_type))
 
         if c["listing_type"] == "AUCTION" and c["hours_left"] <= WATCHLIST_MAX_HOURS:
             if snkr_hkd >= MIN_SNKR_VALUE_HKD and snkr_hkd > total_cost and spread_pct <= MAX_AUCTION_SPREAD_PCT:
                 raw_diff_hkd = round(snkr_hkd - total_cost, 0)
                 new_watchlist[c["ebay_item_id"]] = {
                     "card_name": c["raw_title"][:70],
-                    "series": key,
+                    "series": f"{key} · {extra_tag}" if extra_tag else key,
                     "search_key": key,
                     "ebay_url": c["ebay_url"],
                     "snkr_url": snkr_url,
@@ -1167,7 +1330,7 @@ def scan_and_export():
         if snkr_hkd >= MIN_SNKR_VALUE_HKD and spread_pct >= MIN_SPREAD_PCT:
             auction_deals.append({
                 "card_name": c["raw_title"][:75],
-                "series": f"JP PSA 10 · {key} · {eff_ed_tag}" if eff_ed_tag else f"JP PSA 10 · {key}",
+                "series": f"JP PSA 10 · {key} · {extra_tag}" if extra_tag else f"JP PSA 10 · {key}",
                 "search_key": key,
                 "ebay_url": c["ebay_url"],
                 "snkr_url": snkr_url,
