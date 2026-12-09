@@ -8,7 +8,7 @@ import urllib.parse
 from datetime import datetime, timezone, timedelta
 from curl_cffi import requests as cffi_req
 
-# ================= 實戰套利參數區（高單價佣金優先 + 嚴格 Last Sold 版） =================
+# ================= 實戰套利參數區（高單價佣金優先 + 嚴格 Last Sold + 自動翻頁版） =================
 ENABLE_THREADS_AUTO_POST = False
 ALLOW_SNKR_ASK_FALLBACK = False   # False = 嚴格只用 SNKR 真實 Last Sold，無成交紀錄即跳過
 MIN_SNKR_VALUE_HKD = 3000         # 最低 SNKRDUNK 市值門檻 (HK$)
@@ -16,6 +16,7 @@ MIN_EBAY_BID_HKD = 2500           # 提高 eBay 最低門檻，過濾低佣金�
 HIGH_VALUE_PRIORITY_HKD = 7500    # 高單價專線門檻 (約 US$960，對應 SNKR ~HK$10,000+)
 MAX_HOURS_LEFT = 24.0
 WATCHLIST_MAX_HOURS = 24.0
+MAX_EBAY_PAGES = 3                # eBay 拍賣自動翻頁上限（每頁最多 200 件，超過 24h 自動停）
 MIN_SPREAD_PCT = 8.0
 MAX_BIN_SPREAD_PCT = 65.0
 MAX_AUCTION_SPREAD_PCT = 250.0
@@ -1004,26 +1005,57 @@ def send_threads_alerts(deals: list, remaining_quota: int = MAX_THREADS_PER_DAY,
     return posted_ids
 
 
-def fetch_ebay_listings(token: str, marketplace_id: str, currency: str, min_price: int, listing_type: str, query: str, limit: int = 200):
-    params = {
-        "q": query,
-        "category_ids": "183454",
-        "aspect_filter": "categoryId:183454,Professional Grader:{Professional Sports Authenticator (PSA)}",
-        "filter": f"buyingOptions:{{{'AUCTION' if listing_type == 'AUCTION' else 'FIXED_PRICE'}}},price:[{min_price}..],priceCurrency:{currency}",
-        "sort": "endingSoonest" if listing_type == "AUCTION" else "newlyListed",
-        "limit": str(limit)
-    }
-    res = cffi_req.get(
-        "https://api.ebay.com/buy/browse/v1/item_summary/search",
-        headers={"Authorization": f"Bearer {token}", "X-EBAY-C-MARKETPLACE-ID": marketplace_id},
-        params=params,
-        timeout=20
-    )
-    res.raise_for_status()
-    items = res.json().get("itemSummaries", [])
-    for it in items:
-        it["_marketplace_id"] = marketplace_id
-    return items
+def fetch_ebay_listings(
+    token: str, marketplace_id: str, currency: str, min_price: int,
+    listing_type: str, query: str, limit: int = 200,
+    max_pages: int = MAX_EBAY_PAGES, now_utc: datetime | None = None
+):
+    all_items = []
+    pages_to_fetch = max_pages if listing_type == "AUCTION" else 1
+
+    for page in range(pages_to_fetch):
+        params = {
+            "q": query,
+            "category_ids": "183454",
+            "aspect_filter": "categoryId:183454,Professional Grader:{Professional Sports Authenticator (PSA)}",
+            "filter": f"buyingOptions:{{{'AUCTION' if listing_type == 'AUCTION' else 'FIXED_PRICE'}}},price:[{min_price}..],priceCurrency:{currency}",
+            "sort": "endingSoonest" if listing_type == "AUCTION" else "newlyListed",
+            "limit": str(limit),
+            "offset": str(page * limit)
+        }
+        res = cffi_req.get(
+            "https://api.ebay.com/buy/browse/v1/item_summary/search",
+            headers={"Authorization": f"Bearer {token}", "X-EBAY-C-MARKETPLACE-ID": marketplace_id},
+            params=params,
+            timeout=20
+        )
+        res.raise_for_status()
+        items = res.json().get("itemSummaries", [])
+        if not items:
+            break
+
+        for it in items:
+            it["_marketplace_id"] = marketplace_id
+        all_items.extend(items)
+
+        if len(items) < limit:
+            break
+
+        # 拍賣按 endingSoonest 排序：若本頁最後一件已超過 24 小時，自動停止翻頁
+        if listing_type == "AUCTION" and now_utc is not None:
+            last_end_str = items[-1].get("itemEndDate", "")
+            if last_end_str:
+                try:
+                    last_end_dt = datetime.fromisoformat(last_end_str.replace("Z", "+00:00"))
+                    if (last_end_dt - now_utc).total_seconds() / 3600.0 > MAX_HOURS_LEFT:
+                        break
+                except Exception:
+                    pass
+
+        if page < pages_to_fetch - 1:
+            time.sleep(0.2)
+
+    return all_items
 
 
 def scan_and_export():
@@ -1105,8 +1137,8 @@ def scan_and_export():
     high_min_aud = int(HIGH_VALUE_PRIORITY_HKD / fx_to_hkd["AUD"])
     high_min_gbp = int(HIGH_VALUE_PRIORITY_HKD / fx_to_hkd["GBP"])
 
-    auction_summaries = fetch_ebay_listings(token, "EBAY_US", "USD", min_usd, "AUCTION", "pokemon (japanese,jpn,jp) psa 10", limit=200)
-    bin_summaries = fetch_ebay_listings(token, "EBAY_US", "USD", min_usd, "BIN", "pokemon (japanese,jpn,jp) psa 10", limit=100)
+    auction_summaries = fetch_ebay_listings(token, "EBAY_US", "USD", min_usd, "AUCTION", "pokemon (japanese,jpn,jp) psa 10", limit=200, max_pages=MAX_EBAY_PAGES, now_utc=now_utc)
+    bin_summaries = fetch_ebay_listings(token, "EBAY_US", "USD", min_usd, "BIN", "pokemon (japanese,jpn,jp) psa 10", limit=100, max_pages=1, now_utc=now_utc)
 
     extra_sources = [
         ("EBAY_US (HIGH-VALUE >=HK$7.5k ALL)", "EBAY_US", "USD", high_min_usd, "AUCTION", "psa 10", 200),
@@ -1122,7 +1154,7 @@ def scan_and_export():
     ]
     for label, mkt, curr, mp, ltype, q_str, lim in extra_sources:
         try:
-            extra_items = fetch_ebay_listings(token, mkt, curr, mp, ltype, q_str, limit=lim)
+            extra_items = fetch_ebay_listings(token, mkt, curr, mp, ltype, q_str, limit=lim, max_pages=MAX_EBAY_PAGES, now_utc=now_utc)
             (auction_summaries if ltype == "AUCTION" else bin_summaries).extend(extra_items)
             print(f"  + Extra fetch [{label}]: {len(extra_items)} items")
         except Exception as e:
