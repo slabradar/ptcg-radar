@@ -11,6 +11,9 @@ from curl_cffi import requests as cffi_req
 # ================= 實戰套利參數區（高單價佣金優先 + 嚴格 Last Sold + 自動翻頁版） =================
 ENABLE_THREADS_AUTO_POST = False
 ALLOW_SNKR_ASK_FALLBACK = False   # False = 嚴格只用 SNKR 真實 Last Sold，無成交紀錄即跳過
+BANNED_EBAY_ITEM_IDS = {
+    "287775485832",               # 假卡黑名單（Luigi Pikachu 296/XY-P）
+}
 MIN_SNKR_VALUE_HKD = 3000         # 最低 SNKRDUNK 市值門檻 (HK$)
 MIN_EBAY_BID_HKD = 2500           # 提高 eBay 最低門檻，過濾低佣金平卡
 HIGH_VALUE_PRIORITY_HKD = 7500    # 高單價專線門檻 (約 US$960，對應 SNKR ~HK$10,000+)
@@ -1110,7 +1113,7 @@ def scan_and_export():
         if not ALLOW_SNKR_ASK_FALLBACK and snap.get("snkr_price_type") == "ASK":
             continue
         cid = extract_clean_ebay_item_id(snap.get("ebay_item_id") or raw_k, snap.get("ebay_url"))
-        if cid:
+        if cid and cid not in BANNED_EBAY_ITEM_IDS:
             snap["ebay_item_id"] = cid
             snap["ebay_url"] = build_ebay_itm_url(cid, snap.get("ebay_url"), with_epn=True)
             prev_watchlist[cid] = snap
@@ -1119,6 +1122,8 @@ def scan_and_export():
     for h in old_state.get("historical_deals", []):
         if h.get("verified_sold") is True:
             cid = extract_clean_ebay_item_id(h.get("ebay_item_id"), h.get("ebay_url"))
+            if cid in BANNED_EBAY_ITEM_IDS:
+                continue
             if cid:
                 h["ebay_item_id"] = cid
                 h["ebay_url"] = build_ebay_itm_url(cid, h.get("ebay_url"), with_epn=False)
@@ -1172,7 +1177,7 @@ def scan_and_export():
                 continue
 
             clean_id = extract_clean_ebay_item_id(item.get("itemId", ""), item.get("itemWebUrl", ""))
-            if not clean_id or clean_id in seen_ids:
+            if not clean_id or clean_id in seen_ids or clean_id in BANNED_EBAY_ITEM_IDS:
                 continue
             seen_ids.add(clean_id)
             active_ids.add(clean_id)
