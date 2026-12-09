@@ -229,6 +229,12 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .price-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 12px;
@@ -237,6 +243,21 @@
     .price-label { font-size: 11.5px; color: var(--muted); margin-bottom: 3px; }
     .price-val { font-size: 18px; font-weight: 800; letter-spacing: -0.3px; }
     .price-val.green { color: var(--green); }
+
+    .price-diff-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .price-diff-bar strong {
+      color: var(--green);
+      font-weight: 700;
+    }
 
     .card-footer {
       display: flex;
@@ -330,8 +351,8 @@
       <div class="right-controls">
         <select class="select-input" id="sort-select">
           <option value="ending_asc" selected>排序：拍賣剩餘時間最短</option>
-          <option value="spread_desc">排序：價差 % 最高</option>
-          <option value="profit_desc">排序：價差金額最高</option>
+          <option value="spread_desc">排序：折數最低（最平）</option>
+          <option value="profit_desc">排序：平最多港幣</option>
           <option value="price_asc">排序：總價由低至高</option>
         </select>
         <input type="text" class="search-input" id="search-input" placeholder="搜尋卡名或編號（例如 282/SM-P）" />
@@ -347,7 +368,7 @@
 
     <section>
       <div class="section-head">
-        <h2 class="section-title">⚡ 即時價差焦點訊號（價差 ≥ 8%）</h2>
+        <h2 class="section-title">⚡ 即時低水焦點訊號（低於 SNKR 9.2 折）</h2>
         <span class="section-note">100% 原價直對日本 SNKRDUNK 最新已售價 (Last Sold) · 已計入 eBay 運費估算</span>
       </div>
       <div id="active-container"></div>
@@ -420,6 +441,18 @@
 
     function fmtNum(n) {
       return Number(n || 0).toLocaleString("en-US", { maximumFractionDigits: 0 });
+    }
+
+    function calcDiscountMetrics(totalCost, snkrHkd) {
+      if (!snkrHkd || snkrHkd <= 0 || !totalCost || totalCost <= 0 || totalCost >= snkrHkd) {
+        return { foldStr: "", offPct: 0, savedHkd: 0 };
+      }
+      const ratio = totalCost / snkrHkd;
+      const foldVal = Math.min(9.9, Math.max(0.1, ratio * 10));
+      const foldStr = foldVal.toFixed(1).replace(/\.0$/, "");
+      const offPct = Math.round((1 - ratio) * 100);
+      const savedHkd = Math.max(0, Math.round(snkrHkd - totalCost));
+      return { foldStr, offPct, savedHkd };
     }
 
     function buildCustomId(source, cardCode) {
@@ -555,6 +588,13 @@
       const cardsHtml = list.map(d => {
         const isBin = d.listing_type === "BIN";
         const totalCost = Math.round((d.ebay_current_hkd || 0) + (d.ebay_shipping_hkd || 0));
+        const snkrHkd = Number(d.snkr_last_sold_hkd || 0);
+        const { foldStr, offPct, savedHkd } = calcDiscountMetrics(totalCost, snkrHkd);
+        const prefixLabel = isBin ? "" : "現時 ";
+        const dealBadgeText = foldStr
+          ? `${prefixLabel}${foldStr} 折 · SNKR -${offPct}%`
+          : `比 SNKR 平 HK$${fmtNum(savedHkd)}`;
+
         const isUrgent = !isBin && typeof d.hours_left === "number" && d.hours_left <= 2.0;
         const typeBadge = isBin
           ? `<span class="badge badge-blue">一口價 BIN</span>`
@@ -578,7 +618,7 @@
               <img class="thumb" src="${escapeHtml(imgSrc)}" alt="${escapeHtml(d.card_name)}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" />
               <div class="card-meta">
                 <div class="badges">
-                  <span class="badge badge-green">+${d.spread_pct}% 價差 (+HK$${fmtNum(d.spread_hkd)})</span>
+                  <span class="badge badge-green">${dealBadgeText}</span>
                   ${typeBadge}
                 </div>
                 <div class="card-name" title="${escapeHtml(d.card_name)}">${escapeHtml(d.card_name)}</div>
@@ -586,13 +626,19 @@
               </div>
             </div>
             <div class="price-box">
-              <div>
-                <div class="price-label">eBay 連運費估算</div>
-                <div class="price-val">HK$${fmtNum(totalCost)}</div>
+              <div class="price-grid">
+                <div>
+                  <div class="price-label">eBay 連運費估算</div>
+                  <div class="price-val">HK$${fmtNum(totalCost)}</div>
+                </div>
+                <div>
+                  <div class="price-label">${snkrTitle} (¥${fmtNum(d.snkr_last_sold_jpy)})</div>
+                  <div class="price-val green">HK$${fmtNum(snkrHkd)}</div>
+                </div>
               </div>
-              <div>
-                <div class="price-label">${snkrTitle} (¥${fmtNum(d.snkr_last_sold_jpy)})</div>
-                <div class="price-val green">HK$${fmtNum(d.snkr_last_sold_hkd)}</div>
+              <div class="price-diff-bar">
+                <span>現時比日本 SNKR 平</span>
+                <strong>HK$${fmtNum(savedHkd)} (-${offPct}%)</strong>
               </div>
             </div>
             <div class="card-footer">
@@ -651,6 +697,12 @@
         const cleanItemId = extractCleanEbayItemId(d.ebay_item_id) || String(d.ebay_item_id || "");
         const soldSearchHref = getEbaySoldSearchUrl(d);
         const snkrTitle = d.snkr_price_type === "ASK" ? "SNKRDUNK 最低掛盤" : "SNKRDUNK 最新已售價";
+        const soldHkd = Number(d.ebay_last_sold_hkd || 0);
+        const snkrHkd = Number(d.snkr_last_sold_hkd || 0);
+        const { foldStr, offPct, savedHkd } = calcDiscountMetrics(soldHkd, snkrHkd);
+        const histBadgeText = foldStr
+          ? `結標 ${foldStr} 折 · SNKR -${offPct}%`
+          : `低水參考 · 平 HK$${fmtNum(savedHkd)}`;
 
         return `
           <article class="card">
@@ -658,7 +710,7 @@
               <img class="thumb" src="${escapeHtml(imgSrc)}" alt="${escapeHtml(d.card_name)}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" />
               <div class="card-meta">
                 <div class="badges">
-                  <span class="badge badge-green">低水參考 -${d.edge_pct}% (-HK$${fmtNum(d.edge_hkd)})</span>
+                  <span class="badge badge-green">${histBadgeText}</span>
                   <span class="badge badge-gray">${escapeHtml(d.closed_date || "近期截標")}</span>
                 </div>
                 <div class="card-name" title="${escapeHtml(d.card_name)}">${escapeHtml(d.card_name)}</div>
@@ -666,13 +718,19 @@
               </div>
             </div>
             <div class="price-box">
-              <div>
-                <div class="price-label">eBay 截標前連運費</div>
-                <div class="price-val">HK$${fmtNum(d.ebay_last_sold_hkd)}</div>
+              <div class="price-grid">
+                <div>
+                  <div class="price-label">eBay 截標前連運費</div>
+                  <div class="price-val">HK$${fmtNum(soldHkd)}</div>
+                </div>
+                <div>
+                  <div class="price-label">${snkrTitle} (¥${fmtNum(d.snkr_last_sold_jpy)})</div>
+                  <div class="price-val green">HK$${fmtNum(snkrHkd)}</div>
+                </div>
               </div>
-              <div>
-                <div class="price-label">${snkrTitle} (¥${fmtNum(d.snkr_last_sold_jpy)})</div>
-                <div class="price-val green">HK$${fmtNum(d.snkr_last_sold_hkd)}</div>
+              <div class="price-diff-bar">
+                <span>比日本 SNKR 平</span>
+                <strong>HK$${fmtNum(savedHkd)} (-${offPct}%)</strong>
               </div>
             </div>
             <div class="card-footer">
