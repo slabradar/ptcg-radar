@@ -8,8 +8,9 @@ import urllib.parse
 from datetime import datetime, timezone, timedelta
 from curl_cffi import requests as cffi_req
 
-# ================= 實戰套利參數區（高單價佣金優先版） =================
+# ================= 實戰套利參數區（高單價佣金優先 + 嚴格 Last Sold 版） =================
 ENABLE_THREADS_AUTO_POST = False
+ALLOW_SNKR_ASK_FALLBACK = False   # False = 嚴格只用 SNKR 真實 Last Sold，無成交紀錄即跳過
 MIN_SNKR_VALUE_HKD = 3000         # 最低 SNKRDUNK 市值門檻 (HK$)
 MIN_EBAY_BID_HKD = 2500           # 提高 eBay 最低門檻，過濾低佣金平卡
 HIGH_VALUE_PRIORITY_HKD = 7500    # 高單價專線門檻 (約 US$960，對應 SNKR ~HK$10,000+)
@@ -710,7 +711,9 @@ def _select_robust_active_floor(prices: list[int]) -> int:
 
 def _select_robust_last_sold(prices: list[int], active_floor_jpy: int = 0) -> tuple[int, str]:
     if not prices:
-        return (active_floor_jpy, "ASK") if active_floor_jpy > 0 else (0, "")
+        if ALLOW_SNKR_ASK_FALLBACK and active_floor_jpy > 0:
+            return active_floor_jpy, "ASK"
+        return 0, ""
 
     chosen = prices[0]
     if len(prices) >= 3:
@@ -719,11 +722,10 @@ def _select_robust_last_sold(prices: list[int], active_floor_jpy: int = 0) -> tu
         if chosen < median * 0.60 or chosen > median * 1.65:
             chosen = median
 
-    if active_floor_jpy > 0:
-        if chosen > active_floor_jpy:
-            return active_floor_jpy, "ASK"
-        if chosen < active_floor_jpy * 0.65:
-            return active_floor_jpy, "ASK"
+    # 只做「向下保守校正」：若現時有人掛得比 Last Sold 更平，才改用更低的 ASK
+    # 絕不因賣家開天價掛盤而把真實 Last Sold 拉高
+    if active_floor_jpy > 0 and chosen > active_floor_jpy:
+        return active_floor_jpy, "ASK"
 
     return chosen, "SOLD"
 
@@ -1073,20 +1075,22 @@ def scan_and_export():
 
     prev_watchlist = {}
     for raw_k, snap in (old_state.get("closing_watchlist") or {}).items():
+        if not ALLOW_SNKR_ASK_FALLBACK and snap.get("snkr_price_type") == "ASK":
+            continue
         cid = extract_clean_ebay_item_id(snap.get("ebay_item_id") or raw_k, snap.get("ebay_url"))
         if cid:
             snap["ebay_item_id"] = cid
             snap["ebay_url"] = build_ebay_itm_url(cid, snap.get("ebay_url"), with_epn=True)
             prev_watchlist[cid] = snap
 
-    historical_deals = []
+    raw_historical_deals = []
     for h in old_state.get("historical_deals", []):
         if h.get("verified_sold") is True:
             cid = extract_clean_ebay_item_id(h.get("ebay_item_id"), h.get("ebay_url"))
             if cid:
                 h["ebay_item_id"] = cid
                 h["ebay_url"] = build_ebay_itm_url(cid, h.get("ebay_url"), with_epn=False)
-            historical_deals.append(h)
+            raw_historical_deals.append(h)
 
     usd_to_hkd, jpy_to_hkd, fx_to_hkd = get_live_fx_rates()
     now_utc = datetime.now(timezone.utc)
@@ -1101,11 +1105,9 @@ def scan_and_export():
     high_min_aud = int(HIGH_VALUE_PRIORITY_HKD / fx_to_hkd["AUD"])
     high_min_gbp = int(HIGH_VALUE_PRIORITY_HKD / fx_to_hkd["GBP"])
 
-    # 主掃描（底線已升至 HK$2,500，過濾低佣金碎卡）
     auction_summaries = fetch_ebay_listings(token, "EBAY_US", "USD", min_usd, "AUCTION", "pokemon (japanese,jpn,jp) psa 10", limit=200)
     bin_summaries = fetch_ebay_listings(token, "EBAY_US", "USD", min_usd, "BIN", "pokemon (japanese,jpn,jp) psa 10", limit=100)
 
-    # 高單價專線（>= HK$7,500，對應 SNKR ~HK$10,000+）全站掃描，不限標題有無 japanese 字眼
     extra_sources = [
         ("EBAY_US (HIGH-VALUE >=HK$7.5k ALL)", "EBAY_US", "USD", high_min_usd, "AUCTION", "psa 10", 200),
         ("EBAY_US (HIGH-VALUE BIN >=HK$7.5k)", "EBAY_US", "USD", high_min_usd, "BIN", "psa 10", 100),
@@ -1202,7 +1204,6 @@ def scan_and_export():
                 "seller_feedback_score": int(seller.get("feedbackScore", 0) or 0)
             })
 
-    # 高單價卡（>= HK$7,500）永遠排最前查 SNKRDUNK，確保零遺漏
     candidates.sort(key=lambda c: (
         c["ebay_current_hkd"] < HIGH_VALUE_PRIORITY_HKD,
         c["ebay_item_id"] not in prev_watchlist,
@@ -1214,6 +1215,52 @@ def scan_and_export():
     session = cffi_req.Session(impersonate="chrome124")
     auction_deals, new_watchlist, snkr_cache, scored_preview = [], {}, {}, []
     snkr_http_stats = {}
+
+    # 自動重查舊歷史區內用 ASK 記低嘅卡：查到真實 Last Sold 且依然平過就升級保留，否則清走
+    historical_deals = []
+    for h in raw_historical_deals:
+        if not ALLOW_SNKR_ASK_FALLBACK and h.get("snkr_price_type") == "ASK":
+            h_title = h.get("card_name", "")
+            h_key = h.get("search_key") or extract_strict_card_code(h_title)
+            h_key_up = (h_key or "").upper()
+            h_ob_spec = extract_old_back_spec(h_title) if h_key_up.startswith("NO.") else None
+            h_jp = extract_jp_name_hint(h_title)
+            h_v = extract_variant_tag(h_title)
+            h_is_promo_or_no = ("-P" in h_key_up) or h_key_up.endswith("/PLAY") or h_key_up.endswith("/T") or h_key_up.endswith("/P") or h_key_up.startswith("NO.")
+            h_ed = "" if h_is_promo_or_no else (extract_edition_tag(h_title) or ("1ED" if "1ED" in (h.get("series") or "").upper() else ""))
+
+            new_hkd, new_jpy, new_url, new_type = get_snkrdunk_price(
+                session, h_key, h_jp, h_v, h_ed, jpy_to_hkd,
+                old_back_spec=h_ob_spec, http_stats=snkr_http_stats
+            )
+            time.sleep(0.35)
+
+            sold_total = float(h.get("ebay_last_sold_hkd", 0) or 0)
+            if new_hkd > 0 and new_type == "SOLD" and new_hkd > sold_total:
+                new_edge_hkd = round(new_hkd - sold_total, 0)
+                new_edge_pct = round((new_edge_hkd / new_hkd) * 100, 1)
+                win_bid_hkd = int(h.get("ebay_winning_bid_hkd") or sold_total)
+                win_bid_usd = float(h.get("ebay_winning_bid_usd") or (round(win_bid_hkd / usd_to_hkd, 2) if usd_to_hkd > 0 else 0.0))
+                h.update({
+                    "snkr_last_sold_hkd": new_hkd,
+                    "snkr_last_sold_jpy": new_jpy,
+                    "snkr_url": new_url or h.get("snkr_url", ""),
+                    "snkr_price_type": "SOLD",
+                    "edge_hkd": new_edge_hkd,
+                    "edge_pct": new_edge_pct,
+                    "threads_sold_post": format_threads_sold_post(
+                        f"#{len(historical_deals) + 1:03d}",
+                        f"{h_title} ({h_key}) PSA 10",
+                        win_bid_hkd, win_bid_usd, int(new_hkd), new_edge_pct, int(new_edge_hkd),
+                        f"已於 {(h.get('closed_date') or now_date_str)[5:].replace('-', '/')} 結標"
+                    )
+                })
+                historical_deals.append(h)
+                print(f"  ✓ Upgraded historical ASK -> SOLD [{h_key}]: eBay HK${int(sold_total):,} vs SNKR SOLD HK${int(new_hkd):,} (-{new_edge_pct}%)")
+            else:
+                print(f"  ✗ Removed historical ASK [{h_key}]: no qualifying SNKR Last Sold (got {new_type or 'NONE'} HK${int(new_hkd):,} vs eBay HK${int(sold_total):,})")
+        else:
+            historical_deals.append(h)
 
     existing_hist_ids = {extract_clean_ebay_item_id(h.get("ebay_item_id")) for h in historical_deals}
     for raw_watch_id, snap in prev_watchlist.items():
