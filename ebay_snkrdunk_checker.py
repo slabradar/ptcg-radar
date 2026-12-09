@@ -758,7 +758,7 @@ def _parse_snkr_jp_search_html(
         if SNKR_NOISE_BAN_RE.search(clean):
             continue
 
-        price_matches = re.findall(r"(?:¥|￥)\s*([\d,]{4,9})", clean)
+        price_matches = re.findall(r"(?:¥|￥)\s*([\d,]{4,11})", clean)
         if not price_matches:
             continue
         if not re.search(r"PSA\s*10", clean, re.IGNORECASE):
@@ -780,7 +780,7 @@ def _parse_snkr_jp_search_html(
 
         is_sold = has_sold_html or bool(SNKR_SOLD_TEXT_RE.search(clean))
         p_jpy = int(price_matches[-1].replace(",", ""))
-        if not (3000 <= p_jpy <= 5000000):
+        if not (3000 <= p_jpy <= 30000000):
             continue
 
         if name_ok:
