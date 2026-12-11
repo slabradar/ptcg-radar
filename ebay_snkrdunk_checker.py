@@ -30,7 +30,7 @@ SHIPPING_HKD = 150
 EPN_CAMPAIGN_ID = "5339265301"
 EPN_CUSTOM_ID = "slabradar"
 SITE_URL = "https://ptcg-radar.pages.dev"
-MAX_HISTORICAL_ITEMS = 30
+MAX_HISTORICAL_ITEMS = 300        # 放寬歷史上限至 300 單，方便日後統計低水常客
 ALERT_TTL_SECONDS = 48 * 3600
 MAX_SNKR_LOOKUPS = 180
 THREADS_API_BASE = "https://graph.threads.net/v1.0"
@@ -284,7 +284,7 @@ def build_ebay_itm_url(item_id: str, raw_url: str | None = None, with_epn: bool 
                 f"?mkcid=1&mkrid=711-53200-19255-0&siteid=0"
                 f"&campid={EPN_CAMPAIGN_ID}&customid={EPN_CUSTOM_ID}&toolid=10001&mkevt=1"
             )
-        return f"https://www.ebay.com/itm/{clean_id}"
+        return f"https://www.ebay.com/itm/{clean_id}?nordt=true&orig_cvip=true"
     return (raw_url or "").strip()
 
 
@@ -726,8 +726,6 @@ def _select_robust_last_sold(prices: list[int], active_floor_jpy: int = 0) -> tu
         if chosen < median * 0.60 or chosen > median * 1.65:
             chosen = median
 
-    # 只做「向下保守校正」：若現時有人掛得比 Last Sold 更平，才改用更低的 ASK
-    # 絕不因賣家開天價掛盤而把真實 Last Sold 拉高
     if active_floor_jpy > 0 and chosen > active_floor_jpy:
         return active_floor_jpy, "ASK"
 
@@ -1044,7 +1042,6 @@ def fetch_ebay_listings(
         if len(items) < limit:
             break
 
-        # 拍賣按 endingSoonest 排序：若本頁最後一件已超過 24 小時，自動停止翻頁
         if listing_type == "AUCTION" and now_utc is not None:
             last_end_str = items[-1].get("itemEndDate", "")
             if last_end_str:
@@ -1253,7 +1250,6 @@ def scan_and_export():
     auction_deals, new_watchlist, snkr_cache, scored_preview = [], {}, {}, []
     snkr_http_stats = {}
 
-    # 自動重查舊歷史區內用 ASK 記低嘅卡：查到真實 Last Sold 且依然平過就升級保留，否則清走
     historical_deals = []
     for h in raw_historical_deals:
         if not ALLOW_SNKR_ASK_FALLBACK and h.get("snkr_price_type") == "ASK":
