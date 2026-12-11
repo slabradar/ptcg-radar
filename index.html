@@ -44,9 +44,9 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 16px;
-      padding-bottom: 24px;
+      padding-bottom: 20px;
       border-bottom: 1px solid var(--border);
-      margin-bottom: 24px;
+      margin-bottom: 16px;
     }
 
     .brand { display: flex; align-items: center; gap: 14px; }
@@ -95,6 +95,25 @@
 
     .pill strong { color: var(--text); font-weight: 600; }
 
+    /* 即時戰報 Bar */
+    .live-summary-bar {
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.10), rgba(56, 189, 248, 0.06));
+      border: 1px solid var(--green-border);
+      border-radius: 12px;
+      padding: 10px 16px;
+      margin-bottom: 20px;
+      font-size: 13px;
+      color: var(--text);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .live-summary-bar strong { color: var(--green); }
+    .live-summary-sub { font-size: 12px; color: var(--muted); }
+
     .controls {
       display: flex;
       justify-content: space-between;
@@ -137,6 +156,7 @@
     .tab-btn:hover, .tier-btn:hover { border-color: var(--border-hover); color: var(--text); }
     .tab-btn.active { background: var(--green-bg); color: var(--green); border-color: var(--green-border); }
     .tier-btn.active { background: var(--blue-bg); color: var(--blue); border-color: rgba(56, 189, 248, 0.45); }
+    .tier-btn.urgent-active { background: var(--red-bg); color: var(--red); border-color: rgba(244, 63, 94, 0.45); }
 
     .right-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 
@@ -190,7 +210,11 @@
       border: 1px solid var(--border);
       object-fit: cover;
       flex-shrink: 0;
+      cursor: zoom-in;
+      transition: opacity 0.15s ease, border-color 0.15s ease;
     }
+
+    .thumb:hover { opacity: 0.9; border-color: var(--green-border); }
 
     .card-meta { flex: 1; min-width: 0; }
     .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
@@ -267,6 +291,10 @@
       margin-top: auto;
     }
 
+    .card-footer.hist-footer {
+      justify-content: flex-end;
+    }
+
     .seller {
       font-size: 12px;
       color: var(--muted);
@@ -275,24 +303,47 @@
       text-overflow: ellipsis;
     }
 
-    .actions { display: flex; gap: 8px; flex-shrink: 0; }
+    .actions { display: flex; flex-wrap: wrap; gap: 7px; flex-shrink: 0; }
 
     .btn {
       text-decoration: none;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
-      padding: 7px 12px;
+      padding: 7px 11px;
       border-radius: 9px;
       transition: opacity 0.15s ease, border-color 0.15s ease;
       display: inline-flex;
       align-items: center;
       gap: 4px;
+      white-space: nowrap;
     }
 
     .btn:hover { opacity: 0.9; }
     .btn-outline { background: var(--surface-inner); color: var(--text); border: 1px solid var(--border); }
     .btn-outline:hover { border-color: var(--border-hover); }
     .btn-primary { background: var(--green); color: #052e1e; border: 1px solid var(--green); }
+
+    .load-more-wrap {
+      margin-top: 22px;
+      text-align: center;
+    }
+
+    .load-more-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-hover);
+      padding: 10px 26px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .load-more-btn:hover {
+      border-color: var(--green-border);
+      color: var(--green);
+    }
 
     .empty-state {
       background: var(--surface);
@@ -315,11 +366,55 @@
       text-align: center;
     }
 
+    /* Lightbox 高清大圖預覽 */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 12, 0.88);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 20px;
+      cursor: zoom-out;
+    }
+
+    .lightbox.open { display: flex; }
+
+    .lightbox-inner {
+      max-width: 92vw;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .lightbox img {
+      max-width: 100%;
+      max-height: 80vh;
+      border-radius: 12px;
+      border: 1px solid var(--border-hover);
+      background: #0d1512;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    .lightbox-caption {
+      font-size: 13px;
+      color: var(--text);
+      text-align: center;
+      max-width: 520px;
+    }
+
     @media (max-width: 640px) {
+      .container { padding: 20px 14px 56px; }
       .grid { grid-template-columns: 1fr; }
       .search-input { width: 100%; }
       .right-controls { width: 100%; }
       .select-input { flex: 1; }
+      .card-footer.hist-footer .actions { width: 100%; justify-content: space-between; }
+      .card-footer.hist-footer .btn { flex: 1; justify-content: center; padding: 8px 6px; font-size: 11.5px; }
     }
   </style>
 </head>
@@ -342,6 +437,11 @@
       </div>
     </header>
 
+    <div class="live-summary-bar" id="live-summary-bar">
+      <span>🔥 正在載入即時低水雷達數據...</span>
+      <span class="live-summary-sub">每 30 分鐘自動掃描</span>
+    </div>
+
     <div class="controls">
       <div class="tabs">
         <button class="tab-btn active" data-filter="ALL" id="tab-all">全部盤源 (0)</button>
@@ -360,24 +460,25 @@
     </div>
 
     <div class="price-filter-row">
-      <span class="filter-label">SNKR 價位：</span>
+      <span class="filter-label">篩選：</span>
       <button class="tier-btn active" data-tier="ALL" id="tier-all">全部價位 (0)</button>
       <button class="tier-btn" data-tier="HIGH" id="tier-high">💎 高單價 ≥ HK$10,000 (0)</button>
       <button class="tier-btn" data-tier="MID" id="tier-mid">中價 &lt; HK$10,000 (0)</button>
+      <button class="tier-btn" id="urgent-toggle">🔥 2 小時內截標 (0)</button>
     </div>
 
     <section>
       <div class="section-head">
         <h2 class="section-title">⚡ 即時低水焦點訊號（低於 SNKR 9.2 折）</h2>
-        <span class="section-note">100% 原價直對日本 SNKRDUNK 最新已售價 (Last Sold) · 已計入 eBay 運費估算</span>
+        <span class="section-note">100% 原價直對日本 SNKRDUNK 最新已售價 (Last Sold) · 點擊卡圖可放大</span>
       </div>
       <div id="active-container"></div>
     </section>
 
     <section class="section-divider">
       <div class="section-head">
-        <h2 class="section-title">📊 近期已截標低水參考紀錄</h2>
-        <span class="section-note">追蹤拍賣結束前低於日本最新已售價之盤源</span>
+        <h2 class="section-title">📊 近期已截標低水參考紀錄 <span id="hist-count-badge" class="badge badge-gray">0 筆</span></h2>
+        <span class="section-note">已核實 eBay 結標低於日本最新已售價之盤源 · 可直接搵同款現貨</span>
       </div>
       <div id="historical-container"></div>
     </section>
@@ -387,9 +488,18 @@
     </footer>
   </div>
 
+  <!-- 高清大圖預覽 Lightbox -->
+  <div class="lightbox" id="lightbox">
+    <div class="lightbox-inner">
+      <img id="lightbox-img" src="" alt="" />
+      <div class="lightbox-caption" id="lightbox-caption"></div>
+    </div>
+  </div>
+
   <script>
     const EPN_CAMP_ID = "5339265301";
     const HIGH_TIER_THRESHOLD_HKD = 10000;
+    const HIST_PAGE_SIZE = 12;
     const FALLBACK_IMG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 156'%3E%3Crect width='120' height='156' fill='%230d1512'/%3E%3Ctext x='50%25' y='52%25' dominant-baseline='middle' text-anchor='middle' fill='%2310b981' font-family='system-ui,sans-serif' font-weight='800' font-size='36' letter-spacing='-1'%3ESR%3C/text%3E%3C/svg%3E";
 
     let activeDeals = [];
@@ -397,8 +507,10 @@
     let watchlistCount = 0;
     let currentFilter = "ALL";
     let currentPriceTier = "ALL";
+    let onlyUrgent = false;
     let currentSort = "ending_asc";
     let currentQuery = "";
+    let histVisibleCount = HIST_PAGE_SIZE;
 
     function detectTrafficSource() {
       const params = new URLSearchParams(window.location.search);
@@ -474,14 +586,21 @@
     function getSafeEbayUrl(deal) {
       const d = deal || {};
       const cid = buildCustomId(trafficSource, d.search_key || d.series || "");
-
       const cleanId = extractCleanEbayItemId(d.ebay_item_id);
       if (cleanId) {
         return `https://www.ebay.com/itm/${encodeURIComponent(cleanId)}?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=${EPN_CAMP_ID}&customid=${encodeURIComponent(cid)}&toolid=10001&mkevt=1`;
       }
-
       const q = encodeURIComponent((d.search_key || d.card_name || "pokemon psa 10").trim());
       return `https://www.ebay.com/sch/i.html?_nkw=${q}`;
+    }
+
+    function getOriginalEndedUrl(deal) {
+      const d = deal || {};
+      const cleanId = extractCleanEbayItemId(d.ebay_item_id);
+      if (cleanId) {
+        return `https://www.ebay.com/itm/${encodeURIComponent(cleanId)}?nordt=true&orig_cvip=true`;
+      }
+      return d.ebay_url || getEbayActiveSearchUrl(d);
     }
 
     function buildOldBackEbayQuery(cardName) {
@@ -508,15 +627,15 @@
       return `${deduped.slice(0, 7).join(" ")} PSA 10`;
     }
 
-    function getEbaySoldSearchUrl(deal) {
+    function getEbayActiveSearchUrl(deal) {
       const d = deal || {};
       const cid = buildCustomId(trafficSource, d.search_key || d.series || "");
       const code = (d.search_key || "").trim();
       const rawQuery = (code && !/^NO\./i.test(code))
-        ? `pokemon ${code} psa 10`
+        ? `pokemon japanese ${code} psa 10`
         : buildOldBackEbayQuery(d.card_name || "pokemon");
       const q = encodeURIComponent(rawQuery.trim());
-      return `https://www.ebay.com/sch/i.html?_nkw=${q}&LH_Sold=1&LH_Complete=1&_sop=13&mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=${EPN_CAMP_ID}&customid=${encodeURIComponent(cid)}&toolid=10001&mkevt=1`;
+      return `https://www.ebay.com/sch/i.html?_nkw=${q}&_sop=15&mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=${EPN_CAMP_ID}&customid=${encodeURIComponent(cid)}&toolid=10001&mkevt=1`;
     }
 
     function getSnkrUrl(deal) {
@@ -532,6 +651,34 @@
       return true;
     }
 
+    function isWithinTwoHours(deal) {
+      return deal.listing_type !== "BIN" && typeof deal.hours_left === "number" && deal.hours_left <= 2.0;
+    }
+
+    function updateSummaryBar() {
+      const bar = document.getElementById("live-summary-bar");
+      if (!activeDeals.length) {
+        bar.innerHTML = `<span>⚡ 系統正監測 <strong>${watchlistCount}</strong> 張即將截標拍賣 · 已累計 <strong>${historicalDeals.length}</strong> 筆低水結標紀錄</span><span class="live-summary-sub">每 30 分鐘自動更新</span>`;
+        return;
+      }
+      let bestFold = 9.9;
+      let maxSaved = 0;
+      for (const d of activeDeals) {
+        const total = (d.ebay_current_hkd || 0) + (d.ebay_shipping_hkd || 0);
+        const snkr = d.snkr_last_sold_hkd || 0;
+        if (snkr > total && total > 0) {
+          const f = (total / snkr) * 10;
+          if (f < bestFold) bestFold = f;
+          if (snkr - total > maxSaved) maxSaved = Math.round(snkr - total);
+        }
+      }
+      const foldText = bestFold.toFixed(1).replace(/\.0$/, "");
+      bar.innerHTML = `
+        <span>🔥 現正掃描到 <strong>${activeDeals.length} 張</strong>低水卡 · 最低 <strong>${foldText} 折</strong>（最多平 <strong>HK$${fmtNum(maxSaved)}</strong>）· 歷史已核實 <strong>${historicalDeals.length} 筆</strong></span>
+        <span class="live-summary-sub">每 30 分鐘自動掃描</span>
+      `;
+    }
+
     function renderActiveDeals() {
       const container = document.getElementById("active-container");
       const q = currentQuery.trim().toLowerCase();
@@ -542,14 +689,19 @@
         return hay.includes(q);
       });
 
-      const filteredByTier = filteredByQuery.filter(d => matchesPriceTier(d, currentPriceTier));
+      const urgentCount = filteredByQuery.filter(d => isWithinTwoHours(d) && matchesPriceTier(d, currentPriceTier)).length;
+      document.getElementById("urgent-toggle").textContent = `🔥 2 小時內截標 (${urgentCount})`;
+
+      const filteredBase = onlyUrgent ? filteredByQuery.filter(isWithinTwoHours) : filteredByQuery;
+
+      const filteredByTier = filteredBase.filter(d => matchesPriceTier(d, currentPriceTier));
       const auctionCount = filteredByTier.filter(d => d.listing_type !== "BIN").length;
       const binCount = filteredByTier.filter(d => d.listing_type === "BIN").length;
       document.getElementById("tab-all").textContent = `全部盤源 (${filteredByTier.length})`;
       document.getElementById("tab-auction").textContent = `24h 內拍賣 (${auctionCount})`;
       document.getElementById("tab-bin").textContent = `一口價 BIN (${binCount})`;
 
-      const filteredByType = filteredByQuery.filter(d => {
+      const filteredByType = filteredBase.filter(d => {
         if (currentFilter === "AUCTION") return d.listing_type !== "BIN";
         if (currentFilter === "BIN") return d.listing_type === "BIN";
         return true;
@@ -580,7 +732,7 @@
       if (!list.length) {
         const msg = q
           ? `找不到符合「${escapeHtml(currentQuery)}」的即時盤源。`
-          : "目前暫無符合此篩選條件的即時盤源，可切換其他價位或盤源類型查看。";
+          : "目前暫無符合此篩選條件的即時盤源，可切換其他價位或取消「2 小時內截標」查看。";
         container.innerHTML = `<div class="empty-state"><strong>暫無符合條件的訊號</strong>${msg}</div>`;
         return;
       }
@@ -595,7 +747,7 @@
           ? `${prefixLabel}${foldStr} 折 · SNKR -${offPct}%`
           : `比 SNKR 平 HK$${fmtNum(savedHkd)}`;
 
-        const isUrgent = !isBin && typeof d.hours_left === "number" && d.hours_left <= 2.0;
+        const isUrgent = isWithinTwoHours(d);
         const typeBadge = isBin
           ? `<span class="badge badge-blue">一口價 BIN</span>`
           : isUrgent
@@ -615,7 +767,7 @@
         return `
           <article class="card">
             <div class="card-top">
-              <img class="thumb" src="${escapeHtml(imgSrc)}" alt="${escapeHtml(d.card_name)}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" />
+              <img class="thumb" src="${escapeHtml(imgSrc)}" data-zoom-src="${escapeHtml(imgSrc)}" data-zoom-title="${escapeHtml(d.card_name)}" alt="${escapeHtml(d.card_name)}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" />
               <div class="card-meta">
                 <div class="badges">
                   <span class="badge badge-green">${dealBadgeText}</span>
@@ -682,6 +834,8 @@
         return hay.includes(q);
       });
 
+      document.getElementById("hist-count-badge").textContent = `${list.length} 筆`;
+
       if (!list.length) {
         const trackNote = watchlistCount > 0
           ? `目前正追蹤 <strong>${watchlistCount} 張</strong> 24 小時內即將截標之低水拍賣，待拍賣結束並完成下一輪掃描後將自動收錄於此。`
@@ -690,12 +844,15 @@
         return;
       }
 
-      const cardsHtml = list.map(d => {
+      const visibleList = list.slice(0, histVisibleCount);
+
+      const cardsHtml = visibleList.map(d => {
         const imgSrc = (d.image_url && d.image_url.startsWith("https://")) ? d.image_url : FALLBACK_IMG;
         const key = d.search_key || d.series || "";
         const shortName = String(d.card_name || "").slice(0, 50);
         const cleanItemId = extractCleanEbayItemId(d.ebay_item_id) || String(d.ebay_item_id || "");
-        const soldSearchHref = getEbaySoldSearchUrl(d);
+        const originalEndedHref = getOriginalEndedUrl(d);
+        const activeSearchHref = getEbayActiveSearchUrl(d);
         const snkrTitle = d.snkr_price_type === "ASK" ? "SNKRDUNK 最低掛盤" : "SNKRDUNK 最新已售價";
         const soldHkd = Number(d.ebay_last_sold_hkd || 0);
         const snkrHkd = Number(d.snkr_last_sold_hkd || 0);
@@ -707,7 +864,7 @@
         return `
           <article class="card">
             <div class="card-top">
-              <img class="thumb" src="${escapeHtml(imgSrc)}" alt="${escapeHtml(d.card_name)}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" />
+              <img class="thumb" src="${escapeHtml(imgSrc)}" data-zoom-src="${escapeHtml(imgSrc)}" data-zoom-title="${escapeHtml(d.card_name)}" alt="${escapeHtml(d.card_name)}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" />
               <div class="card-meta">
                 <div class="badges">
                   <span class="badge badge-green">${histBadgeText}</span>
@@ -720,7 +877,7 @@
             <div class="price-box">
               <div class="price-grid">
                 <div>
-                  <div class="price-label">eBay 截標前連運費</div>
+                  <div class="price-label">eBay 結標連運費</div>
                   <div class="price-val">HK$${fmtNum(soldHkd)}</div>
                 </div>
                 <div>
@@ -733,8 +890,7 @@
                 <strong>HK$${fmtNum(savedHkd)} (-${offPct}%)</strong>
               </div>
             </div>
-            <div class="card-footer">
-              <div class="seller">截標前快照紀錄</div>
+            <div class="card-footer hist-footer">
               <div class="actions">
                 <a class="btn btn-outline"
                    href="${escapeHtml(getSnkrUrl(d))}"
@@ -746,24 +902,62 @@
                    data-listing-type="HIST"
                    data-spread-pct="${escapeHtml(d.edge_pct)}">SNKRDUNK ↗</a>
                 <a class="btn btn-outline"
-                   href="${escapeHtml(soldSearchHref)}"
+                   href="${escapeHtml(originalEndedHref)}"
                    target="_blank" rel="noopener noreferrer"
                    data-track-event="ebay_hist_click"
                    data-card-code="${escapeHtml(key)}"
                    data-card-name="${escapeHtml(shortName)}"
                    data-item-id="${escapeHtml(cleanItemId)}"
                    data-listing-type="HIST"
-                   data-spread-pct="${escapeHtml(d.edge_pct)}">eBay 已售紀錄 ↗</a>
+                   data-spread-pct="${escapeHtml(d.edge_pct)}">原結標頁 ↗</a>
+                <a class="btn btn-primary"
+                   href="${escapeHtml(activeSearchHref)}"
+                   target="_blank" rel="noopener noreferrer"
+                   data-track-event="ebay_hist_search_click"
+                   data-card-code="${escapeHtml(key)}"
+                   data-card-name="${escapeHtml(shortName)}"
+                   data-item-id="${escapeHtml(cleanItemId)}"
+                   data-listing-type="HIST_SEARCH"
+                   data-spread-pct="${escapeHtml(d.edge_pct)}">搵 eBay 同款 ↗</a>
               </div>
             </div>
           </article>
         `;
       }).join("");
 
-      container.innerHTML = `<div class="grid">${cardsHtml}</div>`;
+      const remaining = list.length - visibleList.length;
+      const loadMoreHtml = remaining > 0
+        ? `<div class="load-more-wrap"><button class="load-more-btn" id="hist-load-more">顯示更多紀錄（尚有 ${remaining} 筆）</button></div>`
+        : "";
+
+      container.innerHTML = `<div class="grid">${cardsHtml}</div>${loadMoreHtml}`;
     }
 
+    // Lightbox 放大睇高清圖
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImg = document.getElementById("lightbox-img");
+    const lightboxCaption = document.getElementById("lightbox-caption");
+
     document.addEventListener("click", (e) => {
+      const thumb = e.target.closest("img.thumb[data-zoom-src]");
+      if (thumb) {
+        const rawSrc = thumb.dataset.zoomSrc || "";
+        if (rawSrc && !rawSrc.startsWith("data:image/svg")) {
+          const hdSrc = rawSrc.replace(/\/s-l\d+\.(jpg|webp|png)/i, "/s-l1000.$1");
+          lightboxImg.src = hdSrc;
+          lightboxImg.onerror = () => { lightboxImg.src = rawSrc; };
+          lightboxCaption.textContent = thumb.dataset.zoomTitle || "";
+          lightbox.classList.add("open");
+        }
+        return;
+      }
+
+      if (e.target.id === "hist-load-more") {
+        histVisibleCount += HIST_PAGE_SIZE;
+        renderHistoricalDeals();
+        return;
+      }
+
       const link = e.target.closest("a[data-track-event]");
       if (!link) return;
       if (window.umami && typeof window.umami.track === "function") {
@@ -776,6 +970,11 @@
           spread_pct: Number(link.dataset.spreadPct || 0)
         });
       }
+    });
+
+    lightbox.addEventListener("click", () => {
+      lightbox.classList.remove("open");
+      lightboxImg.src = "";
     });
 
     async function loadData() {
@@ -799,6 +998,7 @@
         console.error("Failed to load deals_data.json:", err);
       }
 
+      updateSummaryBar();
       renderActiveDeals();
       renderHistoricalDeals();
     }
@@ -819,14 +1019,21 @@
       });
     });
 
-    document.querySelectorAll(".tier-btn").forEach(btn => {
+    document.querySelectorAll(".tier-btn[data-tier]").forEach(btn => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".tier-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tier-btn[data-tier]").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         currentPriceTier = btn.dataset.tier;
+        histVisibleCount = HIST_PAGE_SIZE;
         renderActiveDeals();
         renderHistoricalDeals();
       });
+    });
+
+    document.getElementById("urgent-toggle").addEventListener("click", (e) => {
+      onlyUrgent = !onlyUrgent;
+      e.currentTarget.classList.toggle("urgent-active", onlyUrgent);
+      renderActiveDeals();
     });
 
     document.getElementById("sort-select").addEventListener("change", (e) => {
@@ -836,6 +1043,7 @@
 
     document.getElementById("search-input").addEventListener("input", (e) => {
       currentQuery = e.target.value;
+      histVisibleCount = HIST_PAGE_SIZE;
       renderActiveDeals();
       renderHistoricalDeals();
     });
