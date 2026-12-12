@@ -32,6 +32,7 @@ concurrency:
 jobs:
   scan-and-deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -72,3 +73,35 @@ jobs:
               git push
             fi
           fi
+      - name: Notify Discord on failure
+        if: failure()
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          if [ -z "$DISCORD_WEBHOOK_URL" ]; then
+            echo "DISCORD_WEBHOOK_URL not configured; skipping failure notification."
+            exit 0
+          fi
+          python3 - <<'PYEOF'
+          import json, os, urllib.request
+          run_url = "{}/{}/actions/runs/{}".format(
+              os.environ.get("GITHUB_SERVER_URL", "https://github.com"),
+              os.environ.get("GITHUB_REPOSITORY", ""),
+              os.environ.get("GITHUB_RUN_ID", ""),
+          )
+          payload = json.dumps({
+              "content": "⚠️ SlabRadar 掃描 workflow 失敗，網站數據可能停喺上一輪。詳情：" + run_url
+          }).encode("utf-8")
+          req = urllib.request.Request(
+              os.environ["DISCORD_WEBHOOK_URL"],
+              data=payload,
+              headers={"Content-Type": "application/json"},
+              method="POST",
+          )
+          try:
+              with urllib.request.urlopen(req, timeout=10) as res:
+                  print("Failure notification sent, HTTP", res.status)
+          except Exception as e:
+              # 通知失敗唔好遮住原本嘅 workflow 錯誤。
+              print("Failure notification could not be sent:", type(e).__name__)
+          PYEOF
