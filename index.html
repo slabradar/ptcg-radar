@@ -139,7 +139,7 @@
 
     .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
 
-    .tab-btn, .tier-btn {
+    .tab-btn, .tier-btn, .ref-btn {
       background: var(--surface);
       color: var(--muted);
       border: 1px solid var(--border);
@@ -151,11 +151,13 @@
       transition: all 0.15s ease;
     }
 
-    .tier-btn { padding: 6px 14px; font-size: 12.5px; }
+    .tier-btn, .ref-btn { padding: 6px 14px; font-size: 12.5px; }
 
-    .tab-btn:hover, .tier-btn:hover { border-color: var(--border-hover); color: var(--text); }
+    .tab-btn:hover, .tier-btn:hover, .ref-btn:hover { border-color: var(--border-hover); color: var(--text); }
     .tab-btn.active { background: var(--green-bg); color: var(--green); border-color: var(--green-border); }
-    .tier-btn.active { background: var(--blue-bg); color: var(--blue); border-color: rgba(56, 189, 248, 0.45); }
+    .tier-btn.active, .ref-btn.active { background: var(--blue-bg); color: var(--blue); border-color: rgba(56, 189, 248, 0.45); }
+    .price-note { font-size: 12px; color: var(--muted); }
+    .price-note strong { color: var(--text); }
     .tier-btn.urgent-active { background: var(--red-bg); color: var(--red); border-color: rgba(244, 63, 94, 0.45); }
 
     .right-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
@@ -428,7 +430,7 @@
             <span class="brand-title">SLABRADAR</span>
             <span class="brand-badge">JP PSA 10 MONITOR</span>
           </div>
-          <div class="brand-sub">自動化跨平台比價終端 · eBay 拍賣／一口價 × 日本 SNKRDUNK 最新已售價 (Last Sold)</div>
+          <div class="brand-sub">自動化跨平台比價終端 · eBay 拍賣／一口價 × 日本 SNKRDUNK 參考價（SOLD 最新已售價／ASK 最低掛盤）</div>
         </div>
       </div>
       <div class="status-pills">
@@ -467,10 +469,17 @@
       <button class="tier-btn" id="urgent-toggle">🔥 2 小時內截標 (0)</button>
     </div>
 
+    <div class="price-filter-row">
+      <span class="filter-label">SNKR 參考價：</span>
+      <button class="ref-btn active" data-ref="ALL" id="ref-all">全部參考價 (0)</button>
+      <button class="ref-btn" data-ref="SOLD" id="ref-sold">SOLD 最新已售價 (0)</button>
+      <button class="ref-btn" data-ref="ASK" id="ref-ask">ASK 最低掛盤 (0)</button>
+    </div>
+
     <section>
       <div class="section-head">
-        <h2 class="section-title">⚡ 即時低水焦點訊號（低於 SNKR 9.2 折）</h2>
-        <span class="section-note">100% 原價直對日本 SNKRDUNK 最新已售價 (Last Sold) · 點擊卡圖可放大</span>
+        <h2 class="section-title">⚡ 即時低水訊號（低過 SNKR 參考價 8% 或以上）</h2>
+        <span class="section-note">SOLD = SNKRDUNK 最新已售價 · ASK = 最低掛盤 · 拍賣為現價、未截標 · 點擊卡圖可放大</span>
       </div>
       <div id="active-container"></div>
     </section>
@@ -478,13 +487,13 @@
     <section class="section-divider">
       <div class="section-head">
         <h2 class="section-title">📊 近期已截標低水參考紀錄 <span id="hist-count-badge" class="badge badge-gray">0 筆</span></h2>
-        <span class="section-note">已核實 eBay 結標低於日本最新已售價之盤源 · 可直接搵同款現貨</span>
+        <span class="section-note">eBay 結標紀錄 · SNKR 參考價類型見每張卡標示（SOLD／ASK）· 可直接搵同款現貨</span>
       </div>
       <div id="historical-container"></div>
     </section>
 
     <footer class="footer-note">
-      SLABRADAR · 本站透過 eBay Partner Network (EPN) 提供外部連結；SNKRDUNK 報價為日本站公開最新已售價 (Last Sold)，實際落標前請自行核對平台最新成交及掛盤。
+      SLABRADAR · 本站透過 eBay Partner Network (EPN) 提供外部連結；SNKRDUNK 參考價分 SOLD（最新已售價）同 ASK（最低掛盤），拍賣價為現價、未截標，運費可能係估算。實際落標前請自行核對平台最新成交、掛盤同運費。
     </footer>
   </div>
 
@@ -507,6 +516,7 @@
     let watchlistCount = 0;
     let currentFilter = "ALL";
     let currentPriceTier = "ALL";
+    let currentRefType = "ALL";
     let onlyUrgent = false;
     let currentSort = "ending_asc";
     let currentQuery = "";
@@ -565,6 +575,13 @@
       const offPct = Math.round((1 - ratio) * 100);
       const savedHkd = Math.max(0, Math.round(snkrHkd - totalCost));
       return { foldStr, offPct, savedHkd };
+    }
+
+    function discountPctOf(deal) {
+      const total = Number(deal.ebay_current_hkd || 0) + Number(deal.ebay_shipping_hkd || 0);
+      const snkr = Number(deal.snkr_ref_hkd ?? deal.snkr_last_sold_hkd ?? 0);
+      if (!snkr || snkr <= 0 || !total) return 0;
+      return ((snkr - total) / snkr) * 100;
     }
 
     function buildCustomId(source, cardCode) {
@@ -644,8 +661,27 @@
       return `https://snkrdunk.com/search?keywords=${encodeURIComponent(q)}&brandIds=pokemon&itemConditions=psa_10&sort=latest`;
     }
 
+    function snkrRefHkd(deal) {
+      return Number(deal.snkr_ref_hkd ?? deal.snkr_last_sold_hkd ?? 0);
+    }
+
+    function snkrRefJpy(deal) {
+      return Number(deal.snkr_ref_jpy ?? deal.snkr_last_sold_jpy ?? 0);
+    }
+
+    function matchesRefType(deal, refType) {
+      if (refType === "ALL") return true;
+      return (deal.snkr_price_type || "SOLD") === refType;
+    }
+
+    function shippingNote(deal) {
+      if (deal.shipping_unknown) return "運費估算/未確認";
+      if (Number(deal.ebay_shipping_hkd || 0) === 0) return "免運費";
+      return `運費 HK$${fmtNum(deal.ebay_shipping_hkd)}`;
+    }
+
     function matchesPriceTier(deal, tier) {
-      const snkrHkd = Number(deal.snkr_last_sold_hkd || 0);
+      const snkrHkd = snkrRefHkd(deal);
       if (tier === "HIGH") return snkrHkd >= HIGH_TIER_THRESHOLD_HKD;
       if (tier === "MID") return snkrHkd < HIGH_TIER_THRESHOLD_HKD;
       return true;
@@ -663,9 +699,13 @@
       }
       let bestFold = 9.9;
       let maxSaved = 0;
+      let soldCount = 0;
+      let askCount = 0;
       for (const d of activeDeals) {
+        if ((d.snkr_price_type || "SOLD") === "ASK") askCount += 1;
+        else soldCount += 1;
         const total = (d.ebay_current_hkd || 0) + (d.ebay_shipping_hkd || 0);
-        const snkr = d.snkr_last_sold_hkd || 0;
+        const snkr = snkrRefHkd(d);
         if (snkr > total && total > 0) {
           const f = (total / snkr) * 10;
           if (f < bestFold) bestFold = f;
@@ -674,7 +714,7 @@
       }
       const foldText = bestFold.toFixed(1).replace(/\.0$/, "");
       bar.innerHTML = `
-        <span>🔥 現正掃描到 <strong>${activeDeals.length} 張</strong>低水卡 · 最低 <strong>${foldText} 折</strong>（最多平 <strong>HK$${fmtNum(maxSaved)}</strong>）· 歷史已核實 <strong>${historicalDeals.length} 筆</strong></span>
+        <span>🔥 現正掃描到 <strong>${activeDeals.length} 張</strong>低水卡（SOLD <strong>${soldCount}</strong> · ASK <strong>${askCount}</strong>）· 拍賣現價最低 <strong>${foldText} 折</strong>（未截標，最多平 <strong>HK$${fmtNum(maxSaved)}</strong>）· 歷史結標紀錄 <strong>${historicalDeals.length} 筆</strong></span>
         <span class="live-summary-sub">每 30 分鐘自動掃描</span>
       `;
     }
@@ -689,10 +729,14 @@
         return hay.includes(q);
       });
 
-      const urgentCount = filteredByQuery.filter(d => isWithinTwoHours(d) && matchesPriceTier(d, currentPriceTier)).length;
+      const urgentCount = filteredByQuery.filter(d => isWithinTwoHours(d) && matchesPriceTier(d, currentPriceTier) && matchesRefType(d, currentRefType)).length;
       document.getElementById("urgent-toggle").textContent = `🔥 2 小時內截標 (${urgentCount})`;
+      document.getElementById("ref-all").textContent = `全部參考價 (${filteredByQuery.length})`;
+      document.getElementById("ref-sold").textContent = `SOLD 最新已售價 (${filteredByQuery.filter(d => matchesRefType(d, "SOLD")).length})`;
+      document.getElementById("ref-ask").textContent = `ASK 最低掛盤 (${filteredByQuery.filter(d => matchesRefType(d, "ASK")).length})`;
 
-      const filteredBase = onlyUrgent ? filteredByQuery.filter(isWithinTwoHours) : filteredByQuery;
+      const filteredByRef = filteredByQuery.filter(d => matchesRefType(d, currentRefType));
+      const filteredBase = onlyUrgent ? filteredByRef.filter(isWithinTwoHours) : filteredByRef;
 
       const filteredByTier = filteredBase.filter(d => matchesPriceTier(d, currentPriceTier));
       const auctionCount = filteredByTier.filter(d => d.listing_type !== "BIN").length;
@@ -724,35 +768,37 @@
           const ha = a.listing_type === "BIN" ? 9999 : (a.hours_left ?? 999);
           const hb = b.listing_type === "BIN" ? 9999 : (b.hours_left ?? 999);
           if (ha !== hb) return ha - hb;
-          return (b.spread_pct || 0) - (a.spread_pct || 0);
+          return discountPctOf(b) - discountPctOf(a);
         }
-        return (b.spread_pct || 0) - (a.spread_pct || 0);
+        return discountPctOf(b) - discountPctOf(a);
       });
 
       if (!list.length) {
         const msg = q
           ? `找不到符合「${escapeHtml(currentQuery)}」的即時盤源。`
-          : "目前暫無符合此篩選條件的即時盤源，可切換其他價位或取消「2 小時內截標」查看。";
+          : "目前暫無符合此篩選條件的即時盤源，可切換 SOLD/ASK 參考價、其他價位或取消「2 小時內截標」查看。";
         container.innerHTML = `<div class="empty-state"><strong>暫無符合條件的訊號</strong>${msg}</div>`;
         return;
       }
 
       const cardsHtml = list.map(d => {
         const isBin = d.listing_type === "BIN";
-        const totalCost = Math.round((d.ebay_current_hkd || 0) + (d.ebay_shipping_hkd || 0));
-        const snkrHkd = Number(d.snkr_last_sold_hkd || 0);
+        const shippingHkd = Number(d.ebay_shipping_hkd || 0);
+        const totalCost = Math.round((d.ebay_current_hkd || 0) + shippingHkd);
+        const snkrHkd = snkrRefHkd(d);
         const { foldStr, offPct, savedHkd } = calcDiscountMetrics(totalCost, snkrHkd);
-        const prefixLabel = isBin ? "" : "現時 ";
+        const refLabel = (d.snkr_price_type || "SOLD") === "ASK" ? "ASK" : "SOLD";
         const dealBadgeText = foldStr
-          ? `${prefixLabel}${foldStr} 折 · SNKR -${offPct}%`
-          : `比 SNKR 平 HK$${fmtNum(savedHkd)}`;
+          ? `${isBin ? "" : "現價 "}${foldStr} 折 · 低過 SNKR ${refLabel} ${offPct}%`
+          : `比 SNKR ${refLabel} 平 HK$${fmtNum(savedHkd)}`;
+        const maxBidHkd = Math.max(0, Math.round(snkrHkd * 0.9 - shippingHkd));
 
         const isUrgent = isWithinTwoHours(d);
         const typeBadge = isBin
           ? `<span class="badge badge-blue">一口價 BIN</span>`
           : isUrgent
-            ? `<span class="badge badge-red">🔥 最後 ${d.hours_left}h · ${d.bids_count || 0} 出價</span>`
-            : `<span class="badge badge-amber">剩餘 ${d.hours_left ?? "—"}h · ${d.bids_count || 0} 出價</span>`;
+            ? `<span class="badge badge-red">🔥 現價 · 未截標 · 最後 ${d.hours_left}h · ${d.bids_count || 0} 出價</span>`
+            : `<span class="badge badge-amber">現價 · 未截標 · 剩餘 ${d.hours_left ?? "—"}h · ${d.bids_count || 0} 出價</span>`;
 
         const imgSrc = (d.image_url && d.image_url.startsWith("https://")) ? d.image_url : FALLBACK_IMG;
         const sellerText = d.seller_feedback_score
@@ -762,7 +808,7 @@
         const shortName = String(d.card_name || "").slice(0, 50);
         const cleanItemId = extractCleanEbayItemId(d.ebay_item_id) || String(d.ebay_item_id || "");
         const safeEbayHref = getSafeEbayUrl(d);
-        const snkrTitle = d.snkr_price_type === "ASK" ? "SNKRDUNK 最低掛盤" : "SNKRDUNK 最新已售價";
+        const snkrTitle = d.snkr_price_type === "ASK" ? "SNKRDUNK 最低掛盤 (ASK)" : "SNKRDUNK 最新已售價 (SOLD)";
 
         return `
           <article class="card">
@@ -780,16 +826,18 @@
             <div class="price-box">
               <div class="price-grid">
                 <div>
-                  <div class="price-label">eBay 連運費估算</div>
+                  <div class="price-label">${isBin ? "eBay 一口價連運費估算" : "eBay 現價連運費估算"}</div>
                   <div class="price-val">HK$${fmtNum(totalCost)}</div>
                 </div>
                 <div>
-                  <div class="price-label">${snkrTitle} (¥${fmtNum(d.snkr_last_sold_jpy)})</div>
+                  <div class="price-label">${snkrTitle} (¥${fmtNum(snkrRefJpy(d))})</div>
                   <div class="price-val green">HK$${fmtNum(snkrHkd)}</div>
                 </div>
               </div>
+              <div class="price-note">${escapeHtml(shippingNote(d))}${d.shipping_unknown ? `（以 HK$${fmtNum(shippingHkd)} 估算，總成本同最高出價都係估算）` : ""}</div>
+              ${isBin ? "" : `<div class="price-note">9 折建議最高出價：<strong>HK$${fmtNum(maxBidHkd)}</strong>（SNKR 參考價 × 0.9 − 運費${d.shipping_unknown ? "估算" : ""}）</div>`}
               <div class="price-diff-bar">
-                <span>現時比日本 SNKR 平</span>
+                <span>${isBin ? "比 SNKR 參考價平" : "現價比 SNKR 參考價平"}</span>
                 <strong>HK$${fmtNum(savedHkd)} (-${offPct}%)</strong>
               </div>
             </div>
@@ -804,7 +852,7 @@
                    data-card-name="${escapeHtml(shortName)}"
                    data-item-id="${escapeHtml(cleanItemId)}"
                    data-listing-type="${escapeHtml(d.listing_type || 'AUCTION')}"
-                   data-spread-pct="${escapeHtml(d.spread_pct)}">SNKRDUNK ↗</a>
+                   data-spread-pct="${escapeHtml(offPct)}">SNKRDUNK ↗</a>
                 <a class="btn btn-primary"
                    href="${escapeHtml(safeEbayHref)}"
                    target="_blank" rel="noopener noreferrer"
@@ -813,7 +861,7 @@
                    data-card-name="${escapeHtml(shortName)}"
                    data-item-id="${escapeHtml(cleanItemId)}"
                    data-listing-type="${escapeHtml(d.listing_type || 'AUCTION')}"
-                   data-spread-pct="${escapeHtml(d.spread_pct)}">前往 eBay ↗</a>
+                   data-spread-pct="${escapeHtml(offPct)}">前往 eBay ↗</a>
               </div>
             </div>
           </article>
@@ -853,9 +901,9 @@
         const cleanItemId = extractCleanEbayItemId(d.ebay_item_id) || String(d.ebay_item_id || "");
         const originalEndedHref = getOriginalEndedUrl(d);
         const activeSearchHref = getEbayActiveSearchUrl(d);
-        const snkrTitle = d.snkr_price_type === "ASK" ? "SNKRDUNK 最低掛盤" : "SNKRDUNK 最新已售價";
+        const snkrTitle = d.snkr_price_type === "ASK" ? "SNKRDUNK 最低掛盤 (ASK)" : "SNKRDUNK 最新已售價 (SOLD)";
         const soldHkd = Number(d.ebay_last_sold_hkd || 0);
-        const snkrHkd = Number(d.snkr_last_sold_hkd || 0);
+        const snkrHkd = snkrRefHkd(d);
         const { foldStr, offPct, savedHkd } = calcDiscountMetrics(soldHkd, snkrHkd);
         const histBadgeText = foldStr
           ? `結標 ${foldStr} 折 · SNKR -${offPct}%`
@@ -877,16 +925,17 @@
             <div class="price-box">
               <div class="price-grid">
                 <div>
-                  <div class="price-label">eBay 結標連運費</div>
+                  <div class="price-label">eBay 結標連運費${d.shipping_unknown ? "估算" : ""}</div>
                   <div class="price-val">HK$${fmtNum(soldHkd)}</div>
                 </div>
                 <div>
-                  <div class="price-label">${snkrTitle} (¥${fmtNum(d.snkr_last_sold_jpy)})</div>
+                  <div class="price-label">${snkrTitle} (¥${fmtNum(snkrRefJpy(d))})</div>
                   <div class="price-val green">HK$${fmtNum(snkrHkd)}</div>
                 </div>
               </div>
+              ${d.shipping_unknown ? `<div class="price-note">運費估算/未確認，結標總成本係估算</div>` : ""}
               <div class="price-diff-bar">
-                <span>比日本 SNKR 平</span>
+                <span>比 SNKR 參考價平</span>
                 <strong>HK$${fmtNum(savedHkd)} (-${offPct}%)</strong>
               </div>
             </div>
@@ -1027,6 +1076,15 @@
         histVisibleCount = HIST_PAGE_SIZE;
         renderActiveDeals();
         renderHistoricalDeals();
+      });
+    });
+
+    document.querySelectorAll(".ref-btn[data-ref]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".ref-btn[data-ref]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentRefType = btn.dataset.ref;
+        renderActiveDeals();
       });
     });
 
