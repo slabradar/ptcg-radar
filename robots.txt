@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ptcg-radar.pages.dev/sitemap.xml

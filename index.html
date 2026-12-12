@@ -3,7 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SLABRADAR · JP PSA 10 自動化跨平台比價終端</title>
+  <title>SlabRadar｜日版 PTCG PSA 10 低水雷達 · eBay × SNKRDUNK 比價</title>
+  <meta name="description" content="SlabRadar 每 30 分鐘掃描 eBay 日版 Pokémon TCG PSA 10 拍賣同即買盤，同日本 SNKRDUNK 參考價（SOLD 最新已售價／ASK 最低掛盤）對照，列出低過參考價嘅盤源同建議最高出價。拍賣為現價、未截標，落標前請自行核對。" />
+  <link rel="canonical" href="https://ptcg-radar.pages.dev/" />
+  <meta name="robots" content="index, follow" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="SlabRadar" />
+  <meta property="og:locale" content="zh_HK" />
+  <meta property="og:title" content="SlabRadar｜日版 PTCG PSA 10 低水雷達" />
+  <meta property="og:description" content="每 30 分鐘掃描 eBay 日版 PSA 10 盤源，對照 SNKRDUNK SOLD／ASK 參考價，搵低過參考價嘅拍賣同即買盤。拍賣為現價、未截標。" />
+  <meta property="og:url" content="https://ptcg-radar.pages.dev/" />
+  <meta property="og:image" content="https://ptcg-radar.pages.dev/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="SlabRadar 日版 PTCG PSA 10 低水雷達" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="SlabRadar｜日版 PTCG PSA 10 低水雷達" />
+  <meta name="twitter:description" content="每 30 分鐘掃描 eBay 日版 PSA 10 盤源，對照 SNKRDUNK SOLD／ASK 參考價，搵低過參考價嘅拍賣同即買盤。" />
+  <meta name="twitter:image" content="https://ptcg-radar.pages.dev/og-image.png" />
   <script defer src="https://cloud.umami.is/script.js" data-website-id="e7a5bc49-6507-45b6-a2d9-d127030d81a0"></script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d1512' stroke='%2310b981' stroke-width='3'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%2310b981' font-family='system-ui,sans-serif' font-weight='800' font-size='28' letter-spacing='-1'%3ESR%3C/text%3E%3C/svg%3E" />
   <style>
@@ -301,8 +318,92 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
       gap: 10px;
       margin-top: auto;
+    }
+
+    .card.card-highlight {
+      border-color: var(--green);
+      box-shadow: 0 0 0 2px var(--green-border), 0 0 24px rgba(16, 185, 129, 0.25);
+    }
+
+    .share-btn {
+      background: var(--surface-inner);
+      color: var(--text);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .share-btn:hover { border-color: var(--border-hover); }
+
+    .social-cta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .social-cta .social-links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .social-cta a {
+      color: var(--green);
+      text-decoration: none;
+      font-weight: 700;
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+    .social-cta a:hover { border-color: var(--green); }
+
+    .methodology {
+      margin-top: 44px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .methodology summary {
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .methodology ul { margin: 12px 0 4px 18px; display: flex; flex-direction: column; gap: 8px; }
+    .methodology strong { color: var(--text); }
+
+    .loading-state {
+      background: var(--surface);
+      border: 1px dashed var(--border-hover);
+      border-radius: 14px;
+      padding: 28px 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px; height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+
+    .lightbox-close {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-hover);
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
     }
 
     .card-footer.hist-footer {
@@ -312,9 +413,11 @@
     .seller {
       font-size: 12px;
       color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      flex: 1 1 auto;
+      min-width: 0;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      line-height: 1.4;
     }
 
     .actions { display: flex; flex-wrap: wrap; gap: 7px; flex-shrink: 0; }
@@ -395,6 +498,7 @@
     }
 
     .lightbox.open { display: flex; }
+    .lightbox[hidden] { display: none; }
 
     .lightbox-inner {
       max-width: 92vw;
@@ -451,6 +555,15 @@
       </div>
     </header>
 
+    <nav class="social-cta" aria-label="追蹤 SlabRadar">
+      <span>追蹤 SlabRadar，每日睇低水精選同結標一覽：</span>
+      <span class="social-links">
+        <a href="https://www.threads.com/@slab.radar?utm_source=website" target="_blank" rel="noopener noreferrer">Threads @slab.radar</a>
+        <a href="https://www.instagram.com/slab.radar?utm_source=website" target="_blank" rel="noopener noreferrer">Instagram @slab.radar</a>
+        <a href="https://www.facebook.com/profile.php?id=61597131376751&amp;utm_source=website" target="_blank" rel="noopener noreferrer">Facebook 專頁</a>
+      </span>
+    </nav>
+
     <div class="stale-data-banner" id="stale-data-banner" role="alert" hidden></div>
 
     <div class="live-summary-bar" id="live-summary-bar">
@@ -460,34 +573,36 @@
 
     <div class="controls">
       <div class="tabs">
-        <button class="tab-btn active" data-filter="ALL" id="tab-all">全部盤源 (0)</button>
-        <button class="tab-btn" data-filter="AUCTION" id="tab-auction">24h 內拍賣 (0)</button>
-        <button class="tab-btn" data-filter="BIN" id="tab-bin">一口價 BIN (0)</button>
+        <button class="tab-btn active" data-filter="ALL" id="tab-all">全部盤源 (…)</button>
+        <button class="tab-btn" data-filter="AUCTION" id="tab-auction">24h 內拍賣 (…)</button>
+        <button class="tab-btn" data-filter="BIN" id="tab-bin">一口價 BIN (…)</button>
       </div>
       <div class="right-controls">
-        <select class="select-input" id="sort-select">
+        <label class="visually-hidden" for="sort-select">排序方式</label>
+        <select class="select-input" id="sort-select" aria-label="排序方式">
           <option value="ending_asc" selected>排序：拍賣剩餘時間最短</option>
           <option value="spread_desc">排序：折數最低（最平）</option>
           <option value="profit_desc">排序：平最多港幣</option>
           <option value="price_asc">排序：總價由低至高</option>
         </select>
-        <input type="text" class="search-input" id="search-input" placeholder="搜尋卡名或編號（例如 282/SM-P）" />
+        <label class="visually-hidden" for="search-input">搜尋卡名或編號</label>
+        <input type="search" class="search-input" id="search-input" aria-label="搜尋卡名或編號" placeholder="搜尋卡名／編號（例如 噴火龍、リザードン、282/SM-P）" />
       </div>
     </div>
 
     <div class="price-filter-row">
-      <span class="filter-label">篩選：</span>
-      <button class="tier-btn active" data-tier="ALL" id="tier-all">全部價位 (0)</button>
-      <button class="tier-btn" data-tier="HIGH" id="tier-high">💎 高單價 ≥ HK$10,000 (0)</button>
-      <button class="tier-btn" data-tier="MID" id="tier-mid">中價 &lt; HK$10,000 (0)</button>
-      <button class="tier-btn" id="urgent-toggle">🔥 2 小時內截標 (0)</button>
+      <span class="filter-label">價位篩選（以 SNKR 參考價計）：</span>
+      <button class="tier-btn active" data-tier="ALL" id="tier-all">全部價位 (…)</button>
+      <button class="tier-btn" data-tier="HIGH" id="tier-high">💎 高單價 ≥ HK$10,000 (…)</button>
+      <button class="tier-btn" data-tier="MID" id="tier-mid">中價 &lt; HK$10,000 (…)</button>
+      <button class="tier-btn" id="urgent-toggle">🔥 2 小時內截標 (…)</button>
     </div>
 
     <div class="price-filter-row">
       <span class="filter-label">SNKR 參考價：</span>
-      <button class="ref-btn active" data-ref="ALL" id="ref-all">全部參考價 (0)</button>
-      <button class="ref-btn" data-ref="SOLD" id="ref-sold">SOLD 最新已售價 (0)</button>
-      <button class="ref-btn" data-ref="ASK" id="ref-ask">ASK 最低掛盤 (0)</button>
+      <button class="ref-btn active" data-ref="ALL" id="ref-all">全部參考價 (…)</button>
+      <button class="ref-btn" data-ref="SOLD" id="ref-sold">SOLD 最新已售價 (…)</button>
+      <button class="ref-btn" data-ref="ASK" id="ref-ask">ASK 最低掛盤 (…)</button>
     </div>
 
     <section>
@@ -495,27 +610,41 @@
         <h2 class="section-title">⚡ 即時低水訊號（低過 SNKR 參考價 8% 或以上）</h2>
         <span class="section-note">SOLD = SNKRDUNK 最新已售價 · ASK = 最低掛盤 · 拍賣為現價、未截標 · 點擊卡圖可放大</span>
       </div>
-      <div id="active-container"></div>
+      <div id="active-container"><div class="loading-state" role="status">⏳ 正在載入即時低水訊號…</div></div>
     </section>
 
     <section class="section-divider">
       <div class="section-head">
-        <h2 class="section-title">📊 近期已截標低水參考紀錄 <span id="hist-count-badge" class="badge badge-gray">0 筆</span></h2>
+        <h2 class="section-title">📊 近期已截標低水參考紀錄 <span id="hist-count-badge" class="badge badge-gray">載入中</span></h2>
         <span class="section-note">eBay 結標紀錄 · SNKR 參考價類型見每張卡標示（SOLD／ASK）· 可直接搵同款現貨</span>
       </div>
-      <div id="historical-container"></div>
+      <div id="historical-container"><div class="loading-state" role="status">⏳ 正在載入結標紀錄…</div></div>
     </section>
 
+    <details class="methodology" id="methodology">
+      <summary>📖 點樣運作？配對同計價方法說明</summary>
+      <ul>
+        <li><strong>配對方式：</strong>系統每 30 分鐘掃描 eBay 嘅日版 Pokémon TCG PSA 10 拍賣同即買盤，按卡名、系列同編號配對日本 SNKRDUNK 嘅同款卡，攞參考價對照。配對係自動化嘅，個別盤源可能配錯款或版本，落標前請自己核對卡圖同編號。</li>
+        <li><strong>SOLD vs ASK：</strong>SOLD 係 SNKRDUNK 最新已售價，反映真實成交；ASK 係 SNKRDUNK 最低掛盤價，係賣家開價、未必成交。兩者分開標示，ASK 折數通常會顯得大啲，參考時要留意。</li>
+        <li><strong>成本點計：</strong>eBay 總成本 = 現價／一口價 + 運費，折數以（SNKR 參考價 − 總成本）÷ SNKR 參考價計算。運費攞唔到確實數字嗰陣會用估算，並喺卡上標明「運費估算/未確認」，總成本同建議最高出價都係估算。</li>
+        <li><strong>拍賣係現價、未截標：</strong>拍賣盤顯示嘅係掃描一刻嘅現價，最終結標價可以高好多。「9 折建議最高出價」= SNKR 參考價 × 0.9 − 運費，只係參考上限，唔係保證平過市價。</li>
+        <li><strong>咩情況可能出錯：</strong>卡款／版本配對錯誤、SNKR 參考價過時或樣本太少、運費估算偏差、賣家未必寄香港、匯率波動，同埋掃描之後價格已經變咗。數據超過 45 分鐘未更新，頁面會出過期警告。</li>
+        <li><strong>更新頻率：</strong>每 30 分鐘自動掃描一次，頁面顯示最後更新時間同即時倒數；已截標嘅拍賣會自動隱藏。</li>
+      </ul>
+    </details>
+
     <footer class="footer-note">
-      SLABRADAR · 本站透過 eBay Partner Network (EPN) 提供外部連結；SNKRDUNK 參考價分 SOLD（最新已售價）同 ASK（最低掛盤），拍賣價為現價、未截標，運費可能係估算。實際落標前請自行核對平台最新成交、掛盤同運費。
+      SLABRADAR · <a href="https://www.threads.com/@slab.radar?utm_source=website" target="_blank" rel="noopener noreferrer">Threads</a> · <a href="https://www.instagram.com/slab.radar?utm_source=website" target="_blank" rel="noopener noreferrer">Instagram</a> · <a href="https://www.facebook.com/profile.php?id=61597131376751&amp;utm_source=website" target="_blank" rel="noopener noreferrer">Facebook</a><br />
+      本站透過 eBay Partner Network (EPN) 提供外部連結；SNKRDUNK 參考價分 SOLD（最新已售價）同 ASK（最低掛盤），拍賣價為現價、未截標，運費可能係估算。實際落標前請自行核對平台最新成交、掛盤同運費。
     </footer>
   </div>
 
   <!-- 高清大圖預覽 Lightbox -->
-  <div class="lightbox" id="lightbox">
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="卡圖放大預覽" tabindex="-1" hidden>
     <div class="lightbox-inner">
       <img id="lightbox-img" src="" alt="" />
       <div class="lightbox-caption" id="lightbox-caption"></div>
+      <button type="button" class="lightbox-close" id="lightbox-close">關閉（Esc）</button>
     </div>
   </div>
 
@@ -538,15 +667,24 @@
     let dataGeneratedAtMs = null;
     let dataLastUpdatedText = "";
     let dataLoadFailed = false;
+    let dataLoaded = false;
+    let sharedCardHighlighted = false;
+
+    function safeSessionGet(key) {
+      try { return sessionStorage.getItem(key); } catch (_) { return null; }
+    }
+    function safeSessionSet(key, value) {
+      try { sessionStorage.setItem(key, value); } catch (_) {}
+    }
 
     function detectTrafficSource() {
       const params = new URLSearchParams(window.location.search);
       const utm = (params.get("utm_source") || "").trim().toLowerCase();
       if (utm) {
-        sessionStorage.setItem("sr_source", utm);
+        safeSessionSet("sr_source", utm);
         return utm;
       }
-      const saved = sessionStorage.getItem("sr_source");
+      const saved = safeSessionGet("sr_source");
       if (saved) return saved;
 
       const ref = (document.referrer || "").toLowerCase();
@@ -563,7 +701,7 @@
           if (host && host !== window.location.hostname) src = host;
         } catch (_) {}
       }
-      sessionStorage.setItem("sr_source", src);
+      safeSessionSet("sr_source", src);
       return src;
     }
 
@@ -762,6 +900,60 @@
       return `運費 HK$${fmtNum(deal.ebay_shipping_hkd)}`;
     }
 
+    // 中／日文角色名 → 英文卡名對照，方便用中文或日文搜尋。
+    const SEARCH_ALIASES = {
+      "比卡超": "pikachu", "皮卡丘": "pikachu", "ピカチュウ": "pikachu",
+      "噴火龍": "charizard", "リザードン": "charizard",
+      "月亮伊貝": "umbreon", "月伊布": "umbreon", "ブラッキー": "umbreon",
+      "伊貝": "eevee", "伊布": "eevee", "イーブイ": "eevee",
+      "耿鬼": "gengar", "ゲンガー": "gengar",
+      "超夢": "mewtwo", "ミュウツー": "mewtwo",
+      "夢幻": "mew", "ミュウ": "mew",
+      "烈空坐": "rayquaza", "レックウザ": "rayquaza",
+      "洛奇亞": "lugia", "ルギア": "lugia",
+      "仙子伊貝": "sylveon", "仙子伊布": "sylveon", "ニンフィア": "sylveon",
+      "謎擬q": "mimikyu", "ミミッキュ": "mimikyu",
+      "水箭龜": "blastoise", "カメックス": "blastoise",
+      "奇異花": "venusaur", "妙蛙花": "venusaur", "フシギバナ": "venusaur",
+      "路卡利歐": "lucario", "ルカリオ": "lucario",
+      "甲賀忍蛙": "greninja", "ゲッコウガ": "greninja",
+      "沙奈朵": "gardevoir", "サーナイト": "gardevoir",
+      "太陽伊貝": "espeon", "太陽伊布": "espeon", "エーフィ": "espeon",
+      "雷伊貝": "jolteon", "雷伊布": "jolteon", "サンダース": "jolteon",
+      "水伊貝": "vaporeon", "水伊布": "vaporeon", "シャワーズ": "vaporeon",
+      "火伊貝": "flareon", "火伊布": "flareon", "ブースター": "flareon",
+      "葉伊貝": "leafeon", "葉伊布": "leafeon", "リーフィア": "leafeon",
+      "冰伊貝": "glaceon", "冰伊布": "glaceon", "グレイシア": "glaceon",
+      "卡比獸": "snorlax", "カビゴン": "snorlax",
+      "快龍": "dragonite", "カイリュー": "dragonite",
+      "暴鯉龍": "gyarados", "ギャラドス": "gyarados",
+      "鳳王": "ho-oh", "ホウオウ": "ho-oh",
+      "雪拉比": "celebi", "セレビィ": "celebi",
+      "帝牙盧卡": "dialga", "ディアルガ": "dialga",
+      "帕路奇亞": "palkia", "パルキア": "palkia",
+      "騎拉帝納": "giratina", "ギラティナ": "giratina",
+      "阿爾宙斯": "arceus", "アルセウス": "arceus",
+      "捷克羅姆": "zekrom", "ゼクロム": "zekrom",
+      "萊希拉姆": "reshiram", "レシラム": "reshiram",
+      "蒼響": "zacian", "ザシアン": "zacian",
+      "藏瑪然特": "zamazenta", "ザマゼンタ": "zamazenta",
+      "密勒頓": "miraidon", "ミライドン": "miraidon",
+      "故勒頓": "koraidon", "コライドン": "koraidon"
+    };
+
+    function matchesQuery(deal, q) {
+      if (!q) return true;
+      const hay = `${deal.card_name || ""} ${deal.series || ""} ${deal.search_key || ""}`.toLowerCase();
+      if (hay.includes(q)) return true;
+      const aliasTarget = SEARCH_ALIASES[q];
+      if (aliasTarget && hay.includes(aliasTarget)) return true;
+      // 部分輸入 alias（例如打「噴火」）都試吓配對
+      for (const [alias, target] of Object.entries(SEARCH_ALIASES)) {
+        if (alias.includes(q) && hay.includes(target)) return true;
+      }
+      return false;
+    }
+
     function matchesPriceTier(deal, tier) {
       const snkrHkd = snkrRefHkd(deal);
       if (tier === "HIGH") return snkrHkd >= HIGH_TIER_THRESHOLD_HKD;
@@ -800,6 +992,10 @@
 
     function updateSummaryBar() {
       const bar = document.getElementById("live-summary-bar");
+      if (!dataLoaded && !dataLoadFailed) {
+        bar.innerHTML = `<span>🔥 正在載入即時低水雷達數據...</span><span class="live-summary-sub">每 30 分鐘自動掃描</span>`;
+        return;
+      }
       const visibleDeals = visibleActiveDeals();
       if (!visibleDeals.length) {
         bar.innerHTML = `<span>⚡ 系統正監測 <strong>${watchlistCount}</strong> 張即將截標拍賣 · 已累計 <strong>${historicalDeals.length}</strong> 筆低水結標紀錄</span><span class="live-summary-sub">每 30 分鐘自動更新</span>`;
@@ -830,13 +1026,13 @@
 
     function renderActiveDeals() {
       const container = document.getElementById("active-container");
+      if (!dataLoaded && !dataLoadFailed) {
+        container.innerHTML = `<div class="loading-state" role="status">⏳ 正在載入即時低水訊號…</div>`;
+        return;
+      }
       const q = currentQuery.trim().toLowerCase();
 
-      const filteredByQuery = visibleActiveDeals().filter(d => {
-        if (!q) return true;
-        const hay = `${d.card_name || ""} ${d.series || ""} ${d.search_key || ""}`.toLowerCase();
-        return hay.includes(q);
-      });
+      const filteredByQuery = visibleActiveDeals().filter(d => matchesQuery(d, q));
 
       const urgentCount = filteredByQuery.filter(d => isWithinTwoHours(d) && matchesPriceTier(d, currentPriceTier) && matchesRefType(d, currentRefType)).length;
       document.getElementById("urgent-toggle").textContent = `🔥 2 小時內截標 (${urgentCount})`;
@@ -922,9 +1118,9 @@
         const snkrTitle = d.snkr_price_type === "ASK" ? "SNKRDUNK 最低掛盤 (ASK)" : "SNKRDUNK 最新已售價 (SOLD)";
 
         return `
-          <article class="card">
+          <article class="card" data-card-id="${escapeHtml(cleanItemId)}">
             <div class="card-top">
-              <img class="thumb" src="${escapeHtml(imgSrc)}" data-zoom-src="${escapeHtml(imgSrc)}" data-zoom-title="${escapeHtml(d.card_name)}" alt="${escapeHtml(d.card_name)}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" />
+              <img class="thumb" src="${escapeHtml(imgSrc)}" data-zoom-src="${escapeHtml(imgSrc)}" data-zoom-title="${escapeHtml(d.card_name)}" alt="${escapeHtml(d.card_name)}" loading="lazy" tabindex="0" role="button" aria-label="放大卡圖" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" />
               <div class="card-meta">
                 <div class="badges">
                   <span class="badge badge-green">${dealBadgeText}</span>
@@ -955,6 +1151,7 @@
             <div class="card-footer">
               <div class="seller">${escapeHtml(sellerText)}</div>
               <div class="actions">
+                <button type="button" class="btn share-btn" data-share-id="${escapeHtml(cleanItemId)}" aria-label="複製呢張卡嘅分享連結">分享</button>
                 <a class="btn btn-outline"
                    href="${escapeHtml(getSnkrUrl(d))}"
                    target="_blank" rel="noopener noreferrer"
@@ -984,13 +1181,15 @@
 
     function renderHistoricalDeals() {
       const container = document.getElementById("historical-container");
+      if (!dataLoaded && !dataLoadFailed) {
+        container.innerHTML = `<div class="loading-state" role="status">⏳ 正在載入結標紀錄…</div>`;
+        return;
+      }
       const q = currentQuery.trim().toLowerCase();
 
       const list = historicalDeals.filter(d => {
         if (!matchesPriceTier(d, currentPriceTier)) return false;
-        if (!q) return true;
-        const hay = `${d.card_name || ""} ${d.series || ""} ${d.search_key || ""}`.toLowerCase();
-        return hay.includes(q);
+        return matchesQuery(d, q);
       });
 
       document.getElementById("hist-count-badge").textContent = `${list.length} 筆`;
@@ -1021,9 +1220,9 @@
           : `低水參考 · 平 HK$${fmtNum(savedHkd)}`;
 
         return `
-          <article class="card">
+          <article class="card" data-card-id="${escapeHtml(cleanItemId)}">
             <div class="card-top">
-              <img class="thumb" src="${escapeHtml(imgSrc)}" data-zoom-src="${escapeHtml(imgSrc)}" data-zoom-title="${escapeHtml(d.card_name)}" alt="${escapeHtml(d.card_name)}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" />
+              <img class="thumb" src="${escapeHtml(imgSrc)}" data-zoom-src="${escapeHtml(imgSrc)}" data-zoom-title="${escapeHtml(d.card_name)}" alt="${escapeHtml(d.card_name)}" loading="lazy" tabindex="0" role="button" aria-label="放大卡圖" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" />
               <div class="card-meta">
                 <div class="badges">
                   <span class="badge badge-green">${histBadgeText}</span>
@@ -1052,6 +1251,7 @@
             </div>
             <div class="card-footer hist-footer">
               <div class="actions">
+                <button type="button" class="btn share-btn" data-share-id="${escapeHtml(cleanItemId)}" aria-label="複製呢張卡嘅分享連結">分享</button>
                 <a class="btn btn-outline"
                    href="${escapeHtml(getSnkrUrl(d))}"
                    target="_blank" rel="noopener noreferrer"
@@ -1097,6 +1297,98 @@
     const lightbox = document.getElementById("lightbox");
     const lightboxImg = document.getElementById("lightbox-img");
     const lightboxCaption = document.getElementById("lightbox-caption");
+    const lightboxClose = document.getElementById("lightbox-close");
+    let lightboxReturnFocus = null;
+
+    function openLightbox(src, title, triggerEl) {
+      lightboxReturnFocus = triggerEl || document.activeElement;
+      lightboxImg.src = src;
+      lightboxImg.alt = title || "";
+      lightboxCaption.textContent = title || "";
+      lightbox.hidden = false;
+      lightbox.classList.add("open");
+      lightboxClose.focus();
+    }
+
+    function closeLightbox() {
+      if (!lightbox.classList.contains("open")) return;
+      lightbox.classList.remove("open");
+      lightbox.hidden = true;
+      lightboxImg.src = "";
+      if (lightboxReturnFocus && typeof lightboxReturnFocus.focus === "function") {
+        lightboxReturnFocus.focus();
+      }
+      lightboxReturnFocus = null;
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && lightbox.classList.contains("open")) {
+        closeLightbox();
+        return;
+      }
+      if ((e.key === "Enter" || e.key === " ") && e.target && e.target.matches && e.target.matches("img.thumb[data-zoom-src]")) {
+        e.preventDefault();
+        e.target.click();
+      }
+    });
+
+    lightboxClose.addEventListener("click", closeLightbox);
+    // 點擊背景（lightbox 本身，唔係圖片／內容）先關閉
+    lightbox.addEventListener("click", (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+
+    async function copyShareLink(shareId, btn) {
+      const url = `${window.location.origin}${window.location.pathname}?card=${encodeURIComponent(shareId)}`;
+      const originalText = btn.textContent;
+      let copied = false;
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          await navigator.clipboard.writeText(url);
+          copied = true;
+        }
+      } catch (_) { copied = false; }
+      if (!copied) {
+        // Fallback：用臨時 textarea + execCommand
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = url;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          copied = document.execCommand("copy");
+          document.body.removeChild(ta);
+        } catch (_) { copied = false; }
+      }
+      if (copied) {
+        btn.textContent = "已複製連結 ✓";
+        setTimeout(() => { btn.textContent = originalText; }, 2000);
+      } else {
+        window.prompt("複製唔到，請手動複製呢條分享連結：", url);
+      }
+    }
+
+    function highlightSharedCard() {
+      if (sharedCardHighlighted) return;
+      const cardParam = new URLSearchParams(window.location.search).get("card");
+      if (!cardParam) { sharedCardHighlighted = true; return; }
+      let el = document.querySelector(`[data-card-id="${CSS.escape(cardParam)}"]`);
+      if (!el) {
+        // 可能係歷史紀錄但未展開到嗰筆：展開到包含佢為止再搵
+        const idx = historicalDeals.findIndex(d => (extractCleanEbayItemId(d.ebay_item_id) || String(d.ebay_item_id || "")) === cardParam);
+        if (idx >= 0 && idx >= histVisibleCount) {
+          histVisibleCount = idx + 1;
+          renderHistoricalDeals();
+          el = document.querySelector(`[data-card-id="${CSS.escape(cardParam)}"]`);
+        }
+      }
+      if (!el) return; // 搵唔到（可能已截標隱藏）就正常顯示，唔出錯
+      sharedCardHighlighted = true;
+      el.classList.add("card-highlight");
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+      setTimeout(() => el.classList.remove("card-highlight"), 6000);
+    }
 
     document.addEventListener("click", (e) => {
       const thumb = e.target.closest("img.thumb[data-zoom-src]");
@@ -1104,11 +1396,15 @@
         const rawSrc = thumb.dataset.zoomSrc || "";
         if (rawSrc && !rawSrc.startsWith("data:image/svg")) {
           const hdSrc = rawSrc.replace(/\/s-l\d+\.(jpg|webp|png)/i, "/s-l1000.$1");
-          lightboxImg.src = hdSrc;
-          lightboxImg.onerror = () => { lightboxImg.src = rawSrc; };
-          lightboxCaption.textContent = thumb.dataset.zoomTitle || "";
-          lightbox.classList.add("open");
+          lightboxImg.onerror = () => { lightboxImg.onerror = null; lightboxImg.src = rawSrc; };
+          openLightbox(hdSrc, thumb.dataset.zoomTitle || "", thumb);
         }
+        return;
+      }
+
+      const shareBtn = e.target.closest("button[data-share-id]");
+      if (shareBtn) {
+        copyShareLink(shareBtn.dataset.shareId, shareBtn);
         return;
       }
 
@@ -1132,11 +1428,6 @@
       }
     });
 
-    lightbox.addEventListener("click", () => {
-      lightbox.classList.remove("open");
-      lightboxImg.src = "";
-    });
-
     async function loadData() {
       try {
         const res = await fetch(`./deals_data.json?t=${Date.now()}`, { cache: "no-store" });
@@ -1153,6 +1444,7 @@
           document.getElementById("fx-rates").textContent = `1 USD = ${usd} HKD · 100 JPY = ${jpy100} HKD`;
         }
 
+        dataLoaded = true;
         activeDeals = Array.isArray(data.auction_deals) ? data.auction_deals : [];
         historicalDeals = Array.isArray(data.historical_deals) ? data.historical_deals : [];
         watchlistCount = data.closing_watchlist ? Object.keys(data.closing_watchlist).length : 0;
@@ -1168,6 +1460,7 @@
       updateSummaryBar();
       renderActiveDeals();
       renderHistoricalDeals();
+      highlightSharedCard();
     }
 
     const urlParams = new URLSearchParams(window.location.search);
