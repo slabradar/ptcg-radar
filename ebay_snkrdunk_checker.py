@@ -314,23 +314,108 @@ def format_threads_sold_post(
     )
 
 
-def get_live_fx_rates():
+def format_iso_with_tz(dt: datetime) -> str:
+    """ISO 8601 連時區字串；naive datetime 當 UTC 處理，唔好輸出冇時區嘅時間。"""
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt.isoformat(timespec="seconds")
+
+
+def parse_item_end_time(raw) -> datetime | None:
+    """解析 eBay itemEndDate（ISO 8601）；攞唔到／格式唔啱就回傳 None，唔好作時間。"""
+    if not raw or not isinstance(raw, str):
+        return None
+    try:
+        parsed = datetime.fromisoformat(raw.strip().replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed
+
+
+def build_scan_metadata(
+    *,
+    generated_at: str,
+    ebay_auction_summaries: int,
+    ebay_bin_summaries: int,
+    candidates: int,
+    skipped_no_code: int,
+    skipped_ambiguous_old_back: int,
+    snkr_candidate_lookups: int,
+    snkr_lookup_hits: int,
+    snkr_skipped_over_cap: int,
+    snkr_http_stats: dict,
+    auction_deals: list,
+    historical_deals: list,
+    watchlist_count: int,
+    fx_meta: dict,
+) -> dict:
+    """今輪掃描嘅可得數字。只記錄程式真係數到嘅嘢，數唔到嘅唔會出現喺度。"""
+    return {
+        "generated_at": generated_at,
+        "ebay_auction_summaries": ebay_auction_summaries,
+        "ebay_bin_summaries": ebay_bin_summaries,
+        "candidates": candidates,
+        "skipped_no_code": skipped_no_code,
+        "skipped_ambiguous_old_back": skipped_ambiguous_old_back,
+        "snkr_candidate_lookups": snkr_candidate_lookups,
+        "snkr_lookup_hits": snkr_lookup_hits,
+        "snkr_lookup_misses": max(0, snkr_candidate_lookups - snkr_lookup_hits),
+        "snkr_skipped_over_cap": snkr_skipped_over_cap,
+        "snkr_lookup_cap": MAX_SNKR_LOOKUPS,
+        "snkr_http_stats": dict(snkr_http_stats or {}),
+        "active_deals": len(auction_deals),
+        "active_sold": sum(1 for d in auction_deals if d.get("snkr_price_type") != "ASK"),
+        "active_ask": sum(1 for d in auction_deals if d.get("snkr_price_type") == "ASK"),
+        "active_auction": sum(1 for d in auction_deals if d.get("listing_type") != "BIN"),
+        "active_bin": sum(1 for d in auction_deals if d.get("listing_type") == "BIN"),
+        "historical_deals": len(historical_deals),
+        "watchlist_count": watchlist_count,
+        "fx": dict(fx_meta or {}),
+    }
+
+
+def get_live_fx_rates_with_meta():
     fx_to_hkd = {
         "HKD": 1.0, "USD": 7.83, "JPY": 0.0491,
         "AUD": 5.10, "GBP": 9.95, "EUR": 8.25, "CAD": 5.55
+    }
+    fx_meta = {
+        "source": "hardcoded_fallback",
+        "is_fallback": True,
+        "fetched_at": format_iso_with_tz(datetime.now(timezone.utc)),
+        "usd_to_hkd": fx_to_hkd["USD"],
+        "jpy_to_hkd": fx_to_hkd["JPY"],
     }
     try:
         res = cffi_req.get("https://open.er-api.com/v6/latest/USD", timeout=8)
         if res.status_code == 200:
             rates = res.json().get("rates", {})
-            hkd_per_usd = float(rates.get("HKD", 7.83))
-            fx_to_hkd["USD"] = round(hkd_per_usd, 4)
-            for curr in ("JPY", "AUD", "GBP", "EUR", "CAD"):
-                if rates.get(curr):
-                    fx_to_hkd[curr] = round(hkd_per_usd / float(rates[curr]), 5)
+            if rates.get("HKD") and rates.get("JPY"):
+                hkd_per_usd = float(rates["HKD"])
+                fx_to_hkd["USD"] = round(hkd_per_usd, 4)
+                missing = []
+                for curr in ("JPY", "AUD", "GBP", "EUR", "CAD"):
+                    if rates.get(curr):
+                        fx_to_hkd[curr] = round(hkd_per_usd / float(rates[curr]), 5)
+                    else:
+                        missing.append(curr)
+                fx_meta.update({
+                    "source": "open.er-api.com",
+                    # 有貨幣攞唔到而用返硬編碼值，都要講明係部分 fallback。
+                    "is_fallback": bool(missing),
+                    "usd_to_hkd": fx_to_hkd["USD"],
+                    "jpy_to_hkd": fx_to_hkd["JPY"],
+                })
     except Exception:
         pass
-    return fx_to_hkd["USD"], fx_to_hkd["JPY"], fx_to_hkd
+    return fx_to_hkd["USD"], fx_to_hkd["JPY"], fx_to_hkd, fx_meta
+
+
+def get_live_fx_rates():
+    usd_to_hkd, jpy_to_hkd, fx_to_hkd, _fx_meta = get_live_fx_rates_with_meta()
+    return usd_to_hkd, jpy_to_hkd, fx_to_hkd
 
 
 def get_ebay_oauth_token(client_id: str, client_secret: str) -> str:
@@ -1177,6 +1262,7 @@ def scan_and_export():
     hk_tz = timezone(timedelta(hours=8))
     now_hk_dt = datetime.now(hk_tz)
     now_hk_str = now_hk_dt.strftime("%Y-%m-%d %H:%M HKT")
+    generated_at = format_iso_with_tz(now_hk_dt)
     now_date_str = now_hk_dt.strftime("%Y-%m-%d")
     now_mmdd_str = now_hk_dt.strftime("%m/%d")
     now_ts = int(time.time())
@@ -1197,6 +1283,7 @@ def scan_and_export():
         "shipping_unknown": True,
         "bids_count": 11,
         "hours_left": 1.4,
+        "item_end_time": None,
         "seller_feedback_pct": 99.6,
         "seller_feedback_score": 428,
         "snkr_ref_hkd": 6850,
@@ -1248,7 +1335,7 @@ def scan_and_export():
                 h["ebay_url"] = build_ebay_itm_url(cid, h.get("ebay_url"), with_epn=False)
             raw_historical_deals.append(h)
 
-    usd_to_hkd, jpy_to_hkd, fx_to_hkd = get_live_fx_rates()
+    usd_to_hkd, jpy_to_hkd, fx_to_hkd, fx_meta = get_live_fx_rates_with_meta()
     now_utc = datetime.now(timezone.utc)
     print(f"Live FX -> 1 USD = {usd_to_hkd} HKD | 100 JPY = {round(jpy_to_hkd * 100, 2)} HKD | 1 AUD = {round(fx_to_hkd['AUD'], 4)} HKD | 1 GBP = {round(fx_to_hkd['GBP'], 4)} HKD")
 
@@ -1302,11 +1389,12 @@ def scan_and_export():
             active_ids.add(clean_id)
 
             hours_left = None
+            end_dt = parse_item_end_time(item.get("itemEndDate", ""))
+            item_end_time = format_iso_with_tz(end_dt) if end_dt else None
             if listing_type == "AUCTION":
-                end_str = item.get("itemEndDate", "")
-                if not end_str:
+                if end_dt is None:
                     continue
-                hours_left = round((datetime.fromisoformat(end_str.replace("Z", "+00:00")) - now_utc).total_seconds() / 3600.0, 1)
+                hours_left = round((end_dt - now_utc).total_seconds() / 3600.0, 1)
                 if not (0 < hours_left <= MAX_HOURS_LEFT):
                     continue
 
@@ -1356,6 +1444,7 @@ def scan_and_export():
                 "shipping_unknown": shipping_unknown,
                 "bids_count": int(item.get("bidCount", 0)),
                 "hours_left": hours_left,
+                "item_end_time": item_end_time,
                 "seller_feedback_pct": float(seller.get("feedbackPercentage", 0) or 0),
                 "seller_feedback_score": int(seller.get("feedbackScore", 0) or 0)
             })
@@ -1371,6 +1460,7 @@ def scan_and_export():
     session = cffi_req.Session(impersonate="chrome124")
     auction_deals, new_watchlist, snkr_cache, scored_preview = [], {}, {}, []
     snkr_http_stats = {}
+    snkr_skipped_over_cap = 0
 
     historical_deals = []
     for h in raw_historical_deals:
@@ -1483,6 +1573,7 @@ def scan_and_export():
 
         if cache_key not in snkr_cache:
             if len(snkr_cache) >= MAX_SNKR_LOOKUPS:
+                snkr_skipped_over_cap += 1
                 continue
             snkr_cache[cache_key] = get_snkrdunk_price(
                 session, key, jp_hint, v_tag, eff_ed_tag, jpy_to_hkd,
@@ -1523,6 +1614,7 @@ def scan_and_export():
                     "ebay_shipping_hkd": c["ebay_shipping_hkd"],
                     "shipping_estimated": c["shipping_estimated"],
                     "shipping_unknown": c["shipping_unknown"],
+                    "item_end_time": c.get("item_end_time"),
                     "ebay_last_sold_hkd": total_cost,
                     "snkr_ref_hkd": snkr_hkd,
                     "snkr_ref_jpy": snkr_jpy,
@@ -1555,6 +1647,7 @@ def scan_and_export():
                 "shipping_unknown": c["shipping_unknown"],
                 "bids_count": c["bids_count"],
                 "hours_left": c["hours_left"],
+                "item_end_time": c.get("item_end_time"),
                 "seller_feedback_pct": c["seller_feedback_pct"],
                 "seller_feedback_score": c["seller_feedback_score"],
                 "snkr_ref_hkd": snkr_hkd,
@@ -1583,6 +1676,23 @@ def scan_and_export():
 
     payload = {
         "last_updated": now_hk_str,
+        "generated_at": generated_at,
+        "scan_metadata": build_scan_metadata(
+            generated_at=generated_at,
+            ebay_auction_summaries=len(auction_summaries),
+            ebay_bin_summaries=len(bin_summaries),
+            candidates=len(candidates),
+            skipped_no_code=skipped_no_code,
+            skipped_ambiguous_old_back=skipped_ambiguous_old_back,
+            snkr_candidate_lookups=len(snkr_cache),
+            snkr_lookup_hits=snkr_hits,
+            snkr_skipped_over_cap=snkr_skipped_over_cap,
+            snkr_http_stats=snkr_http_stats,
+            auction_deals=auction_deals,
+            historical_deals=historical_deals,
+            watchlist_count=len(new_watchlist),
+            fx_meta=fx_meta,
+        ),
         "rates": {"usd_to_hkd": usd_to_hkd, "jpy_to_hkd": jpy_to_hkd},
         "alerted_history": alerted_history,
         "threads_posted_history": threads_posted_history,
