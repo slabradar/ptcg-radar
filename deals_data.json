@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-12 23:30 HKT",
+  "last_updated": "2026-12-13 00:00 HKT",
   "rates": {
     "usd_to_hkd": 7.8307,
     "jpy_to_hkd": 0.04854
@@ -109,7 +109,9 @@
     "860199293193": 1797082228,
     "820471322145": 1797082228,
     "257887794509": 1797084027,
-    "267870720859": 1797085826
+    "267870720859": 1797085826,
+    "307310529845": 1797091227,
+    "257883913205": 1797091227
   },
   "threads_posted_history": {},
   "closing_watchlist": {
@@ -129,7 +131,7 @@
       "snkr_last_sold_jpy": 345000,
       "edge_hkd": 3136.0,
       "edge_pct": 18.7,
-      "closed_date": "2026-12-12"
+      "closed_date": "2026-12-13"
     },
     "128238908126": {
       "card_name": "2019 Pokemon SWSH S-P Promos Japanese Pikachu #227/S-P PSA 10 GEM MINT",
@@ -147,7 +149,7 @@
       "snkr_last_sold_jpy": 417000,
       "edge_hkd": 3752.0,
       "edge_pct": 18.5,
-      "closed_date": "2026-12-12"
+      "closed_date": "2026-12-13"
     },
     "206747374910": {
       "card_name": "2017 POKEMON SM TO HAVE SEEN THE BATTLE #058/051 CHARIZARD GX HYPER RA",
@@ -165,7 +167,7 @@
       "snkr_last_sold_jpy": 850000,
       "edge_hkd": 25769.0,
       "edge_pct": 62.5,
-      "closed_date": "2026-12-12"
+      "closed_date": "2026-12-13"
     },
     "307317769742": {
       "card_name": "2002 POKEMON JAPANESE THE TOWN ON NO MAP 1ST EDITION #046 ESPEON-HOLO ",
@@ -183,7 +185,7 @@
       "snkr_last_sold_jpy": 748000,
       "edge_hkd": 19033.0,
       "edge_pct": 52.4,
-      "closed_date": "2026-12-12"
+      "closed_date": "2026-12-13"
     },
     "128235845294": {
       "card_name": "2021 Pokemon SWSH Evolving Skies Rayquaza VMAX #218/203 PSA 10 GEM MIN",
@@ -201,7 +203,7 @@
       "snkr_last_sold_jpy": 340000,
       "edge_hkd": 6866.0,
       "edge_pct": 41.6,
-      "closed_date": "2026-12-12"
+      "closed_date": "2026-12-13"
     },
     "307318934068": {
       "card_name": "2008 POKEMON JAPANESE DP-P PROMO #098 PIKACHU PSA 10",
@@ -214,12 +216,12 @@
       "image_url": "https://i.ebayimg.com/images/g/~AkAAeSwXVNrEzg7/s-l225.jpg",
       "ebay_item_id": "307318934068",
       "ebay_shipping_hkd": 47.0,
-      "ebay_last_sold_hkd": 20015.0,
+      "ebay_last_sold_hkd": 21190.0,
       "snkr_last_sold_hkd": 25241.0,
       "snkr_last_sold_jpy": 520000,
-      "edge_hkd": 5226.0,
-      "edge_pct": 20.7,
-      "closed_date": "2026-12-12"
+      "edge_hkd": 4051.0,
+      "edge_pct": 16.0,
+      "closed_date": "2026-12-13"
     },
     "117554568130": {
       "card_name": "2014 POKEMON JAPANESE XY-P PROMO ILLUST. COLLECTION #99 COSPLAY PIKACH",
@@ -237,7 +239,7 @@
       "snkr_last_sold_jpy": 240000,
       "edge_hkd": 2010.0,
       "edge_pct": 17.3,
-      "closed_date": "2026-12-12"
+      "closed_date": "2026-12-13"
     },
     "900146321554": {
       "card_name": "2000 POKEMON JAPANESE PROMO PREMIUM FILE 2 #006 CHARIZARD PSA 10",
@@ -255,7 +257,7 @@
       "snkr_last_sold_jpy": 265000,
       "edge_hkd": 3028.0,
       "edge_pct": 23.5,
-      "closed_date": "2026-12-12"
+      "closed_date": "2026-12-13"
     },
     "801017395814": {
       "card_name": "Pokemon PSA 10 Dragonite Holo Promo 1998 No.149 Game Boy Promo Japanes",
@@ -273,7 +275,7 @@
       "snkr_last_sold_jpy": 420000,
       "edge_hkd": 3982.0,
       "edge_pct": 19.5,
-      "closed_date": "2026-12-12"
+      "closed_date": "2026-12-13"
     },
     "801017405133": {
       "card_name": "Pokemon PSA 10 Aura's Lucario ex Holo 2005 006/012 Side Deck 1ST ED. J",
@@ -291,7 +293,7 @@
       "snkr_last_sold_jpy": 750000,
       "edge_hkd": 17651.0,
       "edge_pct": 48.5,
-      "closed_date": "2026-12-12"
+      "closed_date": "2026-12-13"
     },
     "820443204569": {
       "card_name": "Pokémon TCG JP 2015 Pikachu Battle Festa XY Promo 175/XY-P Holo PSA 10",
@@ -309,7 +311,7 @@
       "snkr_last_sold_jpy": 518000,
       "edge_hkd": 3689.0,
       "edge_pct": 14.7,
-      "closed_date": "2026-12-12"
+      "closed_date": "2026-12-13"
     },
     "407418102004": {
       "card_name": "2015 Japanese XY Promo Poncho-Wearing Pikachu 203/XY-P Holo PSA 10",
@@ -327,7 +329,7 @@
       "snkr_last_sold_jpy": 325000,
       "edge_hkd": 106.0,
       "edge_pct": 0.7,
-      "closed_date": "2026-12-12"
+      "closed_date": "2026-12-13"
     },
     "257887255731": {
       "card_name": "2015 POKEMON JAPANESE XY-P PROMO #203 PONCHO-WEARING PIKACHU PSA 10",
@@ -345,7 +347,7 @@
       "snkr_last_sold_jpy": 325000,
       "edge_hkd": 1327.0,
       "edge_pct": 8.4,
-      "closed_date": "2026-12-12"
+      "closed_date": "2026-12-13"
     },
     "900142449704": {
       "card_name": "2015 POKEMON JAPANESE XY-P PROMO #155 FULL ART/HOOPA PSA 10",
@@ -363,7 +365,7 @@
       "snkr_last_sold_jpy": 190000,
       "edge_hkd": 171.0,
       "edge_pct": 1.9,
-      "closed_date": "2026-12-12"
+      "closed_date": "2026-12-13"
     },
     "960277327221": {
       "card_name": "Jolteon 036/088 Split Earth  (Japanese) PSA 10🦊💎",
@@ -381,7 +383,7 @@
       "snkr_last_sold_jpy": 85000,
       "edge_hkd": 961.0,
       "edge_pct": 23.3,
-      "closed_date": "2026-12-12"
+      "closed_date": "2026-12-13"
     },
     "366858575535": {
       "card_name": "PSA 10 GEM MT 2025 Pokemon JPN Mega Charizard X ex I M2 110/080 SAR",
@@ -399,7 +401,7 @@
       "snkr_last_sold_jpy": 102700,
       "edge_hkd": 5.0,
       "edge_pct": 0.1,
-      "closed_date": "2026-12-12"
+      "closed_date": "2026-12-13"
     },
     "366870724267": {
       "card_name": "2019 Pokemom Japan Tea Party Pikachu Pokemon Center Promo #325/SM-P PS",
@@ -417,7 +419,7 @@
       "snkr_last_sold_jpy": 145000,
       "edge_hkd": 1478.0,
       "edge_pct": 21.0,
-      "closed_date": "2026-12-12"
+      "closed_date": "2026-12-13"
     },
     "366858575612": {
       "card_name": "PSA 10 GEM MT 2024 Pokemon JPN Umbreon ex H sv8a 217/187 SAR(2)",
@@ -435,7 +437,7 @@
       "snkr_last_sold_jpy": 63500,
       "edge_hkd": 185.0,
       "edge_pct": 6.0,
-      "closed_date": "2026-12-12"
+      "closed_date": "2026-12-13"
     },
     "366858575614": {
       "card_name": "PSA 10 GEM MT 2024 Pokemon JPN Umbreon ex H sv8a 217/187 SAR(1)",
@@ -453,7 +455,7 @@
       "snkr_last_sold_jpy": 63500,
       "edge_hkd": 185.0,
       "edge_pct": 6.0,
-      "closed_date": "2026-12-12"
+      "closed_date": "2026-12-13"
     },
     "960284086239": {
       "card_name": "2019 Pokemon JP Sun & Moon Promos Tea Party Pikachu Holo 325/SM-P PSA ",
@@ -471,7 +473,7 @@
       "snkr_last_sold_jpy": 145000,
       "edge_hkd": 537.0,
       "edge_pct": 7.6,
-      "closed_date": "2026-12-12"
+      "closed_date": "2026-12-13"
     },
     "117556298984": {
       "card_name": "2001 POKEMON JAPANESE EXPEDITION 1ST EDITION #012 MAGIKARP PSA 10",
@@ -489,7 +491,7 @@
       "snkr_last_sold_jpy": 95000,
       "edge_hkd": 649.0,
       "edge_pct": 14.1,
-      "closed_date": "2026-12-12"
+      "closed_date": "2026-12-13"
     },
     "900144597150": {
       "card_name": "2002 POKEMON JAPANESE SPLIT EARTH 1ST EDITION #016 FLAREON PSA 10",
@@ -507,7 +509,7 @@
       "snkr_last_sold_jpy": 99900,
       "edge_hkd": 887.0,
       "edge_pct": 18.3,
-      "closed_date": "2026-12-12"
+      "closed_date": "2026-12-13"
     },
     "307318355004": {
       "card_name": "1997 POKEMON JAPANESE FOSSIL #131 LAPRAS-HOLO PSA 10",
@@ -525,7 +527,7 @@
       "snkr_last_sold_jpy": 195000,
       "edge_hkd": 2644.0,
       "edge_pct": 27.9,
-      "closed_date": "2026-12-12"
+      "closed_date": "2026-12-13"
     },
     "307311089744": {
       "card_name": "2003 POKEMON JPN PLAY PROMO #003 REGISTEEL ex 1ST SEASON PSA 10",
@@ -543,7 +545,7 @@
       "snkr_last_sold_jpy": 220000,
       "edge_hkd": 5878.0,
       "edge_pct": 55.0,
-      "closed_date": "2026-12-12"
+      "closed_date": "2026-12-13"
     },
     "800983445210": {
       "card_name": "[PSA 10] Umbreon ex Pokemon Card Japanese 217/187 Terastal Festival sv",
@@ -561,7 +563,7 @@
       "snkr_last_sold_jpy": 63500,
       "edge_hkd": 380.0,
       "edge_pct": 12.3,
-      "closed_date": "2026-12-12"
+      "closed_date": "2026-12-13"
     },
     "860199293193": {
       "card_name": "2017 POKEMON JAPANESE SHINING LEGENDS #041/072 SHINING MEW HOLO PSA 10",
@@ -579,7 +581,7 @@
       "snkr_last_sold_jpy": 128000,
       "edge_hkd": 3518.0,
       "edge_pct": 56.6,
-      "closed_date": "2026-12-12"
+      "closed_date": "2026-12-13"
     },
     "366872124826": {
       "card_name": "PSA 10 Rayquaza 078/100 Holo 1st Edition Beat of the Frontier JP Pokém",
@@ -597,7 +599,7 @@
       "snkr_last_sold_jpy": 218000,
       "edge_hkd": 4567.0,
       "edge_pct": 43.2,
-      "closed_date": "2026-12-12"
+      "closed_date": "2026-12-13"
     },
     "257887794509": {
       "card_name": "Pokémon TCG Team Rocket's Mimikyu GX 010/026 Holo PSA 10 Japanese 2017",
@@ -615,7 +617,7 @@
       "snkr_last_sold_jpy": 170000,
       "edge_hkd": 2245.0,
       "edge_pct": 27.2,
-      "closed_date": "2026-12-12"
+      "closed_date": "2026-12-13"
     },
     "860207410350": {
       "card_name": "Nintendo 1997 Pokemon TCG Japanese Jungle Vileplume Holo #45 PSA 10",
@@ -633,7 +635,7 @@
       "snkr_last_sold_jpy": 75800,
       "edge_hkd": 5.0,
       "edge_pct": 0.1,
-      "closed_date": "2026-12-12"
+      "closed_date": "2026-12-13"
     },
     "128239298502": {
       "card_name": "2022 Pokemon SWSH Paradigm Trigger JP Lugia V #110/098 PSA 10 GEM MINT",
@@ -651,7 +653,7 @@
       "snkr_last_sold_jpy": 165000,
       "edge_hkd": 2326.0,
       "edge_pct": 29.0,
-      "closed_date": "2026-12-12"
+      "closed_date": "2026-12-13"
     },
     "366858575618": {
       "card_name": "PSA 10 GEM MT 2021 Pokemon 25th JPN Charizard s8a-P 001/025 Holo",
@@ -669,7 +671,7 @@
       "snkr_last_sold_jpy": 83333,
       "edge_hkd": 757.0,
       "edge_pct": 18.7,
-      "closed_date": "2026-12-12"
+      "closed_date": "2026-12-13"
     },
     "960278680094": {
       "card_name": "Charizard ex 201/165 Sv2a: Pokemon Card 151 Holo (Japanese) PSA 10",
@@ -687,7 +689,25 @@
       "snkr_last_sold_jpy": 89000,
       "edge_hkd": 792.0,
       "edge_pct": 18.3,
-      "closed_date": "2026-12-12"
+      "closed_date": "2026-12-13"
+    },
+    "307310529845": {
+      "card_name": "1999 POKEMON JAPANESE GYM 2 #53 GIOVANNI'S PERSIAN-HOLO PSA 10",
+      "series": "NO.053 · PMCG-G2·GIOVANNI",
+      "search_key": "NO.053",
+      "ebay_url": "https://www.ebay.com/itm/307310529845?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1",
+      "snkr_url": "https://snkrdunk.com/search?keywords=PMCG-G2%20No.053%20%E3%82%B5%E3%82%AB%E3%82%AD%E3%81%AE%E3%82%B5%E3%82%AB%E3%82%AD&brandIds=pokemon&itemConditions=psa_10&sort=latest",
+      "snkr_price_type": "ASK",
+      "marketplace_id": "EBAY_US",
+      "image_url": "https://i.ebayimg.com/images/g/n30AAeSwWhlrDaLy/s-l225.jpg",
+      "ebay_item_id": "307310529845",
+      "ebay_shipping_hkd": 47.0,
+      "ebay_last_sold_hkd": 3453.0,
+      "snkr_last_sold_hkd": 5097.0,
+      "snkr_last_sold_jpy": 105000,
+      "edge_hkd": 1644.0,
+      "edge_pct": 32.3,
+      "closed_date": "2026-12-13"
     },
     "900142449798": {
       "card_name": "2019 POKEMON JAPANESE SM-P PROMO #365 FULL ART/ARMORED MEWTWO PSA 10",
@@ -705,7 +725,7 @@
       "snkr_last_sold_jpy": 120000,
       "edge_hkd": 610.0,
       "edge_pct": 10.5,
-      "closed_date": "2026-12-12"
+      "closed_date": "2026-12-13"
     },
     "117555218065": {
       "card_name": "2012 POKEMON JAPANESE BW-P PROMO #144 RAYQUAZA-HOLO PSA 10",
@@ -723,7 +743,7 @@
       "snkr_last_sold_jpy": 124000,
       "edge_hkd": 1274.0,
       "edge_pct": 21.2,
-      "closed_date": "2026-12-12"
+      "closed_date": "2026-12-13"
     },
     "801017476228": {
       "card_name": "Pokemon PSA 10 Mewtwo EX UR 2015 065/059 XY8 1ST ED. Japanese",
@@ -741,7 +761,7 @@
       "snkr_last_sold_jpy": 236000,
       "edge_hkd": 5809.0,
       "edge_pct": 50.7,
-      "closed_date": "2026-12-12"
+      "closed_date": "2026-12-13"
     },
     "168896757346": {
       "card_name": "2021 Pokemon Japanese Eevee Heroes Leafeon VMAX 089/069 Alt Art PSA 10",
@@ -759,7 +779,25 @@
       "snkr_last_sold_jpy": 90000,
       "edge_hkd": 1048.0,
       "edge_pct": 24.0,
-      "closed_date": "2026-12-12"
+      "closed_date": "2026-12-13"
+    },
+    "257883913205": {
+      "card_name": "The Pokémon Company Umbreon ex 217/187 SV8a Terastal Fest ex JP 2024 P",
+      "series": "217/187",
+      "search_key": "217/187",
+      "ebay_url": "https://www.ebay.com/itm/257883913205?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1",
+      "snkr_url": "https://snkrdunk.com/search?keywords=217/187%20%E3%83%96%E3%83%A9%E3%83%83%E3%82%AD%E3%83%BC&brandIds=pokemon&itemConditions=psa_10&sort=latest",
+      "snkr_price_type": "SOLD",
+      "marketplace_id": "EBAY_US",
+      "image_url": "https://i.ebayimg.com/images/g/4R8AAeSwGFlrAk9J/s-l225.jpg",
+      "ebay_item_id": "257883913205",
+      "ebay_shipping_hkd": 150,
+      "ebay_last_sold_hkd": 2773.0,
+      "snkr_last_sold_hkd": 3082.0,
+      "snkr_last_sold_jpy": 63500,
+      "edge_hkd": 309.0,
+      "edge_pct": 10.0,
+      "closed_date": "2026-12-13"
     }
   },
   "auction_deals": [
@@ -776,9 +814,9 @@
       "ebay_current_hkd": 15245.0,
       "ebay_shipping_hkd": 245.0,
       "bids_count": 30,
-      "hours_left": 10.7,
+      "hours_left": 10.2,
       "seller_feedback_pct": 99.9,
-      "seller_feedback_score": 167971,
+      "seller_feedback_score": 167974,
       "snkr_last_sold_hkd": 41259.0,
       "snkr_last_sold_jpy": 850000,
       "spread_hkd": 25769.0,
@@ -797,7 +835,7 @@
       "ebay_current_hkd": 2545.0,
       "ebay_shipping_hkd": 150,
       "bids_count": 35,
-      "hours_left": 14.8,
+      "hours_left": 14.3,
       "seller_feedback_pct": 100.0,
       "seller_feedback_score": 43,
       "snkr_last_sold_hkd": 6213.0,
@@ -818,9 +856,9 @@
       "ebay_current_hkd": 4648.0,
       "ebay_shipping_hkd": 153.0,
       "bids_count": 14,
-      "hours_left": 11.8,
+      "hours_left": 11.3,
       "seller_feedback_pct": 99.9,
-      "seller_feedback_score": 17144,
+      "seller_feedback_score": 17145,
       "snkr_last_sold_hkd": 10679.0,
       "snkr_last_sold_jpy": 220000,
       "spread_hkd": 5878.0,
@@ -839,9 +877,9 @@
       "ebay_current_hkd": 17228.0,
       "ebay_shipping_hkd": 47.0,
       "bids_count": 47,
-      "hours_left": 10.8,
+      "hours_left": 10.3,
       "seller_feedback_pct": 99.9,
-      "seller_feedback_score": 931487,
+      "seller_feedback_score": 931507,
       "snkr_last_sold_hkd": 36308.0,
       "snkr_last_sold_jpy": 748000,
       "spread_hkd": 19033.0,
@@ -860,9 +898,9 @@
       "ebay_current_hkd": 5098.0,
       "ebay_shipping_hkd": 548.0,
       "bids_count": 10,
-      "hours_left": 12.7,
+      "hours_left": 12.2,
       "seller_feedback_pct": 100.0,
-      "seller_feedback_score": 12985,
+      "seller_feedback_score": 12987,
       "snkr_last_sold_hkd": 11455.0,
       "snkr_last_sold_jpy": 236000,
       "spread_hkd": 5809.0,
@@ -881,9 +919,9 @@
       "ebay_current_hkd": 18206.0,
       "ebay_shipping_hkd": 548.0,
       "bids_count": 10,
-      "hours_left": 12.2,
+      "hours_left": 11.7,
       "seller_feedback_pct": 100.0,
-      "seller_feedback_score": 12985,
+      "seller_feedback_score": 12987,
       "snkr_last_sold_hkd": 36405.0,
       "snkr_last_sold_jpy": 750000,
       "spread_hkd": 17651.0,
@@ -902,7 +940,7 @@
       "ebay_current_hkd": 5841.0,
       "ebay_shipping_hkd": 174.0,
       "bids_count": 1,
-      "hours_left": 18.0,
+      "hours_left": 17.5,
       "seller_feedback_pct": 100.0,
       "seller_feedback_score": 302,
       "snkr_last_sold_hkd": 10582.0,
@@ -923,13 +961,34 @@
       "ebay_current_hkd": 9593.0,
       "ebay_shipping_hkd": 45.0,
       "bids_count": 17,
-      "hours_left": 10.9,
+      "hours_left": 10.4,
       "seller_feedback_pct": 99.8,
-      "seller_feedback_score": 1938214,
+      "seller_feedback_score": 1938233,
       "snkr_last_sold_hkd": 16504.0,
       "snkr_last_sold_jpy": 340000,
       "spread_hkd": 6866.0,
       "spread_pct": 71.2
+    },
+    {
+      "card_name": "1999 POKEMON JAPANESE GYM 2 #53 GIOVANNI'S PERSIAN-HOLO PSA 10",
+      "series": "JP PSA 10 · NO.053 · PMCG-G2·GIOVANNI",
+      "search_key": "NO.053",
+      "ebay_url": "https://www.ebay.com/itm/307310529845?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1",
+      "snkr_url": "https://snkrdunk.com/search?keywords=PMCG-G2%20No.053%20%E3%82%B5%E3%82%AB%E3%82%AD%E3%81%AE%E3%82%B5%E3%82%AB%E3%82%AD&brandIds=pokemon&itemConditions=psa_10&sort=latest",
+      "snkr_price_type": "ASK",
+      "listing_type": "AUCTION",
+      "image_url": "https://i.ebayimg.com/images/g/n30AAeSwWhlrDaLy/s-l225.jpg",
+      "ebay_item_id": "307310529845",
+      "ebay_current_hkd": 3406.0,
+      "ebay_shipping_hkd": 47.0,
+      "bids_count": 10,
+      "hours_left": 10.5,
+      "seller_feedback_pct": 99.9,
+      "seller_feedback_score": 931507,
+      "snkr_last_sold_hkd": 5097.0,
+      "snkr_last_sold_jpy": 105000,
+      "spread_hkd": 1644.0,
+      "spread_pct": 47.6
     },
     {
       "card_name": "2022 Pokemon SWSH Paradigm Trigger JP Lugia V #110/098 PSA 10 GEM MINT",
@@ -944,9 +1003,9 @@
       "ebay_current_hkd": 5638.0,
       "ebay_shipping_hkd": 45.0,
       "bids_count": 19,
-      "hours_left": 9.7,
+      "hours_left": 9.2,
       "seller_feedback_pct": 99.8,
-      "seller_feedback_score": 1938214,
+      "seller_feedback_score": 1938233,
       "snkr_last_sold_hkd": 8009.0,
       "snkr_last_sold_jpy": 165000,
       "spread_hkd": 2326.0,
@@ -965,9 +1024,9 @@
       "ebay_current_hkd": 6774.0,
       "ebay_shipping_hkd": 47.0,
       "bids_count": 18,
-      "hours_left": 11.4,
+      "hours_left": 10.9,
       "seller_feedback_pct": 99.9,
-      "seller_feedback_score": 931487,
+      "seller_feedback_score": 931507,
       "snkr_last_sold_hkd": 9465.0,
       "snkr_last_sold_jpy": 195000,
       "spread_hkd": 2644.0,
@@ -986,7 +1045,7 @@
       "ebay_current_hkd": 5752.0,
       "ebay_shipping_hkd": 255.0,
       "bids_count": 53,
-      "hours_left": 22.1,
+      "hours_left": 21.6,
       "seller_feedback_pct": 100.0,
       "seller_feedback_score": 22,
       "snkr_last_sold_hkd": 8252.0,
@@ -1007,9 +1066,9 @@
       "ebay_current_hkd": 3171.0,
       "ebay_shipping_hkd": 150,
       "bids_count": 16,
-      "hours_left": 13.5,
+      "hours_left": 13.0,
       "seller_feedback_pct": 100.0,
-      "seller_feedback_score": 186,
+      "seller_feedback_score": 189,
       "snkr_last_sold_hkd": 4369.0,
       "snkr_last_sold_jpy": 90000,
       "spread_hkd": 1048.0,
@@ -1028,9 +1087,9 @@
       "ebay_current_hkd": 9788.0,
       "ebay_shipping_hkd": 47.0,
       "bids_count": 26,
-      "hours_left": 11.4,
+      "hours_left": 10.9,
       "seller_feedback_pct": 99.9,
-      "seller_feedback_score": 931487,
+      "seller_feedback_score": 931507,
       "snkr_last_sold_hkd": 12863.0,
       "snkr_last_sold_jpy": 265000,
       "spread_hkd": 3028.0,
@@ -1049,7 +1108,7 @@
       "ebay_current_hkd": 3015.0,
       "ebay_shipping_hkd": 150,
       "bids_count": 22,
-      "hours_left": 1.6,
+      "hours_left": 1.1,
       "seller_feedback_pct": 100.0,
       "seller_feedback_score": 75,
       "snkr_last_sold_hkd": 4126.0,
@@ -1070,9 +1129,9 @@
       "ebay_current_hkd": 4698.0,
       "ebay_shipping_hkd": 47.0,
       "bids_count": 14,
-      "hours_left": 11.3,
+      "hours_left": 10.8,
       "seller_feedback_pct": 99.9,
-      "seller_feedback_score": 931487,
+      "seller_feedback_score": 931507,
       "snkr_last_sold_hkd": 6019.0,
       "snkr_last_sold_jpy": 124000,
       "spread_hkd": 1274.0,
@@ -1091,34 +1150,13 @@
       "ebay_current_hkd": 4855.0,
       "ebay_shipping_hkd": 705.0,
       "bids_count": 6,
-      "hours_left": 9.9,
+      "hours_left": 9.4,
       "seller_feedback_pct": 99.2,
       "seller_feedback_score": 637,
       "snkr_last_sold_hkd": 7038.0,
       "snkr_last_sold_jpy": 145000,
       "spread_hkd": 1478.0,
       "spread_pct": 26.6
-    },
-    {
-      "card_name": "2008 POKEMON JAPANESE DP-P PROMO #098 PIKACHU PSA 10",
-      "series": "JP PSA 10 · 098/DP-P",
-      "search_key": "098/DP-P",
-      "ebay_url": "https://www.ebay.com/itm/307318934068?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1",
-      "snkr_url": "https://snkrdunk.com/search?keywords=098/DP-P%20%E3%83%94%E3%82%AB%E3%83%81%E3%83%A5%E3%82%A6&brandIds=pokemon&itemConditions=psa_10&sort=latest",
-      "snkr_price_type": "SOLD",
-      "listing_type": "AUCTION",
-      "image_url": "https://i.ebayimg.com/images/g/~AkAAeSwXVNrEzg7/s-l225.jpg",
-      "ebay_item_id": "307318934068",
-      "ebay_current_hkd": 19968.0,
-      "ebay_shipping_hkd": 47.0,
-      "bids_count": 28,
-      "hours_left": 11.0,
-      "seller_feedback_pct": 99.9,
-      "seller_feedback_score": 931487,
-      "snkr_last_sold_hkd": 25241.0,
-      "snkr_last_sold_jpy": 520000,
-      "spread_hkd": 5226.0,
-      "spread_pct": 26.1
     },
     {
       "card_name": "Pokemon PSA 10 Dragonite Holo Promo 1998 No.149 Game Boy Promo Japanese",
@@ -1133,9 +1171,9 @@
       "ebay_current_hkd": 15857.0,
       "ebay_shipping_hkd": 548.0,
       "bids_count": 45,
-      "hours_left": 12.2,
+      "hours_left": 11.7,
       "seller_feedback_pct": 100.0,
-      "seller_feedback_score": 12985,
+      "seller_feedback_score": 12987,
       "snkr_last_sold_hkd": 20387.0,
       "snkr_last_sold_jpy": 420000,
       "spread_hkd": 3982.0,
@@ -1154,7 +1192,7 @@
       "ebay_current_hkd": 13256.0,
       "ebay_shipping_hkd": 354.0,
       "bids_count": 3,
-      "hours_left": 4.6,
+      "hours_left": 4.1,
       "seller_feedback_pct": 100.0,
       "seller_feedback_score": 48,
       "snkr_last_sold_hkd": 16746.0,
@@ -1175,7 +1213,7 @@
       "ebay_current_hkd": 3171.0,
       "ebay_shipping_hkd": 117.0,
       "bids_count": 31,
-      "hours_left": 10.3,
+      "hours_left": 9.8,
       "seller_feedback_pct": 100.0,
       "seller_feedback_score": 29266,
       "snkr_last_sold_hkd": 4045.0,
@@ -1196,9 +1234,9 @@
       "ebay_current_hkd": 16444.0,
       "ebay_shipping_hkd": 45.0,
       "bids_count": 18,
-      "hours_left": 10.5,
+      "hours_left": 10.0,
       "seller_feedback_pct": 99.8,
-      "seller_feedback_score": 1938214,
+      "seller_feedback_score": 1938233,
       "snkr_last_sold_hkd": 20241.0,
       "snkr_last_sold_jpy": 417000,
       "spread_hkd": 3752.0,
@@ -1217,9 +1255,9 @@
       "ebay_current_hkd": 3915.0,
       "ebay_shipping_hkd": 47.0,
       "bids_count": 0,
-      "hours_left": 10.9,
+      "hours_left": 10.4,
       "seller_feedback_pct": 99.9,
-      "seller_feedback_score": 931487,
+      "seller_feedback_score": 931507,
       "snkr_last_sold_hkd": 4849.0,
       "snkr_last_sold_jpy": 99900,
       "spread_hkd": 887.0,
@@ -1238,9 +1276,9 @@
       "ebay_current_hkd": 3485.0,
       "ebay_shipping_hkd": 43.0,
       "bids_count": 1,
-      "hours_left": 10.9,
+      "hours_left": 10.4,
       "seller_feedback_pct": 100.0,
-      "seller_feedback_score": 9,
+      "seller_feedback_score": 13,
       "snkr_last_sold_hkd": 4320.0,
       "snkr_last_sold_jpy": 89000,
       "spread_hkd": 792.0,
@@ -1259,13 +1297,34 @@
       "ebay_current_hkd": 9593.0,
       "ebay_shipping_hkd": 47.0,
       "bids_count": 12,
-      "hours_left": 11.4,
+      "hours_left": 10.9,
       "seller_feedback_pct": 99.9,
-      "seller_feedback_score": 931487,
+      "seller_feedback_score": 931507,
       "snkr_last_sold_hkd": 11650.0,
       "snkr_last_sold_jpy": 240000,
       "spread_hkd": 2010.0,
       "spread_pct": 20.9
+    },
+    {
+      "card_name": "2008 POKEMON JAPANESE DP-P PROMO #098 PIKACHU PSA 10",
+      "series": "JP PSA 10 · 098/DP-P",
+      "search_key": "098/DP-P",
+      "ebay_url": "https://www.ebay.com/itm/307318934068?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1",
+      "snkr_url": "https://snkrdunk.com/search?keywords=098/DP-P%20%E3%83%94%E3%82%AB%E3%83%81%E3%83%A5%E3%82%A6&brandIds=pokemon&itemConditions=psa_10&sort=latest",
+      "snkr_price_type": "SOLD",
+      "listing_type": "AUCTION",
+      "image_url": "https://i.ebayimg.com/images/g/~AkAAeSwXVNrEzg7/s-l225.jpg",
+      "ebay_item_id": "307318934068",
+      "ebay_current_hkd": 21143.0,
+      "ebay_shipping_hkd": 47.0,
+      "bids_count": 29,
+      "hours_left": 10.5,
+      "seller_feedback_pct": 99.9,
+      "seller_feedback_score": 931507,
+      "snkr_last_sold_hkd": 25241.0,
+      "snkr_last_sold_jpy": 520000,
+      "spread_hkd": 4051.0,
+      "spread_pct": 19.1
     },
     {
       "card_name": "Pokémon TCG JP 2015 Pikachu Battle Festa XY Promo 175/XY-P Holo PSA 10",
@@ -1280,7 +1339,7 @@
       "ebay_current_hkd": 21305.0,
       "ebay_shipping_hkd": 150,
       "bids_count": 0,
-      "hours_left": 14.7,
+      "hours_left": 14.2,
       "seller_feedback_pct": 100.0,
       "seller_feedback_score": 1,
       "snkr_last_sold_hkd": 25144.0,
@@ -1301,9 +1360,9 @@
       "ebay_current_hkd": 3915.0,
       "ebay_shipping_hkd": 47.0,
       "bids_count": 1,
-      "hours_left": 10.6,
+      "hours_left": 10.1,
       "seller_feedback_pct": 99.9,
-      "seller_feedback_score": 931487,
+      "seller_feedback_score": 931507,
       "snkr_last_sold_hkd": 4611.0,
       "snkr_last_sold_jpy": 95000,
       "spread_hkd": 649.0,
@@ -1322,7 +1381,7 @@
       "ebay_current_hkd": 2545.0,
       "ebay_shipping_hkd": 157.0,
       "bids_count": 39,
-      "hours_left": 12.0,
+      "hours_left": 11.5,
       "seller_feedback_pct": 100.0,
       "seller_feedback_score": 36603,
       "snkr_last_sold_hkd": 3082.0,
@@ -1343,13 +1402,34 @@
       "ebay_current_hkd": 5168.0,
       "ebay_shipping_hkd": 47.0,
       "bids_count": 17,
-      "hours_left": 11.2,
+      "hours_left": 10.7,
       "seller_feedback_pct": 99.9,
-      "seller_feedback_score": 931487,
+      "seller_feedback_score": 931507,
       "snkr_last_sold_hkd": 5825.0,
       "snkr_last_sold_jpy": 120000,
       "spread_hkd": 610.0,
       "spread_pct": 11.7
+    },
+    {
+      "card_name": "The Pokémon Company Umbreon ex 217/187 SV8a Terastal Fest ex JP 2024 PSA 10",
+      "series": "JP PSA 10 · 217/187",
+      "search_key": "217/187",
+      "ebay_url": "https://www.ebay.com/itm/257883913205?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1",
+      "snkr_url": "https://snkrdunk.com/search?keywords=217/187%20%E3%83%96%E3%83%A9%E3%83%83%E3%82%AD%E3%83%BC&brandIds=pokemon&itemConditions=psa_10&sort=latest",
+      "snkr_price_type": "SOLD",
+      "listing_type": "AUCTION",
+      "image_url": "https://i.ebayimg.com/images/g/4R8AAeSwGFlrAk9J/s-l225.jpg",
+      "ebay_item_id": "257883913205",
+      "ebay_current_hkd": 2623.0,
+      "ebay_shipping_hkd": 150,
+      "bids_count": 4,
+      "hours_left": 23.7,
+      "seller_feedback_pct": 100.0,
+      "seller_feedback_score": 132,
+      "snkr_last_sold_hkd": 3082.0,
+      "snkr_last_sold_jpy": 63500,
+      "spread_hkd": 309.0,
+      "spread_pct": 11.1
     },
     {
       "card_name": "2015 POKEMON JAPANESE XY-P PROMO #203 PONCHO-WEARING PIKACHU PSA 10",
@@ -1364,9 +1444,9 @@
       "ebay_current_hkd": 14299.0,
       "ebay_shipping_hkd": 150,
       "bids_count": 34,
-      "hours_left": 10.5,
+      "hours_left": 10.0,
       "seller_feedback_pct": 100.0,
-      "seller_feedback_score": 1380,
+      "seller_feedback_score": 1381,
       "snkr_last_sold_hkd": 15776.0,
       "snkr_last_sold_jpy": 325000,
       "spread_hkd": 1327.0,
@@ -1385,9 +1465,9 @@
       "ebay_current_hkd": 6110.0,
       "ebay_shipping_hkd": 391.0,
       "bids_count": 10,
-      "hours_left": 10.5,
+      "hours_left": 10.0,
       "seller_feedback_pct": 99.7,
-      "seller_feedback_score": 68088,
+      "seller_feedback_score": 68606,
       "snkr_last_sold_hkd": 7038.0,
       "snkr_last_sold_jpy": 145000,
       "spread_hkd": 537.0,
