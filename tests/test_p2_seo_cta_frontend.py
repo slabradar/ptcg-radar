@@ -34,16 +34,18 @@ class SeoTests(unittest.TestCase):
             'property="og:description"',
             'property="og:url" content="https://ptcg-radar.pages.dev/"',
             'property="og:type" content="website"',
-            'property="og:image" content="https://ptcg-radar.pages.dev/logo.png"',
+            'property="og:image" content="https://ptcg-radar.pages.dev/og-image.png"',
             'name="twitter:card" content="summary_large_image"',
-            'name="twitter:image" content="https://ptcg-radar.pages.dev/logo.png"',
+            'name="twitter:image" content="https://ptcg-radar.pages.dev/og-image.png"',
         ):
             self.assertIn(needle, HTML)
 
     def test_og_image_asset_exists_in_repo(self):
-        # logo.png is the existing brand asset referenced by og:image.
-        self.assertTrue((ROOT / "logo.png").exists())
-        self.assertGreater((ROOT / "logo.png").stat().st_size, 0)
+        # og-image.png is the 1200x630 brand asset referenced by og:image.
+        self.assertTrue((ROOT / "og-image.png").exists())
+        self.assertGreater((ROOT / "og-image.png").stat().st_size, 0)
+        self.assertIn('property="og:image:width" content="1200"', HTML)
+        self.assertIn('property="og:image:height" content="630"', HTML)
 
     def test_robots_and_sitemap(self):
         robots = (ROOT / "robots.txt").read_text(encoding="utf-8")

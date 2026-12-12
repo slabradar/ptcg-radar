@@ -14,8 +14,8 @@
   <meta property="og:description" content="每 30 分鐘掃描 eBay 日版 PSA 10 盤源，對照 SNKRDUNK SOLD／ASK 參考價，搵低過參考價嘅拍賣同即買盤。拍賣為現價、未截標。" />
   <meta property="og:url" content="https://ptcg-radar.pages.dev/" />
   <meta property="og:image" content="https://ptcg-radar.pages.dev/og-image.png" />
-  <meta property="og:image:width" content="1024" />
-  <meta property="og:image:height" content="1024" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="SlabRadar 日版 PTCG PSA 10 低水雷達" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="SlabRadar｜日版 PTCG PSA 10 低水雷達" />
@@ -558,9 +558,9 @@
     <nav class="social-cta" aria-label="追蹤 SlabRadar">
       <span>追蹤 SlabRadar，每日睇低水精選同結標一覽：</span>
       <span class="social-links">
-        <a href="https://www.threads.com/@slab.radar?utm_source=website" target="_blank" rel="noopener noreferrer">Threads @slab.radar</a>
-        <a href="https://www.instagram.com/slab.radar?utm_source=website" target="_blank" rel="noopener noreferrer">Instagram @slab.radar</a>
-        <a href="https://www.facebook.com/profile.php?id=61597131376751&amp;utm_source=website" target="_blank" rel="noopener noreferrer">Facebook 專頁</a>
+        <a href="https://www.threads.com/@slab.radar?utm_source=website" target="_blank" rel="noopener noreferrer" data-cta-platform="threads" data-cta-location="header">Threads @slab.radar</a>
+        <a href="https://www.instagram.com/slab.radar?utm_source=website" target="_blank" rel="noopener noreferrer" data-cta-platform="instagram" data-cta-location="header">Instagram @slab.radar</a>
+        <a href="https://www.facebook.com/profile.php?id=61597131376751&amp;utm_source=website" target="_blank" rel="noopener noreferrer" data-cta-platform="facebook" data-cta-location="header">Facebook 專頁</a>
       </span>
     </nav>
 
@@ -634,7 +634,7 @@
     </details>
 
     <footer class="footer-note">
-      SLABRADAR · <a href="https://www.threads.com/@slab.radar?utm_source=website" target="_blank" rel="noopener noreferrer">Threads</a> · <a href="https://www.instagram.com/slab.radar?utm_source=website" target="_blank" rel="noopener noreferrer">Instagram</a> · <a href="https://www.facebook.com/profile.php?id=61597131376751&amp;utm_source=website" target="_blank" rel="noopener noreferrer">Facebook</a><br />
+      SLABRADAR · <a href="https://www.threads.com/@slab.radar?utm_source=website" target="_blank" rel="noopener noreferrer" data-cta-platform="threads" data-cta-location="footer">Threads</a> · <a href="https://www.instagram.com/slab.radar?utm_source=website" target="_blank" rel="noopener noreferrer" data-cta-platform="instagram" data-cta-location="footer">Instagram</a> · <a href="https://www.facebook.com/profile.php?id=61597131376751&amp;utm_source=website" target="_blank" rel="noopener noreferrer" data-cta-platform="facebook" data-cta-location="footer">Facebook</a><br />
       本站透過 eBay Partner Network (EPN) 提供外部連結；SNKRDUNK 參考價分 SOLD（最新已售價）同 ASK（最低掛盤），拍賣價為現價、未截標，運費可能係估算。實際落標前請自行核對平台最新成交、掛盤同運費。
     </footer>
   </div>
@@ -706,6 +706,15 @@
     }
 
     const trafficSource = detectTrafficSource();
+
+    // Umami 事件追蹤：guard 住未載入／被攔截嘅情況，永遠唔阻礙原本功能。
+    function trackEvent(name, properties) {
+      try {
+        if (window.umami && typeof window.umami.track === "function") {
+          window.umami.track(name, properties || {});
+        }
+      } catch (_) {}
+    }
 
     function escapeHtml(str) {
       return String(str || "")
@@ -1151,7 +1160,7 @@
             <div class="card-footer">
               <div class="seller">${escapeHtml(sellerText)}</div>
               <div class="actions">
-                <button type="button" class="btn share-btn" data-share-id="${escapeHtml(cleanItemId)}" aria-label="複製呢張卡嘅分享連結">分享</button>
+                <button type="button" class="btn share-btn" data-share-id="${escapeHtml(cleanItemId)}" data-share-section="live" data-card-code="${escapeHtml(cardCode)}" data-card-name="${escapeHtml(shortName)}" aria-label="複製呢張卡嘅分享連結">分享</button>
                 <a class="btn btn-outline"
                    href="${escapeHtml(getSnkrUrl(d))}"
                    target="_blank" rel="noopener noreferrer"
@@ -1251,7 +1260,7 @@
             </div>
             <div class="card-footer hist-footer">
               <div class="actions">
-                <button type="button" class="btn share-btn" data-share-id="${escapeHtml(cleanItemId)}" aria-label="複製呢張卡嘅分享連結">分享</button>
+                <button type="button" class="btn share-btn" data-share-id="${escapeHtml(cleanItemId)}" data-share-section="historical" data-card-code="${escapeHtml(key)}" data-card-name="${escapeHtml(shortName)}" aria-label="複製呢張卡嘅分享連結">分享</button>
                 <a class="btn btn-outline"
                    href="${escapeHtml(getSnkrUrl(d))}"
                    target="_blank" rel="noopener noreferrer"
@@ -1404,7 +1413,24 @@
 
       const shareBtn = e.target.closest("button[data-share-id]");
       if (shareBtn) {
+        trackEvent("share_click", {
+          card_code: shareBtn.dataset.cardCode || "unknown",
+          card_name: shareBtn.dataset.cardName || "",
+          item_id: shareBtn.dataset.shareId || "",
+          section: shareBtn.dataset.shareSection || "live",
+          source: trafficSource
+        });
         copyShareLink(shareBtn.dataset.shareId, shareBtn);
+        return;
+      }
+
+      const ctaLink = e.target.closest("a[data-cta-platform]");
+      if (ctaLink) {
+        trackEvent("cta_click", {
+          platform: ctaLink.dataset.ctaPlatform || "unknown",
+          location: ctaLink.dataset.ctaLocation || "unknown",
+          source: trafficSource
+        });
         return;
       }
 
@@ -1416,16 +1442,14 @@
 
       const link = e.target.closest("a[data-track-event]");
       if (!link) return;
-      if (window.umami && typeof window.umami.track === "function") {
-        window.umami.track(link.dataset.trackEvent, {
-          card_code: link.dataset.cardCode || "unknown",
-          card_name: link.dataset.cardName || "",
-          item_id: link.dataset.itemId || "",
-          listing_type: link.dataset.listingType || "",
-          source: trafficSource,
-          spread_pct: Number(link.dataset.spreadPct || 0)
-        });
-      }
+      trackEvent(link.dataset.trackEvent, {
+        card_code: link.dataset.cardCode || "unknown",
+        card_name: link.dataset.cardName || "",
+        item_id: link.dataset.itemId || "",
+        listing_type: link.dataset.listingType || "",
+        source: trafficSource,
+        spread_pct: Number(link.dataset.spreadPct || 0)
+      });
     });
 
     async function loadData() {
@@ -1475,6 +1499,7 @@
         document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         currentFilter = btn.dataset.filter;
+        trackEvent("filter_used", { filter: "listing_type", value: currentFilter, source: trafficSource });
         renderActiveDeals();
       });
     });
@@ -1484,6 +1509,7 @@
         document.querySelectorAll(".tier-btn[data-tier]").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         currentPriceTier = btn.dataset.tier;
+        trackEvent("filter_used", { filter: "price_tier", value: currentPriceTier, source: trafficSource });
         histVisibleCount = HIST_PAGE_SIZE;
         renderActiveDeals();
         renderHistoricalDeals();
@@ -1495,26 +1521,49 @@
         document.querySelectorAll(".ref-btn[data-ref]").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         currentRefType = btn.dataset.ref;
+        trackEvent("filter_used", { filter: "ref_type", value: currentRefType, source: trafficSource });
         renderActiveDeals();
       });
     });
 
     document.getElementById("urgent-toggle").addEventListener("click", (e) => {
       onlyUrgent = !onlyUrgent;
+      trackEvent("filter_used", { filter: "urgent", value: onlyUrgent ? "on" : "off", source: trafficSource });
       e.currentTarget.classList.toggle("urgent-active", onlyUrgent);
       renderActiveDeals();
     });
 
     document.getElementById("sort-select").addEventListener("change", (e) => {
       currentSort = e.target.value;
+      trackEvent("sort_used", { sort: currentSort, source: trafficSource });
       renderActiveDeals();
     });
 
+    let searchTrackTimer = null;
     document.getElementById("search-input").addEventListener("input", (e) => {
       currentQuery = e.target.value;
       histVisibleCount = HIST_PAGE_SIZE;
       renderActiveDeals();
       renderHistoricalDeals();
+      // Debounce：停 800ms 先記一次；只記長度同有冇結果，唔記搜尋字串（私隱）。
+      if (searchTrackTimer) clearTimeout(searchTrackTimer);
+      searchTrackTimer = setTimeout(() => {
+        const q = currentQuery.trim();
+        if (q.length < 2) return;
+        const resultsCount =
+          visibleActiveDeals().filter(d => matchesQuery(d, q)).length +
+          historicalDeals.filter(d => matchesQuery(d, q)).length;
+        trackEvent("search_used", {
+          query_length: q.length,
+          has_results: resultsCount > 0,
+          results_count: resultsCount,
+          source: trafficSource
+        });
+      }, 800);
+    });
+
+    document.getElementById("methodology").addEventListener("toggle", (e) => {
+      if (e.target.open) trackEvent("methodology_open", { source: trafficSource });
     });
 
     loadData();
