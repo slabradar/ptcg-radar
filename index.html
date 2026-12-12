@@ -114,6 +114,18 @@
     .live-summary-bar strong { color: var(--green); }
     .live-summary-sub { font-size: 12px; color: var(--muted); }
 
+    .stale-data-banner {
+      background: var(--amber-bg);
+      border: 1px solid var(--amber);
+      border-radius: 12px;
+      padding: 10px 16px;
+      margin-bottom: 20px;
+      font-size: 13px;
+      color: var(--text);
+    }
+    .stale-data-banner strong { color: var(--amber); }
+    .stale-data-banner[hidden] { display: none; }
+
     .controls {
       display: flex;
       justify-content: space-between;
@@ -439,6 +451,8 @@
       </div>
     </header>
 
+    <div class="stale-data-banner" id="stale-data-banner" role="alert" hidden></div>
+
     <div class="live-summary-bar" id="live-summary-bar">
       <span>🔥 正在載入即時低水雷達數據...</span>
       <span class="live-summary-sub">每 30 分鐘自動掃描</span>
@@ -521,6 +535,9 @@
     let currentSort = "ending_asc";
     let currentQuery = "";
     let histVisibleCount = HIST_PAGE_SIZE;
+    let dataGeneratedAtMs = null;
+    let dataLastUpdatedText = "";
+    let dataLoadFailed = false;
 
     function detectTrafficSource() {
       const params = new URLSearchParams(window.location.search);
@@ -564,6 +581,71 @@
     function fmtNum(n) {
       return Number(n || 0).toLocaleString("en-US", { maximumFractionDigits: 0 });
     }
+
+    // === P1 reliability pure helpers (start) ===
+    const STALE_DATA_THRESHOLD_MINUTES = 45;
+
+    function parseDataTimestampMs(data) {
+      if (!data || typeof data !== "object") return null;
+      if (data.generated_at) {
+        const ms = Date.parse(data.generated_at);
+        if (Number.isFinite(ms)) return ms;
+      }
+      const m = String(data.last_updated || "").match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+      if (m) {
+        // 舊格式「YYYY-MM-DD HH:MM HKT」冇時區標記，當香港時間 (+08:00) 解讀。
+        const ms = Date.parse(`${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:00+08:00`);
+        if (Number.isFinite(ms)) return ms;
+      }
+      return null;
+    }
+
+    function dataAgeMinutesAt(generatedAtMs, nowMs) {
+      if (!Number.isFinite(generatedAtMs) || !Number.isFinite(nowMs)) return null;
+      return (nowMs - generatedAtMs) / 60000;
+    }
+
+    function isDataStaleAt(generatedAtMs, nowMs, thresholdMinutes) {
+      const age = dataAgeMinutesAt(generatedAtMs, nowMs);
+      const limit = Number.isFinite(thresholdMinutes) ? thresholdMinutes : STALE_DATA_THRESHOLD_MINUTES;
+      return age !== null && age > limit;
+    }
+
+    function dealEndTimeMs(deal, generatedAtMs) {
+      if (!deal || typeof deal !== "object") return null;
+      if (deal.item_end_time) {
+        const ms = Date.parse(deal.item_end_time);
+        if (Number.isFinite(ms)) return ms;
+      }
+      // 舊數據冇 item_end_time：用掃描時間 + hours_left 推算；推算唔到就回傳 null 照舊顯示。
+      if (Number.isFinite(generatedAtMs) && typeof deal.hours_left === "number" && Number.isFinite(deal.hours_left)) {
+        return generatedAtMs + deal.hours_left * 3600000;
+      }
+      return null;
+    }
+
+    function remainingHoursAt(deal, generatedAtMs, nowMs) {
+      const endMs = dealEndTimeMs(deal, generatedAtMs);
+      if (endMs === null || !Number.isFinite(nowMs)) return null;
+      return (endMs - nowMs) / 3600000;
+    }
+
+    function isDealEndedAt(deal, generatedAtMs, nowMs) {
+      const remaining = remainingHoursAt(deal, generatedAtMs, nowMs);
+      return remaining !== null && remaining <= 0;
+    }
+
+    function formatRemainingAt(deal, generatedAtMs, nowMs) {
+      const remaining = remainingHoursAt(deal, generatedAtMs, nowMs);
+      if (remaining === null) {
+        return typeof (deal && deal.hours_left) === "number" ? `剩餘 ${deal.hours_left}h` : "剩餘 —h";
+      }
+      if (remaining <= 0) return "已截標";
+      if (remaining < 1) return `最後 ${Math.max(1, Math.ceil(remaining * 60))} 分鐘`;
+      if (remaining <= 2) return `最後 ${remaining.toFixed(1)}h`;
+      return `剩餘 ${remaining.toFixed(1)}h`;
+    }
+    // === P1 reliability pure helpers (end) ===
 
     function calcDiscountMetrics(totalCost, snkrHkd) {
       if (!snkrHkd || snkrHkd <= 0 || !totalCost || totalCost <= 0 || totalCost >= snkrHkd) {
@@ -688,12 +770,38 @@
     }
 
     function isWithinTwoHours(deal) {
-      return deal.listing_type !== "BIN" && typeof deal.hours_left === "number" && deal.hours_left <= 2.0;
+      if (deal.listing_type === "BIN") return false;
+      const remaining = remainingHoursAt(deal, dataGeneratedAtMs, Date.now());
+      if (remaining !== null) return remaining > 0 && remaining <= 2.0;
+      return typeof deal.hours_left === "number" && deal.hours_left <= 2.0;
+    }
+
+    function visibleActiveDeals() {
+      const nowMs = Date.now();
+      return activeDeals.filter(d => !isDealEndedAt(d, dataGeneratedAtMs, nowMs));
+    }
+
+    function updateStaleBanner() {
+      const banner = document.getElementById("stale-data-banner");
+      if (!banner) return;
+      const nowMs = Date.now();
+      if (isDataStaleAt(dataGeneratedAtMs, nowMs)) {
+        const ageMin = Math.floor(dataAgeMinutesAt(dataGeneratedAtMs, nowMs));
+        banner.innerHTML = `⚠️ <strong>數據可能已過期</strong>：最後更新 ${escapeHtml(dataLastUpdatedText || "未知")}（約 ${ageMin} 分鐘前），即時盤價同截標時間未必係最新，落標前請去 eBay 核對。`;
+        banner.hidden = false;
+      } else if (dataLoadFailed && dataGeneratedAtMs === null) {
+        banner.innerHTML = `⚠️ <strong>數據載入失敗</strong>：暫時攞唔到最新掃描數據，以下內容未必係最新，落標前請去 eBay 核對。`;
+        banner.hidden = false;
+      } else {
+        banner.hidden = true;
+        banner.textContent = "";
+      }
     }
 
     function updateSummaryBar() {
       const bar = document.getElementById("live-summary-bar");
-      if (!activeDeals.length) {
+      const visibleDeals = visibleActiveDeals();
+      if (!visibleDeals.length) {
         bar.innerHTML = `<span>⚡ 系統正監測 <strong>${watchlistCount}</strong> 張即將截標拍賣 · 已累計 <strong>${historicalDeals.length}</strong> 筆低水結標紀錄</span><span class="live-summary-sub">每 30 分鐘自動更新</span>`;
         return;
       }
@@ -701,7 +809,7 @@
       let maxSaved = 0;
       let soldCount = 0;
       let askCount = 0;
-      for (const d of activeDeals) {
+      for (const d of visibleDeals) {
         if ((d.snkr_price_type || "SOLD") === "ASK") askCount += 1;
         else soldCount += 1;
         const total = (d.ebay_current_hkd || 0) + (d.ebay_shipping_hkd || 0);
@@ -713,9 +821,10 @@
         }
       }
       const foldText = bestFold.toFixed(1).replace(/\.0$/, "");
+      const stale = isDataStaleAt(dataGeneratedAtMs, Date.now());
       bar.innerHTML = `
-        <span>🔥 現正掃描到 <strong>${activeDeals.length} 張</strong>低水卡（SOLD <strong>${soldCount}</strong> · ASK <strong>${askCount}</strong>）· 拍賣現價最低 <strong>${foldText} 折</strong>（未截標，最多平 <strong>HK$${fmtNum(maxSaved)}</strong>）· 歷史結標紀錄 <strong>${historicalDeals.length} 筆</strong></span>
-        <span class="live-summary-sub">每 30 分鐘自動掃描</span>
+        <span>🔥 ${stale ? "上次掃描到" : "現正掃描到"} <strong>${visibleDeals.length} 張</strong>低水卡（SOLD <strong>${soldCount}</strong> · ASK <strong>${askCount}</strong>）· 拍賣現價最低 <strong>${foldText} 折</strong>（未截標，最多平 <strong>HK$${fmtNum(maxSaved)}</strong>）· 歷史結標紀錄 <strong>${historicalDeals.length} 筆</strong></span>
+        <span class="live-summary-sub">${stale ? "數據可能已過期" : "每 30 分鐘自動掃描"}</span>
       `;
     }
 
@@ -723,7 +832,7 @@
       const container = document.getElementById("active-container");
       const q = currentQuery.trim().toLowerCase();
 
-      const filteredByQuery = activeDeals.filter(d => {
+      const filteredByQuery = visibleActiveDeals().filter(d => {
         if (!q) return true;
         const hay = `${d.card_name || ""} ${d.series || ""} ${d.search_key || ""}`.toLowerCase();
         return hay.includes(q);
@@ -765,8 +874,9 @@
                  ((b.ebay_current_hkd || 0) + (b.ebay_shipping_hkd || 0));
         }
         if (currentSort === "ending_asc") {
-          const ha = a.listing_type === "BIN" ? 9999 : (a.hours_left ?? 999);
-          const hb = b.listing_type === "BIN" ? 9999 : (b.hours_left ?? 999);
+          const nowMs = Date.now();
+          const ha = a.listing_type === "BIN" ? 9999 : (remainingHoursAt(a, dataGeneratedAtMs, nowMs) ?? a.hours_left ?? 999);
+          const hb = b.listing_type === "BIN" ? 9999 : (remainingHoursAt(b, dataGeneratedAtMs, nowMs) ?? b.hours_left ?? 999);
           if (ha !== hb) return ha - hb;
           return discountPctOf(b) - discountPctOf(a);
         }
@@ -794,11 +904,12 @@
         const maxBidHkd = Math.max(0, Math.round(snkrHkd * 0.9 - shippingHkd));
 
         const isUrgent = isWithinTwoHours(d);
+        const remainingText = formatRemainingAt(d, dataGeneratedAtMs, Date.now());
         const typeBadge = isBin
           ? `<span class="badge badge-blue">一口價 BIN</span>`
           : isUrgent
-            ? `<span class="badge badge-red">🔥 現價 · 未截標 · 最後 ${d.hours_left}h · ${d.bids_count || 0} 出價</span>`
-            : `<span class="badge badge-amber">現價 · 未截標 · 剩餘 ${d.hours_left ?? "—"}h · ${d.bids_count || 0} 出價</span>`;
+            ? `<span class="badge badge-red">🔥 現價 · 未截標 · ${remainingText} · ${d.bids_count || 0} 出價</span>`
+            : `<span class="badge badge-amber">現價 · 未截標 · ${remainingText} · ${d.bids_count || 0} 出價</span>`;
 
         const imgSrc = (d.image_url && d.image_url.startsWith("https://")) ? d.image_url : FALLBACK_IMG;
         const sellerText = d.seller_feedback_score
@@ -1032,6 +1143,9 @@
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
 
+        dataGeneratedAtMs = parseDataTimestampMs(data);
+        dataLastUpdatedText = data.last_updated || "";
+        dataLoadFailed = false;
         document.getElementById("last-updated").textContent = data.last_updated || "剛剛";
         if (data.rates) {
           const usd = data.rates.usd_to_hkd || 7.83;
@@ -1043,10 +1157,14 @@
         historicalDeals = Array.isArray(data.historical_deals) ? data.historical_deals : [];
         watchlistCount = data.closing_watchlist ? Object.keys(data.closing_watchlist).length : 0;
       } catch (err) {
-        document.getElementById("last-updated").textContent = "資料載入失敗";
+        dataLoadFailed = true;
+        if (dataGeneratedAtMs === null) {
+          document.getElementById("last-updated").textContent = "資料載入失敗";
+        }
         console.error("Failed to load deals_data.json:", err);
       }
 
+      updateStaleBanner();
       updateSummaryBar();
       renderActiveDeals();
       renderHistoricalDeals();
@@ -1108,6 +1226,12 @@
 
     loadData();
     setInterval(loadData, 5 * 60 * 1000);
+    // 每分鐘即時更新倒數、隱藏已截標盤，同檢查數據係咪過期（唔使等下一次 fetch）。
+    setInterval(() => {
+      updateStaleBanner();
+      updateSummaryBar();
+      renderActiveDeals();
+    }, 60 * 1000);
   </script>
 </body>
 </html>
