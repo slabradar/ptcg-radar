@@ -101,6 +101,13 @@ class FrontendLongTermTests(unittest.TestCase):
         self.assertIn("核實失敗會分開記錄，唔入比例分母", self.html)
         self.assertIn("唔代表長期必然低水", self.html)
 
+    def test_section_tab_nav_exists_and_is_sticky(self):
+        for text in ('class="section-nav"', 'href="#live-section"',
+                     'href="#long-term-section"', 'href="#history-section"',
+                     'id="live-section"', 'id="history-section"',
+                     "position: sticky", "scroll-margin-top"):
+            self.assertIn(text, self.html)
+
     def test_profile_stats_include_required_fields(self):
         for text in ("成交 ${profile.saleCount} 次", "平均 ${formatFold(profile.avgFold)}",
                      "最低 ${formatFold(profile.minFold)}", "低過參考價 ${profile.belowRatePct}%"):
