@@ -219,3 +219,12 @@ class UiPolishTests(unittest.TestCase):
                        "text-overflow: ellipsis", "prefers-reduced-motion",
                        ":focus-visible"):
             self.assertIn(needle, HTML)
+
+
+class LandingCountsTests(unittest.TestCase):
+    def test_landing_meta_has_no_sold_ask_counts(self):
+        self.assertNotIn("soldCount", HTML)
+        self.assertNotIn("askCount", HTML)
+        # 卡片誠實標籤保留
+        self.assertIn("SNKR 成交 SOLD", HTML)
+        self.assertIn("SNKR 掛盤 ASK", HTML)
