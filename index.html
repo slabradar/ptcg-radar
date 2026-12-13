@@ -137,8 +137,9 @@
     .thumb:hover { border-color: var(--green-border); }
     .card-meta { flex: 1; min-width: 0; }
     .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: var(--sp-2); }
-    .badge { font-size: 12px; font-weight: 700; line-height: 1.35; padding: 4px 10px;
-      border-radius: 999px; display: inline-flex; align-items: center; gap: 4px; }
+    .badge { font-size: 11.5px; font-weight: 700; line-height: 1.35; padding: 4px 9px;
+      border-radius: 999px; display: inline-flex; align-items: center; gap: 4px;
+      white-space: nowrap; }
     .badge-green { background: var(--green-bg); color: var(--green); }
     .badge-amber { background: var(--amber-bg); color: var(--amber); }
     .badge-red { background: var(--red-bg); color: var(--red); }
@@ -162,8 +163,8 @@
 
     .card-footer { margin-top: auto; display: flex; flex-direction: column; gap: var(--sp-2); }
     .seller { font-size: 11.5px; color: var(--faint); overflow-wrap: anywhere; line-height: 1.4; }
-    .actions { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: var(--sp-2); }
-    .card-footer.hist-footer .actions { grid-template-columns: repeat(4, minmax(0,1fr)); }
+    .actions { display: grid; grid-template-columns: 56px 1fr 1.25fr; gap: var(--sp-2); }
+    .card-footer.hist-footer .actions { grid-template-columns: 48px 1fr 1fr 1.15fr; }
     .btn { min-height: 42px; padding: 8px 6px; border-radius: var(--r-md); font-size: 12.5px;
       font-weight: 700; text-decoration: none; display: inline-flex; align-items: center;
       justify-content: center; gap: 4px; white-space: nowrap; cursor: pointer; font-family: inherit;
@@ -173,9 +174,10 @@
     .btn-outline:hover, .share-btn:hover { border-color: var(--border-hover); }
     .btn-primary { background: var(--green); color: #052e1e; border: 1px solid var(--green); }
 
-    .profile-note { font-size: 12px; color: var(--muted); line-height: 1.55;
+    .profile-note { font-size: 11.5px; color: var(--muted); line-height: 1.45;
       background: rgba(16,185,129,.07); border: 1px solid rgba(16,185,129,.18);
-      border-radius: var(--r-md); padding: 8px 10px; }
+      border-radius: var(--r-md); padding: 6px 10px;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
     .profile-note strong { color: var(--text); }
     .leaderboard { display: flex; flex-direction: column; gap: var(--sp-2); }
     .leader-row { display: grid; grid-template-columns: 56px minmax(0,1fr); gap: var(--sp-3);
@@ -337,7 +339,7 @@
     <section id="live-section">
       <div class="section-head">
         <h2 class="section-title">⚡ 即時低水訊號</h2>
-        <div class="section-note">低過 SNKR 參考價 8% 或以上 · 以下係拍賣現價，未截標，截標前價格會變 · SOLD = SNKR 最新成交 · ASK = 最低掛盤 · 點擊卡圖可放大</div>
+        <div class="section-note">低過 SNKR 8%+ · 拍賣為現價未截標 · 撳圖放大</div>
       </div>
       <div id="active-container"><div class="loading-state" role="status">⏳ 正在載入即時低水訊號…</div></div>
     </section>
@@ -529,12 +531,12 @@
     function formatRemainingAt(deal, generatedAtMs, nowMs) {
       const remaining = remainingHoursAt(deal, generatedAtMs, nowMs);
       if (remaining === null) {
-        return typeof (deal && deal.hours_left) === "number" ? `剩餘 ${deal.hours_left}h` : "剩餘 —h";
+        return typeof (deal && deal.hours_left) === "number" ? `剩 ${deal.hours_left}h` : "剩 —h";
       }
       if (remaining <= 0) return "已截標";
       if (remaining < 1) return `最後 ${Math.max(1, Math.ceil(remaining * 60))} 分鐘`;
       if (remaining <= 2) return `最後 ${remaining.toFixed(1)}h`;
-      return `剩餘 ${remaining.toFixed(1)}h`;
+      return `剩 ${remaining.toFixed(1)}h`;
     }
     // === P1 reliability pure helpers (end) ===
 
@@ -846,10 +848,7 @@
     function profileNoteHtml(deal) {
       const profile = cardProfiles.get(profileKeyOf(deal));
       if (!profile || !profile.saleCount) return "";
-      const latestText = profile.latest
-        ? ` · 最近 ${escapeHtml(profile.latest.closed_date || "")} ${formatFold(profile.latestFold)}`
-        : "";
-      return `<div class="profile-note">📁 <strong>低水檔案</strong>：<span class="nowrap">成交 ${profile.saleCount} 次</span> · <span class="nowrap">平均 ${formatFold(profile.avgFold)}</span> · <span class="nowrap">最低 ${formatFold(profile.minFold)}</span> · <span class="nowrap">成交中低過參考價 ${profile.belowRatePct}%</span>${profile.unsaleCount ? ` · <span class="nowrap">未售出 ${profile.unsaleCount} 次</span>` : ""}${latestText} · <span class="sample-tag">${profile.sampleLabel}</span></div>`;
+      return `<div class="profile-note"><span>📁 <strong>檔案</strong>：<span class="nowrap">成交 ${profile.saleCount} 次</span> · <span class="nowrap">均 ${formatFold(profile.avgFold)}</span> · <span class="nowrap">低水 ${profile.belowRatePct}%</span></span><span class="sample-tag">${profile.sampleLabel}</span></div>`;
     }
 
     function renderLeaderboard() {
@@ -992,11 +991,13 @@
 
         const isUrgent = isWithinTwoHours(d);
         const remainingText = formatRemainingAt(d, dataGeneratedAtMs, Date.now());
-        const typeBadge = isBin
-          ? `<span class="badge badge-green">${dealBadgeText} · 一口價 BIN</span>`
-          : isUrgent
-            ? `<span class="badge badge-red">🔥 ${dealBadgeText} · ${remainingText} · ${d.bids_count || 0} 出價</span>`
-            : `<span class="badge badge-green">${dealBadgeText} · ${remainingText} · ${d.bids_count || 0} 出價</span>`;
+        const dealBadge = isUrgent
+          ? `<span class="badge badge-red">🔥 ${dealBadgeText}</span>`
+          : `<span class="badge badge-green">${dealBadgeText}</span>`;
+        const metaBadge = isBin
+          ? `<span class="badge badge-gray">一口價 BIN</span>`
+          : `<span class="badge badge-gray">${remainingText} · ${d.bids_count || 0} 出價</span>`;
+        const typeBadge = `${dealBadge}${metaBadge}`;
 
         const imgSrc = (d.image_url && d.image_url.startsWith("https://")) ? d.image_url : FALLBACK_IMG;
         const sellerText = d.seller_feedback_score
@@ -1352,9 +1353,9 @@
         updatedEl.textContent = timeMatch ? timeMatch[1] : (data.last_updated || "剛剛");
         updatedEl.title = data.last_updated || "";
         if (data.rates) {
-          const usd = data.rates.usd_to_hkd || 7.83;
+          const usd = Number(data.rates.usd_to_hkd || 7.83).toFixed(2);
           const jpy100 = ((data.rates.jpy_to_hkd || 0.049) * 100).toFixed(2);
-          document.getElementById("fx-rates").textContent = `1USD=${usd}HKD · 100JPY=${jpy100}HKD`;
+          document.getElementById("fx-rates").textContent = `USD ${usd} · JPY ${jpy100}`;
         }
 
         dataLoaded = true;
