@@ -41,6 +41,7 @@ EPN_CAMPAIGN_ID = "5339265301"
 EPN_CUSTOM_ID = "slabradar"
 SITE_URL = "https://slab-radar.com"
 MAX_HISTORICAL_ITEMS = 300        # 放寬歷史上限至 300 單，方便日後統計低水常客
+MAX_CLOSED_OUTCOMES = 1000       # 完整結標結果上限（包括高過參考價、未售出、核實失敗）
 ALERT_TTL_SECONDS = 48 * 3600
 MAX_SNKR_LOOKUPS = 180
 THREADS_API_BASE = "https://graph.threads.net/v1.0"
@@ -349,6 +350,7 @@ def build_scan_metadata(
     auction_deals: list,
     historical_deals: list,
     watchlist_count: int,
+    closed_outcomes: list | None = None,
     fx_meta: dict,
 ) -> dict:
     """今輪掃描嘅可得數字。只記錄程式真係數到嘅嘢，數唔到嘅唔會出現喺度。"""
@@ -371,6 +373,11 @@ def build_scan_metadata(
         "active_auction": sum(1 for d in auction_deals if d.get("listing_type") != "BIN"),
         "active_bin": sum(1 for d in auction_deals if d.get("listing_type") == "BIN"),
         "historical_deals": len(historical_deals),
+        "closed_outcomes": len(closed_outcomes or []),
+        "closed_sold_below_ref": sum(1 for d in (closed_outcomes or []) if d.get("outcome") == "sold" and d.get("below_snkr_ref") is True),
+        "closed_sold_at_or_above_ref": sum(1 for d in (closed_outcomes or []) if d.get("outcome") == "sold" and d.get("below_snkr_ref") is False),
+        "closed_unsold": sum(1 for d in (closed_outcomes or []) if d.get("outcome") == "unsold"),
+        "closed_verification_failed": sum(1 for d in (closed_outcomes or []) if d.get("outcome") == "verification_failed"),
         "watchlist_count": watchlist_count,
         "fx": dict(fx_meta or {}),
     }
@@ -612,6 +619,102 @@ def is_discount_within_cap(listing_type: str, discount_pct: float) -> bool:
     cap = MAX_BIN_DISCOUNT_PCT if listing_type == "BIN" else MAX_AUCTION_DISCOUNT_PCT
     return discount_pct <= cap
 
+
+
+def build_closed_outcome(snap: dict, final_bid_hkd: float, detail_status: str, closed_date: str, usd_to_hkd: float) -> dict | None:
+    """將已離開 active 清單嘅 watchlist 拍賣整理成完整結標結果。
+
+    回傳 None 代表 API 顯示仍在拍賣，caller 應繼續追蹤。
+    sold 同 unsold 先算成功核實；其他狀態記 verification_failed，
+    唔可以當未售出，亦唔入低水比例分母。
+    """
+    status = str(detail_status or "")
+    if status == "STILL_ACTIVE_IN_API":
+        return None
+    record = dict(snap or {})
+    clean_id = extract_clean_ebay_item_id(record.get("ebay_item_id"), record.get("ebay_url"))
+    snkr_hkd = float(record.get("snkr_ref_hkd") or record.get("snkr_last_sold_hkd") or 0)
+    record.update({
+        "ebay_item_id": clean_id,
+        "ebay_url": build_ebay_itm_url(clean_id, record.get("ebay_url"), with_epn=False),
+        "closed_date": closed_date,
+        "outcome_source": status,
+        "snkr_ref_hkd": snkr_hkd,
+        "snkr_ref_jpy": record.get("snkr_ref_jpy") or record.get("snkr_last_sold_jpy"),
+    })
+    if final_bid_hkd and final_bid_hkd > 0 and "SOLD" in status:
+        final_total = round(float(final_bid_hkd) + float(record.get("ebay_shipping_hkd") or SHIPPING_HKD), 0)
+        edge_hkd = round(snkr_hkd - final_total, 0) if snkr_hkd > 0 else 0
+        record.update({
+            "outcome": "sold",
+            "verified_sold": True,
+            "verified_outcome": True,
+            "below_snkr_ref": bool(snkr_hkd > 0 and final_total < snkr_hkd),
+            "ebay_winning_bid_hkd": int(final_bid_hkd),
+            "ebay_winning_bid_usd": round(float(final_bid_hkd) / usd_to_hkd, 2) if usd_to_hkd > 0 else 0.0,
+            "ebay_last_sold_hkd": final_total,
+            "edge_hkd": edge_hkd,
+            "edge_pct": calc_discount_pct(final_total, snkr_hkd),
+            "sold_source": status,
+        })
+    elif "ENDED_UNSOLD" in status:
+        record.update({
+            "outcome": "unsold",
+            "verified_sold": False,
+            "verified_outcome": True,
+            "below_snkr_ref": None,
+            "ebay_winning_bid_hkd": 0,
+            "ebay_winning_bid_usd": 0.0,
+            "ebay_last_sold_hkd": 0,
+            "edge_hkd": 0,
+            "edge_pct": None,
+        })
+    else:
+        record.update({
+            "outcome": "verification_failed",
+            "verified_sold": False,
+            "verified_outcome": False,
+            "below_snkr_ref": None,
+            "ebay_winning_bid_hkd": 0,
+            "ebay_winning_bid_usd": 0.0,
+            "ebay_last_sold_hkd": 0,
+            "edge_hkd": 0,
+            "edge_pct": None,
+        })
+    return record
+
+
+def merge_closed_outcomes(existing: list, new_records: list, cap: int = MAX_CLOSED_OUTCOMES) -> list:
+    """新結果放前面，按 eBay item ID 去重；冇 ID 嘅紀錄唔保留。"""
+    merged, seen = [], set()
+    for record in list(new_records or []) + list(existing or []):
+        if not isinstance(record, dict):
+            continue
+        clean_id = extract_clean_ebay_item_id(record.get("ebay_item_id"), record.get("ebay_url"))
+        if not clean_id or clean_id in seen or clean_id in BANNED_EBAY_ITEM_IDS:
+            continue
+        seen.add(clean_id)
+        item = dict(record)
+        item["ebay_item_id"] = clean_id
+        merged.append(item)
+        if len(merged) >= cap:
+            break
+    return merged
+
+
+def summarize_closed_outcomes(outcomes: list) -> dict:
+    """真比例分母只計成功核實 sold；unsold 另計，核實失敗唔入分母。"""
+    sold = [d for d in (outcomes or []) if d.get("outcome") == "sold"]
+    below = [d for d in sold if d.get("below_snkr_ref") is True]
+    return {
+        "tracked_verified_outcomes": len([d for d in (outcomes or []) if d.get("verified_outcome") is True]),
+        "sold": len(sold),
+        "sold_below_ref": len(below),
+        "sold_at_or_above_ref": len(sold) - len(below),
+        "below_ref_rate_pct": round((len(below) / len(sold)) * 100, 1) if sold else None,
+        "unsold": len([d for d in (outcomes or []) if d.get("outcome") == "unsold"]),
+        "verification_failed": len([d for d in (outcomes or []) if d.get("outcome") == "verification_failed"]),
+    }
 
 def extract_shipping_hkd(item: dict, bid_currency: str, fx_to_hkd: dict, fallback_rate: float) -> tuple[float, bool, bool]:
     """
@@ -1336,6 +1439,9 @@ def scan_and_export():
                 h["ebay_url"] = build_ebay_itm_url(cid, h.get("ebay_url"), with_epn=False)
             raw_historical_deals.append(h)
 
+    closed_outcomes = merge_closed_outcomes(old_state.get("closed_outcomes") or [], [])
+    closed_outcome_ids = {extract_clean_ebay_item_id(d.get("ebay_item_id")) for d in closed_outcomes}
+
     usd_to_hkd, jpy_to_hkd, fx_to_hkd, fx_meta = get_live_fx_rates_with_meta()
     now_utc = datetime.now(timezone.utc)
     print(f"Live FX -> 1 USD = {usd_to_hkd} HKD | 100 JPY = {round(jpy_to_hkd * 100, 2)} HKD | 1 AUD = {round(fx_to_hkd['AUD'], 4)} HKD | 1 GBP = {round(fx_to_hkd['GBP'], 4)} HKD")
@@ -1517,50 +1623,48 @@ def scan_and_export():
             historical_deals.append(h)
 
     existing_hist_ids = {extract_clean_ebay_item_id(h.get("ebay_item_id")) for h in historical_deals}
+    new_closed_outcomes = []
     for raw_watch_id, snap in prev_watchlist.items():
         clean_watch_id = extract_clean_ebay_item_id(snap.get("ebay_item_id") or raw_watch_id)
-        if clean_watch_id and clean_watch_id not in active_ids and clean_watch_id not in existing_hist_ids:
+        if clean_watch_id and clean_watch_id not in active_ids and clean_watch_id not in closed_outcome_ids:
             final_bid_hkd, detail_status = fetch_ebay_final_sold_price(
                 token, session, clean_watch_id, snap.get("marketplace_id", "EBAY_US"), fx_to_hkd, now_utc
             )
             time.sleep(0.5)
-            if detail_status == "STILL_ACTIVE_IN_API":
+            outcome = build_closed_outcome(snap, final_bid_hkd, detail_status, now_date_str, usd_to_hkd)
+            if outcome is None:
                 snap["ebay_item_id"] = clean_watch_id
                 snap["ebay_url"] = build_ebay_itm_url(clean_watch_id, snap.get("ebay_url"), with_epn=True)
                 new_watchlist[clean_watch_id] = snap
                 continue
 
-            if final_bid_hkd > 0 and "SOLD" in detail_status:
-                final_total_hkd = round(final_bid_hkd + snap.get("ebay_shipping_hkd", SHIPPING_HKD), 0)
-                snkr_hkd = snap.get("snkr_last_sold_hkd", 0)
-                if snkr_hkd > final_total_hkd:
-                    edge_hkd = round(snkr_hkd - final_total_hkd, 0)
-                    edge_pct = round((edge_hkd / snkr_hkd) * 100, 1)
-                    sold_usd = round(final_bid_hkd / usd_to_hkd, 2) if usd_to_hkd > 0 else 0.0
-                    snap.update({
-                        "ebay_item_id": clean_watch_id,
-                        "ebay_url": build_ebay_itm_url(clean_watch_id, snap.get("ebay_url"), with_epn=False),
-                        "ebay_winning_bid_hkd": int(final_bid_hkd),
-                        "ebay_winning_bid_usd": sold_usd,
-                        "ebay_last_sold_hkd": final_total_hkd,
-                        "edge_hkd": edge_hkd,
-                        "edge_pct": edge_pct,
-                        "closed_date": now_date_str,
-                        "verified_sold": True,
-                        "sold_source": detail_status,
-                        "threads_sold_post": format_threads_sold_post(
-                            f"#{len(historical_deals) + 1:03d}",
-                            f"{snap.get('card_name', '')} ({snap.get('search_key', '')}) PSA 10",
-                            int(final_bid_hkd), sold_usd, int(snkr_hkd), edge_pct, int(edge_hkd), f"已於 {now_mmdd_str} 結標"
-                        )
-                    })
-                    historical_deals.insert(0, snap)
+            new_closed_outcomes.append(outcome)
+            closed_outcome_ids.add(clean_watch_id)
+            if outcome["outcome"] == "sold":
+                snkr_hkd = float(outcome.get("snkr_ref_hkd") or 0)
+                final_total_hkd = float(outcome.get("ebay_last_sold_hkd") or 0)
+                if outcome.get("below_snkr_ref") and clean_watch_id not in existing_hist_ids:
+                    # historical_deals 維持舊定義：只放低過參考價嘅成交，避免復盤數字被高價成交污染。
+                    hist = dict(outcome)
+                    hist["threads_sold_post"] = format_threads_sold_post(
+                        f"#{len(historical_deals) + 1:03d}",
+                        f"{snap.get('card_name', '')} ({snap.get('search_key', '')}) PSA 10",
+                        int(final_bid_hkd), float(outcome.get("ebay_winning_bid_usd") or 0),
+                        int(snkr_hkd), float(outcome.get("edge_pct") or 0), int(outcome.get("edge_hkd") or 0),
+                        f"已於 {now_mmdd_str} 結標"
+                    )
+                    historical_deals.insert(0, hist)
                     existing_hist_ids.add(clean_watch_id)
-                    print(f"  ✓ Verified sold [{snap.get('search_key')}] ({detail_status}): bid HK${int(final_bid_hkd):,} vs SNKR HK${int(snkr_hkd):,} (-{edge_pct}%)")
+                    print(f"  ✓ Verified sold below SNKR [{snap.get('search_key')}] ({detail_status}): total HK${int(final_total_hkd):,} vs SNKR HK${int(snkr_hkd):,} (-{outcome.get('edge_pct')}%)")
                 else:
-                    print(f"  ✗ Closed above SNKR [{snap.get('search_key')}]: total HK${int(final_total_hkd):,} vs SNKR HK${int(snkr_hkd):,}")
+                    print(f"  ✓ Verified sold at/above SNKR [{snap.get('search_key')}]: total HK${int(final_total_hkd):,} vs SNKR HK${int(snkr_hkd):,} ({outcome.get('edge_pct')}%)")
+            elif outcome["outcome"] == "unsold":
+                print(f"  ○ Verified unsold [{snap.get('search_key')}]: {detail_status}")
             else:
-                print(f"  - Skipped closed item {clean_watch_id} ({snap.get('search_key')}): {detail_status}")
+                print(f"  ? Closed outcome verification failed [{snap.get('search_key')}]: {detail_status}")
+    closed_outcomes = merge_closed_outcomes(closed_outcomes, new_closed_outcomes)
+    closed_summary = summarize_closed_outcomes(closed_outcomes)
+    print(f"Closed outcomes: {closed_summary}")
 
     for c in candidates:
         key = c["search_key"]
@@ -1600,7 +1704,7 @@ def scan_and_export():
             scored_preview.append((spread_pct, key, jp_hint, extra_tag, c["listing_type"], total_cost, snkr_hkd, snkr_jpy, snkr_price_type))
 
         if c["listing_type"] == "AUCTION" and c["hours_left"] <= WATCHLIST_MAX_HOURS:
-            if snkr_hkd >= MIN_SNKR_VALUE_HKD and snkr_hkd > total_cost and discount_within_cap:
+            if snkr_hkd >= MIN_SNKR_VALUE_HKD and discount_within_cap:
                 raw_diff_hkd = round(snkr_hkd - total_cost, 0)
                 new_watchlist[c["ebay_item_id"]] = {
                     "card_name": c["raw_title"][:70],
@@ -1692,6 +1796,7 @@ def scan_and_export():
             auction_deals=auction_deals,
             historical_deals=historical_deals,
             watchlist_count=len(new_watchlist),
+            closed_outcomes=closed_outcomes,
             fx_meta=fx_meta,
         ),
         "rates": {"usd_to_hkd": usd_to_hkd, "jpy_to_hkd": jpy_to_hkd},
@@ -1699,7 +1804,9 @@ def scan_and_export():
         "threads_posted_history": threads_posted_history,
         "closing_watchlist": new_watchlist,
         "auction_deals": auction_deals,
-        "historical_deals": historical_deals
+        "historical_deals": historical_deals,
+        "closed_outcomes": closed_outcomes,
+        "closed_outcome_summary": closed_summary
     }
     # 先保存數據，通知失敗唔可以令成輪掃描唔發布。
     save_payload(payload)
@@ -1733,7 +1840,7 @@ def scan_and_export():
     else:
         print("Threads auto-post is currently paused (ENABLE_THREADS_AUTO_POST = False).")
 
-    print(f"Done [{now_hk_str}]: {len(auction_deals)} active deals, {len(historical_deals)} historical comps, {len(new_watchlist)} watching for close.")
+    print(f"Done [{now_hk_str}]: {len(auction_deals)} active deals, {len(historical_deals)} historical comps, {len(closed_outcomes)} closed outcomes, {len(new_watchlist)} watching for close.")
 
 
 if __name__ == "__main__":
