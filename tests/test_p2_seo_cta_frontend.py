@@ -131,7 +131,7 @@ class FrontendBugTests(unittest.TestCase):
         self.assertEqual(bare, [])
 
     def test_price_tier_label_states_snkr_basis(self):
-        self.assertIn("價位篩選（以 SNKR 參考價計）", HTML)
+        self.assertIn("價位以 SNKR 參考價計", HTML)
         # Logic really uses the SNKR reference price.
         self.assertIn("const snkrHkd = snkrRefHkd(deal);", HTML)
 
@@ -159,6 +159,24 @@ class FrontendBugTests(unittest.TestCase):
         # 公式同星號說明喺方法論/頁尾講一次
         self.assertIn("「9 折建議最高出價」= SNKR 參考價 × 0.9 − 運費", HTML)
         self.assertIn("*運費估算：", HTML)
+
+    def test_homepage_header_simplified(self):
+        # 標題一行、meta 一行細字、篩選橫滑、搜尋+排序一行
+        self.assertIn("日版 PSA10 低水雷達", HTML)
+        self.assertNotIn("自動化跨平台比價終端", HTML)
+        self.assertNotIn("status-pills", HTML)
+        self.assertNotIn("追蹤 SlabRadar，每日睇低水精選同結標一覽", HTML)
+        self.assertIn('class="meta-line"', HTML)
+        self.assertIn('class="filter-scroll"', HTML)
+        self.assertIn("overflow-x: auto", HTML)
+        self.assertIn('class="search-sort-row"', HTML)
+        # 追蹤掣保留 cta 追蹤屬性
+        for plat in ("threads", "instagram", "facebook"):
+            self.assertIn(f'data-cta-platform="{plat}" data-cta-location="header"', HTML)
+            self.assertIn(f'data-cta-platform="{plat}" data-cta-location="footer"', HTML)
+        # 功能保留
+        for needle in ("stale-data-banner", "methodology", "sort-select", "search-input"):
+            self.assertIn(needle, HTML)
 
     def test_p0_p1_features_preserved(self):
         for needle in (

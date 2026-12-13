@@ -53,25 +53,23 @@
       min-height: 100vh;
     }
 
-    .container { max-width: 1240px; margin: 0 auto; padding: 28px 20px 64px; }
+    .container { max-width: 1240px; margin: 0 auto; padding: 16px 20px 64px; }
 
     .header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 16px;
-      padding-bottom: 20px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 16px;
+      flex-wrap: nowrap;
+      gap: 10px;
+      margin-bottom: 8px;
     }
 
-    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
 
     .brand-icon {
-      width: 46px;
-      height: 46px;
-      border-radius: 12px;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
       background: #0d1512;
       border: 1.5px solid var(--green-border);
       display: flex;
@@ -79,100 +77,70 @@
       justify-content: center;
       color: var(--green);
       font-weight: 800;
-      font-size: 20px;
+      font-size: 17px;
       letter-spacing: -1px;
       flex-shrink: 0;
     }
 
-    .brand-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .brand-title { font-size: 22px; font-weight: 800; letter-spacing: 0.5px; }
+    .brand-title-row { display: flex; align-items: baseline; gap: 8px; flex-wrap: nowrap; white-space: nowrap; }
+    .brand-title { font-size: 21px; font-weight: 800; letter-spacing: 0.5px; }
 
-    .brand-badge {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--green);
-      background: var(--green-bg);
-      border: 1px solid var(--green-border);
-      padding: 2px 10px;
-      border-radius: 999px;
-      letter-spacing: 0.5px;
-    }
+    .brand-sub { font-size: 12.5px; color: var(--muted); }
 
-    .brand-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
-    .status-pills { display: flex; flex-wrap: wrap; gap: 10px; }
-
-    .pill {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 14px;
-      font-size: 12.5px;
+    /* 更新時間／匯率／統計合併一行細字 */
+    .meta-line {
+      font-size: 12px;
       color: var(--muted);
+      margin-bottom: 10px;
+      line-height: 1.6;
     }
-
-    .pill strong { color: var(--text); font-weight: 600; }
+    .meta-line strong { color: var(--green); font-weight: 700; }
+    .meta-line .meta-strong { color: var(--text); font-weight: 600; }
 
     /* 即時戰報 Bar */
-    .live-summary-bar {
-      background: linear-gradient(90deg, rgba(16, 185, 129, 0.10), rgba(56, 189, 248, 0.06));
-      border: 1px solid var(--green-border);
-      border-radius: 12px;
-      padding: 10px 16px;
-      margin-bottom: 20px;
-      font-size: 13px;
-      color: var(--text);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
     .live-summary-bar strong { color: var(--green); }
-    .live-summary-sub { font-size: 12px; color: var(--muted); }
 
     .stale-data-banner {
       background: var(--amber-bg);
       border: 1px solid var(--amber);
       border-radius: 12px;
       padding: 10px 16px;
-      margin-bottom: 20px;
+      margin-bottom: 10px;
       font-size: 13px;
       color: var(--text);
     }
     .stale-data-banner strong { color: var(--amber); }
     .stale-data-banner[hidden] { display: none; }
 
-    .controls {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 12px;
-    }
-
-    .price-filter-row {
+    /* 篩選掣一行橫向滑動，唔換行 */
+    .filter-scroll {
       display: flex;
       align-items: center;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       gap: 8px;
-      margin-bottom: 24px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      margin-bottom: 10px;
+      padding-bottom: 2px;
     }
+    .filter-scroll::-webkit-scrollbar { display: none; }
+    .filter-scroll button { flex: 0 0 auto; white-space: nowrap; }
 
-    .filter-label {
-      font-size: 12.5px;
-      color: var(--muted);
-      margin-right: 4px;
+    /* 搜尋＋排序合併一行 */
+    .search-sort-row {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 14px;
     }
-
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
 
     .tab-btn, .tier-btn, .ref-btn {
       background: var(--surface);
       color: var(--muted);
       border: 1px solid var(--border);
-      padding: 8px 16px;
+      padding: 7px 13px;
       border-radius: 10px;
       font-size: 13px;
       font-weight: 600;
@@ -180,7 +148,7 @@
       transition: all 0.15s ease;
     }
 
-    .tier-btn, .ref-btn { padding: 6px 14px; font-size: 12.5px; }
+    .tier-btn, .ref-btn { padding: 7px 13px; font-size: 12.5px; }
 
     .tab-btn:hover, .tier-btn:hover, .ref-btn:hover { border-color: var(--border-hover); color: var(--text); }
     .tab-btn.active { background: var(--green-bg); color: var(--green); border-color: var(--green-border); }
@@ -189,19 +157,19 @@
     .price-note strong { color: var(--text); }
     .tier-btn.urgent-active { background: var(--red-bg); color: var(--red); border-color: rgba(244, 63, 94, 0.45); }
 
-    .right-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-
     .select-input, .search-input {
       background: var(--surface);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 8px 14px;
+      padding: 8px 12px;
       font-size: 13px;
       outline: none;
+      min-width: 0;
     }
 
-    .search-input { width: 250px; }
+    .search-input { flex: 1 1 auto; }
+    .select-input { flex: 0 1 auto; max-width: 46%; }
     .select-input:focus, .search-input:focus { border-color: var(--green-border); }
 
     .section-head {
@@ -210,7 +178,7 @@
       align-items: baseline;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
     }
 
     .section-title { font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
@@ -322,24 +290,18 @@
     }
     .share-btn:hover { border-color: var(--border-hover); }
 
-    .social-cta {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 20px;
-      font-size: 13px;
-      color: var(--muted);
-    }
-    .social-cta .social-links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .social-cta { flex-shrink: 0; }
+    .social-cta .social-links { display: flex; flex-wrap: nowrap; gap: 6px; }
     .social-cta a {
       color: var(--green);
       text-decoration: none;
       font-weight: 700;
+      font-size: 12px;
       background: var(--green-bg);
       border: 1px solid var(--green-border);
-      padding: 6px 14px;
+      padding: 4px 10px;
       border-radius: 999px;
+      white-space: nowrap;
     }
     .social-cta a:hover { border-color: var(--green); }
 
@@ -511,11 +473,11 @@
     }
 
     @media (max-width: 640px) {
-      .container { padding: 20px 14px 56px; }
+      .container { padding: 12px 14px 56px; }
       .grid { grid-template-columns: 1fr; }
-      .search-input { width: 100%; }
-      .right-controls { width: 100%; }
-      .select-input { flex: 1; }
+      .brand-title { font-size: 19px; }
+      .brand-sub { font-size: 11.5px; }
+      .social-cta a { padding: 4px 8px; font-size: 11.5px; }
       .card-footer.hist-footer .actions { width: 100%; justify-content: space-between; }
       .card-footer.hist-footer .btn { flex: 1; justify-content: center; padding: 8px 6px; font-size: 11.5px; }
     }
@@ -526,68 +488,47 @@
     <header class="header">
       <div class="brand">
         <div class="brand-icon">SR</div>
-        <div>
-          <div class="brand-title-row">
-            <span class="brand-title">SLABRADAR</span>
-            <span class="brand-badge">JP PSA 10 MONITOR</span>
-          </div>
-          <div class="brand-sub">自動化跨平台比價終端 · eBay 拍賣／一口價 × 日本 SNKRDUNK 參考價（SOLD 最新已售價／ASK 最低掛盤）</div>
+        <div class="brand-title-row">
+          <span class="brand-title">SLABRADAR</span>
+          <span class="brand-sub">日版 PSA10 低水雷達</span>
         </div>
       </div>
-      <div class="status-pills">
-        <div class="pill">最後更新：<strong id="last-updated">載入中...</strong></div>
-        <div class="pill">即時匯率：<strong id="fx-rates">—</strong></div>
-      </div>
+      <nav class="social-cta" aria-label="追蹤 SlabRadar">
+        <span class="social-links">
+          <a href="https://www.threads.com/@slab.radar?utm_source=website" target="_blank" rel="noopener noreferrer" data-cta-platform="threads" data-cta-location="header">Threads</a>
+          <a href="https://www.instagram.com/slab.radar?utm_source=website" target="_blank" rel="noopener noreferrer" data-cta-platform="instagram" data-cta-location="header">IG</a>
+          <a href="https://www.facebook.com/profile.php?id=61597131376751&amp;utm_source=website" target="_blank" rel="noopener noreferrer" data-cta-platform="facebook" data-cta-location="header">FB</a>
+        </span>
+      </nav>
     </header>
 
-    <nav class="social-cta" aria-label="追蹤 SlabRadar">
-      <span>追蹤 SlabRadar，每日睇低水精選同結標一覽：</span>
-      <span class="social-links">
-        <a href="https://www.threads.com/@slab.radar?utm_source=website" target="_blank" rel="noopener noreferrer" data-cta-platform="threads" data-cta-location="header">Threads @slab.radar</a>
-        <a href="https://www.instagram.com/slab.radar?utm_source=website" target="_blank" rel="noopener noreferrer" data-cta-platform="instagram" data-cta-location="header">Instagram @slab.radar</a>
-        <a href="https://www.facebook.com/profile.php?id=61597131376751&amp;utm_source=website" target="_blank" rel="noopener noreferrer" data-cta-platform="facebook" data-cta-location="header">Facebook 專頁</a>
-      </span>
-    </nav>
+    <div class="meta-line"><span class="live-summary-bar" id="live-summary-bar">🔥 載入中…</span> · <span class="meta-strong" id="last-updated">載入中</span> 更新 · <span id="fx-rates">—</span> · 每 30 分鐘掃描</div>
 
     <div class="stale-data-banner" id="stale-data-banner" role="alert" hidden></div>
 
-    <div class="live-summary-bar" id="live-summary-bar">
-      <span>🔥 正在載入即時低水雷達數據...</span>
-      <span class="live-summary-sub">每 30 分鐘自動掃描</span>
-    </div>
-
-    <div class="controls">
-      <div class="tabs">
-        <button class="tab-btn active" data-filter="ALL" id="tab-all">全部盤源 (…)</button>
-        <button class="tab-btn" data-filter="AUCTION" id="tab-auction">24h 內拍賣 (…)</button>
-        <button class="tab-btn" data-filter="BIN" id="tab-bin">一口價 BIN (…)</button>
-      </div>
-      <div class="right-controls">
-        <label class="visually-hidden" for="sort-select">排序方式</label>
-        <select class="select-input" id="sort-select" aria-label="排序方式">
-          <option value="ending_asc" selected>排序：拍賣剩餘時間最短</option>
-          <option value="spread_desc">排序：折數最低（最平）</option>
-          <option value="profit_desc">排序：平最多港幣</option>
-          <option value="price_asc">排序：總價由低至高</option>
-        </select>
-        <label class="visually-hidden" for="search-input">搜尋卡名或編號</label>
-        <input type="search" class="search-input" id="search-input" aria-label="搜尋卡名或編號" placeholder="搜尋卡名／編號（例如 噴火龍、リザードン、282/SM-P）" />
-      </div>
-    </div>
-
-    <div class="price-filter-row">
-      <span class="filter-label">價位篩選（以 SNKR 參考價計）：</span>
+    <div class="filter-scroll" role="group" aria-label="盤源篩選（價位以 SNKR 參考價計）">
+      <button class="tab-btn active" data-filter="ALL" id="tab-all">全部盤源 (…)</button>
+      <button class="tab-btn" data-filter="AUCTION" id="tab-auction">24h 內拍賣 (…)</button>
+      <button class="tab-btn" data-filter="BIN" id="tab-bin">一口價 BIN (…)</button>
       <button class="tier-btn active" data-tier="ALL" id="tier-all">全部價位 (…)</button>
-      <button class="tier-btn" data-tier="HIGH" id="tier-high">💎 高單價 ≥ HK$10,000 (…)</button>
-      <button class="tier-btn" data-tier="MID" id="tier-mid">中價 &lt; HK$10,000 (…)</button>
+      <button class="tier-btn" data-tier="HIGH" id="tier-high">💎 ≥HK$10,000 (…)</button>
+      <button class="tier-btn" data-tier="MID" id="tier-mid">&lt;HK$10,000 (…)</button>
       <button class="tier-btn" id="urgent-toggle">🔥 2 小時內截標 (…)</button>
+      <button class="ref-btn active" data-ref="ALL" id="ref-all">全部參考價 (…)</button>
+      <button class="ref-btn" data-ref="SOLD" id="ref-sold">SOLD 成交 (…)</button>
+      <button class="ref-btn" data-ref="ASK" id="ref-ask">ASK 掛盤 (…)</button>
     </div>
 
-    <div class="price-filter-row">
-      <span class="filter-label">SNKR 參考價：</span>
-      <button class="ref-btn active" data-ref="ALL" id="ref-all">全部參考價 (…)</button>
-      <button class="ref-btn" data-ref="SOLD" id="ref-sold">SOLD 最新已售價 (…)</button>
-      <button class="ref-btn" data-ref="ASK" id="ref-ask">ASK 最低掛盤 (…)</button>
+    <div class="search-sort-row">
+      <label class="visually-hidden" for="search-input">搜尋卡名或編號</label>
+      <input type="search" class="search-input" id="search-input" aria-label="搜尋卡名或編號" placeholder="搜尋卡名／編號（噴火龍、282/SM-P）" />
+      <label class="visually-hidden" for="sort-select">排序方式</label>
+      <select class="select-input" id="sort-select" aria-label="排序方式">
+        <option value="ending_asc" selected>排序：剩餘時間最短</option>
+        <option value="spread_desc">排序：折數最低</option>
+        <option value="profit_desc">排序：平最多港幣</option>
+        <option value="price_asc">排序：總價由低至高</option>
+      </select>
     </div>
 
     <section>
@@ -987,12 +928,12 @@
     function updateSummaryBar() {
       const bar = document.getElementById("live-summary-bar");
       if (!dataLoaded && !dataLoadFailed) {
-        bar.innerHTML = `<span>🔥 正在載入即時低水雷達數據...</span><span class="live-summary-sub">每 30 分鐘自動掃描</span>`;
+        bar.innerHTML = `🔥 載入中…`;
         return;
       }
       const visibleDeals = visibleActiveDeals();
       if (!visibleDeals.length) {
-        bar.innerHTML = `<span>⚡ 系統正監測 <strong>${watchlistCount}</strong> 張即將截標拍賣 · 已累計 <strong>${historicalDeals.length}</strong> 筆低水結標紀錄</span><span class="live-summary-sub">每 30 分鐘自動更新</span>`;
+        bar.innerHTML = `⚡ 監測 <strong>${watchlistCount} 張</strong>即將截標 · 歷史結標 <strong>${historicalDeals.length} 筆</strong>`;
         return;
       }
       let bestFold = 9.9;
@@ -1012,10 +953,7 @@
       }
       const foldText = bestFold.toFixed(1).replace(/\.0$/, "");
       const stale = isDataStaleAt(dataGeneratedAtMs, Date.now());
-      bar.innerHTML = `
-        <span>🔥 ${stale ? "上次掃描到" : "現正掃描到"} <strong>${visibleDeals.length} 張</strong>低水卡（SOLD <strong>${soldCount}</strong> · ASK <strong>${askCount}</strong>）· 拍賣現價最低 <strong>${foldText} 折</strong>（未截標，最多平 <strong>HK$${fmtNum(maxSaved)}</strong>）· 歷史結標紀錄 <strong>${historicalDeals.length} 筆</strong></span>
-        <span class="live-summary-sub">${stale ? "數據可能已過期" : "每 30 分鐘自動掃描"}</span>
-      `;
+      bar.innerHTML = `🔥 ${stale ? "上次掃描" : "現有"} <strong>${visibleDeals.length} 張</strong>低水（SOLD <strong>${soldCount}</strong>·ASK <strong>${askCount}</strong>）· 最低 <strong>${foldText} 折</strong>（未截標，最多平 <strong>HK$${fmtNum(maxSaved)}</strong>）· 歷史 <strong>${historicalDeals.length} 筆</strong>${stale ? " · 數據可能已過期" : ""}`;
     }
 
     function renderActiveDeals() {
@@ -1031,8 +969,8 @@
       const urgentCount = filteredByQuery.filter(d => isWithinTwoHours(d) && matchesPriceTier(d, currentPriceTier) && matchesRefType(d, currentRefType)).length;
       document.getElementById("urgent-toggle").textContent = `🔥 2 小時內截標 (${urgentCount})`;
       document.getElementById("ref-all").textContent = `全部參考價 (${filteredByQuery.length})`;
-      document.getElementById("ref-sold").textContent = `SOLD 最新已售價 (${filteredByQuery.filter(d => matchesRefType(d, "SOLD")).length})`;
-      document.getElementById("ref-ask").textContent = `ASK 最低掛盤 (${filteredByQuery.filter(d => matchesRefType(d, "ASK")).length})`;
+      document.getElementById("ref-sold").textContent = `SOLD 成交 (${filteredByQuery.filter(d => matchesRefType(d, "SOLD")).length})`;
+      document.getElementById("ref-ask").textContent = `ASK 掛盤 (${filteredByQuery.filter(d => matchesRefType(d, "ASK")).length})`;
 
       const filteredByRef = filteredByQuery.filter(d => matchesRefType(d, currentRefType));
       const filteredBase = onlyUrgent ? filteredByRef.filter(isWithinTwoHours) : filteredByRef;
@@ -1052,8 +990,8 @@
       const highCount = filteredByType.filter(d => matchesPriceTier(d, "HIGH")).length;
       const midCount = filteredByType.filter(d => matchesPriceTier(d, "MID")).length;
       document.getElementById("tier-all").textContent = `全部價位 (${filteredByType.length})`;
-      document.getElementById("tier-high").textContent = `💎 高單價 ≥ HK$10,000 (${highCount})`;
-      document.getElementById("tier-mid").textContent = `中價 < HK$10,000 (${midCount})`;
+      document.getElementById("tier-high").textContent = `💎 ≥HK$10,000 (${highCount})`;
+      document.getElementById("tier-mid").textContent = `<HK$10,000 (${midCount})`;
 
       let list = filteredByType.filter(d => matchesPriceTier(d, currentPriceTier));
 
@@ -1435,11 +1373,14 @@
         dataGeneratedAtMs = parseDataTimestampMs(data);
         dataLastUpdatedText = data.last_updated || "";
         dataLoadFailed = false;
-        document.getElementById("last-updated").textContent = data.last_updated || "剛剛";
+        const updatedEl = document.getElementById("last-updated");
+        const timeMatch = String(data.last_updated || "").match(/(\d{1,2}:\d{2})/);
+        updatedEl.textContent = timeMatch ? timeMatch[1] : (data.last_updated || "剛剛");
+        updatedEl.title = data.last_updated || "";
         if (data.rates) {
           const usd = data.rates.usd_to_hkd || 7.83;
           const jpy100 = ((data.rates.jpy_to_hkd || 0.049) * 100).toFixed(2);
-          document.getElementById("fx-rates").textContent = `1 USD = ${usd} HKD · 100 JPY = ${jpy100} HKD`;
+          document.getElementById("fx-rates").textContent = `1USD=${usd}HKD · 100JPY=${jpy100}HKD`;
         }
 
         dataLoaded = true;
