@@ -87,6 +87,12 @@ class SnkrReferenceTests(unittest.TestCase):
     def test_sold_above_ask_uses_conservative_ask_label(self):
         self.assertEqual(checker._select_snkr_reference([120000], 90000), (90000, "ASK"))
 
+    def test_sold_slightly_above_ask_still_uses_sold(self):
+        # Charizard 001/025 實例：成交 ¥84,000 vs 最低掛盤 ¥82,980（差 1.2%）應顯示 SOLD。
+        self.assertEqual(checker._select_snkr_reference([84000], 82980), (84000, "SOLD"))
+        # Hoopa 155/XY-P 實例：成交 ¥195,000 vs 掛盤 ¥190,000（差 2.6%）。
+        self.assertEqual(checker._select_snkr_reference([195000], 190000), (195000, "SOLD"))
+
     def test_ask_can_be_disabled(self):
         self.assertEqual(
             checker._select_snkr_reference([], 90000, allow_ask_reference=False),

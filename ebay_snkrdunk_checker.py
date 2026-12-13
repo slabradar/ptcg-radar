@@ -887,7 +887,8 @@ def _select_snkr_reference(
 ) -> tuple[int, str]:
     """
     揀 SNKR 參考價並回傳類型：SOLD = 最新已售價，ASK = 最低掛盤。
-    已售價高過最低掛盤時用較保守嘅掛盤價，但必須標示 ASK，唔可以扮 SOLD。
+    已售價明顯高過最低掛盤（>10%，可能係舊成交）時用較保守嘅掛盤價並標示 ASK；
+    差距細（<=10%）就用真實成交價標示 SOLD，避免熱門卡明明有成交都顯示 ASK。
     """
     if not sold_prices:
         if allow_ask_reference and active_floor_jpy > 0:
@@ -901,7 +902,7 @@ def _select_snkr_reference(
         if chosen < median * 0.60 or chosen > median * 1.65:
             chosen = median
 
-    if allow_ask_reference and active_floor_jpy > 0 and chosen > active_floor_jpy:
+    if allow_ask_reference and active_floor_jpy > 0 and chosen > active_floor_jpy * 1.10:
         return active_floor_jpy, "ASK"
 
     return chosen, "SOLD"

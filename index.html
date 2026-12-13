@@ -659,11 +659,7 @@
       }
       let bestFold = 9.9;
       let maxSaved = 0;
-      let soldCount = 0;
-      let askCount = 0;
       for (const d of visibleDeals) {
-        if ((d.snkr_price_type || "SOLD") === "ASK") askCount += 1;
-        else soldCount += 1;
         const total = (d.ebay_current_hkd || 0) + (d.ebay_shipping_hkd || 0);
         const snkr = snkrRefHkd(d);
         if (snkr > total && total > 0) {
@@ -674,7 +670,7 @@
       }
       const foldText = bestFold.toFixed(1).replace(/\.0$/, "");
       const stale = isDataStaleAt(dataGeneratedAtMs, Date.now());
-      bar.innerHTML = `🔥 ${stale ? "上次掃描" : "現有"} <strong>${visibleDeals.length} 張</strong>低水（SOLD <strong>${soldCount}</strong>·ASK <strong>${askCount}</strong>）· 最低 <strong>${foldText} 折</strong>（未截標，最多平 <strong>HK$${fmtNum(maxSaved)}</strong>）${stale ? " · 數據可能已過期" : ""}`;
+      bar.innerHTML = `🔥 ${stale ? "上次掃描" : "現有"} <strong>${visibleDeals.length} 張</strong>低水 · 最低 <strong>${foldText} 折</strong>（未截標，最多平 <strong>HK$${fmtNum(maxSaved)}</strong>）${stale ? " · 數據可能已過期" : ""}`;
     }
 
     function renderActiveDeals() {
