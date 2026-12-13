@@ -116,3 +116,23 @@ class FrontendLongTermTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class LeaderboardMobileLayoutTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.html = (ROOT / "index.html").read_text(encoding="utf-8")
+
+    def test_sample_tag_nowrap_and_rank_badge(self):
+        for text in (".sample-tag", "white-space: nowrap", "leader-thumb-wrap",
+                     ".leader-rank.rank-1", ".leader-rank.rank-2", ".leader-rank.rank-3",
+                     "top: 28px"):
+            self.assertIn(text, self.html)
+
+    def test_dual_actions_with_epn_search(self):
+        for text in ("搵 eBay 現貨", "ebay_leaderboard_search_click",
+                     "leaderboard_history_click", "leader-actions"):
+            self.assertIn(text, self.html)
+
+    def test_note_collapsed_to_one_line_with_info(self):
+        self.assertIn("按成交樣本及平均折數排序 · 數據累積中", self.html)
+        self.assertIn("note-info", self.html)
