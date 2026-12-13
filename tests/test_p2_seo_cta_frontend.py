@@ -193,3 +193,29 @@ class FrontendBugTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class UiPolishTests(unittest.TestCase):
+    def test_header_no_overlap_structure(self):
+        # Grid 分欄 + 品牌文字上下排 + 40px 圓形社交掣，手機唔重疊
+        self.assertIn("grid-template-columns: minmax(0,1fr) auto", HTML)
+        self.assertIn('class="brand-text"', HTML)
+        self.assertIn("width: 40px; height: 40px; border-radius: 50%", HTML)
+        self.assertIn('aria-label="Threads @slab.radar"', HTML)
+        self.assertNotIn("brand-title-row", HTML)
+
+    def test_meta_layered_and_section_titles_short(self):
+        self.assertIn('class="meta-primary live-summary-bar"', HTML)
+        self.assertIn('class="meta-secondary"', HTML)
+        self.assertIn('id="hist-summary"', HTML)
+        self.assertIn(">⚡ 即時低水訊號</h2>", HTML)
+        self.assertIn("低過 SNKR 參考價 8% 或以上", HTML)
+        self.assertIn(">📊 近期結標紀錄", HTML)
+
+    def test_spacing_touch_and_responsive_guards(self):
+        for needle in ("--sp-4: 16px", "mask-image: linear-gradient",
+                       "grid-template-columns: minmax(0,1fr) minmax(132px, 220px)",
+                       "height: 44px", "minmax(min(360px,100%),1fr)",
+                       "text-overflow: ellipsis", "prefers-reduced-motion",
+                       ":focus-visible"):
+            self.assertIn(needle, HTML)
