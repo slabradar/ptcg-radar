@@ -63,6 +63,24 @@
     .social-cta a:hover { border-color: var(--green); }
     .social-cta svg { width: 18px; height: 18px; fill: currentColor; }
 
+    /* 頂部 tab 導航：sticky 固定，跳去三個 section，唔遮內容（section 有 scroll-margin） */
+    .section-nav { position: sticky; top: 0; z-index: 50; display: flex; gap: var(--sp-2);
+      padding: 10px 0; margin-bottom: var(--sp-3);
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+    .section-nav a { flex: 1 1 0; min-height: 42px; display: inline-flex; align-items: center;
+      justify-content: center; padding: 8px 6px; border-radius: 999px; text-decoration: none;
+      background: var(--surface); color: var(--muted); border: 1px solid var(--border);
+      font-size: 13.5px; font-weight: 700; white-space: nowrap;
+      transition: color .15s ease, border-color .15s ease, background .15s ease; }
+    .section-nav a:hover { border-color: var(--border-hover); color: var(--text); }
+    .section-nav a.active { background: var(--green-bg); color: var(--green);
+      border-color: var(--green-border); }
+    section[id] { scroll-margin-top: 72px; }
+    @media (prefers-reduced-motion: no-preference) {
+      html { scroll-behavior: smooth; }
+    }
+
     /* Meta 分層：主統計突出，次要資訊細字 */
     .meta-line { margin-bottom: var(--sp-4); }
     .meta-primary { font-size: 14px; line-height: 1.55; }
@@ -155,6 +173,28 @@
     .btn-outline:hover, .share-btn:hover { border-color: var(--border-hover); }
     .btn-primary { background: var(--green); color: #052e1e; border: 1px solid var(--green); }
 
+    .profile-note { font-size: 12px; color: var(--muted); line-height: 1.55;
+      background: rgba(16,185,129,.07); border: 1px solid rgba(16,185,129,.18);
+      border-radius: var(--r-md); padding: 8px 10px; }
+    .profile-note strong { color: var(--text); }
+    .leaderboard { display: flex; flex-direction: column; gap: var(--sp-2); }
+    .leader-row { display: grid; grid-template-columns: 34px 52px minmax(0,1fr) auto;
+      gap: var(--sp-3); align-items: center; background: var(--surface);
+      border: 1px solid var(--border); border-radius: var(--r-md); padding: 10px 12px; }
+    .leader-rank { font-size: 18px; font-weight: 800; color: var(--green); text-align: center; }
+    .leader-thumb { width: 52px; height: 68px; object-fit: cover; border-radius: var(--r-sm);
+      background: #0d1512; border: 1px solid var(--border); }
+    .leader-main { min-width: 0; }
+    .leader-name { font-size: 13.5px; font-weight: 700; line-height: 1.4;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .leader-stats { font-size: 12px; color: var(--muted); line-height: 1.55; margin-top: 2px; }
+    .leader-action { min-height: 38px; }
+    .sample-warning { color: var(--amber); font-weight: 700; }
+    @media (max-width: 640px) {
+      .leader-row { grid-template-columns: 28px 44px minmax(0,1fr); }
+      .leader-thumb { width: 44px; height: 58px; }
+      .leader-action { grid-column: 3; justify-self: start; }
+    }
     .methodology { margin-top: 40px; background: var(--surface); border: 1px solid var(--border);
       border-radius: var(--r-lg); padding: var(--sp-4); font-size: 13.5px; color: var(--muted); }
     .methodology summary { cursor: pointer; font-size: 15px; font-weight: 700; color: var(--text); }
@@ -218,6 +258,12 @@
       </nav>
     </header>
 
+    <nav class="section-nav" aria-label="頁面導航">
+      <a href="#live-section" class="active">⚡ 即時低水</a>
+      <a href="#long-term-section">🏆 長期排行榜</a>
+      <a href="#history-section">📊 結標紀錄</a>
+    </nav>
+
     <div class="meta-line">
       <div class="meta-primary live-summary-bar" id="live-summary-bar">🔥 載入中…</div>
       <div class="meta-secondary">歷史結標 <span class="meta-strong" id="hist-summary">—</span> · <span class="meta-strong" id="last-updated">載入中</span> 更新 · <span id="fx-rates">—</span> · 每 30 分鐘掃描</div>
@@ -250,7 +296,7 @@
       </select>
     </div>
 
-    <section>
+    <section id="live-section">
       <div class="section-head">
         <h2 class="section-title">⚡ 即時低水訊號</h2>
         <div class="section-note">低過 SNKR 參考價 8% 或以上 · 以下係拍賣現價，未截標，截標前價格會變 · SOLD = SNKR 最新成交 · ASK = 最低掛盤 · 點擊卡圖可放大</div>
@@ -258,7 +304,15 @@
       <div id="active-container"><div class="loading-state" role="status">⏳ 正在載入即時低水訊號…</div></div>
     </section>
 
-    <section class="section-divider">
+    <section class="section-divider" id="long-term-section">
+      <div class="section-head">
+        <h2 class="section-title">🏆 長期低水排行榜 <span id="leaderboard-badge" class="badge badge-amber">樣本累積中</span></h2>
+        <div class="section-note" id="leaderboard-note">按已確認成交整理；樣本少時只係初步參考，唔代表長期必然低水。</div>
+      </div>
+      <div id="leaderboard-container"><div class="loading-state" role="status">⏳ 正在整理低水檔案…</div></div>
+    </section>
+
+    <section class="section-divider" id="history-section">
       <div class="section-head">
         <h2 class="section-title">📊 近期結標紀錄 <span id="hist-count-badge" class="badge badge-gray">載入中</span></h2>
         <div class="section-note">eBay 結標紀錄 · SNKR 參考價類型見每張卡標示（SOLD／ASK）· 可直接搵同款現貨</div>
@@ -274,6 +328,7 @@
         <li><strong>成本點計：</strong>eBay 總成本 = 現價／一口價 + 運費，折數以（SNKR 參考價 − 總成本）÷ SNKR 參考價計算。運費攞唔到確實數字嗰陣會用估算，並喺卡上標明「運費估算 HK$…*」；* 代表運費未確認，總成本同建議最高出價都係估算。</li>
         <li><strong>拍賣係現價、未截標：</strong>拍賣盤顯示嘅係掃描一刻嘅現價，最終結標價可以高好多。「9 折建議最高出價」= SNKR 參考價 × 0.9 − 運費，只係參考上限，唔係保證平過市價。</li>
         <li><strong>咩情況可能出錯：</strong>卡款／版本配對錯誤、SNKR 參考價過時或樣本太少、運費估算偏差、賣家未必寄香港、匯率波動，同埋掃描之後價格已經變咗。數據超過 45 分鐘未更新，頁面會出過期警告。</li>
+        <li><strong>長期低水檔案點計：</strong>新版 scanner 會記錄已追蹤拍賣嘅完整結果，包括低過、高過／等於 SNKR 參考價嘅成交，同未售出；核實失敗會分開記錄，唔入比例分母。低過參考價比例只計成功核實成交。舊紀錄只保存低過參考價嘅成交，所以早期比例會偏高；每張卡成交少過 3 次會標示「樣本少」，排行榜唔係長期保證。</li>
         <li><strong>更新頻率：</strong>每 30 分鐘自動掃描一次，頁面顯示最後更新時間同即時倒數；已截標嘅拍賣會自動隱藏。</li>
       </ul>
     </details>
@@ -301,6 +356,9 @@
 
     let activeDeals = [];
     let historicalDeals = [];
+    let closedOutcomes = [];
+    let closedOutcomeSummary = null;
+    let cardProfiles = new Map();
     let watchlistCount = 0;
     let currentFilter = "ALL";
     let currentPriceTier = "ALL";
@@ -673,6 +731,133 @@
       bar.innerHTML = `🔥 ${stale ? "上次掃描" : "現有"} <strong>${visibleDeals.length} 張</strong>低水 · 最低 <strong>${foldText} 折</strong>（未截標，最多平 <strong>HK$${fmtNum(maxSaved)}</strong>）${stale ? " · 數據可能已過期" : ""}`;
     }
 
+
+    // === Long-term low-water profiles (start) ===
+    function profileKeyOf(deal) {
+      const code = String((deal && deal.search_key) || "").trim().toUpperCase();
+      if (!code) return "";
+      const series = String((deal && deal.series) || "").toUpperCase();
+      const name = String((deal && deal.card_name) || "").toUpperCase();
+      const edition = /\b1ED\b|1ST EDITION/.test(`${series} ${name}`) ? "1ED" : "";
+      const variant = /NO RARITY|マークなし/.test(`${series} ${name}`) ? "NO-RARITY" : "";
+      return [code, edition, variant].filter(Boolean).join("|");
+    }
+
+    function outcomeFold(record) {
+      const total = Number(record.ebay_last_sold_hkd || 0);
+      const ref = snkrRefHkd(record);
+      if (!total || !ref) return null;
+      return (total / ref) * 10;
+    }
+
+    function buildCardProfiles() {
+      const byItem = new Map();
+      // 舊 historical_deals 只保存低過參考價成交；同新 closed_outcomes 合併時以 item ID 去重。
+      for (const record of historicalDeals) {
+        const id = extractCleanEbayItemId(record.ebay_item_id) || String(record.ebay_item_id || "");
+        if (id) byItem.set(id, { ...record, outcome: "sold", verified_outcome: true, legacy_below_only: true });
+      }
+      for (const record of closedOutcomes) {
+        const id = extractCleanEbayItemId(record.ebay_item_id) || String(record.ebay_item_id || "");
+        if (id) byItem.set(id, { ...record, legacy_below_only: false });
+      }
+      const grouped = new Map();
+      for (const record of byItem.values()) {
+        const key = profileKeyOf(record);
+        if (!key) continue;
+        if (!grouped.has(key)) grouped.set(key, []);
+        grouped.get(key).push(record);
+      }
+      const profiles = new Map();
+      for (const [key, records] of grouped.entries()) {
+        const sold = records.filter(r => r.outcome === "sold" && outcomeFold(r) !== null);
+        const unsold = records.filter(r => r.outcome === "unsold");
+        const folds = sold.map(outcomeFold);
+        const below = sold.filter(r => Number(r.ebay_last_sold_hkd || 0) < snkrRefHkd(r));
+        const latest = [...sold].sort((a, b) => String(b.closed_date || "").localeCompare(String(a.closed_date || "")))[0] || null;
+        const representative = latest || records[0];
+        profiles.set(key, {
+          key,
+          searchKey: representative.search_key || key.split("|")[0],
+          cardName: representative.card_name || representative.search_key || key,
+          series: representative.series || "",
+          imageUrl: representative.image_url || "",
+          saleCount: sold.length,
+          unsaleCount: unsold.length,
+          trackedCount: sold.length + unsold.length,
+          belowCount: below.length,
+          belowRatePct: sold.length ? Math.round((below.length / sold.length) * 100) : null,
+          avgFold: folds.length ? folds.reduce((a, b) => a + b, 0) / folds.length : null,
+          minFold: folds.length ? Math.min(...folds) : null,
+          latest,
+          latestFold: latest ? outcomeFold(latest) : null,
+          hasLegacyOnlyBias: records.some(r => r.legacy_below_only),
+          sampleLabel: sold.length < 3 ? "樣本少" : (sold.length < 5 ? "初步樣本" : "樣本較多"),
+        });
+      }
+      return profiles;
+    }
+
+    function formatFold(value) {
+      return Number.isFinite(value) ? `${value.toFixed(1).replace(/\.0$/, "")} 折` : "—";
+    }
+
+    function profileNoteHtml(deal) {
+      const profile = cardProfiles.get(profileKeyOf(deal));
+      if (!profile || !profile.saleCount) return "";
+      const latestText = profile.latest
+        ? ` · 最近 ${escapeHtml(profile.latest.closed_date || "")} ${formatFold(profile.latestFold)}`
+        : "";
+      return `<div class="profile-note">📁 <strong>低水檔案</strong>：成交 ${profile.saleCount} 次 · 平均 ${formatFold(profile.avgFold)} · 最低 ${formatFold(profile.minFold)} · 成交中低過參考價 ${profile.belowRatePct}%${profile.unsaleCount ? ` · 未售出 ${profile.unsaleCount} 次` : ""}${latestText} · <span class="sample-warning">${profile.sampleLabel}</span></div>`;
+    }
+
+    function renderLeaderboard() {
+      const container = document.getElementById("leaderboard-container");
+      const note = document.getElementById("leaderboard-note");
+      const badge = document.getElementById("leaderboard-badge");
+      if (!container) return;
+      if (!dataLoaded && !dataLoadFailed) {
+        container.innerHTML = `<div class="loading-state" role="status">⏳ 正在整理低水檔案…</div>`;
+        return;
+      }
+      const profiles = [...cardProfiles.values()]
+        .filter(p => p.saleCount > 0)
+        .sort((a, b) =>
+          b.saleCount - a.saleCount ||
+          (b.belowRatePct || 0) - (a.belowRatePct || 0) ||
+          (a.avgFold ?? 99) - (b.avgFold ?? 99)
+        )
+        .slice(0, 10);
+      const totalSold = [...cardProfiles.values()].reduce((sum, p) => sum + p.saleCount, 0);
+      const totalCards = cardProfiles.size;
+      if (badge) badge.textContent = `${totalCards} 款 · ${totalSold} 次成交`;
+      if (note) {
+        const summaryText = closedOutcomeSummary && Number.isFinite(closedOutcomeSummary.below_ref_rate_pct)
+          ? `新版完整追蹤：${closedOutcomeSummary.sold} 次成交，${closedOutcomeSummary.below_ref_rate_pct}% 低過參考價，未售出 ${closedOutcomeSummary.unsold} 次。`
+          : "新版完整結果累積中；舊紀錄只保存低過參考價成交，早期比例會偏高。";
+        note.textContent = `排名先看成交樣本數，再看低過參考價比例同平均折數。${summaryText} 樣本少只係初步參考，唔代表長期必然低水。`;
+      }
+      if (!profiles.length) {
+        container.innerHTML = `<div class="empty-state"><strong>低水檔案累積中</strong>有已確認成交後會喺度顯示。</div>`;
+        return;
+      }
+      container.innerHTML = `<div class="leaderboard">${profiles.map((p, index) => {
+        const imgSrc = (p.imageUrl && p.imageUrl.startsWith("https://")) ? p.imageUrl : FALLBACK_IMG;
+        const latestText = p.latest ? `最近 ${escapeHtml(p.latest.closed_date || "")} · ${formatFold(p.latestFold)} · HK$${fmtNum(p.latest.ebay_last_sold_hkd)}` : "未有成交";
+        return `
+          <article class="leader-row">
+            <div class="leader-rank">${index + 1}</div>
+            <img class="leader-thumb" src="${escapeHtml(imgSrc)}" alt="${escapeHtml(p.cardName)}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" />
+            <div class="leader-main">
+              <div class="leader-name" title="${escapeHtml(p.cardName)}">${escapeHtml(p.cardName)}</div>
+              <div class="leader-stats">${escapeHtml(p.searchKey)} · 成交 ${p.saleCount} 次 · 平均 ${formatFold(p.avgFold)} · 最低 ${formatFold(p.minFold)} · 低過參考價 ${p.belowRatePct}%${p.unsaleCount ? ` · 未售出 ${p.unsaleCount} 次` : ""}<br />${latestText} · <span class="sample-warning">${p.sampleLabel}</span></div>
+            </div>
+            <button type="button" class="btn btn-outline leader-action" data-profile-search="${escapeHtml(p.searchKey)}">查看紀錄</button>
+          </article>`;
+      }).join("")}</div>`;
+    }
+    // === Long-term low-water profiles (end) ===
+
     function renderActiveDeals() {
       const container = document.getElementById("active-container");
       if (!dataLoaded && !dataLoadFailed) {
@@ -790,6 +975,7 @@
               </div>
               <div class="price-note">${escapeHtml(shippingNote(d))}${isBin ? "" : ` · 9 折建議最高出價：<strong>HK$${fmtNum(maxBidHkd)}</strong>`}</div>
             </div>
+            ${profileNoteHtml(d)}
             <div class="card-footer">
               <div class="seller">${escapeHtml(sellerText)}</div>
               <div class="actions">
@@ -887,6 +1073,7 @@
               </div>
               ${d.shipping_unknown ? `<div class="price-note">${escapeHtml(shippingNote(d))}</div>` : ""}
             </div>
+            ${profileNoteHtml(d)}
             <div class="card-footer hist-footer">
               <div class="actions">
                 <button type="button" class="btn share-btn" data-share-id="${escapeHtml(cleanItemId)}" data-share-section="historical" data-card-code="${escapeHtml(key)}" data-card-name="${escapeHtml(shortName)}" aria-label="複製呢張卡嘅分享連結">分享</button>
@@ -1063,6 +1250,17 @@
         return;
       }
 
+      const profileBtn = e.target.closest("button[data-profile-search]");
+      if (profileBtn) {
+        currentQuery = profileBtn.dataset.profileSearch || "";
+        document.getElementById("search-input").value = currentQuery;
+        histVisibleCount = HIST_PAGE_SIZE;
+        renderActiveDeals();
+        renderHistoricalDeals();
+        document.getElementById("historical-container").scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+
       if (e.target.id === "hist-load-more") {
         histVisibleCount += HIST_PAGE_SIZE;
         renderHistoricalDeals();
@@ -1103,6 +1301,9 @@
         dataLoaded = true;
         activeDeals = Array.isArray(data.auction_deals) ? data.auction_deals : [];
         historicalDeals = Array.isArray(data.historical_deals) ? data.historical_deals : [];
+        closedOutcomes = Array.isArray(data.closed_outcomes) ? data.closed_outcomes : [];
+        closedOutcomeSummary = data.closed_outcome_summary || null;
+        cardProfiles = buildCardProfiles();
         watchlistCount = data.closing_watchlist ? Object.keys(data.closing_watchlist).length : 0;
       } catch (err) {
         dataLoadFailed = true;
@@ -1115,6 +1316,7 @@
       updateStaleBanner();
       updateSummaryBar();
       renderActiveDeals();
+      renderLeaderboard();
       renderHistoricalDeals();
       highlightSharedCard();
     }
@@ -1197,6 +1399,23 @@
     document.getElementById("methodology").addEventListener("toggle", (e) => {
       if (e.target.open) trackEvent("methodology_open", { source: trafficSource });
     });
+
+    // 頂部 tab：捲到邊個 section 就 highlight 邊個 tab。
+    (function initSectionNav() {
+      const links = Array.from(document.querySelectorAll(".section-nav a"));
+      const byId = new Map(links.map(a => [a.getAttribute("href").slice(1), a]));
+      if (!("IntersectionObserver" in window)) return;
+      const observer = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          links.forEach(a => a.classList.toggle("active", a === byId.get(entry.target.id)));
+        }
+      }, { rootMargin: "-80px 0px -55% 0px" });
+      byId.forEach((_, id) => {
+        const el = document.getElementById(id);
+        if (el) observer.observe(el);
+      });
+    })();
 
     loadData();
     setInterval(loadData, 5 * 60 * 1000);
