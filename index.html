@@ -178,22 +178,60 @@
       border-radius: var(--r-md); padding: 8px 10px; }
     .profile-note strong { color: var(--text); }
     .leaderboard { display: flex; flex-direction: column; gap: var(--sp-2); }
-    .leader-row { display: grid; grid-template-columns: 34px 52px minmax(0,1fr) auto;
-      gap: var(--sp-3); align-items: center; background: var(--surface);
-      border: 1px solid var(--border); border-radius: var(--r-md); padding: 10px 12px; }
-    .leader-rank { font-size: 18px; font-weight: 800; color: var(--green); text-align: center; }
-    .leader-thumb { width: 52px; height: 68px; object-fit: cover; border-radius: var(--r-sm);
-      background: #0d1512; border: 1px solid var(--border); }
+    .leader-row { display: grid; grid-template-columns: 56px minmax(0,1fr); gap: var(--sp-3);
+      align-items: start; background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--r-md); padding: 10px 12px; }
+    .leader-thumb-wrap { position: relative; width: 56px; }
+    .leader-rank {
+      position: absolute; top: -6px; left: -6px; z-index: 1;
+      min-width: 22px; height: 22px; padding: 0 5px; border-radius: 999px;
+      background: #222b3a; color: var(--muted); border: 1px solid var(--border-hover);
+      font-size: 11.5px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,.45);
+    }
+    .leader-rank.rank-1 { background: #f59e0b; color: #1c1102; border-color: #fbbf24; }
+    .leader-rank.rank-2 { background: #cbd5e1; color: #0f172a; border-color: #e2e8f0; }
+    .leader-rank.rank-3 { background: #d97706; color: #fff7ed; border-color: #f59e0b; }
+    .leader-thumb {
+      width: 56px; height: 74px; object-fit: cover; border-radius: var(--r-sm);
+      background: #0d1512; border: 1px solid var(--border); display: block; cursor: zoom-in;
+    }
     .leader-main { min-width: 0; }
     .leader-name { font-size: 13.5px; font-weight: 700; line-height: 1.4;
       display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    .leader-stats { font-size: 12px; color: var(--muted); line-height: 1.55; margin-top: 2px; }
-    .leader-action { min-height: 38px; }
-    .sample-warning { color: var(--amber); font-weight: 700; }
+    .leader-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 3px;
+      font-size: 12px; color: var(--muted); }
+    .nowrap { white-space: nowrap; }
+    .sample-tag { white-space: nowrap; font-size: 11px; font-weight: 700; color: #fbbf24;
+      background: rgba(245,158,11,.14); border: 1px solid rgba(245,158,11,.45);
+      border-radius: 999px; padding: 1px 8px; }
+    .leader-key-stats { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; font-size: 13px; }
+    .leader-key-stats .stat { white-space: nowrap; color: var(--muted); }
+    .leader-key-stats .stat strong { color: #fff; font-weight: 800; }
+    .leader-key-stats .stat .fold { color: var(--green); font-weight: 800; white-space: nowrap; }
+    .leader-latest {
+      display: flex; flex-wrap: wrap; gap: 2px 6px;
+      font-size: 11.5px; color: var(--faint, var(--muted)); margin-top: 5px; line-height: 1.45;
+    }
+    .leader-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); margin-top: 8px; }
+    .leader-actions .btn { min-height: 38px; }
+    .leaderboard-note-row { display: flex; align-items: baseline; gap: 6px; }
+    .leaderboard-note-row .section-note { flex: 1; min-width: 0; }
+    .note-info { position: relative; }
+    .note-info summary {
+      cursor: pointer; list-style: none; color: var(--muted); font-size: 14px;
+      padding: 4px 8px; margin: -4px -8px; min-height: 28px; display: inline-flex; align-items: center;
+    }
+    .note-info summary::-webkit-details-marker { display: none; }
+    .note-info .note-pop { position: absolute; right: 0; top: 28px; z-index: 5; width: min(300px, 80vw);
+      background: var(--surface); border: 1px solid var(--border-hover); border-radius: var(--r-md);
+      padding: 10px 12px; font-size: 12px; color: var(--muted); line-height: 1.6;
+      box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+    .sample-warning { color: var(--amber); font-weight: 700; white-space: nowrap; }
     @media (max-width: 640px) {
-      .leader-row { grid-template-columns: 28px 44px minmax(0,1fr); }
-      .leader-thumb { width: 44px; height: 58px; }
-      .leader-action { grid-column: 3; justify-self: start; }
+      .leader-row { grid-template-columns: 48px minmax(0,1fr); }
+      .leader-thumb-wrap { width: 48px; }
+      .leader-thumb { width: 48px; height: 64px; }
     }
     .methodology { margin-top: 40px; background: var(--surface); border: 1px solid var(--border);
       border-radius: var(--r-lg); padding: var(--sp-4); font-size: 13.5px; color: var(--muted); }
@@ -307,7 +345,10 @@
     <section class="section-divider" id="long-term-section">
       <div class="section-head">
         <h2 class="section-title">🏆 長期低水排行榜 <span id="leaderboard-badge" class="badge badge-amber">樣本累積中</span></h2>
-        <div class="section-note" id="leaderboard-note">按已確認成交整理；樣本少時只係初步參考，唔代表長期必然低水。</div>
+        <div class="leaderboard-note-row">
+          <div class="section-note">按成交樣本及平均折數排序 · 數據累積中</div>
+          <details class="note-info"><summary aria-label="排行榜說明">ⓘ</summary><div class="note-pop" id="leaderboard-note">按已確認成交整理；樣本少時只係初步參考，唔代表長期必然低水。</div></details>
+        </div>
       </div>
       <div id="leaderboard-container"><div class="loading-state" role="status">⏳ 正在整理低水檔案…</div></div>
     </section>
@@ -808,7 +849,7 @@
       const latestText = profile.latest
         ? ` · 最近 ${escapeHtml(profile.latest.closed_date || "")} ${formatFold(profile.latestFold)}`
         : "";
-      return `<div class="profile-note">📁 <strong>低水檔案</strong>：成交 ${profile.saleCount} 次 · 平均 ${formatFold(profile.avgFold)} · 最低 ${formatFold(profile.minFold)} · 成交中低過參考價 ${profile.belowRatePct}%${profile.unsaleCount ? ` · 未售出 ${profile.unsaleCount} 次` : ""}${latestText} · <span class="sample-warning">${profile.sampleLabel}</span></div>`;
+      return `<div class="profile-note">📁 <strong>低水檔案</strong>：<span class="nowrap">成交 ${profile.saleCount} 次</span> · <span class="nowrap">平均 ${formatFold(profile.avgFold)}</span> · <span class="nowrap">最低 ${formatFold(profile.minFold)}</span> · <span class="nowrap">成交中低過參考價 ${profile.belowRatePct}%</span>${profile.unsaleCount ? ` · <span class="nowrap">未售出 ${profile.unsaleCount} 次</span>` : ""}${latestText} · <span class="sample-tag">${profile.sampleLabel}</span></div>`;
     }
 
     function renderLeaderboard() {
@@ -843,16 +884,33 @@
       }
       container.innerHTML = `<div class="leaderboard">${profiles.map((p, index) => {
         const imgSrc = (p.imageUrl && p.imageUrl.startsWith("https://")) ? p.imageUrl : FALLBACK_IMG;
-        const latestText = p.latest ? `最近 ${escapeHtml(p.latest.closed_date || "")} · ${formatFold(p.latestFold)} · HK$${fmtNum(p.latest.ebay_last_sold_hkd)}` : "未有成交";
+        const rankClass = index < 3 ? ` rank-${index + 1}` : "";
+        const latestHtml = p.latest
+          ? `<span class="nowrap">最近 ${escapeHtml(p.latest.closed_date || "")}</span><span aria-hidden="true">·</span><span class="nowrap">${formatFold(p.latestFold)}</span><span aria-hidden="true">·</span><span class="nowrap">HK$${fmtNum(p.latest.ebay_last_sold_hkd)}</span>`
+          : `<span class="nowrap">未有成交</span>`;
+        const ebaySearchHref = getEbayActiveSearchUrl({ search_key: p.searchKey, card_name: p.cardName });
         return `
           <article class="leader-row">
-            <div class="leader-rank">${index + 1}</div>
-            <img class="leader-thumb" src="${escapeHtml(imgSrc)}" alt="${escapeHtml(p.cardName)}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" />
+            <div class="leader-thumb-wrap">
+              <div class="leader-rank${rankClass}">${index + 1}</div>
+              <img class="leader-thumb thumb" src="${escapeHtml(imgSrc)}" data-zoom-src="${escapeHtml(imgSrc)}" data-zoom-title="${escapeHtml(p.cardName)}" alt="${escapeHtml(p.cardName)}" loading="lazy" tabindex="0" role="button" aria-label="放大卡圖" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" />
+            </div>
             <div class="leader-main">
               <div class="leader-name" title="${escapeHtml(p.cardName)}">${escapeHtml(p.cardName)}</div>
-              <div class="leader-stats">${escapeHtml(p.searchKey)} · 成交 ${p.saleCount} 次 · 平均 ${formatFold(p.avgFold)} · 最低 ${formatFold(p.minFold)} · 低過參考價 ${p.belowRatePct}%${p.unsaleCount ? ` · 未售出 ${p.unsaleCount} 次` : ""}<br />${latestText} · <span class="sample-warning">${p.sampleLabel}</span></div>
+              <div class="leader-meta"><span class="nowrap">${escapeHtml(p.searchKey)}</span><span class="sample-tag">${p.sampleLabel}</span></div>
+              <div class="leader-key-stats">
+                <span class="stat">平均 <span class="fold">${formatFold(p.avgFold)}</span></span>
+                <span class="stat">最低 <span class="fold">${formatFold(p.minFold)}</span></span>
+                <span class="stat"><span class="nowrap">成交 <strong>${p.saleCount} 次</strong></span></span>
+                <span class="stat"><span class="nowrap">低過參考價 <strong>${p.belowRatePct}%</strong></span></span>
+                ${p.unsaleCount ? `<span class="stat"><span class="nowrap">未售出 ${p.unsaleCount} 次</span></span>` : ""}
+              </div>
+              <div class="leader-latest">${latestHtml}</div>
+              <div class="leader-actions">
+                <button type="button" class="btn btn-outline leader-action" data-profile-search="${escapeHtml(p.searchKey)}">查看紀錄</button>
+                <a class="btn btn-primary" href="${escapeHtml(ebaySearchHref)}" target="_blank" rel="noopener noreferrer" data-track-event="ebay_leaderboard_search_click" data-card-code="${escapeHtml(p.searchKey)}" data-card-name="${escapeHtml(p.cardName)}" data-listing-type="LEADERBOARD_SEARCH">搵 eBay 現貨 ↗</a>
+              </div>
             </div>
-            <button type="button" class="btn btn-outline leader-action" data-profile-search="${escapeHtml(p.searchKey)}">查看紀錄</button>
           </article>`;
       }).join("")}</div>`;
     }
@@ -1252,6 +1310,7 @@
 
       const profileBtn = e.target.closest("button[data-profile-search]");
       if (profileBtn) {
+        trackEvent("leaderboard_history_click", { card_code: profileBtn.dataset.profileSearch || "unknown", source: trafficSource });
         currentQuery = profileBtn.dataset.profileSearch || "";
         document.getElementById("search-input").value = currentQuery;
         histVisibleCount = HIST_PAGE_SIZE;
