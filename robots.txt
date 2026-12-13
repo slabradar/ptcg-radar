@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://ptcg-radar.pages.dev/sitemap.xml
+Sitemap: https://slab-radar.com/sitemap.xml

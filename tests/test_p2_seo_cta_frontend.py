@@ -25,18 +25,18 @@ class SeoTests(unittest.TestCase):
 
     def test_canonical(self):
         self.assertIn(
-            '<link rel="canonical" href="https://ptcg-radar.pages.dev/" />', HTML
+            '<link rel="canonical" href="https://slab-radar.com/" />', HTML
         )
 
     def test_open_graph_and_twitter_card(self):
         for needle in (
             'property="og:title"',
             'property="og:description"',
-            'property="og:url" content="https://ptcg-radar.pages.dev/"',
+            'property="og:url" content="https://slab-radar.com/"',
             'property="og:type" content="website"',
-            'property="og:image" content="https://ptcg-radar.pages.dev/og-image.png"',
+            'property="og:image" content="https://slab-radar.com/og-image.png"',
             'name="twitter:card" content="summary_large_image"',
-            'name="twitter:image" content="https://ptcg-radar.pages.dev/og-image.png"',
+            'name="twitter:image" content="https://slab-radar.com/og-image.png"',
         ):
             self.assertIn(needle, HTML)
 
@@ -50,9 +50,9 @@ class SeoTests(unittest.TestCase):
     def test_robots_and_sitemap(self):
         robots = (ROOT / "robots.txt").read_text(encoding="utf-8")
         self.assertIn("User-agent: *", robots)
-        self.assertIn("Sitemap: https://ptcg-radar.pages.dev/sitemap.xml", robots)
+        self.assertIn("Sitemap: https://slab-radar.com/sitemap.xml", robots)
         sitemap = (ROOT / "sitemap.xml").read_text(encoding="utf-8")
-        self.assertIn("<loc>https://ptcg-radar.pages.dev/</loc>", sitemap)
+        self.assertIn("<loc>https://slab-radar.com/</loc>", sitemap)
 
 
 class CtaAndMethodologyTests(unittest.TestCase):
