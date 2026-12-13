@@ -145,11 +145,26 @@ class FrontendBugTests(unittest.TestCase):
         self.assertIn("scrollIntoView", HTML)
         self.assertIn("card-highlight", HTML)
 
+    def test_mobile_card_simplified(self):
+        # 徽章合併一行、刪重複差價行同公式括號，誠實標示搬去列表頂部/方法論/頁尾
+        self.assertIn("以下係拍賣現價，未截標，截標前價格會變", HTML)
+        self.assertIn("SNKR 成交 SOLD", HTML)
+        self.assertIn("SNKR 掛盤 ASK", HTML)
+        self.assertIn("eBay 連運費", HTML)
+        self.assertIn("運費估算 HK$", HTML)
+        self.assertNotIn("現價 · 未截標", HTML)
+        self.assertNotIn("現價比 SNKR 參考價平", HTML)
+        self.assertNotIn("price-diff-bar", HTML)
+        self.assertNotIn("（SNKR 參考價 × 0.9 − 運費", HTML)
+        # 公式同星號說明喺方法論/頁尾講一次
+        self.assertIn("「9 折建議最高出價」= SNKR 參考價 × 0.9 − 運費", HTML)
+        self.assertIn("*運費估算：", HTML)
+
     def test_p0_p1_features_preserved(self):
         for needle in (
             "SOLD 最新已售價",
             "ASK 最低掛盤",
-            "現價 · 未截標",
+            "以下係拍賣現價，未截標，截標前價格會變",
             "9 折建議最高出價",
             "STALE_DATA_THRESHOLD_MINUTES = 45",
             "isDealEndedAt",

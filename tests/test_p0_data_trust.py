@@ -203,9 +203,9 @@ class FrontendCopyTests(unittest.TestCase):
         self.assertIn("ASK 最低掛盤", self.html)
 
     def test_auction_and_shipping_labels_exist(self):
-        self.assertIn("現價 · 未截標", self.html)
+        self.assertIn("以下係拍賣現價，未截標，截標前價格會變", self.html)
         self.assertIn("9 折建議最高出價", self.html)
-        self.assertIn("運費估算/未確認", self.html)
+        self.assertIn("運費估算 HK$", self.html)
 
 
 if __name__ == "__main__":

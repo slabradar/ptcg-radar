@@ -299,21 +299,6 @@
     .price-val { font-size: 18px; font-weight: 800; letter-spacing: -0.3px; }
     .price-val.green { color: var(--green); }
 
-    .price-diff-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-top: 8px;
-      border-top: 1px solid var(--border);
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .price-diff-bar strong {
-      color: var(--green);
-      font-weight: 700;
-    }
-
     .card-footer {
       display: flex;
       justify-content: space-between;
@@ -608,7 +593,7 @@
     <section>
       <div class="section-head">
         <h2 class="section-title">⚡ 即時低水訊號（低過 SNKR 參考價 8% 或以上）</h2>
-        <span class="section-note">SOLD = SNKRDUNK 最新已售價 · ASK = 最低掛盤 · 拍賣為現價、未截標 · 點擊卡圖可放大</span>
+        <span class="section-note">以下係拍賣現價，未截標，截標前價格會變 · SOLD = SNKR 最新成交 · ASK = 最低掛盤 · 點擊卡圖可放大</span>
       </div>
       <div id="active-container"><div class="loading-state" role="status">⏳ 正在載入即時低水訊號…</div></div>
     </section>
@@ -626,7 +611,7 @@
       <ul>
         <li><strong>配對方式：</strong>系統每 30 分鐘掃描 eBay 嘅日版 Pokémon TCG PSA 10 拍賣同即買盤，按卡名、系列同編號配對日本 SNKRDUNK 嘅同款卡，攞參考價對照。配對係自動化嘅，個別盤源可能配錯款或版本，落標前請自己核對卡圖同編號。</li>
         <li><strong>SOLD vs ASK：</strong>SOLD 係 SNKRDUNK 最新已售價，反映真實成交；ASK 係 SNKRDUNK 最低掛盤價，係賣家開價、未必成交。兩者分開標示，ASK 折數通常會顯得大啲，參考時要留意。</li>
-        <li><strong>成本點計：</strong>eBay 總成本 = 現價／一口價 + 運費，折數以（SNKR 參考價 − 總成本）÷ SNKR 參考價計算。運費攞唔到確實數字嗰陣會用估算，並喺卡上標明「運費估算/未確認」，總成本同建議最高出價都係估算。</li>
+        <li><strong>成本點計：</strong>eBay 總成本 = 現價／一口價 + 運費，折數以（SNKR 參考價 − 總成本）÷ SNKR 參考價計算。運費攞唔到確實數字嗰陣會用估算，並喺卡上標明「運費估算 HK$…*」；* 代表運費未確認，總成本同建議最高出價都係估算。</li>
         <li><strong>拍賣係現價、未截標：</strong>拍賣盤顯示嘅係掃描一刻嘅現價，最終結標價可以高好多。「9 折建議最高出價」= SNKR 參考價 × 0.9 − 運費，只係參考上限，唔係保證平過市價。</li>
         <li><strong>咩情況可能出錯：</strong>卡款／版本配對錯誤、SNKR 參考價過時或樣本太少、運費估算偏差、賣家未必寄香港、匯率波動，同埋掃描之後價格已經變咗。數據超過 45 分鐘未更新，頁面會出過期警告。</li>
         <li><strong>更新頻率：</strong>每 30 分鐘自動掃描一次，頁面顯示最後更新時間同即時倒數；已截標嘅拍賣會自動隱藏。</li>
@@ -635,7 +620,7 @@
 
     <footer class="footer-note">
       SLABRADAR · <a href="https://www.threads.com/@slab.radar?utm_source=website" target="_blank" rel="noopener noreferrer" data-cta-platform="threads" data-cta-location="footer">Threads</a> · <a href="https://www.instagram.com/slab.radar?utm_source=website" target="_blank" rel="noopener noreferrer" data-cta-platform="instagram" data-cta-location="footer">Instagram</a> · <a href="https://www.facebook.com/profile.php?id=61597131376751&amp;utm_source=website" target="_blank" rel="noopener noreferrer" data-cta-platform="facebook" data-cta-location="footer">Facebook</a><br />
-      本站透過 eBay Partner Network (EPN) 提供外部連結；SNKRDUNK 參考價分 SOLD（最新已售價）同 ASK（最低掛盤），拍賣價為現價、未截標，運費可能係估算。實際落標前請自行核對平台最新成交、掛盤同運費。
+      本站透過 eBay Partner Network (EPN) 提供外部連結；SNKRDUNK 參考價分 SOLD（最新已售價）同 ASK（最低掛盤），拍賣價為現價、未截標。*運費估算：攞唔到確實運費時以估算金額計算，總成本同建議最高出價都係估算。實際落標前請自行核對平台最新成交、掛盤同運費。
     </footer>
   </div>
 
@@ -904,7 +889,7 @@
     }
 
     function shippingNote(deal) {
-      if (deal.shipping_unknown) return "運費估算/未確認";
+      if (deal.shipping_unknown) return `運費估算 HK$${fmtNum(deal.ebay_shipping_hkd || 0)}*`;
       if (Number(deal.ebay_shipping_hkd || 0) === 0) return "免運費";
       return `運費 HK$${fmtNum(deal.ebay_shipping_hkd)}`;
     }
@@ -1102,19 +1087,18 @@
         const totalCost = Math.round((d.ebay_current_hkd || 0) + shippingHkd);
         const snkrHkd = snkrRefHkd(d);
         const { foldStr, offPct, savedHkd } = calcDiscountMetrics(totalCost, snkrHkd);
-        const refLabel = (d.snkr_price_type || "SOLD") === "ASK" ? "ASK" : "SOLD";
         const dealBadgeText = foldStr
-          ? `${isBin ? "" : "現價 "}${foldStr} 折 · 低過 SNKR ${refLabel} ${offPct}%`
-          : `比 SNKR ${refLabel} 平 HK$${fmtNum(savedHkd)}`;
+          ? `${foldStr} 折 · 平 HK$${fmtNum(savedHkd)}`
+          : `平 HK$${fmtNum(savedHkd)}`;
         const maxBidHkd = Math.max(0, Math.round(snkrHkd * 0.9 - shippingHkd));
 
         const isUrgent = isWithinTwoHours(d);
         const remainingText = formatRemainingAt(d, dataGeneratedAtMs, Date.now());
         const typeBadge = isBin
-          ? `<span class="badge badge-blue">一口價 BIN</span>`
+          ? `<span class="badge badge-green">${dealBadgeText} · 一口價 BIN</span>`
           : isUrgent
-            ? `<span class="badge badge-red">🔥 現價 · 未截標 · ${remainingText} · ${d.bids_count || 0} 出價</span>`
-            : `<span class="badge badge-amber">現價 · 未截標 · ${remainingText} · ${d.bids_count || 0} 出價</span>`;
+            ? `<span class="badge badge-red">🔥 ${dealBadgeText} · ${remainingText} · ${d.bids_count || 0} 出價</span>`
+            : `<span class="badge badge-green">${dealBadgeText} · ${remainingText} · ${d.bids_count || 0} 出價</span>`;
 
         const imgSrc = (d.image_url && d.image_url.startsWith("https://")) ? d.image_url : FALLBACK_IMG;
         const sellerText = d.seller_feedback_score
@@ -1124,7 +1108,7 @@
         const shortName = String(d.card_name || "").slice(0, 50);
         const cleanItemId = extractCleanEbayItemId(d.ebay_item_id) || String(d.ebay_item_id || "");
         const safeEbayHref = getSafeEbayUrl(d);
-        const snkrTitle = d.snkr_price_type === "ASK" ? "SNKRDUNK 最低掛盤 (ASK)" : "SNKRDUNK 最新已售價 (SOLD)";
+        const snkrTitle = d.snkr_price_type === "ASK" ? "SNKR 掛盤 ASK" : "SNKR 成交 SOLD";
 
         return `
           <article class="card" data-card-id="${escapeHtml(cleanItemId)}">
@@ -1132,7 +1116,6 @@
               <img class="thumb" src="${escapeHtml(imgSrc)}" data-zoom-src="${escapeHtml(imgSrc)}" data-zoom-title="${escapeHtml(d.card_name)}" alt="${escapeHtml(d.card_name)}" loading="lazy" tabindex="0" role="button" aria-label="放大卡圖" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" />
               <div class="card-meta">
                 <div class="badges">
-                  <span class="badge badge-green">${dealBadgeText}</span>
                   ${typeBadge}
                 </div>
                 <div class="card-name" title="${escapeHtml(d.card_name)}">${escapeHtml(d.card_name)}</div>
@@ -1142,7 +1125,7 @@
             <div class="price-box">
               <div class="price-grid">
                 <div>
-                  <div class="price-label">${isBin ? "eBay 一口價連運費估算" : "eBay 現價連運費估算"}</div>
+                  <div class="price-label">${isBin ? "eBay 一口價連運費" : "eBay 連運費"}</div>
                   <div class="price-val">HK$${fmtNum(totalCost)}</div>
                 </div>
                 <div>
@@ -1150,12 +1133,7 @@
                   <div class="price-val green">HK$${fmtNum(snkrHkd)}</div>
                 </div>
               </div>
-              <div class="price-note">${escapeHtml(shippingNote(d))}${d.shipping_unknown ? `（以 HK$${fmtNum(shippingHkd)} 估算，總成本同最高出價都係估算）` : ""}</div>
-              ${isBin ? "" : `<div class="price-note">9 折建議最高出價：<strong>HK$${fmtNum(maxBidHkd)}</strong>（SNKR 參考價 × 0.9 − 運費${d.shipping_unknown ? "估算" : ""}）</div>`}
-              <div class="price-diff-bar">
-                <span>${isBin ? "比 SNKR 參考價平" : "現價比 SNKR 參考價平"}</span>
-                <strong>HK$${fmtNum(savedHkd)} (-${offPct}%)</strong>
-              </div>
+              <div class="price-note">${escapeHtml(shippingNote(d))}${isBin ? "" : ` · 9 折建議最高出價：<strong>HK$${fmtNum(maxBidHkd)}</strong>`}</div>
             </div>
             <div class="card-footer">
               <div class="seller">${escapeHtml(sellerText)}</div>
@@ -1220,12 +1198,12 @@
         const cleanItemId = extractCleanEbayItemId(d.ebay_item_id) || String(d.ebay_item_id || "");
         const originalEndedHref = getOriginalEndedUrl(d);
         const activeSearchHref = getEbayActiveSearchUrl(d);
-        const snkrTitle = d.snkr_price_type === "ASK" ? "SNKRDUNK 最低掛盤 (ASK)" : "SNKRDUNK 最新已售價 (SOLD)";
+        const snkrTitle = d.snkr_price_type === "ASK" ? "SNKR 掛盤 ASK" : "SNKR 成交 SOLD";
         const soldHkd = Number(d.ebay_last_sold_hkd || 0);
         const snkrHkd = snkrRefHkd(d);
         const { foldStr, offPct, savedHkd } = calcDiscountMetrics(soldHkd, snkrHkd);
         const histBadgeText = foldStr
-          ? `結標 ${foldStr} 折 · SNKR -${offPct}%`
+          ? `結標 ${foldStr} 折 · 平 HK$${fmtNum(savedHkd)}`
           : `低水參考 · 平 HK$${fmtNum(savedHkd)}`;
 
         return `
@@ -1244,7 +1222,7 @@
             <div class="price-box">
               <div class="price-grid">
                 <div>
-                  <div class="price-label">eBay 結標連運費${d.shipping_unknown ? "估算" : ""}</div>
+                  <div class="price-label">eBay 結標連運費</div>
                   <div class="price-val">HK$${fmtNum(soldHkd)}</div>
                 </div>
                 <div>
@@ -1252,11 +1230,7 @@
                   <div class="price-val green">HK$${fmtNum(snkrHkd)}</div>
                 </div>
               </div>
-              ${d.shipping_unknown ? `<div class="price-note">運費估算/未確認，結標總成本係估算</div>` : ""}
-              <div class="price-diff-bar">
-                <span>比 SNKR 參考價平</span>
-                <strong>HK$${fmtNum(savedHkd)} (-${offPct}%)</strong>
-              </div>
+              ${d.shipping_unknown ? `<div class="price-note">${escapeHtml(shippingNote(d))}</div>` : ""}
             </div>
             <div class="card-footer hist-footer">
               <div class="actions">
