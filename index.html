@@ -40,7 +40,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "PingFang HK", sans-serif; }
     button, input, select { font: inherit; }
     :focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
-    .container { max-width: 1240px; margin: 0 auto; padding: var(--sp-4) 20px 64px; }
+    .container { max-width: 1240px; margin: 0 auto; padding: var(--sp-4) 20px calc(76px + env(safe-area-inset-bottom, 0px)); }
 
     /* Header：grid 分欄，品牌同社交掣永遠唔重疊 */
     .header { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center;
@@ -113,12 +113,17 @@
     .tier-btn.urgent-active { background: var(--red-bg); color: var(--red); border-color: rgba(244,63,94,.45); }
 
     /* 搜尋＋排序等高等寬對齊 */
-    .search-sort-row { display: grid; grid-template-columns: minmax(0,1fr) minmax(132px, 220px);
+    .search-sort-row { display: grid; grid-template-columns: minmax(0,1fr) minmax(132px, 220px) auto;
       gap: var(--sp-2); margin-bottom: var(--sp-6); }
     .select-input, .search-input { height: 44px; width: 100%; min-width: 0; background: var(--surface);
       color: var(--text); border: 1px solid var(--border); border-radius: var(--r-md);
       padding: 0 12px; font-size: 13.5px; outline: none; }
     .search-input::placeholder { color: var(--faint); }
+    .reset-btn { height: 44px; padding: 0 14px; background: var(--surface); color: var(--muted);
+      border: 1px solid var(--border); border-radius: var(--r-md); font-size: 13px; font-weight: 700;
+      cursor: pointer; white-space: nowrap; }
+    .reset-btn:hover { border-color: var(--border-hover); color: var(--text); }
+    .reset-btn[hidden] { display: none; }
     .select-input:focus, .search-input:focus { border-color: var(--green-border); }
 
     .section-head { margin-bottom: var(--sp-3); }
@@ -214,6 +219,9 @@
     .leader-key-stats .stat { white-space: nowrap; color: var(--muted); }
     .leader-key-stats .stat strong { color: #fff; font-weight: 800; }
     .leader-key-stats .stat .fold { color: var(--green); font-weight: 800; white-space: nowrap; }
+    .leader-key-stats .stat .fold.fold-high { color: var(--text); }
+    .leader-key-stats .stat.sample-low, .profile-note .sample-low { color: var(--faint); font-size: 11.5px; }
+    .leader-key-stats .stat.sample-low strong { color: var(--faint); font-weight: 600; }
     .leader-latest {
       display: flex; flex-wrap: wrap; gap: 2px 6px;
       font-size: 11.5px; color: var(--faint, var(--muted)); margin-top: 5px; line-height: 1.45;
@@ -241,7 +249,7 @@
     .methodology { margin-top: 40px; background: var(--surface); border: 1px solid var(--border);
       border-radius: var(--r-lg); padding: var(--sp-4); font-size: 13.5px; color: var(--muted); }
     .methodology summary { cursor: pointer; font-size: 15px; font-weight: 700; color: var(--text); }
-    .methodology ul { margin: var(--sp-3) 0 4px 18px; display: flex; flex-direction: column; gap: var(--sp-2); }
+    .methodology ul { max-width: 78ch; margin: var(--sp-3) auto 4px; padding-left: 18px; display: flex; flex-direction: column; gap: var(--sp-2); }
     .methodology strong { color: var(--text); }
     .loading-state, .empty-state { background: var(--surface); border: 1px dashed var(--border-hover);
       border-radius: var(--r-lg); padding: 28px 20px; text-align: center; color: var(--muted); font-size: 13.5px; }
@@ -251,7 +259,7 @@
       min-height: 44px; padding: 10px 26px; border-radius: var(--r-md); font-size: 13px;
       font-weight: 700; cursor: pointer; }
     .load-more-btn:hover { border-color: var(--green-border); color: var(--green); }
-    .footer-note { margin-top: 44px; padding-top: 20px; border-top: 1px solid var(--border);
+    .footer-note { max-width: 78ch; margin-left: auto; margin-right: auto; margin-top: 44px; padding-top: 20px; border-top: 1px solid var(--border);
       font-size: 12px; color: var(--muted); text-align: center; line-height: 1.7; }
     .footer-note a { color: var(--green); text-decoration: none; font-weight: 600; }
     .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden;
@@ -270,12 +278,25 @@
       border-radius: 999px; min-height: 42px; padding: 8px 18px; font-size: 13px; font-weight: 700; cursor: pointer; }
 
     @media (max-width: 640px) {
-      .container { padding: var(--sp-3) 14px 56px; }
+      .container { padding: var(--sp-3) 14px calc(76px + env(safe-area-inset-bottom, 0px)); }
+      .search-sort-row { grid-template-columns: minmax(0,1fr) minmax(118px, 150px) auto; }
+      .reset-btn { padding: 0 10px; }
+      .card-footer.hist-footer .actions { grid-template-columns: 44px 1fr 1fr 1.15fr; gap: 6px; }
       .brand-title { font-size: 18px; }
       .brand-icon { width: 36px; height: 36px; flex-basis: 36px; font-size: 15px; }
       .card { padding: 14px; }
       .price-val { font-size: 18px; }
-      .card-footer.hist-footer .btn { font-size: 11px; padding: 8px 2px; }
+      .card-footer.hist-footer .btn { min-height: 44px; font-size: 11px; padding: 8px 2px; }
+    }
+    @media (min-width: 768px) {
+      .filter-scroll { flex-wrap: wrap; overflow-x: visible; mask-image: none;
+        -webkit-mask-image: none; padding-right: 2px; }
+    }
+    @media (min-width: 900px) {
+      .leaderboard { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); }
+      .leader-row { height: 100%; }
+      .leader-main { display: flex; flex-direction: column; height: 100%; }
+      .leader-actions { margin-top: auto; padding-top: 8px; }
     }
     @media (prefers-reduced-motion: reduce) {
       * { transition: none !important; }
@@ -338,6 +359,7 @@
         <option value="profit_desc">排序：平最多港幣</option>
         <option value="price_asc">排序：總價由低至高</option>
       </select>
+      <button type="button" class="reset-btn" id="reset-filters" hidden>重設</button>
     </div>
 
     <section id="live-section">
@@ -352,7 +374,7 @@
       <div class="section-head">
         <h2 class="section-title">🏆 長期低水排行榜 <span id="leaderboard-badge" class="badge badge-amber">樣本累積中</span></h2>
         <div class="leaderboard-note-row">
-          <div class="section-note">按成交樣本及平均折數排序 · 數據累積中</div>
+          <div class="section-note">按成交樣本、低水佔比及平均折數排序 · 數據累積中</div>
           <details class="note-info"><summary aria-label="排行榜說明">ⓘ</summary><div class="note-pop" id="leaderboard-note">按已確認成交整理；樣本少時只係初步參考，唔代表長期必然低水。</div></details>
         </div>
       </div>
@@ -375,7 +397,7 @@
         <li><strong>成本點計：</strong>eBay 總成本 = 現價／一口價 + 運費，折數以（SNKR 參考價 − 總成本）÷ SNKR 參考價計算。運費攞唔到確實數字嗰陣會用估算，並喺卡上標明「運費估算 HK$…*」；* 代表運費未確認，總成本同建議最高出價都係估算。</li>
         <li><strong>拍賣係現價、未截標：</strong>拍賣盤顯示嘅係掃描一刻嘅現價，最終結標價可以高好多。「9 折建議最高出價」= SNKR 參考價 × 0.9 − 運費，只係參考上限，唔係保證平過市價。</li>
         <li><strong>咩情況可能出錯：</strong>卡款／版本配對錯誤、SNKR 參考價過時或樣本太少、運費估算偏差、賣家未必寄香港、匯率波動，同埋掃描之後價格已經變咗。數據超過 45 分鐘未更新，頁面會出過期警告。</li>
-        <li><strong>長期低水檔案點計：</strong>新版 scanner 會記錄已追蹤拍賣嘅完整結果，包括低過、高過／等於 SNKR 參考價嘅成交，同未售出；核實失敗會分開記錄，唔入比例分母。低過參考價比例只計成功核實成交。舊紀錄只保存低過參考價嘅成交，所以早期比例會偏高；每張卡成交少過 3 次會標示「樣本少」，排行榜唔係長期保證。</li>
+        <li><strong>長期低水檔案點計：</strong>新版 scanner 會記錄已追蹤拍賣嘅完整結果，包括低過、高過／等於 SNKR 參考價嘅成交，同未售出；核實失敗會分開記錄，唔入比例分母。低水佔比只計成功核實成交。舊紀錄只保存低過參考價嘅成交，所以早期比例會偏高；每張卡成交少過 3 次會標示「樣本少」，排行榜唔係長期保證。</li>
         <li><strong>更新頻率：</strong>每 30 分鐘自動掃描一次，頁面顯示最後更新時間同即時倒數；已截標嘅拍賣會自動隱藏。</li>
       </ul>
     </details>
@@ -701,14 +723,15 @@
     };
 
     function matchesQuery(deal, q) {
-      if (!q) return true;
+      const needle = String(q || "").trim().toLowerCase();
+      if (!needle) return true;
       const hay = `${deal.card_name || ""} ${deal.series || ""} ${deal.search_key || ""}`.toLowerCase();
-      if (hay.includes(q)) return true;
-      const aliasTarget = SEARCH_ALIASES[q];
+      if (hay.includes(needle)) return true;
+      const aliasTarget = SEARCH_ALIASES[needle];
       if (aliasTarget && hay.includes(aliasTarget)) return true;
       // 部分輸入 alias（例如打「噴火」）都試吓配對
       for (const [alias, target] of Object.entries(SEARCH_ALIASES)) {
-        if (alias.includes(q) && hay.includes(target)) return true;
+        if (alias.includes(needle) && hay.includes(target)) return true;
       }
       return false;
     }
@@ -787,7 +810,13 @@
       const name = String((deal && deal.card_name) || "").toUpperCase();
       const edition = /\b1ED\b|1ST EDITION/.test(`${series} ${name}`) ? "1ED" : "";
       const variant = /NO RARITY|マークなし/.test(`${series} ${name}`) ? "NO-RARITY" : "";
-      return [code, edition, variant].filter(Boolean).join("|");
+      let oldBackSet = "";
+      if (/^NO\./.test(code)) {
+        const cleanSeries = series.replace(/^JP\s+PSA\s*10\s*·\s*/i, "").trim();
+        const parts = cleanSeries.split("·").map(s => s.trim()).filter(s => s && s !== code && s !== "1ED");
+        oldBackSet = parts.join("|");
+      }
+      return [code, oldBackSet, edition, variant].filter(Boolean).join("|");
     }
 
     function outcomeFold(record) {
@@ -852,7 +881,10 @@
     function profileNoteHtml(deal) {
       const profile = cardProfiles.get(profileKeyOf(deal));
       if (!profile || !profile.saleCount) return "";
-      return `<div class="profile-note"><span>📁 <strong>檔案</strong>：<span class="nowrap">成交 ${profile.saleCount} 次</span> · <span class="nowrap">均 ${formatFold(profile.avgFold)}</span> · <span class="nowrap">低水 ${profile.belowRatePct}%</span></span><span class="sample-tag">${profile.sampleLabel}</span></div>`;
+      const lowRateHtml = profile.saleCount < 3
+        ? `<span class="nowrap sample-low">低水佔比 ${profile.belowRatePct}%</span>`
+        : `<span class="nowrap">低水佔比 ${profile.belowRatePct}%</span>`;
+      return `<div class="profile-note"><span>📁 <strong>檔案</strong>：<span class="nowrap">成交 ${profile.saleCount} 次</span> · <span class="nowrap">均 ${formatFold(profile.avgFold)}</span> · ${lowRateHtml}</span><span class="sample-tag">${profile.sampleLabel}</span></div>`;
     }
 
     function renderLeaderboard() {
@@ -864,22 +896,22 @@
         container.innerHTML = `<div class="loading-state" role="status">⏳ 正在整理低水檔案…</div>`;
         return;
       }
-      const profiles = [...cardProfiles.values()]
-        .filter(p => p.saleCount > 0)
+      const soldProfiles = [...cardProfiles.values()].filter(p => p.saleCount > 0);
+      const profiles = soldProfiles
         .sort((a, b) =>
           b.saleCount - a.saleCount ||
           (b.belowRatePct || 0) - (a.belowRatePct || 0) ||
           (a.avgFold ?? 99) - (b.avgFold ?? 99)
         )
         .slice(0, 10);
-      const totalSold = [...cardProfiles.values()].reduce((sum, p) => sum + p.saleCount, 0);
-      const totalCards = cardProfiles.size;
+      const totalSold = soldProfiles.reduce((sum, p) => sum + p.saleCount, 0);
+      const totalCards = soldProfiles.length;
       if (badge) badge.textContent = `${totalCards} 款 · ${totalSold} 次成交`;
       if (note) {
         const summaryText = closedOutcomeSummary && Number.isFinite(closedOutcomeSummary.below_ref_rate_pct)
-          ? `新版完整追蹤：${closedOutcomeSummary.sold} 次成交，${closedOutcomeSummary.below_ref_rate_pct}% 低過參考價，未售出 ${closedOutcomeSummary.unsold} 次。`
+          ? `新版完整追蹤：${closedOutcomeSummary.sold} 次成交，低水佔比 ${closedOutcomeSummary.below_ref_rate_pct}%，未售出 ${closedOutcomeSummary.unsold} 次。`
           : "新版完整結果累積中；舊紀錄只保存低過參考價成交，早期比例會偏高。";
-        note.textContent = `排名先看成交樣本數，再看低過參考價比例同平均折數。${summaryText} 樣本少只係初步參考，唔代表長期必然低水。`;
+        note.textContent = `排名先看成交樣本數，再看低水佔比同平均折數。${summaryText} 樣本少只係初步參考，唔代表長期必然低水。`;
       }
       if (!profiles.length) {
         container.innerHTML = `<div class="empty-state"><strong>低水檔案累積中</strong>有已確認成交後會喺度顯示。</div>`;
@@ -892,6 +924,9 @@
           ? `<span class="nowrap">最近 ${escapeHtml(p.latest.closed_date || "")}</span><span aria-hidden="true">·</span><span class="nowrap">${formatFold(p.latestFold)}</span><span aria-hidden="true">·</span><span class="nowrap">HK$${fmtNum(p.latest.ebay_last_sold_hkd)}</span>`
           : `<span class="nowrap">未有成交</span>`;
         const ebaySearchHref = getEbayActiveSearchUrl({ search_key: p.searchKey, card_name: p.cardName });
+        const lowRateStatHtml = p.saleCount < 3
+          ? `<span class="stat sample-low"><span class="nowrap">低水佔比 ${p.belowRatePct}%</span></span>`
+          : `<span class="stat"><span class="nowrap">低水佔比 <strong>${p.belowRatePct}%</strong></span></span>`;
         return `
           <article class="leader-row">
             <div class="leader-thumb-wrap">
@@ -902,10 +937,10 @@
               <div class="leader-name" title="${escapeHtml(p.cardName)}">${escapeHtml(p.cardName)}</div>
               <div class="leader-meta"><span class="nowrap">${escapeHtml(p.searchKey)}</span><span class="sample-tag">${p.sampleLabel}</span></div>
               <div class="leader-key-stats">
-                <span class="stat">平均 <span class="fold">${formatFold(p.avgFold)}</span></span>
-                <span class="stat">最低 <span class="fold">${formatFold(p.minFold)}</span></span>
+                <span class="stat">平均 <span class="fold${p.avgFold >= 10 ? " fold-high" : ""}">${formatFold(p.avgFold)}</span></span>
+                <span class="stat">最低 <span class="fold${p.minFold >= 10 ? " fold-high" : ""}">${formatFold(p.minFold)}</span></span>
                 <span class="stat"><span class="nowrap">成交 <strong>${p.saleCount} 次</strong></span></span>
-                <span class="stat"><span class="nowrap">低過參考價 <strong>${p.belowRatePct}%</strong></span></span>
+                ${lowRateStatHtml}
                 ${p.unsaleCount ? `<span class="stat"><span class="nowrap">未售出 ${p.unsaleCount} 次</span></span>` : ""}
               </div>
               <div class="leader-latest">${latestHtml}</div>
@@ -1080,16 +1115,24 @@
 
       const list = historicalDeals.filter(d => {
         if (!matchesPriceTier(d, currentPriceTier)) return false;
+        if (!matchesRefType(d, currentRefType)) return false;
         return matchesQuery(d, q);
       });
 
       document.getElementById("hist-count-badge").textContent = `${list.length} 筆`;
 
       if (!list.length) {
-        const trackNote = watchlistCount > 0
-          ? `目前正追蹤 <strong>${watchlistCount} 張</strong> 24 小時內即將截標之低水拍賣，待拍賣結束並完成下一輪掃描後將自動收錄於此。`
-          : "系統正持續監測 24 小時內即將截標之日版 PSA 10 低水拍賣，首輪截標紀錄將於拍賣結束後自動顯示。";
-        container.innerHTML = `<div class="empty-state"><strong>⏳ 截標低水紀錄收錄中</strong>${trackNote}</div>`;
+        if (historicalDeals.length > 0) {
+          const msg = q
+            ? `找不到符合「${escapeHtml(currentQuery)}」的結標紀錄，可按「重設」查看全部。`
+            : "目前暫無符合此價位或 SOLD/ASK 篩選條件的結標紀錄。";
+          container.innerHTML = `<div class="empty-state"><strong>暫無符合條件的結標紀錄</strong>${msg}</div>`;
+        } else {
+          const trackNote = watchlistCount > 0
+            ? `目前正追蹤 <strong>${watchlistCount} 張</strong> 24 小時內即將截標之低水拍賣，待拍賣結束並完成下一輪掃描後將自動收錄於此。`
+            : "系統正持續監測 24 小時內即將截標之日版 PSA 10 低水拍賣，首輪截標紀錄將於拍賣結束後自動顯示。";
+          container.innerHTML = `<div class="empty-state"><strong>⏳ 截標低水紀錄收錄中</strong>${trackNote}</div>`;
+        }
         return;
       }
 
@@ -1250,8 +1293,9 @@
         } catch (_) { copied = false; }
       }
       if (copied) {
-        btn.textContent = "已複製連結 ✓";
-        setTimeout(() => { btn.textContent = originalText; }, 2000);
+        btn.textContent = "✓";
+        clearTimeout(btn._copyTimer);
+        btn._copyTimer = setTimeout(() => { btn.textContent = "分享"; }, 2000);
       } else {
         window.prompt("複製唔到，請手動複製呢條分享連結：", url);
       }
@@ -1316,12 +1360,17 @@
       const profileBtn = e.target.closest("button[data-profile-search]");
       if (profileBtn) {
         trackEvent("leaderboard_history_click", { card_code: profileBtn.dataset.profileSearch || "unknown", source: trafficSource });
+        currentPriceTier = "ALL";
+        currentRefType = "ALL";
+        document.querySelectorAll(".tier-btn[data-tier]").forEach(b => b.classList.toggle("active", b.dataset.tier === "ALL"));
+        document.querySelectorAll(".ref-btn[data-ref]").forEach(b => b.classList.toggle("active", b.dataset.ref === "ALL"));
         currentQuery = profileBtn.dataset.profileSearch || "";
         document.getElementById("search-input").value = currentQuery;
         histVisibleCount = HIST_PAGE_SIZE;
+        updateResetVisibility();
         renderActiveDeals();
         renderHistoricalDeals();
-        document.getElementById("historical-container").scrollIntoView({ behavior: "smooth", block: "start" });
+        document.getElementById("history-section").scrollIntoView({ behavior: "smooth", block: "start" });
         return;
       }
 
@@ -1345,9 +1394,14 @@
 
     async function loadData() {
       try {
-        const res = await fetch(`./deals_data.json?t=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
+        let data;
+        if (window.__SR_PREVIEW_DATA__) {
+          data = window.__SR_PREVIEW_DATA__;
+        } else {
+          const res = await fetch(`./deals_data.json?t=${Date.now()}`, { cache: "no-store" });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          data = await res.json();
+        }
 
         dataGeneratedAtMs = parseDataTimestampMs(data);
         dataLastUpdatedText = data.last_updated || "";
@@ -1385,12 +1439,38 @@
       highlightSharedCard();
     }
 
+    function hasActiveFilters() {
+      return currentFilter !== "ALL" || currentPriceTier !== "ALL" || currentRefType !== "ALL"
+        || onlyUrgent || currentSort !== "ending_asc" || currentQuery.trim() !== "";
+    }
+    function updateResetVisibility() {
+      const btn = document.getElementById("reset-filters");
+      if (btn) btn.hidden = !hasActiveFilters();
+    }
+    function resetFilters() {
+      currentFilter = "ALL"; currentPriceTier = "ALL"; currentRefType = "ALL";
+      onlyUrgent = false; currentSort = "ending_asc"; currentQuery = "";
+      histVisibleCount = HIST_PAGE_SIZE;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.filter === "ALL"));
+      document.querySelectorAll(".tier-btn[data-tier]").forEach(b => b.classList.toggle("active", b.dataset.tier === "ALL"));
+      document.querySelectorAll(".ref-btn[data-ref]").forEach(b => b.classList.toggle("active", b.dataset.ref === "ALL"));
+      document.getElementById("urgent-toggle").classList.remove("urgent-active");
+      document.getElementById("search-input").value = "";
+      document.getElementById("sort-select").value = "ending_asc";
+      trackEvent("filter_used", { filter: "reset", value: "all", source: trafficSource });
+      updateResetVisibility();
+      renderActiveDeals();
+      renderHistoricalDeals();
+    }
+    document.getElementById("reset-filters").addEventListener("click", resetFilters);
+
     const urlParams = new URLSearchParams(window.location.search);
     const initQ = urlParams.get("q");
     if (initQ) {
       currentQuery = initQ;
       document.getElementById("search-input").value = initQ;
     }
+    updateResetVisibility();
 
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -1398,6 +1478,7 @@
         btn.classList.add("active");
         currentFilter = btn.dataset.filter;
         trackEvent("filter_used", { filter: "listing_type", value: currentFilter, source: trafficSource });
+        updateResetVisibility();
         renderActiveDeals();
       });
     });
@@ -1409,6 +1490,7 @@
         currentPriceTier = btn.dataset.tier;
         trackEvent("filter_used", { filter: "price_tier", value: currentPriceTier, source: trafficSource });
         histVisibleCount = HIST_PAGE_SIZE;
+        updateResetVisibility();
         renderActiveDeals();
         renderHistoricalDeals();
       });
@@ -1420,7 +1502,10 @@
         btn.classList.add("active");
         currentRefType = btn.dataset.ref;
         trackEvent("filter_used", { filter: "ref_type", value: currentRefType, source: trafficSource });
+        histVisibleCount = HIST_PAGE_SIZE;
+        updateResetVisibility();
         renderActiveDeals();
+        renderHistoricalDeals();
       });
     });
 
@@ -1428,12 +1513,14 @@
       onlyUrgent = !onlyUrgent;
       trackEvent("filter_used", { filter: "urgent", value: onlyUrgent ? "on" : "off", source: trafficSource });
       e.currentTarget.classList.toggle("urgent-active", onlyUrgent);
+      updateResetVisibility();
       renderActiveDeals();
     });
 
     document.getElementById("sort-select").addEventListener("change", (e) => {
       currentSort = e.target.value;
       trackEvent("sort_used", { sort: currentSort, source: trafficSource });
+      updateResetVisibility();
       renderActiveDeals();
     });
 
@@ -1441,6 +1528,7 @@
     document.getElementById("search-input").addEventListener("input", (e) => {
       currentQuery = e.target.value;
       histVisibleCount = HIST_PAGE_SIZE;
+      updateResetVisibility();
       renderActiveDeals();
       renderHistoricalDeals();
       // Debounce：停 800ms 先記一次；只記長度同有冇結果，唔記搜尋字串（私隱）。
