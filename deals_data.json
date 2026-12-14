@@ -1,20 +1,20 @@
 {
-  "last_updated": "2026-12-14 21:58 HKT",
-  "generated_at": "2026-12-14T21:58:44+08:00",
+  "last_updated": "2026-12-14 22:00 HKT",
+  "generated_at": "2026-12-14T22:00:38+08:00",
   "scan_metadata": {
-    "generated_at": "2026-12-14T21:58:44+08:00",
+    "generated_at": "2026-12-14T22:00:38+08:00",
     "ebay_auction_summaries": 2150,
     "ebay_bin_summaries": 300,
-    "candidates": 125,
-    "skipped_no_code": 81,
+    "candidates": 122,
+    "skipped_no_code": 83,
     "skipped_ambiguous_old_back": 5,
-    "snkr_candidate_lookups": 116,
-    "snkr_lookup_hits": 85,
-    "snkr_lookup_misses": 31,
+    "snkr_candidate_lookups": 113,
+    "snkr_lookup_hits": 84,
+    "snkr_lookup_misses": 29,
     "snkr_skipped_over_cap": 0,
     "snkr_lookup_cap": 180,
     "snkr_http_stats": {
-      "HTTP_200": 125
+      "HTTP_200": 124
     },
     "active_deals": 12,
     "active_sold": 11,
@@ -31,7 +31,7 @@
     "fx": {
       "source": "open.er-api.com",
       "is_fallback": false,
-      "fetched_at": "2026-12-14T13:58:44+00:00",
+      "fetched_at": "2026-12-14T14:00:38+00:00",
       "usd_to_hkd": 7.8308,
       "jpy_to_hkd": 0.04852
     }
@@ -41,7 +41,6 @@
     "jpy_to_hkd": 0.04852
   },
   "alerted_history": {
-    "257887794509": 1797084027,
     "267870720859": 1797085826,
     "307310529845": 1797091227,
     "257883913205": 1797091227,
@@ -885,7 +884,7 @@
       "shipping_estimated": false,
       "shipping_unknown": false,
       "bids_count": 11,
-      "hours_left": 12.9,
+      "hours_left": 12.8,
       "item_end_time": "2026-12-15T02:50:00+00:00",
       "seller_feedback_pct": 99.9,
       "seller_feedback_score": 933418,
@@ -911,7 +910,7 @@
       "shipping_estimated": false,
       "shipping_unknown": false,
       "bids_count": 0,
-      "hours_left": 13.0,
+      "hours_left": 12.9,
       "item_end_time": "2026-12-15T02:57:00+00:00",
       "seller_feedback_pct": 99.9,
       "seller_feedback_score": 933418,
