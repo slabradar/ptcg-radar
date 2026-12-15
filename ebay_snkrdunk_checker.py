@@ -43,7 +43,7 @@ SITE_URL = "https://slab-radar.com"
 MAX_HISTORICAL_ITEMS = 300        # 放寬歷史上限至 300 單，方便日後統計低水常客
 MAX_CLOSED_OUTCOMES = 1000       # 完整結標結果上限（包括高過參考價、未售出、核實失敗）
 ALERT_TTL_SECONDS = 48 * 3600
-MAX_SNKR_LOOKUPS = 260  # tier-1 #xxx 放寬後 unique lookup 約 220，180 會撞 cap 漏尾段
+MAX_SNKR_LOOKUPS = 420  # 2026-12-16: candidates 407、cap 260 撞爆 skipped 114；unique 需求上限 374，420 留約 12% headroom
 THREADS_API_BASE = "https://graph.threads.net/v1.0"
 
 PROMO_SUFFIX_RE_STR = r"SM-P|S-P|SV-P|XY-P|BW-P|M-P|DP-P|ADV-P|PCG-P|L-P|P|PLAY|T"
@@ -1704,12 +1704,21 @@ def scan_and_export():
                 "seller_feedback_score": int(seller.get("feedbackScore", 0) or 0)
             })
 
-    candidates.sort(key=lambda c: (
-        c["ebay_current_hkd"] < HIGH_VALUE_PRIORITY_HKD,
-        c["ebay_item_id"] not in prev_watchlist,
-        c["listing_type"] != "AUCTION",
-        c["hours_left"] or 99.0
-    ))
+    # SNKR lookup 優先次序（cap 撞爆時尾段先俾擋，所以排前面要係最唔想漏嘅）：
+    # 1) 上輪 watchlist（要延續追蹤結標）2) 12 小時內截標拍賣（就截標先）
+    # 3) BIN 平先（分價位段補掃入嚟嘅平 BIN，之前排尾段俾 cap 擋晒）
+    # 4) 其餘拍賣按截標時間
+    def _snkr_priority(c):
+        is_auction = c["listing_type"] == "AUCTION"
+        hours = c["hours_left"] or 99.0
+        if is_auction and hours <= 12:
+            bucket, secondary = 1, hours
+        elif not is_auction:
+            bucket, secondary = 2, c["ebay_current_hkd"]
+        else:
+            bucket, secondary = 3, hours
+        return (c["ebay_item_id"] not in prev_watchlist, bucket, secondary)
+    candidates.sort(key=_snkr_priority)
     print(f"Step 2: {len(candidates)} strict-coded candidates passed filters ({skipped_no_code} skipped no code, {skipped_ambiguous_old_back} skipped ambiguous old-back).")
 
     session = cffi_req.Session(impersonate="chrome124")
