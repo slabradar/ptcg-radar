@@ -1144,7 +1144,17 @@ def _parse_snkr_jp_search_html(
             (promo_sold_jpy if is_sold else promo_active_jpy).append(p_jpy)
         else:
             continue
-        href_m = re.search(r'href="(/apparels/\d+)(?:/used/\d+)?[^"]*"', raw_b)
+        # 真實 SNKR HTML 嘅 product tile href 係絕對 URL：
+        # href="https://snkrdunk.com/apparels/<id>/used/<listing_id>"
+        # 唔係相對路徑；之前 regex 只認 href="/apparels/..."，
+        # 真 HTML 全部 0 match，28 張全部 fallback 搜尋 link。
+        # 只搜尋 anchor 開頭 tag（第一個 ">" 之前），
+        # 避免捉到後面 tile 嘅 href 俾錯版 product。
+        opening_tag = raw_b.split(">", 1)[0]
+        href_m = re.search(
+            r'href="(?:https://snkrdunk\.com)?(/apparels/\d+)(?:/used/\d+)?[^"]*"',
+            opening_tag,
+        )
         if href_m:
             matched_links.append(
                 (p_jpy, is_sold, name_ok, f"https://snkrdunk.com{href_m.group(1)}")
