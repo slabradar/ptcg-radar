@@ -118,7 +118,7 @@ EN_TO_JP_NAME = {
     "cynthia": "シロナ", "sabrina": "ナツメ", "blaine": "カツラ",
     "brock": "タケシ", "lt. surge": "マチス", "lt surge": "マチス",
     "koga": "キョウ", "marnie": "マリィ",
-    "iono": "ナンジャモ", "lisia": "ルチア", "serena": "セレナ",
+    "iono": "ナンジャモ", "gardenia": "ナタネ", "mars": "マーズ", "cyrus": "アカギ", "candice": "スズナ", "volkner": "デンジ", "lisia": "ルチア", "serena": "セレナ",
     "skyla": "フウロ", "bianca": "ベル", "sonia": "ソニア",
     "nessa": "ルリナ", "caitlin": "カトレア", "irida": "カイ",
     "guzma": "グズマ", "giovanni": "サカキ", "latias": "ラティアス",
@@ -603,7 +603,7 @@ def fetch_ebay_final_sold_price(token: str, session, item_id: str, marketplace_i
 
 def extract_jp_name_hint(title: str) -> str:
     t = title.lower()
-    trainer_names = {"sabrina", "blaine", "brock", "lt. surge", "lt surge", "koga", "misty", "erika", "giovanni", "cynthia", "lillie", "acerola", "marnie", "iono"}
+    trainer_names = {"sabrina", "blaine", "brock", "lt. surge", "lt surge", "koga", "misty", "erika", "giovanni", "cynthia", "lillie", "acerola", "marnie", "iono", "gardenia", "mars", "cyrus", "candice", "volkner", "lisia", "serena", "skyla", "bianca", "sonia", "nessa", "caitlin", "irida", "guzma"}
     pokemon_hit, trainer_hit = "", ""
     for en_name, jp_name in SORTED_EN_TO_JP:
         if re.search(rf"\b{re.escape(en_name)}\b", t):
@@ -635,6 +635,27 @@ def is_discount_within_cap(listing_type: str, discount_pct: float) -> bool:
     """異常折數上限：太誇張多數係錯配或拍賣現價未成熟，唔出訊號。"""
     cap = MAX_BIN_DISCOUNT_PCT if listing_type == "BIN" else MAX_AUCTION_DISCOUNT_PCT
     return discount_pct <= cap
+
+# 已知賣家標題同相片唔一致嘅 item（2026-12-16 Cynthia/Gardenia 070/066）
+KNOWN_MISMATCH_ITEM_IDS = {"820449317747"}
+
+SET_MARKER_RE = re.compile(
+    r"\b(?:sm\d+[a-z]?|s\d+[a-z]?|sv\d+[a-z]?|xy\d+[a-z]?|bw\d+[a-z]?|"
+    r"ultra\s+(?:sun|moon)|sun\s*&\s*moon|拡張パック)\b", re.IGNORECASE)
+
+def is_suspect_trainer_bin(title: str, listing_type: str, discount_pct: float) -> bool:
+    """Trainer SR 同編號可跨 set 撞卡（例 070/066 SM5S Gardenia vs SM5M Cynthia），
+    賣家標題寫錯名時 scanner 無從分辨。BIN 深折（>=30%）+ trainer 名 +
+    標題無 set 標記 -> fail-closed 唔上網站，log 低等每日審計睇圖核對。
+    拍賣深折係未截標常態，唔受影響；有 set 標記嘅 BIN 唔受影響。"""
+    if listing_type != "BIN" or discount_pct < 30:
+        return False
+    t = (title or "").lower()
+    trainer_hit = any(re.search(rf"\b{re.escape(n)}\b", t) for n in
+                      ("cynthia", "gardenia", "lillie", "acerola", "marnie", "iono",
+                       "misty", "erika", "sabrina", "serena", "skyla", "lisia"))
+    return trainer_hit and not SET_MARKER_RE.search(title or "")
+
 
 
 
@@ -1892,6 +1913,12 @@ def scan_and_export():
         if not discount_within_cap:
             continue
 
+        if c["ebay_item_id"] in KNOWN_MISMATCH_ITEM_IDS:
+            print(f"  ! Known title/photo mismatch skipped: {c['ebay_item_id']} {key}")
+            continue
+        if is_suspect_trainer_bin(c["raw_title"], c["listing_type"], spread_pct):
+            print(f"  ! Suspect trainer BIN held for image audit: {key} {spread_pct}% {c['raw_title'][:60]}")
+            continue
         if snkr_hkd >= MIN_SNKR_VALUE_HKD and spread_pct >= MIN_DISCOUNT_PCT:
             auction_deals.append({
                 "card_name": c["raw_title"][:75],
