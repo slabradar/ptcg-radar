@@ -1515,6 +1515,18 @@ def scan_and_export():
             s_key = extract_strict_card_code(title)
             if not s_key:
                 skipped_no_code += 1
+                # Temporary audit log: inspect titles the strict card-code
+                # extractor rejects, to tell real cards from noise before
+                # widening the extractor. Grep "NO_CODE" in the run log.
+                print(
+                    "NO_CODE\t"
+                    f"{listing_type}\t"
+                    f"item_id={clean_id}\t"
+                    f"price={bid_curr} {p_data.get('value', 0)}"
+                    f" (~HK${ebay_hkd:,.0f})\t"
+                    f"ends={item_end_time or '-'}\t"
+                    f"title={title}"
+                )
                 continue
 
             ob_spec = None
