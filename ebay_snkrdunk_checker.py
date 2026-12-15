@@ -150,7 +150,24 @@ EN_TO_JP_NAME = {
     "vileplume": "ラフレシア", "regice": "レジアイス", "octillery": "オクタン",
     "weezing": "マタドガス", "magneton": "レアコイル", "exeggutor": "ナッシー",
     "arbok": "アーボック", "electrode": "マルマイン", "mudkip": "ミズゴロウ",
-    "wartortle": "カメール", "dewgong": "ジュゴン"
+    "wartortle": "カメール", "dewgong": "ジュゴン",
+    # 2026-12-15 NO_CODE 審計補：以下名之前無對照，#xxx tier1 直接擋走
+    "growlithe": "ガーディ", "wigglytuff": "プクリン", "infernape": "ゴウカザル",
+    "hitmonchan": "エビワラー", "sceptile": "ジュカイン", "shuppet": "カゲボウズ",
+    "raichu": "ライチュウ", "feraligatr": "オーダイル", "krookodile": "ワルビアル",
+    "torterra": "ドダイトス", "empoleon": "エンペルト", "bagon": "タツベイ",
+    "wailord": "ホエルオー", "regigigas": "レジギガス", "honchkrow": "ドンカラス",
+    "pichu": "ピチュー", "muk": "ベトベトン", "minun": "マイナン",
+    "gliscor": "グライオン", "altaria": "チルタリス", "diancie": "ディアンシー",
+    "lunatone": "ルナトーン", "azelf": "アグノム", "weedle": "ビードル",
+    "sneasel": "ニューラ", "electivire": "エレキブル", "reuniclus": "ランクルス",
+    "gallade": "エルレイド", "quilava": "マグマラシ", "typhlosion": "バクフーン",
+    "shaymin": "シェイミ", "nidorino": "ニドリーノ", "porygon2": "ポリゴン2",
+    "charmeleon": "リザード", "ivysaur": "フシギソウ", "pidgeot": "ピジョット",
+    "nidoqueen": "ニドクイン", "nidoking": "ニドキング", "clefable": "ピクシー",
+    "vulpix": "ロコン", "jigglypuff": "プリン", "golbat": "ゴルバット",
+    "oddish": "ナゾノクサ", "diglett": "ディグダ", "meowth": "ニャース",
+    "golduck": "ゴルダック", "primeape": "オコリザル", "growlithe ex": "ガーディ",
 }
 
 SORTED_EN_TO_JP = sorted(EN_TO_JP_NAME.items(), key=lambda x: len(x[0]), reverse=True)
@@ -1403,18 +1420,20 @@ def send_threads_alerts(deals: list, remaining_quota: int = MAX_THREADS_PER_DAY,
 def fetch_ebay_listings(
     token: str, marketplace_id: str, currency: str, min_price: int,
     listing_type: str, query: str, limit: int = 200,
-    max_pages: int = MAX_EBAY_PAGES, now_utc: datetime | None = None
+    max_pages: int = MAX_EBAY_PAGES, now_utc: datetime | None = None,
+    max_price: int | None = None, sort: str | None = None
 ):
     all_items = []
     pages_to_fetch = max_pages if listing_type == "AUCTION" else 1
 
     for page in range(pages_to_fetch):
+        price_range = f"{min_price}..{max_price}" if max_price else f"{min_price}.."
         params = {
             "q": query,
             "category_ids": "183454",
             "aspect_filter": "categoryId:183454,Professional Grader:{Professional Sports Authenticator (PSA)}",
-            "filter": f"buyingOptions:{{{'AUCTION' if listing_type == 'AUCTION' else 'FIXED_PRICE'}}},price:[{min_price}..],priceCurrency:{currency}",
-            "sort": "endingSoonest" if listing_type == "AUCTION" else "newlyListed",
+            "filter": f"buyingOptions:{{{'AUCTION' if listing_type == 'AUCTION' else 'FIXED_PRICE'}}},price:[{price_range}],priceCurrency:{currency}",
+            "sort": sort or ("endingSoonest" if listing_type == "AUCTION" else "newlyListed"),
             "limit": str(limit),
             "offset": str(page * limit)
         }
@@ -1547,6 +1566,21 @@ def scan_and_export():
 
     auction_summaries = fetch_ebay_listings(token, "EBAY_US", "USD", min_usd, "AUCTION", "pokemon (japanese,jpn,jp) psa 10", limit=200, max_pages=MAX_EBAY_PAGES, now_utc=now_utc)
     bin_summaries = fetch_ebay_listings(token, "EBAY_US", "USD", min_usd, "BIN", "pokemon (japanese,jpn,jp) psa 10", limit=100, max_pages=1, now_utc=now_utc)
+
+    # BIN 分價位段補掃：newlyListed 只睇到最新 100，舊 BIN／平 BIN 入唔到。
+    # 每段 sort=price（平到貴），段內最平嗰批最有機會低水；dedupe 之後先入 candidates。
+    # 段界用 HKD 換算：HK$2.5k–5k / 5k–10k / 10k–20k，20k+ 由 high-value BIN 線覆蓋。
+    for lo_hkd, hi_hkd in [(2500, 5000), (5000, 10000), (10000, 20000)]:
+        try:
+            band = fetch_ebay_listings(
+                token, "EBAY_US", "USD", int(lo_hkd / usd_to_hkd), "BIN",
+                "pokemon (japanese,jpn,jp) psa 10", limit=100, max_pages=1,
+                now_utc=now_utc, max_price=int(hi_hkd / usd_to_hkd), sort="price",
+            )
+            bin_summaries.extend(band)
+            print(f"  + BIN price band HK${lo_hkd}-{hi_hkd}: {len(band)} items")
+        except Exception as e:
+            print(f"  ! BIN price band HK${lo_hkd}-{hi_hkd} skipped: {e}")
 
     extra_sources = [
         ("EBAY_US (HIGH-VALUE >=HK$7.5k ALL)", "EBAY_US", "USD", high_min_usd, "AUCTION", "psa 10", 200),
