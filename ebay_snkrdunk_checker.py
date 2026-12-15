@@ -889,8 +889,15 @@ def extract_variant_tag(title: str) -> str:
     return "+".join(extract_variant_tags(title))
 
 
-def extract_edition_tag(title: str) -> str:
-    t = title.lower()
+def extract_edition_tag(title: str, item: dict | None = None) -> str:
+    # 標題優先，其次 eBay item specifics（localizedAspects，如有回傳）。
+    # PSA slab label 1ED 會寫 1ST EDITION，賣家通常標題會寫明；
+    # 兩處都無寫先當 unlimited（見 _edition_compatible 註釋）。
+    aspect_text = " ".join(
+        f"{a.get('name', '')} {a.get('value', '')}"
+        for a in ((item or {}).get("localizedAspects") or [])
+    )
+    t = f"{title} {aspect_text}".lower()
     if re.search(r"\b(?:1st(?:\s*ed(?:ition)?)?|first\s+edition|1ed)\b", t):
         return "1ED"
     if re.search(r"\b(?:unlimited|unli)\b", t) or "再販" in t:
@@ -993,10 +1000,20 @@ def _variant_compatible(variant_tag: str, text: str) -> bool:
 
 
 def _edition_compatible(edition_tag: str, is_promo_or_no: bool, text: str) -> bool:
+    # ASK floor 只限同一 edition：1ED 對 1ED、unlimited 對 unlimited，
+    # 唔可以拎平版掛盤壓貴版成交價（Lau 2026-12-15 更正：
+    # Giratina #051 拍賣嗰張係 unlimited，¥193,980 係 1ED 掛盤，唔適用）。
+    # edition_tag == ""（標題/aspects 無寫）預設 unlimited：
+    # 1ED slab label 有 1ST EDITION 字樣、賣家一般會寫入標題，
+    # 無寫多數真係 unlimited；風險係賣家漏寫 1ED 時會用 unlimited 參考價，
+    # 屬保守方向（unlimited 通常平過或等於 1ED，唔會誇大折數嘅反方向要留意個別卡）。
     if is_promo_or_no:
         return True
     has_1ed = bool(SNKR_1ED_RE.search(text))
-    return has_1ed if edition_tag == "1ED" else (not has_1ed)
+    if edition_tag == "1ED":
+        return has_1ed
+    # "UNLI" 同 ""（未知，預設 unlimited）都只收無 1ED 標記嘅 SNKR listing
+    return not has_1ed
 
 
 def _select_robust_active_floor(prices: list[int]) -> int:
@@ -1017,8 +1034,9 @@ def _select_snkr_reference(
 ) -> tuple[int, str]:
     """
     揀 SNKR 參考價並回傳類型：SOLD = 最新已售價，ASK = 最低掛盤。
-    已售價明顯高過最低掛盤（>10%，可能係舊成交）時用較保守嘅掛盤價並標示 ASK；
-    差距細（<=10%）就用真實成交價標示 SOLD，避免熱門卡明明有成交都顯示 ASK。
+    sold_prices 同 active_floor_jpy 入到嚟之前已經過 _edition_compatible
+    同一 edition 篩選。同一 edition 入面，最低掛盤低過已售價就用掛盤價
+    並標示 ASK（唔再等差 >10%），唔好用高過現時買得到嘅價計折數。
     """
     if not sold_prices:
         if allow_ask_reference and active_floor_jpy > 0:
@@ -1032,7 +1050,7 @@ def _select_snkr_reference(
         if chosen < median * 0.60 or chosen > median * 1.65:
             chosen = median
 
-    if allow_ask_reference and active_floor_jpy > 0 and chosen > active_floor_jpy * 1.10:
+    if allow_ask_reference and active_floor_jpy > 0 and active_floor_jpy < chosen:
         return active_floor_jpy, "ASK"
 
     return chosen, "SOLD"
@@ -1598,7 +1616,7 @@ def scan_and_export():
                 "old_back_spec": ob_spec,
                 "jp_name_hint": extract_jp_name_hint(title),
                 "variant_tag": extract_variant_tag(title),
-                "edition_tag": extract_edition_tag(title),
+                "edition_tag": extract_edition_tag(title, item),
                 "listing_type": listing_type,
                 "marketplace_id": item.get("_marketplace_id", "EBAY_US"),
                 "image_url": img_url,
