@@ -43,7 +43,7 @@ SITE_URL = "https://slab-radar.com"
 MAX_HISTORICAL_ITEMS = 300        # 放寬歷史上限至 300 單，方便日後統計低水常客
 MAX_CLOSED_OUTCOMES = 1000       # 完整結標結果上限（包括高過參考價、未售出、核實失敗）
 ALERT_TTL_SECONDS = 48 * 3600
-MAX_SNKR_LOOKUPS = 180
+MAX_SNKR_LOOKUPS = 260  # tier-1 #xxx 放寬後 unique lookup 約 220，180 會撞 cap 漏尾段
 THREADS_API_BASE = "https://graph.threads.net/v1.0"
 
 PROMO_SUFFIX_RE_STR = r"SM-P|S-P|SV-P|XY-P|BW-P|M-P|DP-P|ADV-P|PCG-P|L-P|P|PLAY|T"
@@ -817,6 +817,28 @@ def extract_strict_card_code(title: str) -> str:
     return ""
 
 
+TIER1_REJECT_RE = re.compile(
+    r"\b(?:sequential\s+set|slab\s+damage|sealed|2-card\s+set|set\s+of\s+\d+)\b",
+    re.IGNORECASE,
+)
+
+
+def extract_tier1_hash_code(title: str) -> str:
+    """第一級放寬：標題只有 #xxx 單號碼（無 /總數）。
+    必須同時有日文名對照（extract_jp_name_hint）先入 candidates；
+    之後 SNKR 配對再用號碼+日文名+variant/edition 三重核對，
+    配到多過一個唔同完整卡號就 fail-closed 掉，唔估。"""
+    if TIER1_REJECT_RE.search(title or ""):
+        return ""
+    if not extract_jp_name_hint(title):
+        return ""
+    cleaned = re.sub(r"\bpop\s*#?\d+\b", "", title, flags=re.IGNORECASE)
+    m = re.search(r"#0*(\d{1,3})\b", cleaned)
+    if not m:
+        return ""
+    return f"#{m.group(1).zfill(3)}"
+
+
 def extract_old_back_spec(title: str) -> dict | None:
     prefix_jp, prefix_tag = "", ""
     for pat, jp_p, p_tag in OLD_BACK_PREFIX_RULES:
@@ -879,6 +901,11 @@ def extract_edition_tag(title: str) -> str:
 def _code_matches_text(search_key: str, text: str) -> bool:
     key_up = search_key.upper()
     text_up = text.upper()
+
+    if key_up.startswith("#"):
+        # SNKR 文字要出現完整卡號左邊同號碼：043/090、203/XY-P、111/100
+        num = key_up[1:].lstrip("0") or "0"
+        return bool(re.search(rf"(?<!\d)0*{re.escape(num)}\s*/", text_up))
 
     if key_up.startswith("NO."):
         num_str = key_up[3:].lstrip("0") or "0"
@@ -1021,11 +1048,13 @@ def _parse_snkr_jp_search_html(
 ):
     blocks = re.split(r"<a\b", html)
     key_up = search_key.upper()
+    is_tier1_hash = key_up.startswith("#")
     is_promo = ("-P" in key_up) or key_up.endswith("/PLAY") or key_up.endswith("/T") or key_up.endswith("/P")
     is_no_code = key_up.startswith("NO.")
 
     exact_sold_jpy, exact_active_jpy = [], []
     promo_sold_jpy, promo_active_jpy = [], []
+    tier1_matched_codes = set()
 
     for raw_b in blocks[1:]:
         end_idx = raw_b.find("</a>")
@@ -1056,8 +1085,14 @@ def _parse_snkr_jp_search_html(
             continue
 
         name_ok = bool(jp_name_hint and jp_name_hint in clean)
-        if not is_promo and not name_ok:
+        if (is_tier1_hash or not is_promo) and not name_ok:
             continue
+
+        if is_tier1_hash:
+            # 記低配到嘅完整卡號；多過一個唔同卡號 = 撞版，成批掉
+            for full in re.findall(r"(?<!\d)(\d{3}/(?:\d{3}|[A-Z]{1,3}-P))(?![A-Z0-9-])", clean.upper()):
+                if full.split("/")[0].lstrip("0") == key_up[1:].lstrip("0"):
+                    tier1_matched_codes.add(full)
 
         is_sold = has_sold_html or bool(SNKR_SOLD_TEXT_RE.search(clean))
         p_jpy = int(price_matches[-1].replace(",", ""))
@@ -1068,6 +1103,9 @@ def _parse_snkr_jp_search_html(
             (exact_sold_jpy if is_sold else exact_active_jpy).append(p_jpy)
         elif is_promo:
             (promo_sold_jpy if is_sold else promo_active_jpy).append(p_jpy)
+
+    if is_tier1_hash and len(tier1_matched_codes) != 1:
+        return 0.0, 0, ""
 
     exact_floor = _select_robust_active_floor(exact_active_jpy)
     if exact_sold_jpy or exact_floor > 0:
@@ -1094,11 +1132,12 @@ def get_snkrdunk_price(
 
     key_up = search_key.upper()
     is_no_code = key_up.startswith("NO.")
+    is_tier1_hash = key_up.startswith("#")
     is_promo = ("-P" in key_up) or key_up.endswith("/PLAY") or key_up.endswith("/T") or key_up.endswith("/P")
 
-    if not is_no_code and "/" not in search_key:
+    if not is_no_code and not is_tier1_hash and "/" not in search_key:
         return 0.0, 0, "", ""
-    if (not is_promo) and (not jp_name_hint):
+    if (is_tier1_hash or not is_promo) and (not jp_name_hint):
         return 0.0, 0, "", ""
     if is_no_code and old_back_spec is None:
         return 0.0, 0, "", ""
@@ -1123,6 +1162,12 @@ def get_snkrdunk_price(
         queries.append(f"No.{padded_3} {full_jp_name}".strip())
         if ob_prefix:
             queries.append(f"{full_jp_name} 旧裏".strip())
+    elif is_tier1_hash:
+        norm_key = search_key
+        num = search_key[1:]
+        queries.append(f"{num} {jp_name_hint}")
+        if variant_tag:
+            queries.append(f"{num} {jp_name_hint} {variant_tag.split('+')[0]}")
     else:
         left, right = search_key.split("/", 1)
         norm_key = f"{left.zfill(3)}/{right.zfill(3)}" if (left.isdigit() and right.isdigit()) else search_key
@@ -1513,6 +1558,8 @@ def scan_and_export():
                 continue
 
             s_key = extract_strict_card_code(title)
+            if not s_key:
+                s_key = extract_tier1_hash_code(title)
             if not s_key:
                 skipped_no_code += 1
                 # Temporary audit log: inspect titles the strict card-code
