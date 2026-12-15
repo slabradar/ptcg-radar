@@ -1073,6 +1073,10 @@ def _parse_snkr_jp_search_html(
     exact_sold_jpy, exact_active_jpy = [], []
     promo_sold_jpy, promo_active_jpy = [], []
     tier1_matched_codes = set()
+    # 配對到嘅 SNKR product link：(price_jpy, is_sold, is_exact, product_url)
+    # 價錢經 _edition_compatible 篩版，link 必須跟返同一版 product，
+    # 唔可以俾搜尋頁（兩版混埋、1ED listing 多數排前面）俾人撳錯版。
+    matched_links = []
 
     for raw_b in blocks[1:]:
         end_idx = raw_b.find("</a>")
@@ -1121,24 +1125,45 @@ def _parse_snkr_jp_search_html(
             (exact_sold_jpy if is_sold else exact_active_jpy).append(p_jpy)
         elif is_promo:
             (promo_sold_jpy if is_sold else promo_active_jpy).append(p_jpy)
+        else:
+            continue
+        href_m = re.search(r'href="(/apparels/\d+)(?:/used/\d+)?[^"]*"', raw_b)
+        if href_m:
+            matched_links.append(
+                (p_jpy, is_sold, name_ok, f"https://snkrdunk.com{href_m.group(1)}")
+            )
 
     if is_tier1_hash and len(tier1_matched_codes) != 1:
-        return 0.0, 0, ""
+        return 0.0, 0, "", ""
+
+    def _pick_link(ref_jpy, p_type, want_exact):
+        # 揀返出參考價嗰張 listing 嘅 product；揀唔到就回 ""，
+        # caller 先 fallback 搜尋 link，唔好亂俾另一版 product。
+        want_sold = p_type == "SOLD"
+        for price, sold, exact, url in matched_links:
+            if exact == want_exact and sold == want_sold and price == ref_jpy:
+                return url
+        for price, sold, exact, url in matched_links:
+            if exact == want_exact and sold == want_sold:
+                return url
+        return ""
 
     exact_floor = _select_robust_active_floor(exact_active_jpy)
     if exact_sold_jpy or exact_floor > 0:
         ref_jpy, p_type = _select_robust_last_sold(exact_sold_jpy, exact_floor)
         if ref_jpy > 0:
-            return round(ref_jpy * jpy_to_hkd, 0), ref_jpy, p_type
+            return (round(ref_jpy * jpy_to_hkd, 0), ref_jpy, p_type,
+                    _pick_link(ref_jpy, p_type, True))
 
     if is_promo:
         promo_floor = _select_robust_active_floor(promo_active_jpy)
         if promo_sold_jpy or promo_floor > 0:
             ref_jpy, p_type = _select_robust_last_sold(promo_sold_jpy, promo_floor)
             if ref_jpy > 0:
-                return round(ref_jpy * jpy_to_hkd, 0), ref_jpy, p_type
+                return (round(ref_jpy * jpy_to_hkd, 0), ref_jpy, p_type,
+                        _pick_link(ref_jpy, p_type, False))
 
-    return 0.0, 0, ""
+    return 0.0, 0, "", ""
 
 
 def get_snkrdunk_price(
@@ -1210,12 +1235,14 @@ def get_snkrdunk_price(
             if http_stats is not None:
                 http_stats[code_key] = http_stats.get(code_key, 0) + 1
             if res.status_code == 200:
-                hkd_p, jpy_p, price_type = _parse_snkr_jp_search_html(
+                hkd_p, jpy_p, price_type, product_url = _parse_snkr_jp_search_html(
                     res.text or "", norm_key, jp_name_hint, variant_tag,
                     edition_tag, jpy_to_hkd, old_back_spec=old_back_spec
                 )
                 if hkd_p > 0:
-                    return hkd_p, jpy_p, url, price_type
+                    # link 跟返配對嗰版 product；捉唔到 href 先 fallback
+                    # 搜尋 link（兩版混埋，唔好過錯版 product）。
+                    return hkd_p, jpy_p, product_url or url, price_type
         except Exception as e:
             if http_stats is not None:
                 err_key = f"ERR_{type(e).__name__}"
