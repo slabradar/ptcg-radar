@@ -55,8 +55,14 @@ KEYWORD_TO_CODE = {
     "kanazawa": "144/S-P",
     "shibuya": "002/S-P",
     "yokohama pikachu": "282/SM-P",
-    "mario pikachu": "294/XY-P",
-    "luigi pikachu": "296/XY-P",
+    # Mario/Luigi 各有兩版（293/294、295/296），淨寫名分唔清邊版，
+    # 舊 mapping 一律當全圖版會用錯價（294 約 293 嘅 3-4 倍）。
+    # 只認寫明 full art 嘅標題；無寫版嘅 fail-closed 唔入，唔估。
+    "mario pikachu full art": "294/XY-P",
+    "luigi pikachu full art": "296/XY-P",
+    "munch pikachu": "288/SM-P",
+    "scream pikachu": "288/SM-P",
+    "shiny rayquaza poncho": "231/XY-P",
     "moonbreon": "095/069",
     "extra battle lillie": "397/SM-P",
     "20th anniversary pikachu": "224/SM-P",
@@ -82,6 +88,24 @@ PLAY_PROMO_NAME_TO_CODE = {
 }
 
 SET_TO_DENOM = {
+    # 熱門 set：標題只有 #xxx + set 名時補返分母（Pikachu/Charizard/
+    # Umbreon/Mew 熱門款集中喺呢啲 set）。例：#095 Eevee Heroes -> 095/069
+    # Moonbreon、#201 Pokemon Card 151 -> 201/165 Charizard SAR、
+    # #134 Ruler of the Black Flame -> 134/108 Charizard SAR、
+    # #217 Terastal Fest -> 217/187 Umbreon SAR、#212 VSTAR Universe
+    # -> 212/172 Charizard VSTAR SAR、#347 Shiny Treasure -> 347/190 Mew SAR。
+    "eevee heroes": "069",
+    "pokemon card 151": "165",
+    "ruler of the black flame": "108",
+    "terastal fest": "187",
+    "terastal festival": "187",
+    "shiny treasure": "190",
+    "vstar universe": "172",
+    "star birth": "100",
+    "fusion arts": "100",
+    "super electric breaker": "106",
+    "paradise dragona": "064",
+    "inferno x": "080",
     "split earth": "088",
     "the town on no map": "092",
     "town on no map": "092",
@@ -109,6 +133,13 @@ SET_TO_DENOM = {
 
 EN_TO_JP_NAME = {
     "pikachu": "ピカチュウ", "charizard": "リザードン", "umbreon": "ブラッキー",
+    # 熱門名變體：SNKR 標題用完整名，淨用物種名 substring 都配到，
+    # 但完整名可以擋走同號唔同卡（例 Mario 293 vs 普通 Pikachu 同號段）。
+    "mario pikachu": "マリオピカチュウ", "luigi pikachu": "ルイージピカチュウ",
+    "ash's pikachu": "サトシのピカチュウ",
+    "mega charizard x": "メガリザードンX", "mega charizard y": "メガリザードンY",
+    "radiant charizard": "かがやくリザードン",
+    "ancient mew": "古代ミュウ", "shining mew": "ひかるミュウ",
     "espeon": "エーフィ", "sylveon": "ニンフィア", "glaceon": "グレイシア",
     "leafeon": "リーフィア", "vaporeon": "シャワーズ", "jolteon": "サンダース",
     "flareon": "ブースター", "eevee": "イーブイ", "giratina": "ギラティナ",
