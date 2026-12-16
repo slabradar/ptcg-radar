@@ -46,7 +46,7 @@ ALERT_TTL_SECONDS = 48 * 3600
 MAX_SNKR_LOOKUPS = 420  # 2026-12-16: candidates 407、cap 260 撞爆 skipped 114；unique 需求上限 374，420 留約 12% headroom
 THREADS_API_BASE = "https://graph.threads.net/v1.0"
 
-PROMO_SUFFIX_RE_STR = r"SM-P|S-P|SV-P|XY-P|BW-P|M-P|DP-P|ADV-P|PCG-P|L-P|P|PLAY|T"
+PROMO_SUFFIX_RE_STR = r"SM-P|S-P|SV-P|XY-P|BW-P|M-P|DPT-P|DP-P|ADV-P|PCG-P|L-P|P|PLAY|T"  # DPT-P 唔加會將「DPT-P PROMO #035」誤抽做 035/P
 
 KEYWORD_TO_CODE = {
     "tea party": "325/SM-P",
@@ -833,7 +833,7 @@ def extract_strict_card_code(title: str) -> str:
     if re.search(r"\bplay\b", t_lower) and hash_m:
         return f"{hash_m.group(1).zfill(3)}/PLAY"
 
-    promo_series_m = re.search(r"\b(SM-P|S-P|SV-P|XY-P|BW-P|M-P|DP-P|ADV-P|PCG-P|L-P)\b", title, re.IGNORECASE)
+    promo_series_m = re.search(r"\b(SM-P|S-P|SV-P|XY-P|BW-P|M-P|DPT-P|DP-P|ADV-P|PCG-P|L-P)\b", title, re.IGNORECASE)
     if promo_series_m and hash_m:
         return f"{hash_m.group(1).zfill(3)}/{promo_series_m.group(1).upper()}"
 
@@ -978,6 +978,13 @@ def _code_matches_text(search_key: str, text: str) -> bool:
             rf"(?<![A-Z0-9-]){re.escape(right)}\s*[/\-\s#]*0*{re.escape(left_clean)}(?!\d))"
         )
         if promo_adj_re.search(text_up):
+            return True
+        # eカード promo：卡面編號係 013/P，但 SNKR 標題寫 [e-P 013]，
+        # promo_adj 嘅 P 前面係連字號俾 lookbehind 擋走，真卡反而配唔到
+        # （Blastoise 013/P，2026-12-16）。只認 E-P 前綴，唔放寬其他 -P。
+        if right == "P" and re.search(
+            rf"(?<![A-Z0-9])E-P\s*0*{re.escape(left_clean)}(?!\d)", text_up
+        ):
             return True
     elif left.isdigit() and right.isdigit():
         if f"{left.zfill(3)}/{right.zfill(3)}" in text_up or f"{int(left)}/{int(right)}" in text_up:
@@ -1274,6 +1281,9 @@ def get_snkrdunk_price(
         queries.append(f"{norm_key}")
         if is_promo:
             queries.append(f"{right} {left} {jp_name_hint}".strip() if jp_name_hint else f"{right} {left}")
+            if right == "P":
+                # SNKR eカード promo 標題格式 [e-P 013]，用呢個 query 先搵得返真 product
+                queries.append(f"e-P {left} {jp_name_hint}".strip())
 
     for q_str in dict.fromkeys(queries):
         url = (
