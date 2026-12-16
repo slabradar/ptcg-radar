@@ -111,9 +111,11 @@
     .tab-btn.active, .tier-btn.active, .ref-btn.active { background: var(--green-bg);
       color: var(--green); border-color: var(--green-border); }
     .tier-btn.urgent-active { background: var(--red-bg); color: var(--red); border-color: rgba(244,63,94,.45); }
+    .toggle-btn.active { background: var(--green-bg); color: var(--green); border-color: var(--green-border); }
+    @media (max-width: 720px) { .search-sort-row { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } .search-sort-row .search-input { grid-column: 1 / -1; } }
 
     /* 搜尋＋排序等高等寬對齊 */
-    .search-sort-row { display: grid; grid-template-columns: minmax(0,1fr) minmax(132px, 220px) auto;
+    .search-sort-row { display: grid; grid-template-columns: minmax(0,1fr) minmax(150px, 220px) minmax(132px, 220px) auto;
       gap: var(--sp-2); margin-bottom: var(--sp-6); }
     .select-input, .search-input { height: 44px; width: 100%; min-width: 0; background: var(--surface);
       color: var(--text); border: 1px solid var(--border); border-radius: var(--r-md);
@@ -340,18 +342,20 @@
       <button class="tab-btn active" data-filter="ALL" id="tab-all">全部盤源 (…)</button>
       <button class="tab-btn" data-filter="AUCTION" id="tab-auction">24h 內拍賣 (…)</button>
       <button class="tab-btn" data-filter="BIN" id="tab-bin">一口價 BIN (…)</button>
-      <button class="tier-btn active" data-tier="ALL" id="tier-all">全部價位 (…)</button>
-      <button class="tier-btn" data-tier="HIGH" id="tier-high">💎 ≥HK$10,000 (…)</button>
-      <button class="tier-btn" data-tier="MID" id="tier-mid">&lt;HK$10,000 (…)</button>
-      <button class="tier-btn" id="urgent-toggle">🔥 2 小時內截標 (…)</button>
-      <button class="ref-btn active" data-ref="ALL" id="ref-all">全部參考價 (…)</button>
-      <button class="ref-btn" data-ref="SOLD" id="ref-sold">SOLD 成交 (…)</button>
-      <button class="ref-btn" data-ref="ASK" id="ref-ask">ASK 掛盤 (…)</button>
+      <button class="tier-btn" id="urgent-toggle" aria-pressed="false">🔥 2 小時內截標 (…)</button>
+      <button class="tier-btn toggle-btn active" id="sold-toggle" aria-pressed="true">✅ 只睇 SOLD (…)</button>
     </div>
 
     <div class="search-sort-row">
       <label class="visually-hidden" for="search-input">搜尋卡名或編號</label>
       <input type="search" class="search-input" id="search-input" aria-label="搜尋卡名或編號" placeholder="搜尋卡名／編號" />
+      <label class="visually-hidden" for="price-select">價位篩選（以 SNKR 參考價計）</label>
+      <select class="select-input" id="price-select" aria-label="價位篩選（以 SNKR 參考價計）">
+        <option value="ALL" selected>價位：全部</option>
+        <option value="LOW">價位：&lt;HK$5,000</option>
+        <option value="MID">價位：HK$5,000–15,000</option>
+        <option value="HIGH">價位：≥HK$15,000</option>
+      </select>
       <label class="visually-hidden" for="sort-select">排序方式</label>
       <select class="select-input" id="sort-select" aria-label="排序方式">
         <option value="ending_asc" selected>排序：剩餘時間最短</option>
@@ -419,8 +423,8 @@
 
   <script>
     const EPN_CAMP_ID = "5339265301";
-    const HIGH_TIER_THRESHOLD_HKD = 10000;
     const HIST_PAGE_SIZE = 12;
+    const ACTIVE_PAGE_SIZE = 18;
     const FALLBACK_IMG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 156'%3E%3Crect width='120' height='156' fill='%230d1512'/%3E%3Ctext x='50%25' y='52%25' dominant-baseline='middle' text-anchor='middle' fill='%2310b981' font-family='system-ui,sans-serif' font-weight='800' font-size='36' letter-spacing='-1'%3ESR%3C/text%3E%3C/svg%3E";
 
     let activeDeals = [];
@@ -431,11 +435,12 @@
     let watchlistCount = 0;
     let currentFilter = "ALL";
     let currentPriceTier = "ALL";
-    let currentRefType = "ALL";
+    let onlySold = true;
     let onlyUrgent = false;
     let currentSort = "ending_asc";
     let currentQuery = "";
     let histVisibleCount = HIST_PAGE_SIZE;
+    let activeVisibleCount = ACTIVE_PAGE_SIZE;
     let dataGeneratedAtMs = null;
     let dataLastUpdatedText = "";
     let dataLoadFailed = false;
@@ -738,9 +743,13 @@
 
     function matchesPriceTier(deal, tier) {
       const snkrHkd = snkrRefHkd(deal);
-      if (tier === "HIGH") return snkrHkd >= HIGH_TIER_THRESHOLD_HKD;
-      if (tier === "MID") return snkrHkd < HIGH_TIER_THRESHOLD_HKD;
+      if (tier === "LOW") return snkrHkd < 5000;
+      if (tier === "MID") return snkrHkd >= 5000 && snkrHkd < 15000;
+      if (tier === "HIGH") return snkrHkd >= 15000;
       return true;
+    }
+    function matchesSoldToggle(deal) {
+      return !onlySold || (deal.snkr_price_type || "SOLD") === "SOLD";
     }
 
     function isWithinTwoHours(deal) {
@@ -787,7 +796,13 @@
       }
       let bestFold = 9.9;
       let maxSaved = 0;
-      for (const d of visibleDeals) {
+      const soldDeals = visibleDeals.filter(d => (d.snkr_price_type || "SOLD") === "SOLD");
+      const summaryPool = soldDeals.filter(d => {
+        if (d.listing_type === "BIN") return true;
+        const remaining = remainingHoursAt(d, dataGeneratedAtMs, Date.now()) ?? d.hours_left;
+        return !((d.bids_count || 0) === 0 && typeof remaining === "number" && remaining > 12);
+      });
+      for (const d of (summaryPool.length ? summaryPool : soldDeals)) {
         const total = (d.ebay_current_hkd || 0) + (d.ebay_shipping_hkd || 0);
         const snkr = snkrRefHkd(d);
         if (snkr > total && total > 0) {
@@ -798,7 +813,7 @@
       }
       const foldText = bestFold.toFixed(1).replace(/\.0$/, "");
       const stale = isDataStaleAt(dataGeneratedAtMs, Date.now());
-      bar.innerHTML = `🔥 ${stale ? "上次掃描" : "現有"} <strong>${visibleDeals.length} 張</strong>低水 · 最低 <strong>${foldText} 折</strong>（未截標，最多平 <strong>HK$${fmtNum(maxSaved)}</strong>）${stale ? " · 數據可能已過期" : ""}`;
+      bar.innerHTML = `🔥 ${stale ? "上次掃描" : "現有"} <strong>${visibleDeals.length} 張</strong>低水（SOLD <strong>${soldDeals.length}</strong>）· SOLD 參考最低 <strong>${foldText} 折</strong>（未截標，最多平 <strong>HK$${fmtNum(maxSaved)}</strong>）${stale ? " · 數據可能已過期" : ""}`;
     }
 
 
@@ -964,13 +979,11 @@
 
       const filteredByQuery = visibleActiveDeals().filter(d => matchesQuery(d, q));
 
-      const urgentCount = filteredByQuery.filter(d => isWithinTwoHours(d) && matchesPriceTier(d, currentPriceTier) && matchesRefType(d, currentRefType)).length;
+      const urgentCount = filteredByQuery.filter(d => isWithinTwoHours(d) && matchesPriceTier(d, currentPriceTier) && matchesSoldToggle(d)).length;
       document.getElementById("urgent-toggle").textContent = `🔥 2 小時內截標 (${urgentCount})`;
-      document.getElementById("ref-all").textContent = `全部參考價 (${filteredByQuery.length})`;
-      document.getElementById("ref-sold").textContent = `SOLD 成交 (${filteredByQuery.filter(d => matchesRefType(d, "SOLD")).length})`;
-      document.getElementById("ref-ask").textContent = `ASK 掛盤 (${filteredByQuery.filter(d => matchesRefType(d, "ASK")).length})`;
+      document.getElementById("sold-toggle").textContent = `✅ 只睇 SOLD (${filteredByQuery.filter(d => matchesRefType(d, "SOLD")).length})`;
 
-      const filteredByRef = filteredByQuery.filter(d => matchesRefType(d, currentRefType));
+      const filteredByRef = filteredByQuery.filter(matchesSoldToggle);
       const filteredBase = onlyUrgent ? filteredByRef.filter(isWithinTwoHours) : filteredByRef;
 
       const filteredByTier = filteredBase.filter(d => matchesPriceTier(d, currentPriceTier));
@@ -985,11 +998,17 @@
         if (currentFilter === "BIN") return d.listing_type === "BIN";
         return true;
       });
-      const highCount = filteredByType.filter(d => matchesPriceTier(d, "HIGH")).length;
-      const midCount = filteredByType.filter(d => matchesPriceTier(d, "MID")).length;
-      document.getElementById("tier-all").textContent = `全部價位 (${filteredByType.length})`;
-      document.getElementById("tier-high").textContent = `💎 ≥HK$10,000 (${highCount})`;
-      document.getElementById("tier-mid").textContent = `<HK$10,000 (${midCount})`;
+      const priceSelect = document.getElementById("price-select");
+      const tierCounts = { ALL: filteredByType.length, LOW: 0, MID: 0, HIGH: 0 };
+      for (const d of filteredByType) {
+        if (matchesPriceTier(d, "LOW")) tierCounts.LOW += 1;
+        else if (matchesPriceTier(d, "MID")) tierCounts.MID += 1;
+        else if (matchesPriceTier(d, "HIGH")) tierCounts.HIGH += 1;
+      }
+      priceSelect.options[0].textContent = `價位：全部 (${tierCounts.ALL})`;
+      priceSelect.options[1].textContent = `價位：<HK$5,000 (${tierCounts.LOW})`;
+      priceSelect.options[2].textContent = `價位：HK$5,000–15,000 (${tierCounts.MID})`;
+      priceSelect.options[3].textContent = `價位：≥HK$15,000 (${tierCounts.HIGH})`;
 
       let list = filteredByType.filter(d => matchesPriceTier(d, currentPriceTier));
 
@@ -1012,12 +1031,13 @@
       if (!list.length) {
         const msg = q
           ? `找不到符合「${escapeHtml(currentQuery)}」的即時盤源。`
-          : "目前暫無符合此篩選條件的即時盤源，可切換 SOLD/ASK 參考價、其他價位或取消「2 小時內截標」查看。";
+          : "目前暫無符合此篩選條件的即時盤源，可熄「只睇 SOLD」、切換價位或取消「2 小時內截標」查看。";
         container.innerHTML = `<div class="empty-state"><strong>暫無符合條件的訊號</strong>${msg}</div>`;
         return;
       }
 
-      const cardsHtml = list.map(d => {
+      const visibleList = list.slice(0, activeVisibleCount);
+      const cardsHtml = visibleList.map(d => {
         const isBin = d.listing_type === "BIN";
         const shippingHkd = Number(d.ebay_shipping_hkd || 0);
         const totalCost = Math.round((d.ebay_current_hkd || 0) + shippingHkd);
@@ -1102,7 +1122,11 @@
         `;
       }).join("");
 
-      container.innerHTML = `<div class="grid">${cardsHtml}</div>`;
+      const remainingActive = list.length - visibleList.length;
+      const loadMoreActiveHtml = remainingActive > 0
+        ? `<div class="load-more-wrap"><button class="load-more-btn" id="active-load-more">顯示更多即時盤源（尚有 ${remainingActive} 張）</button></div>`
+        : "";
+      container.innerHTML = `<div class="grid">${cardsHtml}</div>${loadMoreActiveHtml}`;
     }
 
     function renderHistoricalDeals() {
@@ -1115,7 +1139,7 @@
 
       const list = historicalDeals.filter(d => {
         if (!matchesPriceTier(d, currentPriceTier)) return false;
-        if (!matchesRefType(d, currentRefType)) return false;
+        if (!matchesSoldToggle(d)) return false;
         return matchesQuery(d, q);
       });
 
@@ -1125,7 +1149,7 @@
         if (historicalDeals.length > 0) {
           const msg = q
             ? `找不到符合「${escapeHtml(currentQuery)}」的結標紀錄，可按「重設」查看全部。`
-            : "目前暫無符合此價位或 SOLD/ASK 篩選條件的結標紀錄。";
+            : "目前暫無符合此價位或「只睇 SOLD」篩選條件的結標紀錄。";
           container.innerHTML = `<div class="empty-state"><strong>暫無符合條件的結標紀錄</strong>${msg}</div>`;
         } else {
           const trackNote = watchlistCount > 0
@@ -1307,6 +1331,20 @@
       if (!cardParam) { sharedCardHighlighted = true; return; }
       let el = document.querySelector(`[data-card-id="${CSS.escape(cardParam)}"]`);
       if (!el) {
+        // 分享卡可能係 ASK（預設只睇 SOLD 遮住）或未展開分頁：放寬篩選再搵
+        const activeIdx = activeDeals.findIndex(d => (extractCleanEbayItemId(d.ebay_item_id) || String(d.ebay_item_id || "")) === cardParam);
+        if (activeIdx >= 0) {
+          onlySold = false;
+          const soldToggle = document.getElementById("sold-toggle");
+          soldToggle.classList.remove("active");
+          soldToggle.setAttribute("aria-pressed", "false");
+          activeVisibleCount = Math.max(activeVisibleCount, activeDeals.length);
+          updateResetVisibility();
+          renderActiveDeals();
+          el = document.querySelector(`[data-card-id="${CSS.escape(cardParam)}"]`);
+        }
+      }
+      if (!el) {
         // 可能係歷史紀錄但未展開到嗰筆：展開到包含佢為止再搵
         const idx = historicalDeals.findIndex(d => (extractCleanEbayItemId(d.ebay_item_id) || String(d.ebay_item_id || "")) === cardParam);
         if (idx >= 0 && idx >= histVisibleCount) {
@@ -1361,9 +1399,11 @@
       if (profileBtn) {
         trackEvent("leaderboard_history_click", { card_code: profileBtn.dataset.profileSearch || "unknown", source: trafficSource });
         currentPriceTier = "ALL";
-        currentRefType = "ALL";
-        document.querySelectorAll(".tier-btn[data-tier]").forEach(b => b.classList.toggle("active", b.dataset.tier === "ALL"));
-        document.querySelectorAll(".ref-btn[data-ref]").forEach(b => b.classList.toggle("active", b.dataset.ref === "ALL"));
+        onlySold = false;
+        document.getElementById("price-select").value = "ALL";
+        const soldToggle = document.getElementById("sold-toggle");
+        soldToggle.classList.remove("active");
+        soldToggle.setAttribute("aria-pressed", "false");
         currentQuery = profileBtn.dataset.profileSearch || "";
         document.getElementById("search-input").value = currentQuery;
         histVisibleCount = HIST_PAGE_SIZE;
@@ -1374,6 +1414,11 @@
         return;
       }
 
+      if (e.target.id === "active-load-more") {
+        activeVisibleCount += ACTIVE_PAGE_SIZE;
+        renderActiveDeals();
+        return;
+      }
       if (e.target.id === "hist-load-more") {
         histVisibleCount += HIST_PAGE_SIZE;
         renderHistoricalDeals();
@@ -1440,7 +1485,7 @@
     }
 
     function hasActiveFilters() {
-      return currentFilter !== "ALL" || currentPriceTier !== "ALL" || currentRefType !== "ALL"
+      return currentFilter !== "ALL" || currentPriceTier !== "ALL" || !onlySold
         || onlyUrgent || currentSort !== "ending_asc" || currentQuery.trim() !== "";
     }
     function updateResetVisibility() {
@@ -1448,13 +1493,18 @@
       if (btn) btn.hidden = !hasActiveFilters();
     }
     function resetFilters() {
-      currentFilter = "ALL"; currentPriceTier = "ALL"; currentRefType = "ALL";
+      currentFilter = "ALL"; currentPriceTier = "ALL"; onlySold = true;
       onlyUrgent = false; currentSort = "ending_asc"; currentQuery = "";
       histVisibleCount = HIST_PAGE_SIZE;
+      activeVisibleCount = ACTIVE_PAGE_SIZE;
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.filter === "ALL"));
-      document.querySelectorAll(".tier-btn[data-tier]").forEach(b => b.classList.toggle("active", b.dataset.tier === "ALL"));
-      document.querySelectorAll(".ref-btn[data-ref]").forEach(b => b.classList.toggle("active", b.dataset.ref === "ALL"));
-      document.getElementById("urgent-toggle").classList.remove("urgent-active");
+      document.getElementById("price-select").value = "ALL";
+      const soldToggle = document.getElementById("sold-toggle");
+      soldToggle.classList.add("active");
+      soldToggle.setAttribute("aria-pressed", "true");
+      const urgentToggle = document.getElementById("urgent-toggle");
+      urgentToggle.classList.remove("urgent-active");
+      urgentToggle.setAttribute("aria-pressed", "false");
       document.getElementById("search-input").value = "";
       document.getElementById("sort-select").value = "ending_asc";
       trackEvent("filter_used", { filter: "reset", value: "all", source: trafficSource });
@@ -1477,48 +1527,48 @@
         document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         currentFilter = btn.dataset.filter;
+        activeVisibleCount = ACTIVE_PAGE_SIZE;
         trackEvent("filter_used", { filter: "listing_type", value: currentFilter, source: trafficSource });
         updateResetVisibility();
         renderActiveDeals();
       });
     });
 
-    document.querySelectorAll(".tier-btn[data-tier]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tier-btn[data-tier]").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        currentPriceTier = btn.dataset.tier;
-        trackEvent("filter_used", { filter: "price_tier", value: currentPriceTier, source: trafficSource });
-        histVisibleCount = HIST_PAGE_SIZE;
-        updateResetVisibility();
-        renderActiveDeals();
-        renderHistoricalDeals();
-      });
+    document.getElementById("price-select").addEventListener("change", (e) => {
+      currentPriceTier = e.target.value;
+      trackEvent("filter_used", { filter: "price_tier", value: currentPriceTier, source: trafficSource });
+      histVisibleCount = HIST_PAGE_SIZE;
+      activeVisibleCount = ACTIVE_PAGE_SIZE;
+      updateResetVisibility();
+      renderActiveDeals();
+      renderHistoricalDeals();
     });
 
-    document.querySelectorAll(".ref-btn[data-ref]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".ref-btn[data-ref]").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        currentRefType = btn.dataset.ref;
-        trackEvent("filter_used", { filter: "ref_type", value: currentRefType, source: trafficSource });
-        histVisibleCount = HIST_PAGE_SIZE;
-        updateResetVisibility();
-        renderActiveDeals();
-        renderHistoricalDeals();
-      });
+    document.getElementById("sold-toggle").addEventListener("click", (e) => {
+      onlySold = !onlySold;
+      e.currentTarget.classList.toggle("active", onlySold);
+      e.currentTarget.setAttribute("aria-pressed", String(onlySold));
+      trackEvent("filter_used", { filter: "only_sold", value: onlySold ? "on" : "off", source: trafficSource });
+      histVisibleCount = HIST_PAGE_SIZE;
+      activeVisibleCount = ACTIVE_PAGE_SIZE;
+      updateResetVisibility();
+      renderActiveDeals();
+      renderHistoricalDeals();
     });
 
     document.getElementById("urgent-toggle").addEventListener("click", (e) => {
       onlyUrgent = !onlyUrgent;
       trackEvent("filter_used", { filter: "urgent", value: onlyUrgent ? "on" : "off", source: trafficSource });
       e.currentTarget.classList.toggle("urgent-active", onlyUrgent);
+      e.currentTarget.setAttribute("aria-pressed", String(onlyUrgent));
+      activeVisibleCount = ACTIVE_PAGE_SIZE;
       updateResetVisibility();
       renderActiveDeals();
     });
 
     document.getElementById("sort-select").addEventListener("change", (e) => {
       currentSort = e.target.value;
+      activeVisibleCount = ACTIVE_PAGE_SIZE;
       trackEvent("sort_used", { sort: currentSort, source: trafficSource });
       updateResetVisibility();
       renderActiveDeals();
@@ -1528,6 +1578,7 @@
     document.getElementById("search-input").addEventListener("input", (e) => {
       currentQuery = e.target.value;
       histVisibleCount = HIST_PAGE_SIZE;
+      activeVisibleCount = ACTIVE_PAGE_SIZE;
       updateResetVisibility();
       renderActiveDeals();
       renderHistoricalDeals();
