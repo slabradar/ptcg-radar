@@ -510,7 +510,7 @@
     function trackEvent(name, properties) {
       try {
         if (window.umami && typeof window.umami.track === "function") {
-          window.umami.track(name, properties || {});
+          window.umami.track(name, Object.assign({ locale: "zh" }, properties || {}));
         }
       } catch (_) {}
     }

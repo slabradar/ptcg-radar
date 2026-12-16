@@ -72,6 +72,7 @@ main{max-width:1120px;margin:auto;padding:26px 18px 70px}
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
 .filters button{background:var(--surface);color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:8px 16px;font:inherit;font-weight:700;cursor:pointer}
 .filters button.active{background:var(--green);color:#04231a;border-color:var(--green)}
+.searchbar{margin:14px 0 0}.searchbar input{width:100%;padding:13px 16px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit}.searchbar input:focus{outline:2px solid var(--green);outline-offset:2px}.resultcount{color:var(--muted);font-size:13px;margin:8px 2px 0}.featuredlinks{display:flex;flex-wrap:wrap;gap:8px}.featuredlinks a{border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:7px 12px;color:var(--text);text-decoration:none;font-size:13px;font-weight:700}
 .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
 .controls .filters{margin:18px 0}
 .sortbox{display:flex;gap:8px;align-items:center;color:var(--muted);font-weight:700}
@@ -132,6 +133,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
  .hero .trust b{display:inline;font-size:10.5px;white-space:nowrap}
  .hero .trust span{display:none}
  #deals h2{font-size:20px;margin-top:10px}
+ .searchbar{margin-top:10px}.searchbar input{padding:11px 14px;font-size:16px}
  .controls{flex-wrap:nowrap}
  .controls .filters{margin:10px 0;gap:5px;flex-wrap:nowrap}
  .filters button{padding:6px 8px;font-size:12.5px;white-space:nowrap}
@@ -162,15 +164,28 @@ document.querySelectorAll('[data-track]').forEach(function(el){
   }
  });
 });
+var activeFilter='all';
+function applyFilters(){
+ var q=((document.getElementById('deal-search')||{}).value||'').trim().toLowerCase();
+ var shown=0;
+ document.querySelectorAll('#deals [data-listing-card]').forEach(function(card){
+  var ok=(activeFilter==='all'||card.dataset.listingCard===activeFilter)&&(!q||(card.dataset.search||'').indexOf(q)>-1);
+  card.style.display=ok?'':'none';if(ok)shown++;
+ });
+ var count=document.getElementById('result-count');
+ if(count)count.textContent=shown+' live deals shown';
+ var empty=document.getElementById('no-results');
+ if(empty)empty.style.display=shown?'none':'block';
+}
 document.querySelectorAll('.filters button').forEach(function(btn){
  btn.addEventListener('click',function(){
   document.querySelectorAll('.filters button').forEach(function(b){b.classList.remove('active')});
-  btn.classList.add('active');
-  document.querySelectorAll('[data-listing-card]').forEach(function(card){
-   card.style.display=(btn.dataset.filter==='all'||card.dataset.listingCard===btn.dataset.filter)?'':'none';
-  });
+  btn.classList.add('active');activeFilter=btn.dataset.filter;applyFilters();
  });
 });
+var searchBox=document.getElementById('deal-search');
+if(searchBox)searchBox.addEventListener('input',applyFilters);
+applyFilters();
 function relTime(iso){
  var t=new Date(iso).getTime();if(isNaN(t))return'';
  var s=Math.max(0,Math.floor((Date.now()-t)/1000));
@@ -363,15 +378,87 @@ def card_tile(card, deals_by_url, rate, order=0, heading="h2", internal_cta=Fals
 </article>"""
 
 
-def home_page(cards, deals_by_url, rate, generated):
+
+def clean_ebay_title(title):
+    """Readable display name from the eBay title; no invented translation."""
+    text = re.sub(r"\s+", " ", str(title or "")).strip()
+    text = re.sub(r"\bPSA\s*10\b", "", text, flags=re.I).strip(" -–—")
+    text = re.sub(r"^\d{4}\s+POKEMON\s+JAPANESE\s+", "", text, flags=re.I)
+    text = re.sub(r"^POKEMON\s+JAPANESE\s+", "", text, flags=re.I)
+    keep = {"PSA", "JP", "GX", "EX", "VMAX", "VSTAR", "LV.X", "1ST", "EDITION",
+            "HOLO", "PROMO", "MCDONALD'S", "XY-P", "SM-P", "S-P"}
+    words = []
+    for word in text.split(" "):
+        upper = word.upper()
+        if upper in keep or re.search(r"\d", upper):
+            words.append(upper)
+        elif "-" in word:
+            words.append("-".join(part.capitalize() for part in word.split("-")))
+        else:
+            words.append(word.capitalize())
+    return " ".join(words).strip()
+
+
+def deal_tile(deal, curated_by_url, rate, order=0):
+    curated = curated_by_url.get(deal.get("snkr_url"))
+    listing = (deal.get("listing_type") or "").lower()
+    listing_label = {"auction": "Auction", "bin": "Buy It Now"}.get(listing, "Listing")
+    btype = deal.get("snkr_price_type") or "SOLD"
+    bench = usd(float(deal.get("snkr_ref_hkd") or 0), rate)
+    total = usd(float(deal.get("ebay_current_hkd") or 0) +
+                float(deal.get("ebay_shipping_hkd") or 0), rate)
+    pct = total / bench * 100 if bench else 999
+    if curated:
+        name = f"{curated['set_name_en']} {curated['english_name']} (JP) PSA 10"
+        number = curated["card_number"]
+        slug = curated["slug"]
+        title_link = f"/en/cards/{slug}/"
+        thumb_link = title_link
+    else:
+        name = clean_ebay_title(deal.get("card_name")) + " PSA 10"
+        number = deal.get("search_key") or ""
+        slug = "deal" + re.sub(r"\D", "", str(deal.get("ebay_item_id") or ""))
+        ebay = ebay_url(deal, slug)
+        title_link = ebay
+        thumb_link = ebay
+    ebay = ebay_url(deal, slug)
+    search_text = " ".join(str(x or "") for x in (
+        name, deal.get("card_name"), number, deal.get("series"),
+        deal.get("search_key"))).lower()
+    external = '' if curated else (
+        ' target="_blank" rel="sponsored noopener" data-track="ebay_click" '
+        f'data-slug="{esc(slug)}" data-listing="{listing}" '
+        f'data-benchmark="{btype.lower()}"')
+    return f"""<article class="card" data-listing-card="{listing}" data-order="{order}" data-discount="{pct:.2f}" data-ends-ts="{ends_ts(deal)}" data-search="{esc(search_text)}">
+<a class="thumb" href="{esc(thumb_link)}"{external}><img src="{esc(deal.get('image_url') or '')}" alt="{esc(name)} slab" loading="lazy" referrerpolicy="no-referrer" /></a>
+<h2><a href="{esc(title_link)}"{external}>{esc(name)}</a></h2>
+<p class="meta">{esc(number)} · {listing_label}</p>
+{ends_line(deal)}
+<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>{money(total)}</strong></div><div class="price"><small>Japan Market Price</small><strong>{money(bench)}</strong></div></div>
+{badge(btype)}
+<p class="deal">{pct:.0f}% of Japan price · {money(bench-total)} below</p>
+<div class="cta"><a class="btn" href="{esc(ebay)}" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="{esc(slug)}" data-listing="{listing}" data-benchmark="{btype.lower()}">View on eBay ↗</a></div>
+</article>"""
+
+
+def home_page(cards, deals_by_url, rate, generated, all_deals=None):
     def sort_key(pair):
         idx, card = pair
         deal, _b, bench, _j, _a, total = card_view(card, deals_by_url, rate)
         if deal and bench and total:
             return (0, total / bench, idx)
         return (1, 0, idx)
-    cards = [c for _i, c in sorted(enumerate(cards), key=sort_key)]
-    items = [card_tile(card, deals_by_url, rate, order=i) for i, card in enumerate(cards)]
+    featured = [c for _i, c in sorted(enumerate(cards), key=sort_key)]
+    curated_by_url = {c["snkr_url"]: c for c in cards}
+    live_deals = sorted(all_deals or [],
+                        key=lambda d: ((float(d.get("ebay_current_hkd") or 0) +
+                                        float(d.get("ebay_shipping_hkd") or 0)) /
+                                       float(d.get("snkr_ref_hkd") or 1)))
+    items = [deal_tile(deal, curated_by_url, rate, order=i)
+             for i, deal in enumerate(live_deals)]
+    featured_links = "".join(
+        f'<a href="/en/cards/{c["slug"]}/">{esc(c["english_name"])} · {esc(c["card_number"])}</a>'
+        for c in featured)
     title = "Japanese PSA 10 Deals vs Japan Market Price | SlabRadar"
     desc = ("SlabRadar scans eBay for Japanese Pokémon PSA 10 slabs below the Japan Market Price, "
             "anchored in SNKRDUNK sold prices. USD, shipping included, updated every 30 minutes.")
@@ -387,7 +474,9 @@ def home_page(cards, deals_by_url, rate, generated):
 </div>
 </section>
 <section id="deals">
-<h2>Below Japan Market Price</h2>
+<h2>All live deals below Japan Market Price</h2>
+<div class="searchbar"><input id="deal-search" type="search" placeholder="Search card name or number…" aria-label="Search live deals by card name or number" /></div>
+<p class="resultcount" id="result-count"></p>
 <div class="controls">
 <div class="filters">
 <button class="active" data-filter="all">All</button>
@@ -402,7 +491,9 @@ def home_page(cards, deals_by_url, rate, generated):
 </select></label>
 </div>
 <div class="grid">{''.join(items)}</div>
+<p class="note" id="no-results" style="display:none">No live deals match that search.</p>
 </section>
+<section class="block"><h2>Featured card price pages</h2><p class="note">Verified English price pages for 20 popular Japanese PSA 10 cards.</p><div class="featuredlinks">{featured_links}</div></section>
 <section class="block" id="how">
 <h2>How it works</h2>
 <div class="trust">
@@ -559,7 +650,7 @@ def main():
 
     en_dir = ROOT / "en"
     (en_dir / "cards").mkdir(parents=True, exist_ok=True)
-    (en_dir / "index.html").write_text(home_page(cards, deals_by_url, rate, generated))
+    (en_dir / "index.html").write_text(home_page(cards, deals_by_url, rate, generated, all_deals=data.get("auction_deals", [])))
     urls = [(f"{SITE}/", generated), (f"{SITE}/en/", generated)]
     for card in cards:
         page_dir = en_dir / "cards" / card["slug"]

@@ -72,6 +72,37 @@ class EnPagesTests(unittest.TestCase):
             self.assertEqual(related.count("data-listing-card="), 4, c["slug"])
             self.assertNotIn(f'href="/en/cards/{c["slug"]}/"', related, c["slug"])
 
+    def test_full_board_search_and_curated_links(self):
+        data = json.loads((ROOT / "deals_data.json").read_text())
+        home = (ROOT / "en/index.html").read_text()
+        deals = home.split('id="deals"', 1)[1].split("Featured card price pages", 1)[0]
+        self.assertEqual(deals.count("data-listing-card="), len(data["auction_deals"]))
+        self.assertIn('id="deal-search"', home)
+        self.assertIn("data-search=", deals)
+        self.assertIn("campid=5339265301", deals)
+        curated_urls = {c["snkr_url"] for c in self.cards}
+        for d in data["auction_deals"]:
+            self.assertIn(str(d["ebay_item_id"]), deals)
+            if d["snkr_url"] in curated_urls:
+                slug = next(c["slug"] for c in self.cards if c["snkr_url"] == d["snkr_url"])
+                self.assertIn(f'href="/en/cards/{slug}/"', deals)
+
+    def test_event_locale_en_and_zh(self):
+        home = (ROOT / "en/index.html").read_text()
+        self.assertIn("locale:'en'", home)
+        self.assertIn("card_slug:el.dataset.slug", home)
+        # Every external eBay link on the board is tracked, not just buttons.
+        deals = home.split('id="deals"', 1)[1].split("Featured card price pages", 1)[0]
+        ebay_links = re.findall(r'href="https://www\.ebay\.[^"]*"[^>]*>', deals)
+        self.assertTrue(ebay_links)
+        for link in ebay_links:
+            self.assertIn('data-track="ebay_click"', link)
+        for c in self.cards:
+            page = (ROOT / "en/cards" / c["slug"] / "index.html").read_text()
+            self.assertIn("locale:'en'", page, c["slug"])
+        root = (ROOT / "index.html").read_text()
+        self.assertIn('locale: "zh"', root)
+
     def test_waitlist_function_honest_without_kv(self):
         fn = (ROOT / "functions/api/waitlist.js").read_text()
         self.assertIn("WAITLIST_KV", fn)
