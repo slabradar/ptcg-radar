@@ -703,7 +703,7 @@ def home_page(cards, deals_by_url, rate, generated, all_deals=None, closed=None)
 <h1>Snipe Japanese PSA 10s <span class="accent">below Japan prices.</span></h1>
 <p>Live eBay deals vs. Japan sold prices · Updated every 30m · USD, shipping included</p>
 <div class="stats">
-<div><b>{len(groups)}</b><span>Live slabs</span></div>
+<div><b>{len(all_deals or [])}</b><span>Live listings</span></div>
 <div><b>{max_off}% OFF</b><span>Biggest discount</span></div>
 <div><b data-rel-time="{esc(generated)}">recently</b><span>Last scan</span></div>
 </div>
