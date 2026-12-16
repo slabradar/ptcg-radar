@@ -90,7 +90,8 @@ main{max-width:1120px;margin:auto;padding:26px 18px 70px}
 .badge{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800}
 .sold{background:rgba(16,196,140,.16);color:var(--green);border:1px solid var(--green)}
 .ask{background:rgba(245,166,35,.14);color:var(--amber);border:1px solid var(--amber)}
-.deal{color:var(--green);font-weight:800}.nodeal{color:var(--muted);font-weight:700}
+.deal{color:var(--green);font-weight:800}
+.listings{font-size:13px}.listings summary{cursor:pointer;color:var(--green);font-weight:800;list-style:none}.listings summary::-webkit-details-marker{display:none}.listings ul{list-style:none;margin-top:8px;display:grid;gap:6px}.listings li{display:flex;justify-content:space-between;gap:8px;align-items:center;background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:7px 9px}.listings li a{font-weight:800;text-decoration:none;white-space:nowrap}.listings .lmeta{color:var(--muted)}.nodeal{color:var(--muted);font-weight:700}
 .cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto}
 .btn{display:inline-flex;align-items:center;justify-content:center;background:var(--green);color:#04231a!important;text-decoration:none;font-weight:800;border-radius:999px;padding:11px 18px;border:1px solid var(--green)}
 .btn.secondary{background:transparent;color:var(--green)!important}
@@ -144,7 +145,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
  .card{padding:10px;gap:6px;border-radius:13px;min-width:0}
  .card .thumb{padding:4px;border-radius:9px}
  .card .thumb img{height:92px}
- .card h2,.card h3{font-size:13.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:35px}
+ .card h2,.card h3{font-size:13.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:53px}
  .meta{font-size:11.5px}
  .prices{gap:6px}
  .price{padding:7px;border-radius:9px;min-width:0}
@@ -167,13 +168,14 @@ document.querySelectorAll('[data-track]').forEach(function(el){
 var activeFilter='all';
 function applyFilters(){
  var q=((document.getElementById('deal-search')||{}).value||'').trim().toLowerCase();
- var shown=0;
+ var shown=0,listings=0;
  document.querySelectorAll('#deals [data-listing-card]').forEach(function(card){
-  var ok=(activeFilter==='all'||card.dataset.listingCard===activeFilter)&&(!q||(card.dataset.search||'').indexOf(q)>-1);
-  card.style.display=ok?'':'none';if(ok)shown++;
+  var types=(card.dataset.listingCard||'').split(' ');
+  var ok=(activeFilter==='all'||types.indexOf(activeFilter)>-1)&&(!q||(card.dataset.search||'').indexOf(q)>-1);
+  card.style.display=ok?'':'none';if(ok){shown++;listings+=parseInt(card.dataset.listings||'1');}
  });
  var count=document.getElementById('result-count');
- if(count)count.textContent=shown+' live deals shown';
+ if(count)count.textContent=shown+' cards · '+listings+' listings shown';
  var empty=document.getElementById('no-results');
  if(empty)empty.style.display=shown?'none':'block';
 }
@@ -368,8 +370,8 @@ def card_tile(card, deals_by_url, rate, order=0, heading="h2", internal_cta=Fals
                f'data-benchmark="{btype.lower()}">View on eBay ↗</a></div>')
     return f"""<article class="card" data-listing-card="{listing}" data-order="{order}" data-discount="{discount}" data-ends-ts="{ends_ts(deal)}">
 <a class="thumb" href="/en/cards/{card['slug']}/"><img src="{esc(deal['image_url'] if deal else card['image_url'])}" alt="{esc(card['english_name'])} Japanese PSA 10 slab" loading="lazy" referrerpolicy="no-referrer" /></a>
-<{heading}><a href="/en/cards/{card['slug']}/">{esc(card['set_name_en'])} {esc(card['english_name'])} (JP) PSA 10</a></{heading}>
-<p class="meta">{esc(card['card_number'])} · {listing_label}</p>
+<{heading}><a href="/en/cards/{card['slug']}/">{esc(short_curated_name(card))}</a></{heading}>
+<p class="meta">{esc(card['card_number'])} · PSA 10 · {listing_label}</p>
 {ends_line(deal)}
 <div class="prices">{price_box}<div class="price"><small>Japan Market Price</small><strong>{money(bench)}</strong></div></div>
 {badge(btype)}
@@ -379,64 +381,191 @@ def card_tile(card, deals_by_url, rate, order=0, heading="h2", internal_cta=Fals
 
 
 
+def short_curated_name(card):
+    """Board display name for curated cards; PSA 10 lives in the meta line."""
+    name = f"{card['set_name_en']} {card['english_name']}"
+    return name.replace("1st Edition", "1st Ed.")
+
+
+_ACRONYMS = {"CD", "BW", "BW-P", "SM-P", "XY-P", "S-P", "DP-P", "ADV-P",
+             "DPT-P", "L-P", "SM", "XY", "DP", "VS", "SV", "GX", "VMAX",
+             "VSTAR", "LV.X", "SAR", "MC", "PLAY"}
+
+
+def _case_word(word):
+    if "-" in word and not re.fullmatch(r"[A-Za-z]+-[A-Za-z]", word):
+        return "-".join(_case_word(part) for part in word.split("-"))
+    core = word.rstrip(".,:")
+    suffix = word[len(core):]
+    upper = core.upper()
+    if upper in _ACRONYMS:
+        return upper + suffix
+    if re.fullmatch(r"SV\d+[A-Za-z]", core, flags=re.I):
+        return core.upper()[:-1] + core[-1].lower() + suffix
+    if re.fullmatch(r"[A-Za-z]+-P", core, flags=re.I):
+        # Promo codes: SM-P / XY-P / BW-P upper, DPt-P mixed.
+        return ("DPt-P" if upper == "DPT-P" else upper) + suffix
+    if core.lower() in ("ii", "iii", "iv"):
+        return upper + suffix
+    if core.lower() == "ex":
+        # Preserve era styling: old EX stays EX, modern ex stays ex.
+        return ("EX" if core == "EX" else "ex") + suffix
+    if core.lower() == "mcdonald's":
+        return "McDonald's" + suffix
+    if core.lower() in ("at", "the", "from", "of", "a"):
+        return core.lower() + suffix
+    return core[:1].upper() + core[1:].lower() + suffix
+
+
 def clean_ebay_title(title):
-    """Readable display name from the eBay title; no invented translation."""
+    """Readable display name from the eBay title; no invented translation.
+
+    Strips seller filler (year, Pokemon/Japanese/Jpn, HOLO, Gem Mint,
+    certificate numbers, repeated/truncated PSA, card number which the
+    meta line already shows) and normalises case (CD, BW-P, III, SV4a).
+    Meaningful variant info is kept in compact form: 1st Ed. (a real
+    price-relevant edition on Japanese vintage sets), Promo source,
+    Full Art, Crystal, SAR. PSA 10 is shown in the tile meta line, not
+    repeated in every name, so names can stay near the 40-char target.
+    """
     text = re.sub(r"\s+", " ", str(title or "")).strip()
-    text = re.sub(r"\bPSA\s*10\b", "", text, flags=re.I).strip(" -–—")
-    text = re.sub(r"^\d{4}\s+POKEMON\s+JAPANESE\s+", "", text, flags=re.I)
-    text = re.sub(r"^POKEMON\s+JAPANESE\s+", "", text, flags=re.I)
-    keep = {"PSA", "JP", "GX", "EX", "VMAX", "VSTAR", "LV.X", "1ST", "EDITION",
-            "HOLO", "PROMO", "MCDONALD'S", "XY-P", "SM-P", "S-P"}
-    words = []
-    for word in text.split(" "):
-        upper = word.upper()
-        if upper in keep or re.search(r"\d", upper):
-            words.append(upper)
-        elif "-" in word:
-            words.append("-".join(part.capitalize() for part in word.split("-")))
-        else:
-            words.append(word.capitalize())
-    return " ".join(words).strip()
+    text = re.sub(r"\bspecial art rare\b", "SAR", text, flags=re.I)
+    text = re.sub(r"\b\d{6,}\b", " ", text)  # PSA certificate numbers
+    text = re.sub(r"\bPSA(?:\s*10|\s*1)?\b", " ", text, flags=re.I)
+    text = re.sub(r"\bGEM\s+MINT\b|\bGEM\b", " ", text, flags=re.I)
+    text = re.sub(r"\b(?:19|20)\d{2}\b", " ", text)  # year
+    text = re.sub(r"\b(?:pok[eé]mon|japanese|jpn|jp|tcg|nintendo|swsh)\b",
+                  " ", text, flags=re.I)
+    text = re.sub(r"\bp\.m\.?(?=\s|$)", " ", text, flags=re.I)
+    text = re.sub(r"\bcert(?:ificate)?\b", " ", text, flags=re.I)
+    text = re.sub(r"[-/ ]holo(?:\s+rare)?\b", " ", text, flags=re.I)
+    text = re.sub(r"\b(?:holo|rare)\b", " ", text, flags=re.I)
+    # Card numbers: meta line shows search_key, so drop title copies.
+    text = re.sub(r"#\s*\d+(?:/[A-Za-z-]+)?", " ", text)
+    text = re.sub(r"\b\d{2,3}/\d{2,3}\b", " ", text)
+    text = re.sub(r"\b\d{2,3}/(?:SM-P|XY-P|S-P|BW-P|DP-P|ADV-P|DPT-P|L-P)\b",
+                  " ", text, flags=re.I)
+    text = re.sub(r"\b1st\s+(?:edition|ed\.?)\b", " 1st Ed. ", text, flags=re.I)
+    text = re.sub(r"\bFA\b", "Full Art", text)  # Fa/FA = Full Art
+    text = re.sub(r"\bPS\b", " ", text, flags=re.I)  # truncated PSA
+    text = re.sub(r"\s+\d\s*$", " ", text)  # truncated tail e.g. CENTER KYOTO 0
+    text = re.sub(r"\s+P\s*$", " ", text, flags=re.I)  # truncated PSA tail
+    text = text.replace("/", " ")
+    text = re.sub(r"\bB\s*&\s*W\b", "BW", text, flags=re.I)
+    text = re.sub(r"\bpromos\b", "Promo", text, flags=re.I)
+    # Era prefix is redundant when a named set + Full Art already identify
+    # the card (Sun & Moon Sky Legend / Black & White Cold Flare).
+    text = re.sub(r"^\s*(?:sun & moon|black & white)\s+(?=.*\bfull art\b)",
+                  "", text, flags=re.I)
+    # Duplicate set alias (Neo Genesis = Gold, Silver, to a New World).
+    text = re.sub(r"\bneo genesis\s+(?=gold silver)", "", text, flags=re.I)
+    text = re.sub(r"\bpromo\s+(?=special box\b)", "", text, flags=re.I)
+    text = re.sub(r"\bsubscription\b", " ", text, flags=re.I)
+    text = re.sub(r"\bbattle collection\b", " ", text, flags=re.I)
+    text = re.sub(r"\s+", " ", text).strip(" -–—:,")
+    # Drop consecutive duplicate words (Promo Promo, Full Art Full Art...).
+    words, out = text.split(" "), []
+    for w in words:
+        if out and out[-1].lower() == w.lower():
+            continue
+        out.append(w)
+    text = " ".join(out)
+    text = re.sub(r"\b(Full Art)\s+\1\b", r"\1", text, flags=re.I)
+    words = [_case_word(w) for w in text.split(" ") if w]
+    if words and words[0] in ("at", "the", "from", "of", "a"):
+        words[0] = words[0].capitalize()
+    text = " ".join(words)
+    text = re.sub(r"\s+([.,:])", r"\1", text)
+    return re.sub(r"\s+", " ", text).strip(" -")
 
 
-def deal_tile(deal, curated_by_url, rate, order=0):
+def deal_total_hkd(deal):
+    return (float(deal.get("ebay_current_hkd") or 0) +
+            float(deal.get("ebay_shipping_hkd") or 0))
+
+
+def group_deals(deals):
+    """Group listings of the same card by snkr_url.
+
+    Each group is sorted cheapest first (earliest ending breaks ties), so
+    group[0] is the headline listing; every listing keeps its own EPN
+    link in the tile's expandable list.
+    """
+    groups, order = {}, []
+    for deal in deals:
+        key = deal.get("snkr_url") or f"item:{deal.get('ebay_item_id')}"
+        if key not in groups:
+            groups[key] = []
+            order.append(key)
+        groups[key].append(deal)
+    result = []
+    for key in order:
+        result.append(sorted(groups[key],
+                             key=lambda d: (deal_total_hkd(d), ends_ts(d))))
+    return result
+
+
+def deal_tile(group, curated_by_url, rate, order=0):
+    deal = group[0]  # lowest price
     curated = curated_by_url.get(deal.get("snkr_url"))
     listing = (deal.get("listing_type") or "").lower()
+    types = sorted({(d.get("listing_type") or "").lower() for d in group})
     listing_label = {"auction": "Auction", "bin": "Buy It Now"}.get(listing, "Listing")
+    if len(types) > 1:
+        listing_label = "Auction + Buy It Now"
     btype = deal.get("snkr_price_type") or "SOLD"
     bench = usd(float(deal.get("snkr_ref_hkd") or 0), rate)
-    total = usd(float(deal.get("ebay_current_hkd") or 0) +
-                float(deal.get("ebay_shipping_hkd") or 0), rate)
+    total = usd(deal_total_hkd(deal), rate)
     pct = total / bench * 100 if bench else 999
     if curated:
-        name = f"{curated['set_name_en']} {curated['english_name']} (JP) PSA 10"
+        name = short_curated_name(curated)
         number = curated["card_number"]
         slug = curated["slug"]
-        title_link = f"/en/cards/{slug}/"
-        thumb_link = title_link
+        title_link = thumb_link = f"/en/cards/{slug}/"
     else:
-        name = clean_ebay_title(deal.get("card_name")) + " PSA 10"
+        name = clean_ebay_title(deal.get("card_name"))
         number = deal.get("search_key") or ""
         slug = "deal" + re.sub(r"\D", "", str(deal.get("ebay_item_id") or ""))
-        ebay = ebay_url(deal, slug)
-        title_link = ebay
-        thumb_link = ebay
+        title_link = thumb_link = ebay_url(deal, slug)
     ebay = ebay_url(deal, slug)
-    search_text = " ".join(str(x or "") for x in (
-        name, deal.get("card_name"), number, deal.get("series"),
-        deal.get("search_key"))).lower()
+    search_text = " ".join(str(x or "") for d in group for x in (
+        name, d.get("card_name"), number, d.get("series"),
+        d.get("search_key"))).lower()
     external = '' if curated else (
         ' target="_blank" rel="sponsored noopener" data-track="ebay_click" '
         f'data-slug="{esc(slug)}" data-listing="{listing}" '
         f'data-benchmark="{btype.lower()}"')
-    return f"""<article class="card" data-listing-card="{listing}" data-order="{order}" data-discount="{pct:.2f}" data-ends-ts="{ends_ts(deal)}" data-search="{esc(search_text)}">
-<a class="thumb" href="{esc(thumb_link)}"{external}><img src="{esc(deal.get('image_url') or '')}" alt="{esc(name)} slab" loading="lazy" referrerpolicy="no-referrer" /></a>
+    # Headline countdown = earliest ending auction in the group.
+    soonest = min(group, key=ends_ts)
+    ends = ends_line(soonest) if ends_ts(soonest) != 9999999999 else ""
+    listings_html = ""
+    if len(group) > 1:
+        rows = []
+        for other in group[1:]:
+            otype = (other.get("listing_type") or "").lower()
+            olabel = {"auction": "Auction", "bin": "Buy It Now"}.get(otype, "Listing")
+            oslug = slug if curated else "deal" + re.sub(
+                r"\D", "", str(other.get("ebay_item_id") or ""))
+            oprice = money(usd(deal_total_hkd(other), rate))
+            oends = (f' · <span data-ends="{esc(other["item_end_time"])}">Ending soon</span>'
+                     if otype == "auction" and other.get("item_end_time") else "")
+            rows.append(
+                f'<li><span>{oprice} <span class="lmeta">{olabel}{oends}</span></span>'
+                f'<a href="{esc(ebay_url(other, oslug))}" target="_blank" '
+                f'rel="sponsored noopener" data-track="ebay_click" '
+                f'data-slug="{esc(oslug)}" data-listing="{otype}" '
+                f'data-benchmark="{btype.lower()}">View ↗</a></li>')
+        listings_html = (f'<details class="listings"><summary>{len(group)} listings ▾</summary>'
+                         f'<ul>{"".join(rows)}</ul></details>')
+    return f"""<article class="card" data-listing-card="{esc(' '.join(types))}" data-order="{order}" data-discount="{pct:.2f}" data-ends-ts="{ends_ts(soonest)}" data-listings="{len(group)}" data-search="{esc(search_text)}">
+<a class="thumb" href="{esc(thumb_link)}"{external}><img src="{esc(deal.get('image_url') or '')}" alt="{esc(name)} Japanese PSA 10 slab" loading="lazy" referrerpolicy="no-referrer" /></a>
 <h2><a href="{esc(title_link)}"{external}>{esc(name)}</a></h2>
-<p class="meta">{esc(number)} · {listing_label}</p>
-{ends_line(deal)}
+<p class="meta">{esc(number)} · PSA 10 · {listing_label}</p>
+{ends}
 <div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>{money(total)}</strong></div><div class="price"><small>Japan Market Price</small><strong>{money(bench)}</strong></div></div>
 {badge(btype)}
 <p class="deal">{pct:.0f}% of Japan price · {money(bench-total)} below</p>
+{listings_html}
 <div class="cta"><a class="btn" href="{esc(ebay)}" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="{esc(slug)}" data-listing="{listing}" data-benchmark="{btype.lower()}">View on eBay ↗</a></div>
 </article>"""
 
@@ -450,12 +579,18 @@ def home_page(cards, deals_by_url, rate, generated, all_deals=None):
         return (1, 0, idx)
     featured = [c for _i, c in sorted(enumerate(cards), key=sort_key)]
     curated_by_url = {c["snkr_url"]: c for c in cards}
-    live_deals = sorted(all_deals or [],
-                        key=lambda d: ((float(d.get("ebay_current_hkd") or 0) +
-                                        float(d.get("ebay_shipping_hkd") or 0)) /
-                                       float(d.get("snkr_ref_hkd") or 1)))
-    items = [deal_tile(deal, curated_by_url, rate, order=i)
-             for i, deal in enumerate(live_deals)]
+    # Best deals (default order): SOLD-benchmark cards first, then by
+    # discount. Biggest discount ignores benchmark type; Ending soon
+    # uses the earliest auction end in each group. The three sorts are
+    # deliberately different orderings.
+    def best_key(group):
+        head = group[0]
+        ratio = deal_total_hkd(head) / float(head.get("snkr_ref_hkd") or 1)
+        return (0 if (head.get("snkr_price_type") or "SOLD") == "SOLD" else 1,
+                ratio)
+    groups = sorted(group_deals(all_deals or []), key=best_key)
+    items = [deal_tile(group, curated_by_url, rate, order=i)
+             for i, group in enumerate(groups)]
     featured_links = "".join(
         f'<a href="/en/cards/{c["slug"]}/">{esc(c["english_name"])} · {esc(c["card_number"])}</a>'
         for c in featured)
@@ -610,7 +745,7 @@ def card_page(card, deals_by_url, history_by_url, rate, generated, all_cards=Non
 <table>
 <tr><th>Benchmark source</th><td><a href="{esc(card['snkr_url'])}" target="_blank" rel="noopener" data-track="snkr_click" data-slug="{card['slug']}" data-benchmark="{btype.lower()}">SNKRDUNK</a> — {'lowest ASK listing (not a sold price)' if btype=='ASK' else 'latest sold price'}</td></tr>
 <tr><th>Benchmark in JPY</th><td>¥{int(bench_jpy):,}</td></tr>
-<tr><th>Benchmark as of</th><td>{esc(asof or generated)}</td></tr>
+<tr><th>Benchmark as of</th><td>{esc((asof or generated or "")[:10])}</td></tr>
 {rows}
 <tr><th>FX</th><td>USD/HKD {rate} (scanner rate, updated with each scan)</td></tr>
 <tr><th>Last scan</th><td><span data-rel-time="{esc(generated)}">recently</span></td></tr>
