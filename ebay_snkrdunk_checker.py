@@ -143,7 +143,7 @@ EN_TO_JP_NAME = {
     "koraidon": "コライドン", "miraidon": "ミライドン", "milotic": "ミロカロス",
     "absol": "アブソル", "togepi": "トゲピー", "clefairy": "ピッピ",
     "lapras": "ラプラス", "arcanine": "ウインディ", "ninetales": "キュウコン",
-    "starmie": "スターミー", "porygon": "ポリゴン", "ditto": "メタモン",
+    "starmie": "スターミー", "porygon-z": "ポリゴンZ", "porygon": "ポリゴン", "ditto": "メタモン",
     "braixen": "テールナー", "piplup": "ポッチャマ", "blissey": "ハピナス",
     "kingdra": "キングドラ", "ampharos": "デンリュウ", "hoopa": "フーパ",
     "roaring moon": "トドロクツキ", "raging bolt": "タケルライコ", "hydreigon": "サザンドラ",
@@ -963,7 +963,12 @@ def _code_matches_text(search_key: str, text: str) -> bool:
 
     if "/" not in search_key:
         return False
-    if key_up in text_up:
+    # 完整卡號精確配對，唔可以用 substring：
+    # "035/P" 係 "035/PCG-P" 嘅 substring、"013/P" 係 "013/PLAY" 嘅 substring，
+    # 舊寫法 `key_up in text_up` 會將 Porygon-Z 035/P 配去 Raikou 035/PCG-P、
+    # Blastoise 013/P 配去 Mew 013/PLAY（2026-12-16 審計）。
+    # suffix 後面唔可以再跟英文字母/數字/連字號，即係成個 suffix 要一模一樣。
+    if re.search(rf"(?<!\d){re.escape(key_up)}(?![A-Z0-9-])", text_up):
         return True
     left, right = key_up.split("/", 1)
     if "-P" in right or right in ("PLAY", "T", "P"):
@@ -1144,8 +1149,11 @@ def _parse_snkr_jp_search_html(
         if not _edition_compatible(edition_tag, (is_promo or is_no_code), clean):
             continue
 
+        # 卡名一致性檢查（包括 promo）：SNKR listing 日文名要同 eBay 標題
+        # 對照名吻合先收，唔吻合 fail-closed 掉，唔估。
+        # 舊寫法 promo 豁免卡名檢查，配錯 suffix 嘅 Raikou/Mew 都照入 promo pool。
         name_ok = bool(jp_name_hint and jp_name_hint in clean)
-        if (is_tier1_hash or not is_promo) and not name_ok:
+        if not name_ok:
             continue
 
         if is_tier1_hash:
@@ -1203,14 +1211,8 @@ def _parse_snkr_jp_search_html(
             return (round(ref_jpy * jpy_to_hkd, 0), ref_jpy, p_type,
                     _pick_link(ref_jpy, p_type, True))
 
-    if is_promo:
-        promo_floor = _select_robust_active_floor(promo_active_jpy)
-        if promo_sold_jpy or promo_floor > 0:
-            ref_jpy, p_type = _select_robust_last_sold(promo_sold_jpy, promo_floor)
-            if ref_jpy > 0:
-                return (round(ref_jpy * jpy_to_hkd, 0), ref_jpy, p_type,
-                        _pick_link(ref_jpy, p_type, False))
-
+    # 無卡名吻合嘅 promo pool fallback 已移除：配唔到同名同號就回 0，
+    # 張卡唔上網站，好過用錯卡價（fail-closed）。
     return 0.0, 0, "", ""
 
 
@@ -1228,7 +1230,8 @@ def get_snkrdunk_price(
 
     if not is_no_code and not is_tier1_hash and "/" not in search_key:
         return 0.0, 0, "", ""
-    if (is_tier1_hash or not is_promo) and (not jp_name_hint):
+    if not jp_name_hint:
+        # 無日文名對照就無從做卡名一致性檢查，一律 fail-closed（promo 都唔例外）
         return 0.0, 0, "", ""
     if is_no_code and old_back_spec is None:
         return 0.0, 0, "", ""
