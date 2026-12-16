@@ -56,6 +56,22 @@ class EnPagesTests(unittest.TestCase):
         root = (ROOT / "index.html").read_text()
         self.assertIn('hreflang="en" href="https://slab-radar.com/en/"', root)
 
+    def test_ui_polish_sort_countdown_reltime_related(self):
+        home = (ROOT / "en/index.html").read_text()
+        self.assertIn('id="sort"', home)
+        self.assertIn("Biggest discount", home)
+        self.assertIn("Ending soon", home)
+        self.assertIn("data-discount=", home)
+        self.assertIn("data-ends-ts=", home)
+        self.assertIn("data-rel-time=", home)
+        self.assertNotRegex(home, r"Last scan: 20\d\d-")
+        for c in self.cards:
+            page = (ROOT / "en/cards" / c["slug"] / "index.html").read_text()
+            self.assertIn("More below-market deals", page, c["slug"])
+            related = page.split("More below-market deals", 1)[1]
+            self.assertEqual(related.count("data-listing-card="), 4, c["slug"])
+            self.assertNotIn(f'href="/en/cards/{c["slug"]}/"', related, c["slug"])
+
     def test_waitlist_function_honest_without_kv(self):
         fn = (ROOT / "functions/api/waitlist.js").read_text()
         self.assertIn("WAITLIST_KV", fn)
