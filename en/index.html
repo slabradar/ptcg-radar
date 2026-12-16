@@ -59,6 +59,8 @@ main{max-width:1120px;margin:auto;padding:26px 18px 70px}
 .sold{background:rgba(16,196,140,.16);color:var(--green);border:1px solid var(--green)}
 .ask{background:rgba(245,166,35,.14);color:var(--amber);border:1px solid var(--amber)}
 .deal{color:var(--green);font-weight:800}
+.jp-short{display:none}
+.guide{display:inline-block;font-size:11px;font-weight:800;color:var(--green);border:1px solid var(--green);border-radius:999px;padding:1px 8px;text-decoration:none}
 .listings{font-size:13px}.listings summary{cursor:pointer;color:var(--green);font-weight:800;list-style:none}.listings summary::-webkit-details-marker{display:none}.listings ul{list-style:none;margin-top:8px;display:grid;gap:6px}.listings li{display:flex;justify-content:space-between;gap:8px;align-items:center;background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:7px 9px}.listings li a{font-weight:800;text-decoration:none;white-space:nowrap}.listings .lmeta{color:var(--muted)}.nodeal{color:var(--muted);font-weight:700}
 .cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto}
 .btn{display:inline-flex;align-items:center;justify-content:center;background:var(--green);color:#04231a!important;text-decoration:none;font-weight:800;border-radius:999px;padding:11px 18px;border:1px solid var(--green)}
@@ -115,10 +117,15 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
  .card .thumb img{height:92px}
  .card h2,.card h3{font-size:13.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:53px}
  .meta{font-size:11.5px}
- .prices{gap:6px}
- .price{padding:7px;border-radius:9px;min-width:0}
- .price small{font-size:10px;line-height:1.25;min-height:25px}
- .price strong{font-size:16px;white-space:nowrap}
+ .card .prices{display:block}
+ .card .price{background:none;border:0;padding:0;border-radius:0;min-width:0}
+ .card .price-ebay small{display:none}
+ .card .price-ebay strong{font-size:20px;white-space:nowrap}
+ .card .price-jp{margin-top:1px;color:var(--muted);font-size:12px}
+ .card .price-jp small{display:inline;font-size:12px}
+ .card .jp-long{display:none}
+ .card .jp-short{display:inline}
+ .card .price-jp strong{font-size:12.5px;font-weight:700;color:var(--muted);white-space:nowrap}
  .badge{font-size:10.5px;padding:2px 7px}
  .deal,.nodeal{font-size:12.5px;line-height:1.4}
  .card .btn{padding:9px 6px;font-size:13.5px;width:100%}
@@ -162,7 +169,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="https://www.ebay.com/itm/117561575799?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=endeal117561575799&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="deal117561575799" data-listing="auction" data-benchmark="sold">Clash at the Summit 1st Ed. Ditto</a></h2>
 <p class="meta">064/080 · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-17T02:40:00+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$339</strong></div><div class="price"><small>Japan Market Price</small><strong>$612</strong></div></div>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$339</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$612</strong></div></div>
 <span class="badge sold">SOLD benchmark</span>
 <p class="deal">55% of Japan price · $273 below</p>
 
@@ -172,7 +179,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="https://www.ebay.com/itm/900154663863?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=endeal900154663863&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="deal900154663863" data-listing="auction" data-benchmark="sold">Vending Series III Slowbro</a></h2>
 <p class="meta">NO.080 · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-17T02:50:00+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$556</strong></div><div class="price"><small>Japan Market Price</small><strong>$976</strong></div></div>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$556</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$976</strong></div></div>
 <span class="badge sold">SOLD benchmark</span>
 <p class="deal">57% of Japan price · $420 below</p>
 
@@ -182,8 +189,8 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="/en/cards/tea-party-pikachu-jp-psa-10/">SM-P Promo Tea Party Pikachu</a></h2>
 <p class="meta">325/SM-P · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-17T00:35:42+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$650</strong></div><div class="price"><small>Japan Market Price</small><strong>$1,100</strong></div></div>
-<span class="badge sold">SOLD benchmark</span>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$650</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$1,100</strong></div></div>
+<span class="badge sold">SOLD benchmark</span> <a class="guide" href="/en/cards/tea-party-pikachu-jp-psa-10/">Price guide ↗</a>
 <p class="deal">59% of Japan price · $450 below</p>
 <details class="listings"><summary>2 listings ▾</summary><ul><li><span>$769 <span class="lmeta">Auction · <span data-ends="2026-12-17T00:35:42+00:00">Ending soon</span></span></span><a href="https://www.ebay.com/itm/147721919150?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=enteapartypikachujppsa10&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="tea-party-pikachu-jp-psa-10" data-listing="auction" data-benchmark="sold">View ↗</a></li></ul></details>
 <div class="cta"><a class="btn" href="https://www.ebay.com/itm/880187420369?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=enteapartypikachujppsa10&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="tea-party-pikachu-jp-psa-10" data-listing="auction" data-benchmark="sold">View on eBay ↗</a></div>
@@ -192,7 +199,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="https://www.ebay.com/itm/377725147008?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=endeal377725147008&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="deal377725147008" data-listing="auction" data-benchmark="sold">SM-P Promo Red&#x27;s Pikachu</a></h2>
 <p class="meta">270/SM-P · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-17T02:52:06+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$462</strong></div><div class="price"><small>Japan Market Price</small><strong>$766</strong></div></div>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$462</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$766</strong></div></div>
 <span class="badge sold">SOLD benchmark</span>
 <p class="deal">60% of Japan price · $304 below</p>
 
@@ -202,8 +209,8 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="/en/cards/armored-mewtwo-jp-psa-10/">SM-P Promo Armored Mewtwo</a></h2>
 <p class="meta">365/SM-P · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-17T02:34:00+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$411</strong></div><div class="price"><small>Japan Market Price</small><strong>$673</strong></div></div>
-<span class="badge sold">SOLD benchmark</span>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$411</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$673</strong></div></div>
+<span class="badge sold">SOLD benchmark</span> <a class="guide" href="/en/cards/armored-mewtwo-jp-psa-10/">Price guide ↗</a>
 <p class="deal">61% of Japan price · $262 below</p>
 
 <div class="cta"><a class="btn" href="https://www.ebay.com/itm/900151393522?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=enarmoredmewtwojppsa10&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="armored-mewtwo-jp-psa-10" data-listing="auction" data-benchmark="sold">View on eBay ↗</a></div>
@@ -212,7 +219,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="https://www.ebay.com/itm/307324149405?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=endeal307324149405&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="deal307324149405" data-listing="auction" data-benchmark="sold">E-Starter Deck 1st Ed. Charmander</a></h2>
 <p class="meta">#010 · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-17T02:42:00+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$1,006</strong></div><div class="price"><small>Japan Market Price</small><strong>$1,545</strong></div></div>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$1,006</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$1,545</strong></div></div>
 <span class="badge sold">SOLD benchmark</span>
 <p class="deal">65% of Japan price · $539 below</p>
 
@@ -222,7 +229,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="https://www.ebay.com/itm/377724398105?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=endeal377724398105&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="deal377724398105" data-listing="auction" data-benchmark="sold">Venusaur CD Promo</a></h2>
 <p class="meta">NO.003 · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-16T16:03:32+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$769</strong></div><div class="price"><small>Japan Market Price</small><strong>$1,174</strong></div></div>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$769</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$1,174</strong></div></div>
 <span class="badge sold">SOLD benchmark</span>
 <p class="deal">66% of Japan price · $405 below</p>
 
@@ -232,8 +239,8 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="/en/cards/expedition-gengar-jp-psa-10/">Expedition 1st Ed. Gengar</a></h2>
 <p class="meta">117/128 · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-17T02:44:00+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$5,008</strong></div><div class="price"><small>Japan Market Price</small><strong>$7,599</strong></div></div>
-<span class="badge sold">SOLD benchmark</span>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$5,008</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$7,599</strong></div></div>
+<span class="badge sold">SOLD benchmark</span> <a class="guide" href="/en/cards/expedition-gengar-jp-psa-10/">Price guide ↗</a>
 <p class="deal">66% of Japan price · $2,591 below</p>
 <details class="listings"><summary>2 listings ▾</summary><ul><li><span>$6,006 <span class="lmeta">Auction · <span data-ends="2026-12-17T02:44:00+00:00">Ending soon</span></span></span><a href="https://www.ebay.com/itm/117561546995?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=enexpeditiongengarjppsa10&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="expedition-gengar-jp-psa-10" data-listing="auction" data-benchmark="sold">View ↗</a></li></ul></details>
 <div class="cta"><a class="btn" href="https://www.ebay.com/itm/801008252148?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=enexpeditiongengarjppsa10&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="expedition-gengar-jp-psa-10" data-listing="auction" data-benchmark="sold">View on eBay ↗</a></div>
@@ -242,7 +249,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="https://www.ebay.com/itm/801020739846?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=endeal801020739846&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="deal801020739846" data-listing="auction" data-benchmark="sold">Mysterious Mountains 1st Ed. Crobat Crystal</a></h2>
 <p class="meta">090/088 · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-17T03:27:00+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$5,308</strong></div><div class="price"><small>Japan Market Price</small><strong>$8,031</strong></div></div>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$5,308</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$8,031</strong></div></div>
 <span class="badge sold">SOLD benchmark</span>
 <p class="deal">66% of Japan price · $2,724 below</p>
 
@@ -252,7 +259,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="https://www.ebay.com/itm/117561549005?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=endeal117561549005&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="deal117561549005" data-listing="auction" data-benchmark="sold">Expedition 1st Ed. Alakazam</a></h2>
 <p class="meta">116/128 · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-17T02:04:00+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$1,506</strong></div><div class="price"><small>Japan Market Price</small><strong>$2,255</strong></div></div>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$1,506</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$2,255</strong></div></div>
 <span class="badge sold">SOLD benchmark</span>
 <p class="deal">67% of Japan price · $749 below</p>
 
@@ -262,8 +269,8 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="/en/cards/uniqlo-rayquaza-jp-psa-10/">XY-P Uniqlo Promo Rayquaza</a></h2>
 <p class="meta">215/XY-P · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-17T02:29:00+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$1,806</strong></div><div class="price"><small>Japan Market Price</small><strong>$2,595</strong></div></div>
-<span class="badge sold">SOLD benchmark</span>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$1,806</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$2,595</strong></div></div>
+<span class="badge sold">SOLD benchmark</span> <a class="guide" href="/en/cards/uniqlo-rayquaza-jp-psa-10/">Price guide ↗</a>
 <p class="deal">70% of Japan price · $789 below</p>
 
 <div class="cta"><a class="btn" href="https://www.ebay.com/itm/900154855921?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=enuniqlorayquazajppsa10&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="uniqlo-rayquaza-jp-psa-10" data-listing="auction" data-benchmark="sold">View on eBay ↗</a></div>
@@ -272,8 +279,8 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="/en/cards/pokemon-151-charizard-ex-jp-psa-10/">Pokémon Card 151 Charizard ex</a></h2>
 <p class="meta">201/165 · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-16T22:38:52+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$401</strong></div><div class="price"><small>Japan Market Price</small><strong>$573</strong></div></div>
-<span class="badge sold">SOLD benchmark</span>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$401</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$573</strong></div></div>
+<span class="badge sold">SOLD benchmark</span> <a class="guide" href="/en/cards/pokemon-151-charizard-ex-jp-psa-10/">Price guide ↗</a>
 <p class="deal">70% of Japan price · $173 below</p>
 <details class="listings"><summary>2 listings ▾</summary><ul><li><span>$519 <span class="lmeta">Auction · <span data-ends="2026-12-16T22:38:52+00:00">Ending soon</span></span></span><a href="https://www.ebay.com/itm/960292538960?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=enpokemon151charizardexjppsa10&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="pokemon-151-charizard-ex-jp-psa-10" data-listing="auction" data-benchmark="sold">View ↗</a></li></ul></details>
 <div class="cta"><a class="btn" href="https://www.ebay.com/itm/128246523841?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=enpokemon151charizardexjppsa10&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="pokemon-151-charizard-ex-jp-psa-10" data-listing="auction" data-benchmark="sold">View on eBay ↗</a></div>
@@ -282,7 +289,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="https://www.ebay.com/itm/900154851031?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=endeal900154851031&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="deal900154851031" data-listing="auction" data-benchmark="sold">Team Full Art Giratina</a></h2>
 <p class="meta">#002 · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-17T02:13:00+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$5,006</strong></div><div class="price"><small>Japan Market Price</small><strong>$7,105</strong></div></div>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$5,006</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$7,105</strong></div></div>
 <span class="badge sold">SOLD benchmark</span>
 <p class="deal">70% of Japan price · $2,099 below</p>
 
@@ -292,7 +299,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="https://www.ebay.com/itm/366871057945?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=endeal366871057945&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="deal366871057945" data-listing="auction" data-benchmark="sold">Sky Legend Full Art Jessie &amp; James</a></h2>
 <p class="meta">#062 · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-17T03:50:01+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$463</strong></div><div class="price"><small>Japan Market Price</small><strong>$618</strong></div></div>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$463</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$618</strong></div></div>
 <span class="badge sold">SOLD benchmark</span>
 <p class="deal">75% of Japan price · $155 below</p>
 
@@ -302,8 +309,8 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="/en/cards/dp-card-exchange-pikachu-jp-psa-10/">DP-P Card Exchange Promo Pikachu</a></h2>
 <p class="meta">048/DP-P · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-17T02:30:00+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$2,006</strong></div><div class="price"><small>Japan Market Price</small><strong>$2,657</strong></div></div>
-<span class="badge sold">SOLD benchmark</span>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$2,006</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$2,657</strong></div></div>
+<span class="badge sold">SOLD benchmark</span> <a class="guide" href="/en/cards/dp-card-exchange-pikachu-jp-psa-10/">Price guide ↗</a>
 <p class="deal">76% of Japan price · $651 below</p>
 <details class="listings"><summary>2 listings ▾</summary><ul><li><span>$2,006 <span class="lmeta">Auction · <span data-ends="2026-12-17T02:37:00+00:00">Ending soon</span></span></span><a href="https://www.ebay.com/itm/307324129931?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=endpcardexchangepikachujppsa10&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="dp-card-exchange-pikachu-jp-psa-10" data-listing="auction" data-benchmark="sold">View ↗</a></li></ul></details>
 <div class="cta"><a class="btn" href="https://www.ebay.com/itm/900154856019?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=endpcardexchangepikachujppsa10&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="dp-card-exchange-pikachu-jp-psa-10" data-listing="auction" data-benchmark="sold">View on eBay ↗</a></div>
@@ -312,7 +319,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="https://www.ebay.com/itm/801024451762?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=endeal801024451762&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="deal801024451762" data-listing="auction" data-benchmark="sold">XY Altaria Song Collection CD Promo</a></h2>
 <p class="meta">#291 · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-17T02:17:00+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$1,888</strong></div><div class="price"><small>Japan Market Price</small><strong>$2,409</strong></div></div>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$1,888</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$2,409</strong></div></div>
 <span class="badge sold">SOLD benchmark</span>
 <p class="deal">78% of Japan price · $522 below</p>
 
@@ -322,7 +329,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="https://www.ebay.com/itm/900154909418?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=endeal900154909418&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="deal900154909418" data-listing="auction" data-benchmark="sold">Golden Sky, Silvery Ocean Slowpoke</a></h2>
 <p class="meta">#040 · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-17T02:08:00+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$339</strong></div><div class="price"><small>Japan Market Price</small><strong>$432</strong></div></div>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$339</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$432</strong></div></div>
 <span class="badge sold">SOLD benchmark</span>
 <p class="deal">78% of Japan price · $93.44 below</p>
 
@@ -332,7 +339,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="https://www.ebay.com/itm/117561547032?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=endeal117561547032&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="deal117561547032" data-listing="auction" data-benchmark="sold">P Promo Pichu Bros.</a></h2>
 <p class="meta">028/P · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-17T02:54:00+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$2,806</strong></div><div class="price"><small>Japan Market Price</small><strong>$3,521</strong></div></div>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$2,806</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$3,521</strong></div></div>
 <span class="badge sold">SOLD benchmark</span>
 <p class="deal">80% of Japan price · $715 below</p>
 
@@ -342,7 +349,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="https://www.ebay.com/itm/840188753183?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=endeal840188753183&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="deal840188753183" data-listing="auction" data-benchmark="sold">Cramorant S-P Full Art Stamp</a></h2>
 <p class="meta">226/S-P · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-17T02:52:26+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$426</strong></div><div class="price"><small>Japan Market Price</small><strong>$525</strong></div></div>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$426</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$525</strong></div></div>
 <span class="badge sold">SOLD benchmark</span>
 <p class="deal">81% of Japan price · $99.18 below</p>
 
@@ -352,8 +359,8 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="/en/cards/vs-clairs-dragonite-jp-psa-10/">VS 1st Ed. Clair&#x27;s Dragonite</a></h2>
 <p class="meta">049/141 · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-17T02:16:00+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$906</strong></div><div class="price"><small>Japan Market Price</small><strong>$1,112</strong></div></div>
-<span class="badge sold">SOLD benchmark</span>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$906</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$1,112</strong></div></div>
+<span class="badge sold">SOLD benchmark</span> <a class="guide" href="/en/cards/vs-clairs-dragonite-jp-psa-10/">Price guide ↗</a>
 <p class="deal">81% of Japan price · $206 below</p>
 
 <div class="cta"><a class="btn" href="https://www.ebay.com/itm/900154664220?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=envsclairsdragonitejppsa10&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="vs-clairs-dragonite-jp-psa-10" data-listing="auction" data-benchmark="sold">View on eBay ↗</a></div>
@@ -362,7 +369,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="https://www.ebay.com/itm/900154855858?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=endeal900154855858&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="deal900154855858" data-listing="auction" data-benchmark="sold">Split Earth 1st Ed. Flareon</a></h2>
 <p class="meta">017/088 · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-17T02:48:00+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$2,006</strong></div><div class="price"><small>Japan Market Price</small><strong>$2,459</strong></div></div>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$2,006</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$2,459</strong></div></div>
 <span class="badge sold">SOLD benchmark</span>
 <p class="deal">82% of Japan price · $453 below</p>
 
@@ -372,7 +379,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="https://www.ebay.com/itm/940156935189?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=endeal940156935189&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="deal940156935189" data-listing="auction" data-benchmark="sold">Gym 2 Sabrina&#x27;s Alakazam</a></h2>
 <p class="meta">NO.065 · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-16T18:42:00+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$619</strong></div><div class="price"><small>Japan Market Price</small><strong>$755</strong></div></div>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$619</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$755</strong></div></div>
 <span class="badge sold">SOLD benchmark</span>
 <p class="deal">82% of Japan price · $136 below</p>
 
@@ -382,7 +389,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="https://www.ebay.com/itm/900154851147?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=endeal900154851147&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="deal900154851147" data-listing="auction" data-benchmark="sold">Wind from the Sea 1st Ed. Tyranitar</a></h2>
 <p class="meta">071/087 · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-17T02:59:00+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$3,339</strong></div><div class="price"><small>Japan Market Price</small><strong>$4,003</strong></div></div>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$3,339</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$4,003</strong></div></div>
 <span class="badge sold">SOLD benchmark</span>
 <p class="deal">83% of Japan price · $664 below</p>
 
@@ -392,8 +399,8 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="/en/cards/shibuyas-pikachu-jp-psa-10/">S-P Promo Shibuya&#x27;s Pikachu</a></h2>
 <p class="meta">002/S-P · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-17T02:22:13+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$670</strong></div><div class="price"><small>Japan Market Price</small><strong>$803</strong></div></div>
-<span class="badge sold">SOLD benchmark</span>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$670</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$803</strong></div></div>
+<span class="badge sold">SOLD benchmark</span> <a class="guide" href="/en/cards/shibuyas-pikachu-jp-psa-10/">Price guide ↗</a>
 <p class="deal">83% of Japan price · $133 below</p>
 
 <div class="cta"><a class="btn" href="https://www.ebay.com/itm/880187420368?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=enshibuyaspikachujppsa10&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="shibuyas-pikachu-jp-psa-10" data-listing="auction" data-benchmark="sold">View on eBay ↗</a></div>
@@ -402,7 +409,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="https://www.ebay.com/itm/880208976308?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=endeal880208976308&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="deal880208976308" data-listing="bin" data-benchmark="sold">Skarmory Gold Silver New World</a></h2>
 <p class="meta">NO.227 · PSA 10 · Buy It Now</p>
 
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$320</strong></div><div class="price"><small>Japan Market Price</small><strong>$383</strong></div></div>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$320</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$383</strong></div></div>
 <span class="badge sold">SOLD benchmark</span>
 <p class="deal">84% of Japan price · $63.06 below</p>
 
@@ -412,8 +419,8 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="/en/cards/holon-research-tower-rayquaza-jp-psa-10/">Holon Research Tower 1st Ed. Rayquaza</a></h2>
 <p class="meta">043/086 · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-17T02:32:00+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$2,228</strong></div><div class="price"><small>Japan Market Price</small><strong>$2,657</strong></div></div>
-<span class="badge sold">SOLD benchmark</span>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$2,228</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$2,657</strong></div></div>
+<span class="badge sold">SOLD benchmark</span> <a class="guide" href="/en/cards/holon-research-tower-rayquaza-jp-psa-10/">Price guide ↗</a>
 <p class="deal">84% of Japan price · $429 below</p>
 
 <div class="cta"><a class="btn" href="https://www.ebay.com/itm/307324129857?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=enholonresearchtowerrayquazajppsa10&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="holon-research-tower-rayquaza-jp-psa-10" data-listing="auction" data-benchmark="sold">View on eBay ↗</a></div>
@@ -422,8 +429,8 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="/en/cards/high-class-deck-gengar-vmax-jp-psa-10/">High-Class Deck Gengar VMAX</a></h2>
 <p class="meta">020 · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-17T02:30:00+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$1,783</strong></div><div class="price"><small>Japan Market Price</small><strong>$2,101</strong></div></div>
-<span class="badge sold">SOLD benchmark</span>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$1,783</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$2,101</strong></div></div>
+<span class="badge sold">SOLD benchmark</span> <a class="guide" href="/en/cards/high-class-deck-gengar-vmax-jp-psa-10/">Price guide ↗</a>
 <p class="deal">85% of Japan price · $318 below</p>
 <details class="listings"><summary>2 listings ▾</summary><ul><li><span>$1,808 <span class="lmeta">Auction · <span data-ends="2026-12-17T02:30:00+00:00">Ending soon</span></span></span><a href="https://www.ebay.com/itm/801020739630?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=enhighclassdeckgengarvmaxjppsa10&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="high-class-deck-gengar-vmax-jp-psa-10" data-listing="auction" data-benchmark="sold">View ↗</a></li></ul></details>
 <div class="cta"><a class="btn" href="https://www.ebay.com/itm/801023812743?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=enhighclassdeckgengarvmaxjppsa10&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="high-class-deck-gengar-vmax-jp-psa-10" data-listing="auction" data-benchmark="sold">View on eBay ↗</a></div>
@@ -432,7 +439,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="https://www.ebay.com/itm/801020739841?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=endeal801020739841&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="deal801020739841" data-listing="auction" data-benchmark="sold">Lost Link Mew</a></h2>
 <p class="meta">#018 · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-17T03:23:00+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$4,358</strong></div><div class="price"><small>Japan Market Price</small><strong>$5,128</strong></div></div>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$4,358</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$5,128</strong></div></div>
 <span class="badge sold">SOLD benchmark</span>
 <p class="deal">85% of Japan price · $770 below</p>
 
@@ -442,7 +449,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="https://www.ebay.com/itm/117562340810?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=endeal117562340810&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="deal117562340810" data-listing="auction" data-benchmark="sold">BW-P Promo Gym Challenge Psyduck</a></h2>
 <p class="meta">167/BW-P · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-17T02:46:00+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$896</strong></div><div class="price"><small>Japan Market Price</small><strong>$1,050</strong></div></div>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$896</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$1,050</strong></div></div>
 <span class="badge sold">SOLD benchmark</span>
 <p class="deal">85% of Japan price · $154 below</p>
 
@@ -452,8 +459,8 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="/en/cards/blue-sky-stream-dragonite-v-jp-psa-10/">Blue Sky Stream Dragonite V</a></h2>
 <p class="meta">074/067 · PSA 10 · Buy It Now</p>
 
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$659</strong></div><div class="price"><small>Japan Market Price</small><strong>$772</strong></div></div>
-<span class="badge sold">SOLD benchmark</span>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$659</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$772</strong></div></div>
+<span class="badge sold">SOLD benchmark</span> <a class="guide" href="/en/cards/blue-sky-stream-dragonite-v-jp-psa-10/">Price guide ↗</a>
 <p class="deal">85% of Japan price · $113 below</p>
 
 <div class="cta"><a class="btn" href="https://www.ebay.com/itm/920249486287?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=enblueskystreamdragonitevjppsa10&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="blue-sky-stream-dragonite-v-jp-psa-10" data-listing="bin" data-benchmark="sold">View on eBay ↗</a></div>
@@ -462,7 +469,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="https://www.ebay.com/itm/307324558295?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=endeal307324558295&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="deal307324558295" data-listing="auction" data-benchmark="sold">XY-P Promo Full Art Hoopa</a></h2>
 <p class="meta">155/XY-P · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-17T02:00:00+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$954</strong></div><div class="price"><small>Japan Market Price</small><strong>$1,112</strong></div></div>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$954</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$1,112</strong></div></div>
 <span class="badge sold">SOLD benchmark</span>
 <p class="deal">86% of Japan price · $158 below</p>
 
@@ -472,7 +479,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="https://www.ebay.com/itm/900156039126?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=endeal900156039126&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="deal900156039126" data-listing="auction" data-benchmark="sold">MC-Start Deck 100 Pikachu EX</a></h2>
 <p class="meta">#764 · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-17T02:35:00+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$846</strong></div><div class="price"><small>Japan Market Price</small><strong>$976</strong></div></div>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$846</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$976</strong></div></div>
 <span class="badge sold">SOLD benchmark</span>
 <p class="deal">87% of Japan price · $130 below</p>
 
@@ -482,8 +489,8 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="/en/cards/mcdonalds-promo-umbreon-jp-psa-10/">McDonald&#x27;s P Promo Umbreon</a></h2>
 <p class="meta">025/P · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-17T02:17:00+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$3,806</strong></div><div class="price"><small>Japan Market Price</small><strong>$4,325</strong></div></div>
-<span class="badge sold">SOLD benchmark</span>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$3,806</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$4,325</strong></div></div>
+<span class="badge sold">SOLD benchmark</span> <a class="guide" href="/en/cards/mcdonalds-promo-umbreon-jp-psa-10/">Price guide ↗</a>
 <p class="deal">88% of Japan price · $519 below</p>
 
 <div class="cta"><a class="btn" href="https://www.ebay.com/itm/900154851232?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=enmcdonaldspromoumbreonjppsa10&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="mcdonalds-promo-umbreon-jp-psa-10" data-listing="auction" data-benchmark="sold">View on eBay ↗</a></div>
@@ -492,7 +499,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="https://www.ebay.com/itm/307324150496?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=endeal307324150496&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="deal307324150496" data-listing="auction" data-benchmark="sold">Cold Flare Full Art Celebi EX</a></h2>
 <p class="meta">#060 · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-17T02:49:00+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$1,206</strong></div><div class="price"><small>Japan Market Price</small><strong>$1,359</strong></div></div>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$1,206</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$1,359</strong></div></div>
 <span class="badge sold">SOLD benchmark</span>
 <p class="deal">89% of Japan price · $153 below</p>
 
@@ -502,7 +509,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="https://www.ebay.com/itm/117561861408?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=endeal117561861408&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="deal117561861408" data-listing="auction" data-benchmark="sold">Clash at the Summit 1st Ed. Yanmega</a></h2>
 <p class="meta">006/080 · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-17T02:30:00+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$606</strong></div><div class="price"><small>Japan Market Price</small><strong>$680</strong></div></div>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$606</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$680</strong></div></div>
 <span class="badge sold">SOLD benchmark</span>
 <p class="deal">89% of Japan price · $73.52 below</p>
 
@@ -512,7 +519,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="https://www.ebay.com/itm/801024041949?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=endeal801024041949&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="deal801024041949" data-listing="auction" data-benchmark="sold">SV8a SAR Umbreon ex</a></h2>
 <p class="meta">#217 · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-17T03:50:01+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$378</strong></div><div class="price"><small>Japan Market Price</small><strong>$420</strong></div></div>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$378</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$420</strong></div></div>
 <span class="badge sold">SOLD benchmark</span>
 <p class="deal">90% of Japan price · $42.00 below</p>
 
@@ -522,7 +529,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="https://www.ebay.com/itm/900154856075?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=endeal900154856075&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="deal900154856075" data-listing="auction" data-benchmark="sold">Web 1st Ed. Dark Venusaur</a></h2>
 <p class="meta">041/048 · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-17T02:38:00+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$1,506</strong></div><div class="price"><small>Japan Market Price</small><strong>$1,668</strong></div></div>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$1,506</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$1,668</strong></div></div>
 <span class="badge sold">SOLD benchmark</span>
 <p class="deal">90% of Japan price · $162 below</p>
 
@@ -532,7 +539,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="https://www.ebay.com/itm/307324125208?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=endeal307324125208&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="deal307324125208" data-listing="auction" data-benchmark="sold">VS 1st Ed. Bugsy&#x27;s Scizor</a></h2>
 <p class="meta">013/141 · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-17T02:33:00+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$4,206</strong></div><div class="price"><small>Japan Market Price</small><strong>$4,634</strong></div></div>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$4,206</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$4,634</strong></div></div>
 <span class="badge sold">SOLD benchmark</span>
 <p class="deal">91% of Japan price · $427 below</p>
 
@@ -542,7 +549,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="https://www.ebay.com/itm/117562340619?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=endeal117562340619&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="deal117562340619" data-listing="auction" data-benchmark="ask">L-P Promo Random Basic Pack Gyarados</a></h2>
 <p class="meta">004/L-P · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-17T02:46:00+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$1,006</strong></div><div class="price"><small>Japan Market Price</small><strong>$1,779</strong></div></div>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$1,006</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$1,779</strong></div></div>
 <span class="badge ask">ASK — not a sold price</span>
 <p class="deal">57% of Japan price · $773 below</p>
 
@@ -552,7 +559,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="https://www.ebay.com/itm/307323986462?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=endeal307323986462&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="deal307323986462" data-listing="auction" data-benchmark="ask">Reviving Legends 1st Ed. Kingdra</a></h2>
 <p class="meta">015/080 · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-17T02:37:00+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$606</strong></div><div class="price"><small>Japan Market Price</small><strong>$1,019</strong></div></div>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$606</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$1,019</strong></div></div>
 <span class="badge ask">ASK — not a sold price</span>
 <p class="deal">59% of Japan price · $413 below</p>
 
@@ -562,7 +569,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="https://www.ebay.com/itm/307324820573?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=endeal307324820573&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="deal307324820573" data-listing="auction" data-benchmark="ask">Web 1st Ed. Dark Blastoise</a></h2>
 <p class="meta">044/048 · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-17T02:36:00+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$1,831</strong></div><div class="price"><small>Japan Market Price</small><strong>$2,965</strong></div></div>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$1,831</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$2,965</strong></div></div>
 <span class="badge ask">ASK — not a sold price</span>
 <p class="deal">62% of Japan price · $1,135 below</p>
 
@@ -572,7 +579,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="https://www.ebay.com/itm/117561568475?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=endeal117561568475&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="deal117561568475" data-listing="auction" data-benchmark="ask">Galactic&#x27;s Conquest 1st Ed. Psyduck</a></h2>
 <p class="meta">#026 · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-17T02:34:00+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$606</strong></div><div class="price"><small>Japan Market Price</small><strong>$958</strong></div></div>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$606</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$958</strong></div></div>
 <span class="badge ask">ASK — not a sold price</span>
 <p class="deal">63% of Japan price · $352 below</p>
 
@@ -582,7 +589,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="https://www.ebay.com/itm/117561568355?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=endeal117561568355&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="deal117561568355" data-listing="auction" data-benchmark="ask">Galactic&#x27;s Conquest 1st Ed. Giratina</a></h2>
 <p class="meta">#051 · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-17T02:40:00+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$806</strong></div><div class="price"><small>Japan Market Price</small><strong>$1,198</strong></div></div>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$806</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$1,198</strong></div></div>
 <span class="badge ask">ASK — not a sold price</span>
 <p class="deal">67% of Japan price · $393 below</p>
 <details class="listings"><summary>3 listings ▾</summary><ul><li><span>$806 <span class="lmeta">Auction · <span data-ends="2026-12-17T02:46:00+00:00">Ending soon</span></span></span><a href="https://www.ebay.com/itm/900154902058?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=endeal900154902058&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="deal900154902058" data-listing="auction" data-benchmark="ask">View ↗</a></li><li><span>$816 <span class="lmeta">Auction · <span data-ends="2026-12-17T02:53:00+00:00">Ending soon</span></span></span><a href="https://www.ebay.com/itm/117562340713?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=endeal117562340713&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="deal117562340713" data-listing="auction" data-benchmark="ask">View ↗</a></li></ul></details>
@@ -592,7 +599,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="https://www.ebay.com/itm/801020739661?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=endeal801020739661&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="deal801020739661" data-listing="auction" data-benchmark="ask">BW Promo Rayquaza</a></h2>
 <p class="meta">#144 · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-17T02:30:00+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$518</strong></div><div class="price"><small>Japan Market Price</small><strong>$754</strong></div></div>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$518</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$754</strong></div></div>
 <span class="badge ask">ASK — not a sold price</span>
 <p class="deal">69% of Japan price · $236 below</p>
 <details class="listings"><summary>2 listings ▾</summary><ul><li><span>$606 <span class="lmeta">Auction · <span data-ends="2026-12-17T02:30:00+00:00">Ending soon</span></span></span><a href="https://www.ebay.com/itm/117561582717?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=endeal117561582717&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="deal117561582717" data-listing="auction" data-benchmark="ask">View ↗</a></li></ul></details>
@@ -602,7 +609,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="https://www.ebay.com/itm/366871487831?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=endeal366871487831&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="deal366871487831" data-listing="auction" data-benchmark="ask">SM-P Promo Rowlet Munch: a Retrospective</a></h2>
 <p class="meta">290/SM-P · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-17T04:59:00+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$1,370</strong></div><div class="price"><small>Japan Market Price</small><strong>$1,977</strong></div></div>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$1,370</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$1,977</strong></div></div>
 <span class="badge ask">ASK — not a sold price</span>
 <p class="deal">69% of Japan price · $607 below</p>
 
@@ -612,7 +619,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="https://www.ebay.com/itm/801020739585?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=endeal801020739585&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="deal801020739585" data-listing="auction" data-benchmark="ask">CD Promo Blastoise</a></h2>
 <p class="meta">NO.009 · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-17T03:10:00+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$1,144</strong></div><div class="price"><small>Japan Market Price</small><strong>$1,637</strong></div></div>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$1,144</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$1,637</strong></div></div>
 <span class="badge ask">ASK — not a sold price</span>
 <p class="deal">70% of Japan price · $493 below</p>
 
@@ -622,7 +629,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="https://www.ebay.com/itm/900154909175?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=endeal900154909175&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="deal900154909175" data-listing="auction" data-benchmark="ask">Clash at the Summit 1st Ed. Psyduck</a></h2>
 <p class="meta">015/080 · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-17T02:16:00+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$339</strong></div><div class="price"><small>Japan Market Price</small><strong>$463</strong></div></div>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$339</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$463</strong></div></div>
 <span class="badge ask">ASK — not a sold price</span>
 <p class="deal">73% of Japan price · $124 below</p>
 <details class="listings"><summary>3 listings ▾</summary><ul><li><span>$339 <span class="lmeta">Auction · <span data-ends="2026-12-17T02:28:00+00:00">Ending soon</span></span></span><a href="https://www.ebay.com/itm/307324169603?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=endeal307324169603&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="deal307324169603" data-listing="auction" data-benchmark="ask">View ↗</a></li><li><span>$339 <span class="lmeta">Auction · <span data-ends="2026-12-17T02:57:00+00:00">Ending soon</span></span></span><a href="https://www.ebay.com/itm/900154909824?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=endeal900154909824&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="deal900154909824" data-listing="auction" data-benchmark="ask">View ↗</a></li></ul></details>
@@ -632,7 +639,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="https://www.ebay.com/itm/900172592648?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=endeal900172592648&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="deal900172592648" data-listing="bin" data-benchmark="ask">PLAY Promo 2nd Season Zapdos EX</a></h2>
 <p class="meta">011/PLAY · PSA 10 · Buy It Now</p>
 
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$1,286</strong></div><div class="price"><small>Japan Market Price</small><strong>$1,667</strong></div></div>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$1,286</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$1,667</strong></div></div>
 <span class="badge ask">ASK — not a sold price</span>
 <p class="deal">77% of Japan price · $381 below</p>
 
@@ -642,8 +649,8 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="/en/cards/shiny-treasure-ex-mew-ex-jp-psa-10/">Shiny Treasure ex Mew ex</a></h2>
 <p class="meta">347/190 · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-17T02:12:00+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$556</strong></div><div class="price"><small>Japan Market Price</small><strong>$717</strong></div></div>
-<span class="badge ask">ASK — not a sold price</span>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$556</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$717</strong></div></div>
+<span class="badge ask">ASK — not a sold price</span> <a class="guide" href="/en/cards/shiny-treasure-ex-mew-ex-jp-psa-10/">Price guide ↗</a>
 <p class="deal">78% of Japan price · $161 below</p>
 <details class="listings"><summary>3 listings ▾</summary><ul><li><span>$566 <span class="lmeta">Auction · <span data-ends="2026-12-17T02:45:00+00:00">Ending soon</span></span></span><a href="https://www.ebay.com/itm/900156092345?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=enshinytreasureexmewexjppsa10&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="shiny-treasure-ex-mew-ex-jp-psa-10" data-listing="auction" data-benchmark="ask">View ↗</a></li><li><span>$588 <span class="lmeta">Auction · <span data-ends="2026-12-17T02:49:00+00:00">Ending soon</span></span></span><a href="https://www.ebay.com/itm/801020739888?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=enshinytreasureexmewexjppsa10&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="shiny-treasure-ex-mew-ex-jp-psa-10" data-listing="auction" data-benchmark="ask">View ↗</a></li></ul></details>
 <div class="cta"><a class="btn" href="https://www.ebay.com/itm/900156092252?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=enshinytreasureexmewexjppsa10&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="shiny-treasure-ex-mew-ex-jp-psa-10" data-listing="auction" data-benchmark="ask">View on eBay ↗</a></div>
@@ -652,8 +659,8 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="/en/cards/expedition-mewtwo-jp-psa-10/">Expedition 1st Ed. Mewtwo</a></h2>
 <p class="meta">118/128 · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-17T02:30:00+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$3,506</strong></div><div class="price"><small>Japan Market Price</small><strong>$4,257</strong></div></div>
-<span class="badge ask">ASK — not a sold price</span>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$3,506</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$4,257</strong></div></div>
+<span class="badge ask">ASK — not a sold price</span> <a class="guide" href="/en/cards/expedition-mewtwo-jp-psa-10/">Price guide ↗</a>
 <p class="deal">82% of Japan price · $751 below</p>
 
 <div class="cta"><a class="btn" href="https://www.ebay.com/itm/307324125430?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=enexpeditionmewtwojppsa10&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="expedition-mewtwo-jp-psa-10" data-listing="auction" data-benchmark="ask">View on eBay ↗</a></div>
@@ -662,7 +669,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="https://www.ebay.com/itm/900154901809?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=endeal900154901809&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="deal900154901809" data-listing="auction" data-benchmark="ask">S-P Promo Detective Pikachu</a></h2>
 <p class="meta">099/S-P · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-17T02:38:00+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$606</strong></div><div class="price"><small>Japan Market Price</small><strong>$704</strong></div></div>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$606</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$704</strong></div></div>
 <span class="badge ask">ASK — not a sold price</span>
 <p class="deal">86% of Japan price · $98.29 below</p>
 
@@ -672,7 +679,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="https://www.ebay.com/itm/117561562898?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=endeal117561562898&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="deal117561562898" data-listing="auction" data-benchmark="ask">Wind from the Sea 1st Ed. Ninetales</a></h2>
 <p class="meta">023/087 · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-17T02:31:00+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$1,006</strong></div><div class="price"><small>Japan Market Price</small><strong>$1,161</strong></div></div>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$1,006</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$1,161</strong></div></div>
 <span class="badge ask">ASK — not a sold price</span>
 <p class="deal">87% of Japan price · $155 below</p>
 
@@ -682,7 +689,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="https://www.ebay.com/itm/900154664149?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=endeal900154664149&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="deal900154664149" data-listing="auction" data-benchmark="ask">Expedition 1st Ed. Arbok</a></h2>
 <p class="meta">099/128 · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-17T02:59:00+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$606</strong></div><div class="price"><small>Japan Market Price</small><strong>$678</strong></div></div>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$606</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$678</strong></div></div>
 <span class="badge ask">ASK — not a sold price</span>
 <p class="deal">89% of Japan price · $72.25 below</p>
 
@@ -692,7 +699,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="https://www.ebay.com/itm/801008252137?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=endeal801008252137&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="deal801008252137" data-listing="auction" data-benchmark="ask">XY Promo Mega Tokyo&#x27;s Pikachu</a></h2>
 <p class="meta">#098 · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-17T03:14:00+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$1,883</strong></div><div class="price"><small>Japan Market Price</small><strong>$2,101</strong></div></div>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$1,883</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$2,101</strong></div></div>
 <span class="badge ask">ASK — not a sold price</span>
 <p class="deal">90% of Japan price · $218 below</p>
 
@@ -702,8 +709,8 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="/en/cards/split-earth-vaporeon-jp-psa-10/">Split Earth 1st Ed. Vaporeon</a></h2>
 <p class="meta">027/088 · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-17T02:04:00+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$2,506</strong></div><div class="price"><small>Japan Market Price</small><strong>$2,768</strong></div></div>
-<span class="badge ask">ASK — not a sold price</span>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$2,506</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$2,768</strong></div></div>
+<span class="badge ask">ASK — not a sold price</span> <a class="guide" href="/en/cards/split-earth-vaporeon-jp-psa-10/">Price guide ↗</a>
 <p class="deal">91% of Japan price · $262 below</p>
 
 <div class="cta"><a class="btn" href="https://www.ebay.com/itm/117561546944?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=ensplitearthvaporeonjppsa10&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="split-earth-vaporeon-jp-psa-10" data-listing="auction" data-benchmark="ask">View on eBay ↗</a></div>
@@ -712,8 +719,8 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="/en/cards/pikachu-m-lv-x-jp-psa-10/">DPt-P Promo Pikachu M LV.X</a></h2>
 <p class="meta">043/DPt-P · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-17T02:46:00+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$4,506</strong></div><div class="price"><small>Japan Market Price</small><strong>$4,930</strong></div></div>
-<span class="badge ask">ASK — not a sold price</span>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$4,506</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$4,930</strong></div></div>
+<span class="badge ask">ASK — not a sold price</span> <a class="guide" href="/en/cards/pikachu-m-lv-x-jp-psa-10/">Price guide ↗</a>
 <p class="deal">91% of Japan price · $424 below</p>
 
 <div class="cta"><a class="btn" href="https://www.ebay.com/itm/900154851199?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=enpikachumlvxjppsa10&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="pikachu-m-lv-x-jp-psa-10" data-listing="auction" data-benchmark="ask">View on eBay ↗</a></div>
@@ -722,7 +729,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="https://www.ebay.com/itm/117561546870?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=endeal117561546870&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="deal117561546870" data-listing="auction" data-benchmark="ask">P Promo McDonald&#x27;s Mew</a></h2>
 <p class="meta">033/P · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-17T02:58:00+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$3,006</strong></div><div class="price"><small>Japan Market Price</small><strong>$3,274</strong></div></div>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$3,006</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$3,274</strong></div></div>
 <span class="badge ask">ASK — not a sold price</span>
 <p class="deal">92% of Japan price · $268 below</p>
 

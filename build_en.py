@@ -91,6 +91,8 @@ main{max-width:1120px;margin:auto;padding:26px 18px 70px}
 .sold{background:rgba(16,196,140,.16);color:var(--green);border:1px solid var(--green)}
 .ask{background:rgba(245,166,35,.14);color:var(--amber);border:1px solid var(--amber)}
 .deal{color:var(--green);font-weight:800}
+.jp-short{display:none}
+.guide{display:inline-block;font-size:11px;font-weight:800;color:var(--green);border:1px solid var(--green);border-radius:999px;padding:1px 8px;text-decoration:none}
 .listings{font-size:13px}.listings summary{cursor:pointer;color:var(--green);font-weight:800;list-style:none}.listings summary::-webkit-details-marker{display:none}.listings ul{list-style:none;margin-top:8px;display:grid;gap:6px}.listings li{display:flex;justify-content:space-between;gap:8px;align-items:center;background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:7px 9px}.listings li a{font-weight:800;text-decoration:none;white-space:nowrap}.listings .lmeta{color:var(--muted)}.nodeal{color:var(--muted);font-weight:700}
 .cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto}
 .btn{display:inline-flex;align-items:center;justify-content:center;background:var(--green);color:#04231a!important;text-decoration:none;font-weight:800;border-radius:999px;padding:11px 18px;border:1px solid var(--green)}
@@ -147,10 +149,15 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
  .card .thumb img{height:92px}
  .card h2,.card h3{font-size:13.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:53px}
  .meta{font-size:11.5px}
- .prices{gap:6px}
- .price{padding:7px;border-radius:9px;min-width:0}
- .price small{font-size:10px;line-height:1.25;min-height:25px}
- .price strong{font-size:16px;white-space:nowrap}
+ .card .prices{display:block}
+ .card .price{background:none;border:0;padding:0;border-radius:0;min-width:0}
+ .card .price-ebay small{display:none}
+ .card .price-ebay strong{font-size:20px;white-space:nowrap}
+ .card .price-jp{margin-top:1px;color:var(--muted);font-size:12px}
+ .card .price-jp small{display:inline;font-size:12px}
+ .card .jp-long{display:none}
+ .card .jp-short{display:inline}
+ .card .price-jp strong{font-size:12.5px;font-weight:700;color:var(--muted);white-space:nowrap}
  .badge{font-size:10.5px;padding:2px 7px}
  .deal,.nodeal{font-size:12.5px;line-height:1.4}
  .card .btn{padding:9px 6px;font-size:13.5px;width:100%}
@@ -355,12 +362,12 @@ def card_tile(card, deals_by_url, rate, order=0, heading="h2", internal_cta=Fals
         pct = total / bench * 100
         deal_line = f'<p class="deal">{pct:.0f}% of Japan price · {money(bench-total)} below</p>'
         ebay = ebay_url(deal, card["slug"])
-        price_box = f'<div class="price"><small>eBay incl. shipping</small><strong>{money(total)}</strong></div>'
+        price_box = f'<div class="price price-ebay"><small>eBay incl. shipping</small><strong>{money(total)}</strong></div>'
         discount = f"{pct:.2f}"
     else:
         deal_line = '<p class="nodeal">No live deal right now</p>'
         ebay = ebay_search_url(card)
-        price_box = '<div class="price"><small>eBay</small><strong>—</strong></div>'
+        price_box = '<div class="price price-ebay"><small>eBay</small><strong>—</strong></div>'
         discount = "999"
     if internal_cta:
         cta = f'<div class="cta"><a class="btn" href="/en/cards/{card["slug"]}/">View deal</a></div>'
@@ -373,7 +380,7 @@ def card_tile(card, deals_by_url, rate, order=0, heading="h2", internal_cta=Fals
 <{heading}><a href="/en/cards/{card['slug']}/">{esc(short_curated_name(card))}</a></{heading}>
 <p class="meta">{esc(card['card_number'])} · PSA 10 · {listing_label}</p>
 {ends_line(deal)}
-<div class="prices">{price_box}<div class="price"><small>Japan Market Price</small><strong>{money(bench)}</strong></div></div>
+<div class="prices">{price_box}<div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>{money(bench)}</strong></div></div>
 {badge(btype)}
 {deal_line}
 {cta}
@@ -557,13 +564,15 @@ def deal_tile(group, curated_by_url, rate, order=0):
                 f'data-benchmark="{btype.lower()}">View ↗</a></li>')
         listings_html = (f'<details class="listings"><summary>{len(group)} listings ▾</summary>'
                          f'<ul>{"".join(rows)}</ul></details>')
+    guide_html = (f' <a class="guide" href="/en/cards/{slug}/">Price guide ↗</a>'
+                  if curated else "")
     return f"""<article class="card" data-listing-card="{esc(' '.join(types))}" data-order="{order}" data-discount="{pct:.2f}" data-ends-ts="{ends_ts(soonest)}" data-listings="{len(group)}" data-search="{esc(search_text)}">
 <a class="thumb" href="{esc(thumb_link)}"{external}><img src="{esc(deal.get('image_url') or '')}" alt="{esc(name)} Japanese PSA 10 slab" loading="lazy" referrerpolicy="no-referrer" /></a>
 <h2><a href="{esc(title_link)}"{external}>{esc(name)}</a></h2>
 <p class="meta">{esc(number)} · PSA 10 · {listing_label}</p>
 {ends}
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>{money(total)}</strong></div><div class="price"><small>Japan Market Price</small><strong>{money(bench)}</strong></div></div>
-{badge(btype)}
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>{money(total)}</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>{money(bench)}</strong></div></div>
+{badge(btype)}{guide_html}
 <p class="deal">{pct:.0f}% of Japan price · {money(bench-total)} below</p>
 {listings_html}
 <div class="cta"><a class="btn" href="{esc(ebay)}" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="{esc(slug)}" data-listing="{listing}" data-benchmark="{btype.lower()}">View on eBay ↗</a></div>
