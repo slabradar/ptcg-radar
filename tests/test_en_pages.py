@@ -158,7 +158,7 @@ class EnPagesTests(unittest.TestCase):
     def test_cut2_mobile_prices_and_guide_marker(self):
         home = (ROOT / "en/index.html").read_text()
         # Mobile: one big eBay price line + small "vs JP" line, no nested boxes.
-        self.assertIn(".card .prices{display:block}", home)
+        self.assertIn(".card .prices{display:block;line-height:1.3;min-height:32px}", home)
         self.assertIn('class="price price-ebay"', home)
         self.assertIn("vs. JP Sold", home)
         # Curated board cards carry a Price guide marker to their card page;
@@ -229,6 +229,26 @@ class EnPagesTests(unittest.TestCase):
                 self.assertNotIn("<h2>Price history</h2>", page, c["slug"])
                 self.assertIn('class="note history-note"', page, c["slug"])
 
+
+    def test_home_card_alignment_badge_clearance_no_orphan_dot(self):
+        home = (ROOT / "en/index.html").read_text()
+        # OFF badge sits in a reserved top band, never over the PSA label.
+        self.assertIn("padding:34px 10px 10px", home)
+        self.assertIn("padding:34px 4px 4px", home)
+        # Fixed slots: 2-line title, 1-line meta, 2-line vs/Save, reserved subline.
+        self.assertIn("min-height:2.5em", home)
+        self.assertIn(".meta{color:var(--muted);font-size:13px;line-height:1.4;min-height:1.4em;white-space:nowrap", home)
+        self.assertIn("min-height:2.8em", home)
+        self.assertIn(".subline{", home)
+        self.assertIn("min-height:40px", home)
+        # Every live deal tile renders the subline slot (empty when no guide/listings).
+        deals = home.split('id="live-panel"', 1)[1].split('id="recent-panel"', 1)[0]
+        self.assertEqual(deals.count('class="card"'), deals.count('class="subline"'))
+        # No orphan separator dot before Save; Save is its own block line.
+        self.assertNotIn("· <span class=\"save\">", home)
+        self.assertNotIn("·<span class=\"save\">", home)
+        self.assertIn('<span class="vs">', home)
+        self.assertIn(".vsline .save{display:block", home)
 
     def test_waitlist_function_honest_without_kv(self):
         fn = (ROOT / "functions/api/waitlist.js").read_text()
