@@ -67,9 +67,10 @@ jobs:
             git reset --hard origin/main
             cp /tmp/deals_data.json deals_data.json
             cp	/tmp/card_mapping.json	card_mapping.json
+            python3 build_en.py
             git config --local user.email "github-actions[bot]@users.noreply.github.com"
             git config --local user.name "github-actions[bot]"
-            git add deals_data.json	card_mapping.json
+            git add deals_data.json	card_mapping.json en sitemap.xml
             if ! git diff --cached --quiet; then
               git commit -m "chore: update arbitrage deals data"
               git push
