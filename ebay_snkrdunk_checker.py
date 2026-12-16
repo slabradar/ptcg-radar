@@ -183,7 +183,41 @@ EN_TO_JP_NAME = {
     "houndoom": "ヘルガー", "kingdra ex": "キングドラ", "porygon-z gx": "ポリゴンZ",
 }
 
+# 2026-12-16 名表補齊：jp_names.json = PokéAPI 物種英日名全表（1,025 隻）
+# + 手工訓練家表（185 個）。手寫 EN_TO_JP_NAME 優先（覆寫檔案值），
+# 檔案唔存在/壞咗就退回手寫表，唔好令成輪 scan 死。
+JP_NAMES_PATH = "jp_names.json"
+TRAINER_EN_NAMES = {
+    "dawn", "may", "rosa", "hilda", "korrina", "wally", "steven", "wallace",
+    "archie", "maxie", "lusamine", "gladion", "plumeria", "olivia", "lana",
+    "kiawe", "mallow", "illima", "sabrina", "blaine", "brock", "lt. surge",
+    "lt surge", "koga", "misty", "erika", "giovanni", "cynthia", "lillie",
+    "acerola", "marnie", "iono", "gardenia", "mars", "cyrus", "candice",
+    "volkner", "lisia", "serena", "skyla", "bianca", "sonia", "nessa",
+    "caitlin", "irida", "guzma",
+}
+
+
+def _load_jp_names_file() -> None:
+    try:
+        with open(JP_NAMES_PATH, "r", encoding="utf-8") as f:
+            data = json.load(f)
+    except Exception:
+        return
+    for section in ("species", "trainers"):
+        for en_name, jp_name in (data.get(section) or {}).items():
+            EN_TO_JP_NAME.setdefault(str(en_name).lower(), jp_name)
+            if section == "trainers":
+                TRAINER_EN_NAMES.add(str(en_name).lower())
+
+
+_load_jp_names_file()
 SORTED_EN_TO_JP = sorted(EN_TO_JP_NAME.items(), key=lambda x: len(x[0]), reverse=True)
+# 名表大咗（220 -> 1,400+），逐個名 regex 掃標題太慢：
+# 一條 alternation regex 一次過搵齊，再按長度優先揀（同舊行為一致）。
+_EN_NAME_RE = re.compile(
+    r"\b(" + "|".join(re.escape(en) for en, _ in SORTED_EN_TO_JP) + r")\b"
+)
 
 OLD_BACK_SET_RE = re.compile(
     r"\b(?:gym\s*[12]?|challenge\s+from\s+the\s+darkness|leaders\s+stadium|"
@@ -378,6 +412,8 @@ def build_scan_metadata(
     snkr_skipped_over_cap: int,
     snkr_http_stats: dict,
     snkr_miss_reasons: dict | None = None,
+    card_mapping_total: int = 0,
+    card_mapping_new: int = 0,
     auction_deals: list,
     historical_deals: list,
     watchlist_count: int,
@@ -396,6 +432,8 @@ def build_scan_metadata(
         "snkr_lookup_hits": snkr_lookup_hits,
         "snkr_lookup_misses": max(0, snkr_candidate_lookups - snkr_lookup_hits),
         "snkr_miss_reasons": dict(snkr_miss_reasons or {}),
+        "card_mapping_total": card_mapping_total,
+        "card_mapping_new_this_scan": card_mapping_new,
         "snkr_skipped_over_cap": snkr_skipped_over_cap,
         "snkr_lookup_cap": MAX_SNKR_LOOKUPS,
         "snkr_http_stats": dict(snkr_http_stats or {}),
@@ -618,14 +656,16 @@ def fetch_ebay_final_sold_price(token: str, session, item_id: str, marketplace_i
 
 def extract_jp_name_hint(title: str) -> str:
     t = title.lower()
-    trainer_names = {"dawn", "may", "rosa", "hilda", "korrina", "wally", "steven", "wallace", "archie", "maxie", "lusamine", "gladion", "plumeria", "olivia", "lana", "kiawe", "mallow", "illima", "sabrina", "blaine", "brock", "lt. surge", "lt surge", "koga", "misty", "erika", "giovanni", "cynthia", "lillie", "acerola", "marnie", "iono", "gardenia", "mars", "cyrus", "candice", "volkner", "lisia", "serena", "skyla", "bianca", "sonia", "nessa", "caitlin", "irida", "guzma"}
+    found = set(_EN_NAME_RE.findall(t))
     pokemon_hit, trainer_hit = "", ""
     for en_name, jp_name in SORTED_EN_TO_JP:
-        if re.search(rf"\b{re.escape(en_name)}\b", t):
-            if en_name in trainer_names:
+        if en_name in found:
+            if en_name in TRAINER_EN_NAMES:
                 trainer_hit = trainer_hit or jp_name
             else:
                 pokemon_hit = pokemon_hit or jp_name
+            if pokemon_hit and trainer_hit:
+                break
     return pokemon_hit or trainer_hit
 
 
@@ -1380,6 +1420,60 @@ def save_payload(payload: dict, path: str = "deals_data.json") -> None:
         json.dump(payload, f, ensure_ascii=False, indent=2)
 
 
+# ================= 自建 card mapping（2026-12-16 第一期：只記錄，唔用嚟查價） =================
+# 每輪成功配對（卡號+日文名+variant+edition+舊背 -> SNKR product 頁）永久記低，
+# 見過一次唔再 miss 第二次。只記 product 頁（/apparels/），搜尋頁 fallback 唔記，
+# 避免將未驗證配對寫入 database。查價仍然行原本搜尋配對，mapping 唔影響入選。
+CARD_MAPPING_PATH = "card_mapping.json"
+
+
+def load_card_mapping() -> dict:
+    try:
+        with open(CARD_MAPPING_PATH, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        if isinstance(data, dict) and isinstance(data.get("cards"), dict):
+            return data
+    except Exception:
+        pass
+    return {"version": 1, "cards": {}}
+
+
+def save_card_mapping(mapping: dict) -> None:
+    with open(CARD_MAPPING_PATH, "w", encoding="utf-8") as f:
+        json.dump(mapping, f, ensure_ascii=False, indent=1, sort_keys=True)
+
+
+def record_card_mapping(mapping: dict, key: str, jp_hint: str, variant_tag: str,
+                        edition_tag: str, old_back_cache_key, snkr_url: str,
+                        price_type: str, seen_at: str) -> bool:
+    """記錄一次成功配對。回傳 True = 新卡（之前未見過）。"""
+    if not snkr_url or "/apparels/" not in snkr_url:
+        return False
+    map_key = "|".join([key, jp_hint or "", variant_tag or "",
+                        edition_tag or "", str(old_back_cache_key or "")])
+    cards = mapping.setdefault("cards", {})
+    entry = cards.get(map_key)
+    if entry is None:
+        cards[map_key] = {
+            "search_key": key,
+            "jp_name": jp_hint,
+            "variant": variant_tag or "",
+            "edition": edition_tag or "",
+            "old_back": str(old_back_cache_key or ""),
+            "snkr_url": snkr_url,
+            "last_price_type": price_type,
+            "first_seen": seen_at,
+            "last_seen": seen_at,
+            "hit_count": 1,
+        }
+        return True
+    entry["snkr_url"] = snkr_url
+    entry["last_price_type"] = price_type
+    entry["last_seen"] = seen_at
+    entry["hit_count"] = int(entry.get("hit_count") or 0) + 1
+    return False
+
+
 def _notify_safely(label: str, notify_fn):
     """通知失敗只記錄，唔可以阻數據保存/發布。"""
     try:
@@ -1814,6 +1908,8 @@ def scan_and_export():
     snkr_http_stats = {}
     snkr_miss_reasons = {}
     snkr_skipped_over_cap = 0
+    card_mapping = load_card_mapping()
+    card_mapping_new = 0
 
     historical_deals = []
     for h in raw_historical_deals:
@@ -1935,6 +2031,10 @@ def scan_and_export():
                 _r = _diag.get("miss_reason", "UNKNOWN")
                 snkr_miss_reasons[_r] = snkr_miss_reasons.get(_r, 0) + 1
                 print(f"SNKR_MISS\treason={_r}\tkey={key}\thint={jp_hint or '-'}\tvariant={v_tag or '-'}\tedition={eff_ed_tag or 'unknown'}\ttitle={c['raw_title']}")
+            elif record_card_mapping(card_mapping, key, jp_hint, v_tag, eff_ed_tag,
+                                     ob_cache, snkr_cache[cache_key][2],
+                                     snkr_cache[cache_key][3], generated_at):
+                card_mapping_new += 1
             time.sleep(0.35)
 
         snkr_hkd, snkr_jpy, snkr_url, snkr_price_type = snkr_cache[cache_key]
@@ -2022,6 +2122,9 @@ def scan_and_export():
 
     snkr_hits = sum(1 for v in snkr_cache.values() if v[0] > 0)
     print(f"Step 3: SNKRDUNK JP matched {snkr_hits}/{len(snkr_cache)} strict queries. HTTP stats: {snkr_http_stats}")
+    # mapping 先存，之後 fail-closed return 都唔會唔見今輪學到嘅配對
+    save_card_mapping(card_mapping)
+    print(f"Card mapping: {len(card_mapping.get('cards') or {})} cards known (+{card_mapping_new} new this scan).")
 
     if len(snkr_cache) > 0 and snkr_hits == 0:
         print("[FAIL-CLOSED] SNKRDUNK returned 0 matches across all queries. Keeping existing deals_data.json unchanged.")
@@ -2051,6 +2154,8 @@ def scan_and_export():
             snkr_skipped_over_cap=snkr_skipped_over_cap,
             snkr_http_stats=snkr_http_stats,
             snkr_miss_reasons=snkr_miss_reasons,
+            card_mapping_total=len(card_mapping.get("cards") or {}),
+            card_mapping_new=card_mapping_new,
             auction_deals=auction_deals,
             historical_deals=historical_deals,
             watchlist_count=len(new_watchlist),
