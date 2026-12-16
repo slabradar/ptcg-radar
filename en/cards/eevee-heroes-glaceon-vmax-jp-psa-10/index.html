@@ -40,6 +40,7 @@ main{max-width:1120px;margin:auto;padding:26px 18px 70px}
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
 .filters button{background:var(--surface);color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:8px 16px;font:inherit;font-weight:700;cursor:pointer}
 .filters button.active{background:var(--green);color:#04231a;border-color:var(--green)}
+.searchbar{margin:14px 0 0}.searchbar input{width:100%;padding:13px 16px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit}.searchbar input:focus{outline:2px solid var(--green);outline-offset:2px}.resultcount{color:var(--muted);font-size:13px;margin:8px 2px 0}.featuredlinks{display:flex;flex-wrap:wrap;gap:8px}.featuredlinks a{border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:7px 12px;color:var(--text);text-decoration:none;font-size:13px;font-weight:700}
 .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
 .controls .filters{margin:18px 0}
 .sortbox{display:flex;gap:8px;align-items:center;color:var(--muted);font-weight:700}
@@ -100,6 +101,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
  .hero .trust b{display:inline;font-size:10.5px;white-space:nowrap}
  .hero .trust span{display:none}
  #deals h2{font-size:20px;margin-top:10px}
+ .searchbar{margin-top:10px}.searchbar input{padding:11px 14px;font-size:16px}
  .controls{flex-wrap:nowrap}
  .controls .filters{margin:10px 0;gap:5px;flex-wrap:nowrap}
  .filters button{padding:6px 8px;font-size:12.5px;white-space:nowrap}
@@ -223,15 +225,28 @@ document.querySelectorAll('[data-track]').forEach(function(el){
   }
  });
 });
+var activeFilter='all';
+function applyFilters(){
+ var q=((document.getElementById('deal-search')||{}).value||'').trim().toLowerCase();
+ var shown=0;
+ document.querySelectorAll('#deals [data-listing-card]').forEach(function(card){
+  var ok=(activeFilter==='all'||card.dataset.listingCard===activeFilter)&&(!q||(card.dataset.search||'').indexOf(q)>-1);
+  card.style.display=ok?'':'none';if(ok)shown++;
+ });
+ var count=document.getElementById('result-count');
+ if(count)count.textContent=shown+' live deals shown';
+ var empty=document.getElementById('no-results');
+ if(empty)empty.style.display=shown?'none':'block';
+}
 document.querySelectorAll('.filters button').forEach(function(btn){
  btn.addEventListener('click',function(){
   document.querySelectorAll('.filters button').forEach(function(b){b.classList.remove('active')});
-  btn.classList.add('active');
-  document.querySelectorAll('[data-listing-card]').forEach(function(card){
-   card.style.display=(btn.dataset.filter==='all'||card.dataset.listingCard===btn.dataset.filter)?'':'none';
-  });
+  btn.classList.add('active');activeFilter=btn.dataset.filter;applyFilters();
  });
 });
+var searchBox=document.getElementById('deal-search');
+if(searchBox)searchBox.addEventListener('input',applyFilters);
+applyFilters();
 function relTime(iso){
  var t=new Date(iso).getTime();if(isNaN(t))return'';
  var s=Math.max(0,Math.floor((Date.now()-t)/1000));
