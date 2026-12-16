@@ -114,6 +114,35 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
  .cta{flex-direction:column}.cta .btn{width:100%}
  .prices{grid-template-columns:1fr 1fr}
 }
+@media(max-width:640px){
+ .nav{padding:8px 12px;flex-wrap:nowrap}
+ .brand{font-size:17px}.brand img{width:30px;height:30px}
+ .nav nav{gap:12px;flex-wrap:nowrap;font-size:14px}
+ .nav nav a[href="/en/#how"],.nav nav a[href="/en/#faq"]{display:none}
+ main{padding:14px 12px 56px}
+ .hero h1{font-size:25px;line-height:1.15}
+ .hero p{font-size:14px;line-height:1.45;margin-top:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ .hero .trust{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0 4px}
+ .hero .trust div{padding:4px 8px;border-radius:999px}
+ .hero .trust b{display:inline;font-size:10.5px;white-space:nowrap}
+ .hero .trust span{display:none}
+ #deals h2{font-size:20px;margin-top:10px}
+ .filters{margin:10px 0;gap:6px}
+ .filters button{padding:6px 13px;font-size:14px}
+ .grid{grid-template-columns:1fr 1fr;gap:10px}
+ .card{padding:10px;gap:6px;border-radius:13px;min-width:0}
+ .card .thumb{padding:4px;border-radius:9px}
+ .card .thumb img{height:92px}
+ .card h2{font-size:13.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:35px}
+ .meta{font-size:11.5px}
+ .prices{gap:6px}
+ .price{padding:7px;border-radius:9px;min-width:0}
+ .price small{font-size:10px;line-height:1.25;min-height:25px}
+ .price strong{font-size:16px;white-space:nowrap}
+ .badge{font-size:10.5px;padding:2px 7px}
+ .deal,.nodeal{font-size:12.5px;line-height:1.4}
+ .card .btn{padding:9px 6px;font-size:13.5px;width:100%}
+}
 """
 
 JS = """
@@ -259,11 +288,11 @@ def home_page(cards, deals_by_url, rate, generated):
         listing_label = {"auction": "Auction", "bin": "Buy It Now"}.get(listing, "Price page")
         if deal and bench:
             pct = total / bench * 100
-            deal_line = f'<p class="deal">{pct:.0f}% of Japan Market Price — {money(bench-total)} below benchmark</p>'
+            deal_line = f'<p class="deal">{pct:.0f}% of Japan price · {money(bench-total)} below</p>'
             ebay = ebay_url(deal, card["slug"])
-            price_box = f'<div class="price"><small>eBay total incl. shipping</small><strong>{money(total)}</strong></div>'
+            price_box = f'<div class="price"><small>eBay incl. shipping</small><strong>{money(total)}</strong></div>'
         else:
-            deal_line = '<p class="nodeal">No live below-market listing right now</p>'
+            deal_line = '<p class="nodeal">No live deal right now</p>'
             ebay = ebay_search_url(card)
             price_box = '<div class="price"><small>eBay</small><strong>—</strong></div>'
         items.append(f"""<article class="card" data-listing-card="{listing}">
@@ -284,9 +313,9 @@ def home_page(cards, deals_by_url, rate, generated):
 <h1>Japanese PSA 10 deals, priced against Japan.</h1>
 <p>We scan eBay every 30 minutes and compare each Japanese Pokémon PSA 10 slab with the Japan Market Price — anchored in SNKRDUNK sold prices, with ASK listings always labelled separately. Prices in USD, shipping included.</p>
 <div class="trust">
-<div><b>Updated every 30 minutes</b><span>Last scan: {esc(generated)}</span></div>
+<div><b>Updated every 30 min</b><span>Last scan: {esc(generated)}</span></div>
 <div><b>SOLD ≠ ASK</b><span>Sold benchmarks and asking prices are never mixed.</span></div>
-<div><b>USD, shipping included</b><span>Auction prices are current bids, not final prices.</span></div>
+<div><b>USD incl. shipping</b><span>Auction prices are current bids, not final prices.</span></div>
 </div>
 </section>
 <section id="deals">
@@ -338,7 +367,7 @@ def card_page(card, deals_by_url, history_by_url, rate, generated):
         ends = deal.get("item_end_time") or ""
         banner = f'<div class="banner">{pct:.0f}% of Japan Market Price — {money(bench-total)} below benchmark</div>'
         ebay = ebay_url(deal, card["slug"])
-        deal_panel = f"""<div class="price"><small>eBay total incl. shipping</small><strong>{money(total)}</strong><br /><span class="meta">{listing_label}</span></div>"""
+        deal_panel = f"""<div class="price"><small>eBay incl. shipping</small><strong>{money(total)}</strong><br /><span class="meta">{listing_label}</span></div>"""
         rows = "" if listing == "bin" else f"""
 <tr><th>Suggested maximum bid (90% of benchmark)</th><td>{money(bench*0.9)}</td></tr>
 <tr><th>eBay listing ends</th><td>{esc(ends)}</td></tr>
