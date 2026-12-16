@@ -278,7 +278,7 @@ def home_page(cards, deals_by_url, rate, generated):
     title = "Japanese PSA 10 Deals vs Japan Market Price | SlabRadar"
     desc = ("SlabRadar scans eBay for Japanese Pokémon PSA 10 slabs below the Japan Market Price, "
             "anchored in SNKRDUNK sold prices. USD, shipping included, updated every 30 minutes.")
-    return head(title, desc, f"{SITE}/en/", f"{SITE}/og-image.png?v=2", hreflang=True) + header() + f"""
+    return head(title, desc, f"{SITE}/en/", f"{SITE}/og-image-en.png?v=1", hreflang=True) + header() + f"""
 <main>
 <section class="hero">
 <h1>Japanese PSA 10 deals, priced against Japan.</h1>
