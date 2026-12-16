@@ -861,6 +861,79 @@ def _promo_variant_query_word(search_key: str, promo_variant_tag: str) -> str:
             return query_word
     return ""
 
+def snkr_last_sold_values(snkr_price_type: str, snkr_hkd, snkr_jpy):
+    """snkr_last_sold_* 只可以裝真 SOLD 價。
+
+    ASK 係最低掛盤，唔係成交；之前 ASK 都將掛盤價抄入
+    snkr_last_sold_*，欄名誤導，前端/下游只要誤用呢個欄
+    就會將 ASK 當 SOLD 顯示。ASK 一律回 (None, None)，
+    參考價只放 snkr_ref_*，類型睇 snkr_price_type。
+    """
+    if snkr_price_type == "SOLD":
+        return snkr_hkd, snkr_jpy
+    return None, None
+
+
+def normalize_snkr_price_fields(record: dict) -> dict:
+    """舊紀錄欄位遷移（in-place）：ASK 嘅 snkr_last_sold_* 清做 None。
+
+    順序重要：舊 ASK 紀錄如果只有 snkr_last_sold_*（掛盤價抄咗入去）
+    而無 snkr_ref_*，先將數值搬去 snkr_ref_* 先清，唔好唔見參考價。
+    SOLD 紀錄缺 snkr_last_sold_* 就用 snkr_ref_* 補返（同義）。
+    """
+    if not isinstance(record, dict):
+        return record
+    if not record.get("snkr_ref_hkd") and record.get("snkr_last_sold_hkd"):
+        record["snkr_ref_hkd"] = record["snkr_last_sold_hkd"]
+    if not record.get("snkr_ref_jpy") and record.get("snkr_last_sold_jpy"):
+        record["snkr_ref_jpy"] = record["snkr_last_sold_jpy"]
+    if record.get("snkr_price_type") == "ASK":
+        record["snkr_last_sold_hkd"] = None
+        record["snkr_last_sold_jpy"] = None
+    elif record.get("snkr_price_type") == "SOLD":
+        if not record.get("snkr_last_sold_hkd") and record.get("snkr_ref_hkd"):
+            record["snkr_last_sold_hkd"] = record["snkr_ref_hkd"]
+        if not record.get("snkr_last_sold_jpy") and record.get("snkr_ref_jpy"):
+            record["snkr_last_sold_jpy"] = record["snkr_ref_jpy"]
+    return record
+
+
+def watchlist_snapshot_is_trusted(snap: dict) -> bool:
+    """上輪 watchlist snap 可唔可以原封不動延續/結標。
+
+    PR #35 嘅 variant/edition 守衛只擋新 lookup：守衛前已入
+    watchlist 嘅錯配 snap（例 Flareon 001/T 2002 Trainers 版
+    配咗 2009 Expert Deck apparels/91855 ¥368,000）會俾
+    「查唔到價就保留舊 snap」fallback 同結標延續路徑原封
+    保留，帶住錯參考價入 closed_outcomes/historical。
+    守衛後新寫嘅 snap 帶 promo_variant_tag/edition_tag 標記
+    證明配對時已核實；無標記嘅同號多 variant / edition 含糊
+    舊 snap 一律唔信，丟棄等今輪 candidate 用守衛重新配對
+    （配唔到就唔入，fail-closed，唔好用錯價結標）。
+    """
+    if not isinstance(snap, dict):
+        return False
+    cid = extract_clean_ebay_item_id(snap.get("ebay_item_id"), snap.get("ebay_url"))
+    if not cid or cid in BANNED_EBAY_ITEM_IDS or cid in KNOWN_MISMATCH_ITEM_IDS:
+        return False
+    key_up = (snap.get("search_key") or "").upper()
+    title = snap.get("card_name") or ""
+    variants = AMBIGUOUS_PROMO_VARIANTS.get(key_up)
+    if variants:
+        valid_tags = {tag for tag, *_rest in variants}
+        if (snap.get("promo_variant_tag") or "") not in valid_tags:
+            return False
+    if (key_up, extract_jp_name_hint(title)) in AMBIGUOUS_EDITION_KEYS:
+        if cid in KNOWN_EDITION_OVERRIDES:
+            return True
+        if (snap.get("edition_tag") or "") in ("1ED", "UNLI"):
+            return True
+        if extract_edition_tag(title) in ("1ED", "UNLI"):
+            return True
+        return False
+    return True
+
+
 SET_MARKER_RE = re.compile(
     r"\b(?:sm\d+[a-z]?|s\d+[a-z]?|sv\d+[a-z]?|xy\d+[a-z]?|bw\d+[a-z]?|"
     r"ultra\s+(?:sun|moon)|sun\s*&\s*moon|拡張パック)\b", re.IGNORECASE)
@@ -932,7 +1005,7 @@ def build_closed_outcome(snap: dict, final_bid_hkd: float, detail_status: str, c
     status = str(detail_status or "")
     if status == "STILL_ACTIVE_IN_API":
         return None
-    record = dict(snap or {})
+    record = normalize_snkr_price_fields(dict(snap or {}))
     clean_id = extract_clean_ebay_item_id(record.get("ebay_item_id"), record.get("ebay_url"))
     snkr_hkd = float(record.get("snkr_ref_hkd") or record.get("snkr_last_sold_hkd") or 0)
     record.update({
@@ -995,7 +1068,7 @@ def merge_closed_outcomes(existing: list, new_records: list, cap: int = MAX_CLOS
         if not clean_id or clean_id in seen or clean_id in BANNED_EBAY_ITEM_IDS:
             continue
         seen.add(clean_id)
-        item = dict(record)
+        item = normalize_snkr_price_fields(dict(record))
         item["ebay_item_id"] = clean_id
         merged.append(item)
         if len(merged) >= cap:
@@ -1737,8 +1810,8 @@ def send_discord_alerts(new_deals: list, scan_time_str: str, is_test: bool = Fal
         seller_str = f"{d.get('seller_feedback_pct', '—')}% ({d.get('seller_feedback_score', 0)})"
         is_ask = d.get("snkr_price_type") == "ASK"
         snkr_field_name = "SNKRDUNK 最低掛盤 (ASK)" if is_ask else "SNKRDUNK 最新已售價 (SOLD)"
-        snkr_ref_hkd = d.get("snkr_ref_hkd", d.get("snkr_last_sold_hkd", 0))
-        snkr_ref_jpy = d.get("snkr_ref_jpy", d.get("snkr_last_sold_jpy", 0))
+        snkr_ref_hkd = d.get("snkr_ref_hkd") or d.get("snkr_last_sold_hkd") or 0
+        snkr_ref_jpy = d.get("snkr_ref_jpy") or d.get("snkr_last_sold_jpy") or 0
         shipping_note = "（運費估算/未確認）" if d.get("shipping_unknown") else ""
 
         embeds.append({
@@ -1782,7 +1855,7 @@ def _create_and_publish_threads_media(user_id: str, token: str, payload: dict) -
 
 def post_single_thread(user_id: str, token: str, deal: dict, is_test: bool = False) -> str:
     total_cost = int(deal["ebay_current_hkd"] + deal["ebay_shipping_hkd"])
-    snkr_hkd = int(deal.get("snkr_ref_hkd", deal.get("snkr_last_sold_hkd", 0)))
+    snkr_hkd = int(deal.get("snkr_ref_hkd") or deal.get("snkr_last_sold_hkd") or 0)
     snkr_label = "SNKRDUNK 最低掛盤 (ASK)" if deal.get("snkr_price_type") == "ASK" else "SNKRDUNK 最新已售價 (SOLD)"
     mode_line = "🛒 類型：一口價 Buy It Now" if deal.get("listing_type") == "BIN" else f"⏳ 拍賣現價 · 未截標，剩餘 {deal['hours_left']} 小時（{deal['bids_count']} 出價）"
     shipping_note = "（運費估算/未確認）" if deal.get("shipping_unknown") else ""
@@ -1955,12 +2028,18 @@ def scan_and_export():
     prev_watchlist = {}
     for raw_k, snap in (old_state.get("closing_watchlist") or {}).items():
         # ASK watchlist 保留並標示類型，唔再靜靜丟棄。
+        if not isinstance(snap, dict):
+            continue
         cid = extract_clean_ebay_item_id(snap.get("ebay_item_id") or raw_k, snap.get("ebay_url"))
         if cid and cid not in BANNED_EBAY_ITEM_IDS:
             snap["ebay_item_id"] = cid
+            if not watchlist_snapshot_is_trusted(snap):
+                # 守衛前錯配/未核實 variant·edition 嘅舊 snap：唔延續、
+                # 唔結標入歷史。今輪仲係 candidate 嘅會用守衛重新配對。
+                print(f"  ! Untrusted legacy watchlist snap dropped: {cid} {snap.get('search_key')} {snap.get('snkr_url')}")
+                continue
             snap["ebay_url"] = build_ebay_itm_url(cid, snap.get("ebay_url"), with_epn=True)
-            snap.setdefault("snkr_ref_hkd", snap.get("snkr_last_sold_hkd"))
-            snap.setdefault("snkr_ref_jpy", snap.get("snkr_last_sold_jpy"))
+            normalize_snkr_price_fields(snap)
             snap.setdefault("shipping_estimated", bool(snap.get("shipping_unknown")))
             snap.setdefault("shipping_unknown", False)
             prev_watchlist[cid] = snap
@@ -2151,8 +2230,7 @@ def scan_and_export():
 
     historical_deals = []
     for h in raw_historical_deals:
-        h.setdefault("snkr_ref_hkd", h.get("snkr_last_sold_hkd"))
-        h.setdefault("snkr_ref_jpy", h.get("snkr_last_sold_jpy"))
+        normalize_snkr_price_fields(h)
         h.setdefault("shipping_estimated", bool(h.get("shipping_unknown")))
         h.setdefault("shipping_unknown", False)
         if h.get("snkr_price_type") == "ASK":
@@ -2301,7 +2379,12 @@ def scan_and_export():
         if snkr_hkd > 0:
             scored_preview.append((spread_pct, key, jp_hint, extra_tag, c["listing_type"], total_cost, snkr_hkd, snkr_jpy, snkr_price_type))
 
-        if c["listing_type"] == "AUCTION" and c["hours_left"] <= WATCHLIST_MAX_HOURS:
+        # 已知錯配要喺入 watchlist 之前擋，唔好淨係擋 active：
+        # 入咗 watchlist 會帶錯參考價延續到結標/歷史。
+        known_mismatch = c["ebay_item_id"] in KNOWN_MISMATCH_ITEM_IDS
+        last_sold_hkd, last_sold_jpy = snkr_last_sold_values(
+            snkr_price_type, snkr_hkd, snkr_jpy)
+        if not known_mismatch and c["listing_type"] == "AUCTION" and c["hours_left"] <= WATCHLIST_MAX_HOURS:
             if snkr_hkd >= MIN_SNKR_VALUE_HKD and discount_within_cap:
                 raw_diff_hkd = round(snkr_hkd - total_cost, 0)
                 new_watchlist[c["ebay_item_id"]] = {
@@ -2321,19 +2404,25 @@ def scan_and_export():
                     "ebay_last_sold_hkd": total_cost,
                     "snkr_ref_hkd": snkr_hkd,
                     "snkr_ref_jpy": snkr_jpy,
-                    "snkr_last_sold_hkd": snkr_hkd,
-                    "snkr_last_sold_jpy": snkr_jpy,
+                    "snkr_last_sold_hkd": last_sold_hkd,
+                    "snkr_last_sold_jpy": last_sold_jpy,
+                    # 標記配對時已過 variant/edition 守衛，下輪
+                    # watchlist_snapshot_is_trusted 先會延續呢張 snap。
+                    "promo_variant_tag": promo_v_tag,
+                    "edition_tag": eff_ed_tag,
                     "edge_hkd": raw_diff_hkd,
                     "edge_pct": calc_discount_pct(total_cost, snkr_hkd),
                     "closed_date": now_date_str
                 }
             elif snkr_hkd == 0 and c["ebay_item_id"] in prev_watchlist:
+                # prev_watchlist 已過 watchlist_snapshot_is_trusted，
+                # 查唔到價（SNKR 暫時 miss）保留已核實 snap 延續追蹤。
                 new_watchlist[c["ebay_item_id"]] = prev_watchlist[c["ebay_item_id"]]
 
         if not discount_within_cap:
             continue
 
-        if c["ebay_item_id"] in KNOWN_MISMATCH_ITEM_IDS:
+        if known_mismatch:
             print(f"  ! Known title/photo mismatch skipped: {c['ebay_item_id']} {key}")
             continue
         if is_suspect_trainer_bin(c["raw_title"], c["listing_type"], spread_pct_raw):
@@ -2373,8 +2462,8 @@ def scan_and_export():
                 "seller_feedback_score": c["seller_feedback_score"],
                 "snkr_ref_hkd": snkr_hkd,
                 "snkr_ref_jpy": snkr_jpy,
-                "snkr_last_sold_hkd": snkr_hkd,
-                "snkr_last_sold_jpy": snkr_jpy,
+                "snkr_last_sold_hkd": last_sold_hkd,
+                "snkr_last_sold_jpy": last_sold_jpy,
                 "spread_hkd": spread_hkd,
                 "spread_pct": spread_pct
             })
