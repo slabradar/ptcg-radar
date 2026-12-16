@@ -30,7 +30,7 @@
     :root {
       --bg: #0a0d12; --surface: #11161f; --surface-inner: #0c1017;
       --border: #1e2633; --border-hover: #2f3c50;
-      --text: #e6edf3; --muted: #8b949e; --faint: #6e7681;
+      --text: #e6edf3; --muted: #9aa4b2; --faint: #7b8491;
       --green: #10b981; --green-bg: rgba(16,185,129,.13); --green-border: rgba(16,185,129,.38);
       --amber: #f59e0b; --amber-bg: rgba(245,158,11,.14);
       --red: #fb4d6d; --red-bg: rgba(244,63,94,.14);
@@ -99,16 +99,12 @@
     .stale-data-banner strong { color: var(--amber); }
     .stale-data-banner[hidden] { display: none; }
 
-    /* 篩選 chips：橫滑 + 右邊漸隱提示 */
-    .filter-scroll { display: flex; flex-wrap: nowrap; gap: var(--sp-2); overflow-x: auto;
-      -webkit-overflow-scrolling: touch; scrollbar-width: none; margin-bottom: var(--sp-2);
-      padding: 2px 28px 2px 2px;
-      -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
-      mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); }
-    .filter-scroll::-webkit-scrollbar { display: none; }
+    /* 篩選 chips：全裝置自動換行，唔遮字、唔漸隱、唔使橫滑 */
+    .filter-scroll { display: flex; flex-wrap: wrap; gap: var(--sp-2);
+      margin-bottom: var(--sp-3); padding: 2px; }
     .tab-btn, .tier-btn, .ref-btn { flex: 0 0 auto; white-space: nowrap; min-height: 38px;
       background: var(--surface); color: var(--muted); border: 1px solid var(--border);
-      padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer;
+      padding: 7px 13px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer;
       transition: color .15s ease, border-color .15s ease, background .15s ease; }
     .tab-btn:hover, .tier-btn:hover, .ref-btn:hover { border-color: var(--border-hover); color: var(--text); }
     .tab-btn.active, .tier-btn.active, .ref-btn.active { background: var(--green-bg);
@@ -130,9 +126,9 @@
       background: var(--surface); color: var(--text); border: 1px solid var(--border-hover);
       font-size: 12.5px; font-weight: 800; }
     .clear-all-btn:hover { border-color: var(--red); color: var(--red); }
-    @media (max-width: 1100px) { .search-sort-row { grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto; }
+    @media (max-width: 1100px) { .search-sort-row { grid-template-columns: minmax(0,1.08fr) minmax(0,0.92fr) auto; }
       .search-sort-row .search-input { grid-column: 1 / -1; } }
-    @media (max-width: 720px) { .search-sort-row { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } .search-sort-row .search-input { grid-column: 1 / -1; } }
+    @media (max-width: 720px) { .search-sort-row { grid-template-columns: minmax(0,1.08fr) minmax(0,0.92fr); } .search-sort-row .search-input { grid-column: 1 / -1; } }
 
     /* 搜尋＋排序等高等寬對齊 */
     .search-sort-row { display: grid; grid-template-columns: minmax(0,1fr) minmax(150px, 220px) minmax(132px, 220px) auto;
@@ -162,7 +158,7 @@
     .card.card-highlight { border-color: var(--green);
       box-shadow: 0 0 0 2px var(--green-border), 0 0 24px rgba(16,185,129,.22); }
     .card-top { display: flex; gap: var(--sp-3); align-items: flex-start; }
-    .thumb { width: 72px; height: 96px; flex: 0 0 72px; border-radius: var(--r-sm);
+    .thumb { width: 88px; height: 117px; flex: 0 0 88px; border-radius: var(--r-sm);
       background: #0d1512; border: 1px solid var(--border); object-fit: cover; cursor: zoom-in; }
     .thumb:hover { border-color: var(--green-border); }
     .card-meta { flex: 1; min-width: 0; }
@@ -174,8 +170,8 @@
     .badge-amber { background: var(--amber-bg); color: var(--amber); }
     .badge-red { background: var(--red-bg); color: var(--red); }
     .badge-gray { background: rgba(139,148,158,.13); color: var(--muted); }
-    .badge-deal { font-size: 13px; padding: 5px 11px; }
-    .price-source { font-size: 10.5px; color: var(--faint); margin-top: 2px; }
+    .badge-deal { font-size: 14px; font-weight: 800; padding: 6px 12px; }
+    .price-source { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.3; }
     .card-name { font-size: 15px; font-weight: 700; line-height: 1.4; margin-bottom: 2px;
       display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .card-series { font-size: 12px; color: var(--muted); white-space: nowrap;
@@ -183,12 +179,14 @@
 
     .price-box { background: var(--surface-inner); border: 1px solid var(--border);
       border-radius: var(--r-md); padding: var(--sp-3); display: flex; flex-direction: column; gap: var(--sp-2); }
-    .price-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
+    .price-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: var(--sp-3); align-items: end; }
     .price-label { font-size: 11.5px; color: var(--muted); margin-bottom: 2px;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .price-val { font-size: 19px; font-weight: 800; letter-spacing: -.3px; line-height: 1.2;
+    .price-val { font-size: 23px; font-weight: 800; letter-spacing: -.3px; line-height: 1.15;
       font-variant-numeric: tabular-nums; }
-    .price-val.green { color: var(--green); }
+    /* 日本市價只係對照，退後一級，唔好綠色搶過 eBay 主價 */
+    .price-val.ref { font-size: 16px; font-weight: 700; color: var(--muted); }
+    .price-label.main { color: var(--text); font-weight: 700; }
     .price-note { font-size: 12px; color: var(--muted); border-top: 1px solid var(--border);
       padding-top: var(--sp-2); }
     .price-note strong { color: var(--text); }
@@ -207,15 +205,14 @@
     .btn-primary { background: var(--green); color: #052e1e; border: 1px solid var(--green); }
 
     .profile-note { font-size: 11.5px; color: var(--muted); line-height: 1.45;
-      background: rgba(16,185,129,.07); border: 1px solid rgba(16,185,129,.18);
-      border-radius: var(--r-md); padding: 6px 10px;
+      padding: 0 2px;
       display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
     .profile-note strong { color: var(--text); }
     .leaderboard { display: flex; flex-direction: column; gap: var(--sp-2); }
-    .leader-row { display: grid; grid-template-columns: 56px minmax(0,1fr); gap: var(--sp-3);
+    .leader-row { display: grid; grid-template-columns: 64px minmax(0,1fr); gap: var(--sp-3);
       align-items: start; background: var(--surface); border: 1px solid var(--border);
       border-radius: var(--r-md); padding: 10px 12px; }
-    .leader-thumb-wrap { position: relative; width: 56px; }
+    .leader-thumb-wrap { position: relative; width: 64px; }
     .leader-rank {
       position: absolute; top: -6px; left: -6px; z-index: 1;
       min-width: 22px; height: 22px; padding: 0 5px; border-radius: 999px;
@@ -227,7 +224,7 @@
     .leader-rank.rank-2 { background: #cbd5e1; color: #0f172a; border-color: #e2e8f0; }
     .leader-rank.rank-3 { background: #d97706; color: #fff7ed; border-color: #f59e0b; }
     .leader-thumb {
-      width: 56px; height: 74px; object-fit: cover; border-radius: var(--r-sm);
+      width: 64px; height: 85px; object-fit: cover; border-radius: var(--r-sm);
       background: #0d1512; border: 1px solid var(--border); display: block; cursor: zoom-in;
     }
     .leader-main { min-width: 0; }
@@ -236,9 +233,8 @@
     .leader-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 3px;
       font-size: 12px; color: var(--muted); }
     .nowrap { white-space: nowrap; }
-    .sample-tag { white-space: nowrap; font-size: 11px; font-weight: 700; color: #fbbf24;
-      background: rgba(245,158,11,.14); border: 1px solid rgba(245,158,11,.45);
-      border-radius: 999px; padding: 1px 8px; }
+    .sample-tag { white-space: nowrap; font-size: 10.5px; font-weight: 600; color: var(--muted);
+      border: 1px solid var(--border); border-radius: 999px; padding: 1px 7px; }
     .leader-key-stats { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; font-size: 13px; }
     .leader-key-stats .stat { white-space: nowrap; color: var(--muted); }
     .leader-key-stats .stat strong { color: #fff; font-weight: 800; }
@@ -266,9 +262,9 @@
       box-shadow: 0 8px 24px rgba(0,0,0,.5); }
     .sample-warning { color: var(--amber); font-weight: 700; white-space: nowrap; }
     @media (max-width: 640px) {
-      .leader-row { grid-template-columns: 48px minmax(0,1fr); }
-      .leader-thumb-wrap { width: 48px; }
-      .leader-thumb { width: 48px; height: 64px; }
+      .leader-row { grid-template-columns: 56px minmax(0,1fr); }
+      .leader-thumb-wrap { width: 56px; }
+      .leader-thumb { width: 56px; height: 75px; }
     }
     .methodology { margin-top: 40px; background: var(--surface); border: 1px solid var(--border);
       border-radius: var(--r-lg); padding: var(--sp-4); font-size: 13.5px; color: var(--muted); }
@@ -303,6 +299,7 @@
 
     @media (max-width: 640px) {
       .container { padding: var(--sp-3) 14px calc(76px + env(safe-area-inset-bottom, 0px)); }
+      .tab-btn, .tier-btn { font-size: 12.5px; padding: 6px 11px; }
       .search-sort-row { grid-template-columns: minmax(0,1fr) minmax(118px, 150px) auto; }
       .reset-btn { padding: 0 10px; }
       .card-footer.hist-footer .actions { grid-template-columns: 44px 1fr 1fr 1.15fr; gap: 6px; }
@@ -311,10 +308,6 @@
       .card { padding: 14px; }
       .price-val { font-size: 18px; }
       .card-footer.hist-footer .btn { min-height: 44px; font-size: 11px; padding: 8px 2px; }
-    }
-    @media (min-width: 768px) {
-      .filter-scroll { flex-wrap: wrap; overflow-x: visible; mask-image: none;
-        -webkit-mask-image: none; padding-right: 2px; }
     }
     @media (min-width: 900px) {
       .leaderboard { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); }
@@ -373,17 +366,17 @@
       <input type="search" class="search-input" id="search-input" aria-label="搜尋卡名或編號" placeholder="搜尋卡名／編號" />
       <label class="visually-hidden" for="price-select">價位篩選（以日本市價計）</label>
       <select class="select-input" id="price-select" aria-label="價位篩選（以日本市價計）">
-        <option value="ALL" selected>價位：全部</option>
-        <option value="LOW">價位：&lt;HK$5,000</option>
-        <option value="MID">價位：HK$5,000–15,000</option>
-        <option value="HIGH">價位：≥HK$15,000</option>
+        <option value="ALL" selected>全部價位</option>
+        <option value="LOW">&lt;HK$5,000</option>
+        <option value="MID">HK$5–15k</option>
+        <option value="HIGH">≥HK$15,000</option>
       </select>
       <label class="visually-hidden" for="sort-select">排序方式</label>
       <select class="select-input" id="sort-select" aria-label="排序方式">
-        <option value="ending_asc" selected>排序：剩餘時間最短</option>
-        <option value="spread_desc">排序：折數最低</option>
-        <option value="profit_desc">排序：平最多港幣</option>
-        <option value="price_asc">排序：總價由低至高</option>
+        <option value="ending_asc" selected>快將截標</option>
+        <option value="spread_desc">折數最低</option>
+        <option value="profit_desc">平最多港幣</option>
+        <option value="price_asc">總價最低</option>
       </select>
       <button type="button" class="reset-btn" id="reset-filters" hidden>重設</button>
     </div>
@@ -400,7 +393,7 @@
       <div class="section-head">
         <h2 class="section-title">🏆 長期低水排行榜 <span id="leaderboard-badge" class="badge badge-amber">樣本累積中</span></h2>
         <div class="leaderboard-note-row">
-          <div class="section-note">按成交樣本、低水佔比及平均折數排序 · 數據累積中</div>
+          <div class="section-note">邊款卡最常平過日本市價 · 數據累積中</div>
           <details class="note-info"><summary aria-label="排行榜說明">ⓘ</summary><div class="note-pop" id="leaderboard-note">按已確認成交整理；樣本少時只係初步參考，唔代表長期必然低水。</div></details>
         </div>
       </div>
@@ -410,7 +403,7 @@
     <section class="section-divider" id="history-section">
       <div class="section-head">
         <h2 class="section-title">📊 近期結標紀錄 <span id="hist-count-badge" class="badge badge-gray">載入中</span></h2>
-        <div class="section-note">eBay 結標紀錄 · 日本市價來源見每張卡細字 · 可直接搵同款現貨</div>
+        <div class="section-note">之前幾錢成交、平過日本市價幾多 · 可直接搵同款現貨</div>
       </div>
       <div id="historical-container"><div class="loading-state" role="status">⏳ 正在載入結標紀錄…</div></div>
     </section>
@@ -421,7 +414,7 @@
         <li><strong>配對方式：</strong>系統每 30 分鐘掃描 eBay 嘅日版 Pokémon TCG PSA 10 拍賣同即買盤，按卡名、系列同編號配對日本 SNKRDUNK 嘅同款卡，攞日本市價對照。配對係自動化嘅，個別盤源可能配錯款或版本，落標前請自己核對卡圖同編號。</li>
         <li><strong>日本市價點嚟：</strong>每張卡細字會標明來源——SNKRDUNK 最新成交價，或者最低掛盤價（賣家開價、未成交）。掛盤價計出嚟嘅折數通常會顯得大啲，參考時要留意。</li>
         <li><strong>成本點計：</strong>eBay 總成本 = 現價／一口價 + 運費，折數以（日本市價 − 總成本）÷ 日本市價計算。運費攞唔到確實數字嗰陣會用估算，並喺卡上標明「運費估算 HK$…*」；* 代表運費未確認，總成本同建議最高出價都係估算。</li>
-        <li><strong>拍賣係現價、未截標：</strong>拍賣盤顯示嘅係掃描一刻嘅現價，最終結標價可以高好多。「9 折建議最高出價」= 日本市價 × 0.9 − 運費，只係參考上限，唔係保證平過市價。</li>
+        <li><strong>拍賣係現價、未截標：</strong>拍賣盤顯示嘅係掃描一刻嘅現價，最終結標價可以高好多。「9 折建議最高出價」= 日本市價 × 0.9 − 運費，只係參考上限，唔係保證平過市價；現價已經過 9 折線嗰陣會直接標示，唔再出低過現價嘅建議數。</li>
         <li><strong>咩情況可能出錯：</strong>卡款／版本配對錯誤、日本市價過時或樣本太少、運費估算偏差、賣家未必寄香港、匯率波動，同埋掃描之後價格已經變咗。數據超過 45 分鐘未更新，頁面會出過期警告。</li>
         <li><strong>長期低水檔案點計：</strong>新版 scanner 會記錄已追蹤拍賣嘅完整結果，包括低過、高過／等於日本市價嘅成交，同未售出；核實失敗會分開記錄，唔入比例分母。低水佔比只計成功核實成交。舊紀錄只保存低過日本市價嘅成交，所以早期比例會偏高；每張卡成交少過 3 次會標示「樣本少」，排行榜唔係長期保證。</li>
         <li><strong>更新頻率：</strong>每 30 分鐘自動掃描一次，頁面顯示最後更新時間同即時倒數；已截標嘅拍賣會自動隱藏。</li>
@@ -525,6 +518,83 @@
 
     function fmtNum(n) {
       return Number(n || 0).toLocaleString("en-US", { maximumFractionDigits: 0 });
+    }
+
+    // 卡名清理（同英文版 clean_ebay_title 同一套）：去賣家冗字
+    // （年份/Pokemon/Japanese/PSA 10/Gem Mint/HOLO/證書號），保留卡名、
+    // 系列、版本（1st Ed./Full Art/SAR/Promo 來源）；編號喺 series 行顯示，
+    // 標題入面重複嘅編號刪走，避免截斷到唔知邊張。原名留喺 title 屬性。
+    const NAME_ACRONYMS = new Set(["CD","BW","BW-P","SM-P","XY-P","S-P","DP-P",
+      "ADV-P","DPT-P","L-P","SM","XY","DP","VS","SV","GX","VMAX","VSTAR",
+      "LV.X","SAR","MC","PLAY","DX"]);
+    function caseNameWord(word) {
+      if (word.includes("-") && !/^[A-Za-z]+-[A-Za-z]$/.test(word)) {
+        return word.split("-").map(caseNameWord).join("-");
+      }
+      const core = word.replace(/[.,:]+$/, "");
+      const suffix = word.slice(core.length);
+      const upper = core.toUpperCase();
+      if (upper.startsWith("DX'")) return "DX's" + suffix;
+      if (NAME_ACRONYMS.has(upper)) return upper + suffix;
+      if (/^SV\d+[A-Za-z]$/i.test(core)) return core.toUpperCase().slice(0,-1) + core.slice(-1).toLowerCase() + suffix;
+      if (/^[A-Za-z]+-P$/i.test(core)) return (upper === "DPT-P" ? "DPt-P" : upper) + suffix;
+      if (["ii","iii","iv"].includes(core.toLowerCase())) return upper + suffix;
+      if (core.toLowerCase() === "ex") return (core === "EX" ? "EX" : "ex") + suffix;
+      if (core.toLowerCase() === "mcdonald's") return "McDonald's" + suffix;
+      if (["at","the","from","of","a"].includes(core.toLowerCase())) return core.toLowerCase() + suffix;
+      return core.charAt(0).toUpperCase() + core.slice(1).toLowerCase() + suffix;
+    }
+    function cleanCardName(title) {
+      let text = String(title || "").replace(/\s+/g, " ").trim();
+      text = text.replace(/\bspecial art rare\b/gi, "SAR");
+      text = text.replace(/\bhigh[- ]?cls\.?\s*dk\.?\b/gi, " ");
+      text = text.replace(/\brsc\.tm\.dx's\b/gi, "Rescue Team DX's");
+      text = text.replace(/\bp\.m\.d\.?\b/gi, " ");
+      text = text.replace(/\b[A-Za-z]\d{4}\b/g, " ");
+      text = text.replace(/\bgem\s+mi\w*\b/gi, " ");
+      text = text.replace(/\b(?:japanes|japane)\b/gi, " ");
+      text = text.replace(/\b\d{2,3}\/\d{2,3}\b/g, " ");
+      text = text.replace(/\b\d{6,}\b/g, " ");
+      text = text.replace(/\bPSA(?:\s*10|\s*1)?\b/gi, " ");
+      text = text.replace(/\bGEM\s+MINT\b|\bGEM\b/gi, " ");
+      text = text.replace(/\b(?:19|20)\d{2}\b/g, " ");
+      text = text.replace(/\b(?:pok[eé]mon|japanese|jpn|jp|tcg|nintendo|swsh)\b/gi, " ");
+      text = text.replace(/\bp\.m\.?(?=\s|$)/gi, " ");
+      text = text.replace(/\bcert(?:ificate)?\b/gi, " ");
+      text = text.replace(/[-/ ]holo(?:\s+rare)?\b/gi, " ");
+      text = text.replace(/\b(?:holo|rare)\b/gi, " ");
+      text = text.replace(/#\s*\d+(?:\/[A-Za-z-]+)?/g, " ");
+      text = text.replace(/\b\d{2,3}\/(?:SM-P|XY-P|S-P|BW-P|DP-P|ADV-P|DPT-P|L-P)\b/gi, " ");
+      text = text.replace(/\b1st\s+(?:edition|ed\.?)\b/gi, " 1st Ed. ");
+      text = text.replace(/\bFA\b/g, "Full Art");
+      text = text.replace(/\bPS\b/g, " ");
+      text = text.replace(/\s+\d{4}\s*$/, " ");
+      text = text.replace(/\s+\d\s*$/, " ");
+      text = text.replace(/\s+P\s*$/, " ");
+      text = text.replace(/\//g, " ");
+      text = text.replace(/\bB\s*&\s*W\b/gi, "BW");
+      text = text.replace(/\bpromos\b/gi, "Promo");
+      text = text.replace(/^\s*(?:sun & moon|black & white)\s+(?=.*\bfull art\b)/i, "");
+      text = text.replace(/\bneo genesis\s+(?=gold silver)/i, "");
+      text = text.replace(/\bpromo\s+(?=special box\b)/i, "");
+      text = text.replace(/\bsubscription\b/gi, " ");
+      text = text.replace(/\bbattle collection\b/gi, " ");
+      text = text.replace(/\s+/g, " ").replace(/^[\s\-–—:,]+|[\s\-–—:,]+$/g, "");
+      text = text.replace(/\b([A-Za-z]+\s+[A-Za-z0-9.]+)\s+\1\b/gi, "$1");
+      const out = [];
+      for (const w of text.split(" ")) {
+        if (out.length && out[out.length-1].toLowerCase() === w.toLowerCase()) continue;
+        out.push(w);
+      }
+      text = out.join(" ").replace(/\b(Full Art)\s+\1\b/gi, "$1");
+      const words = text.split(" ").filter(Boolean).map(caseNameWord);
+      if (words.length && ["at","the","from","of","a"].includes(words[0])) {
+        words[0] = words[0].charAt(0).toUpperCase() + words[0].slice(1);
+      }
+      text = words.join(" ").replace(/\s+([.,:])/g, "$1");
+      text = text.replace(/(Rescue Team DX's Pikachu)\.?\s+Rescue Team$/i, "$1");
+      text = text.replace(/\s+/g, " ").replace(/^[\s\-#]+|[\s\-#]+$/g, "");
+      return text || String(title || "").trim();
     }
 
     // === P1 reliability pure helpers (start) ===
@@ -808,7 +878,8 @@
       }
       const stale = isDataStaleAt(dataGeneratedAtMs, Date.now());
       const highValueCount = visibleDeals.filter(d => ((d.ebay_current_hkd || 0) + (d.ebay_shipping_hkd || 0)) >= 10000).length;
-      bar.innerHTML = `🔥 ${stale ? "上次掃描收錄" : "實時收錄"} <strong>${visibleDeals.length} 張</strong>低水 · 高價單卡 <strong>${highValueCount} 張</strong>（eBay 連運費 ≥HK$10,000）${stale ? " · 數據可能已過期" : ""}`;
+      bar.title = "高價卡：eBay 連運費 ≥HK$10,000";
+      bar.innerHTML = `🔥 ${stale ? "上次掃描" : "現有"} <strong>${visibleDeals.length} 張</strong>低水 · <strong>${highValueCount} 張</strong>高價卡（≥HK$10k）${stale ? " · 數據可能已過期" : ""}`;
     }
 
 
@@ -891,10 +962,11 @@
     function profileNoteHtml(deal) {
       const profile = cardProfiles.get(profileKeyOf(deal));
       if (!profile || !profile.saleCount) return "";
-      const lowRateHtml = profile.saleCount < 3
-        ? `<span class="nowrap sample-low">低水佔比 ${profile.belowRatePct}%</span>`
-        : `<span class="nowrap">低水佔比 ${profile.belowRatePct}%</span>`;
-      return `<div class="profile-note"><span>📁 <strong>檔案</strong>：<span class="nowrap">成交 ${profile.saleCount} 次</span> · <span class="nowrap">均 ${formatFold(profile.avgFold)}</span> · ${lowRateHtml}</span><span class="sample-tag">${profile.sampleLabel}</span></div>`;
+      const avgOffPct = Number.isFinite(profile.avgFold) ? Math.round((10 - profile.avgFold) * 10) : null;
+      const avgText = avgOffPct === null ? "" : (avgOffPct > 0
+        ? `平均平日本市價 ${avgOffPct}%`
+        : (avgOffPct < 0 ? `平均貴過日本市價 ${-avgOffPct}%` : "平均同日本市價差唔多"));
+      return `<div class="profile-note">過去成交 ${profile.saleCount} 次 · ${avgText} · ${profile.belowRatePct}% 平過市價${profile.saleCount < 3 ? "（次數少，參考下）" : ""}</div>`;
     }
 
     function renderLeaderboard() {
@@ -907,36 +979,45 @@
         return;
       }
       const soldProfiles = [...cardProfiles.values()].filter(p => p.saleCount > 0);
+      // 排行榜只列平均真係平過日本市價嘅卡款；成交 >=3 次優先，
+      // 再按最常平過市價（belowRate）同平均折數排，唔再純粹鬥成交次數。
       const profiles = soldProfiles
-        .sort((a, b) =>
-          b.saleCount - a.saleCount ||
-          (b.belowRatePct || 0) - (a.belowRatePct || 0) ||
-          (a.avgFold ?? 99) - (b.avgFold ?? 99)
-        )
+        .filter(p => p.avgFold !== null && p.avgFold < 10 && p.belowCount > 0)
+        .sort((a, b) => {
+          const aRel = a.saleCount >= 3 ? 1 : 0;
+          const bRel = b.saleCount >= 3 ? 1 : 0;
+          if (aRel !== bRel) return bRel - aRel;
+          if ((b.belowRatePct || 0) !== (a.belowRatePct || 0)) return (b.belowRatePct || 0) - (a.belowRatePct || 0);
+          if ((a.avgFold ?? 99) !== (b.avgFold ?? 99)) return (a.avgFold ?? 99) - (b.avgFold ?? 99);
+          return b.saleCount - a.saleCount;
+        })
         .slice(0, 10);
       const totalSold = soldProfiles.reduce((sum, p) => sum + p.saleCount, 0);
       const totalCards = soldProfiles.length;
       if (badge) badge.textContent = `${totalCards} 款 · ${totalSold} 次成交`;
       if (note) {
         const summaryText = closedOutcomeSummary && Number.isFinite(closedOutcomeSummary.below_ref_rate_pct)
-          ? `新版完整追蹤：${closedOutcomeSummary.sold} 次成交，低水佔比 ${closedOutcomeSummary.below_ref_rate_pct}%，未售出 ${closedOutcomeSummary.unsold} 次。`
+          ? `已追蹤 ${closedOutcomeSummary.sold} 次成交，${closedOutcomeSummary.below_ref_rate_pct}% 平過日本市價。`
           : "新版完整結果累積中；舊紀錄只保存低過參考價成交，早期比例會偏高。";
-        note.textContent = `排名先看成交樣本數，再看低水佔比同平均折數。${summaryText} 樣本少只係初步參考，唔代表長期必然低水。`;
+        note.textContent = `只列平均平過日本市價嘅卡款；成交 3 次以上優先，再按最常平過市價排。${summaryText} 成交次數少嘅只係初步參考。`;
       }
       if (!profiles.length) {
-        container.innerHTML = `<div class="empty-state"><strong>低水檔案累積中</strong>有已確認成交後會喺度顯示。</div>`;
+        container.innerHTML = `<div class="empty-state"><strong>低水檔案累積中</strong>暫時未有平均平過日本市價嘅卡款，有已確認成交後會喺度顯示。</div>`;
         return;
       }
       container.innerHTML = `<div class="leaderboard">${profiles.map((p, index) => {
         const imgSrc = (p.imageUrl && p.imageUrl.startsWith("https://")) ? p.imageUrl : FALLBACK_IMG;
         const rankClass = index < 3 ? ` rank-${index + 1}` : "";
         const latestHtml = p.latest
-          ? `<span class="nowrap">最近 ${escapeHtml(p.latest.closed_date || "")}</span><span aria-hidden="true">·</span><span class="nowrap">${formatFold(p.latestFold)}</span><span aria-hidden="true">·</span><span class="nowrap">HK$${fmtNum(p.latest.ebay_last_sold_hkd)}</span>`
+          ? `<span class="nowrap">最近 ${escapeHtml(p.latest.closed_date || "")}</span><span aria-hidden="true">·</span><span class="nowrap">HK$${fmtNum(p.latest.ebay_last_sold_hkd)} 成交</span>`
           : `<span class="nowrap">未有成交</span>`;
         const ebaySearchHref = getEbayActiveSearchUrl({ search_key: p.searchKey, card_name: p.cardName });
-        const lowRateStatHtml = p.saleCount < 3
-          ? `<span class="stat sample-low"><span class="nowrap">低水佔比 ${p.belowRatePct}%</span></span>`
-          : `<span class="stat"><span class="nowrap">低水佔比 <strong>${p.belowRatePct}%</strong></span></span>`;
+        const avgOffPct = Number.isFinite(p.avgFold) ? Math.round((10 - p.avgFold) * 10) : null;
+        const avgStatHtml = avgOffPct === null ? "" : (avgOffPct > 0
+          ? `<span class="stat">平均平 <span class="fold">${avgOffPct}%</span></span>`
+          : `<span class="stat">平均平 <span class="fold">&lt;1%</span></span>`);
+        const minOffPct = Number.isFinite(p.minFold) ? Math.round((10 - p.minFold) * 10) : null;
+        const cleanName = cleanCardName(p.cardName);
         return `
           <article class="leader-row">
             <div class="leader-thumb-wrap">
@@ -944,14 +1025,13 @@
               <img class="leader-thumb thumb" src="${escapeHtml(imgSrc)}" data-zoom-src="${escapeHtml(imgSrc)}" data-zoom-title="${escapeHtml(p.cardName)}" alt="${escapeHtml(p.cardName)}" loading="lazy" tabindex="0" role="button" aria-label="放大卡圖" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" />
             </div>
             <div class="leader-main">
-              <div class="leader-name" title="${escapeHtml(p.cardName)}">${escapeHtml(p.cardName)}</div>
-              <div class="leader-meta"><span class="nowrap">${escapeHtml(p.searchKey)}</span><span class="sample-tag">${p.sampleLabel}</span></div>
+              <div class="leader-name" title="${escapeHtml(p.cardName)}">${escapeHtml(cleanName)}</div>
+              <div class="leader-meta"><span class="nowrap">${escapeHtml(p.searchKey)}</span>${p.saleCount < 3 ? `<span class="sample-tag">成交次數少</span>` : ""}</div>
               <div class="leader-key-stats">
-                <span class="stat">平均 <span class="fold${p.avgFold >= 10 ? " fold-high" : ""}">${formatFold(p.avgFold)}</span></span>
-                <span class="stat">最低 <span class="fold${p.minFold >= 10 ? " fold-high" : ""}">${formatFold(p.minFold)}</span></span>
+                ${avgStatHtml}
+                ${minOffPct !== null && minOffPct > 0 ? `<span class="stat">最平嗰次平 <span class="fold">${minOffPct}%</span></span>` : ""}
+                <span class="stat"><span class="nowrap"><strong>${p.belowRatePct}%</strong> 平過市價</span></span>
                 <span class="stat"><span class="nowrap">成交 <strong>${p.saleCount} 次</strong></span></span>
-                ${lowRateStatHtml}
-                ${p.unsaleCount ? `<span class="stat"><span class="nowrap">未售出 ${p.unsaleCount} 次</span></span>` : ""}
               </div>
               <div class="leader-latest">${latestHtml}</div>
               <div class="leader-actions">
@@ -999,10 +1079,10 @@
         else if (matchesPriceTier(d, "MID")) tierCounts.MID += 1;
         else if (matchesPriceTier(d, "HIGH")) tierCounts.HIGH += 1;
       }
-      priceSelect.options[0].textContent = `價位：全部 (${tierCounts.ALL})`;
-      priceSelect.options[1].textContent = `價位：<HK$5,000 (${tierCounts.LOW})`;
-      priceSelect.options[2].textContent = `價位：HK$5,000–15,000 (${tierCounts.MID})`;
-      priceSelect.options[3].textContent = `價位：≥HK$15,000 (${tierCounts.HIGH})`;
+      priceSelect.options[0].textContent = `全部價位 (${tierCounts.ALL})`;
+      priceSelect.options[1].textContent = `<HK$5,000 (${tierCounts.LOW})`;
+      priceSelect.options[2].textContent = `HK$5–15k (${tierCounts.MID})`;
+      priceSelect.options[3].textContent = `≥HK$15,000 (${tierCounts.HIGH})`;
 
       let list = filteredByType.filter(d => matchesPriceTier(d, currentPriceTier));
 
@@ -1041,6 +1121,11 @@
           ? `${foldStr} 折 · 平 HK$${fmtNum(savedHkd)}`
           : `平 HK$${fmtNum(savedHkd)}`;
         const maxBidHkd = Math.max(0, Math.round(snkrHkd * 0.9 - shippingHkd));
+        const isOverNineFold = snkrHkd > 0 && totalCost >= snkrHkd * 0.9;
+        const bidGuidanceHtml = isBin ? ""
+          : (isOverNineFold
+              ? ` · 現價已過 9 折線`
+              : ` · 9 折建議最高出價：<strong>HK$${fmtNum(maxBidHkd)}</strong>`);
 
         const isUrgent = isWithinTwoHours(d);
         const remainingText = formatRemainingAt(d, dataGeneratedAtMs, Date.now());
@@ -1070,24 +1155,24 @@
                 <div class="badges">
                   ${typeBadge}
                 </div>
-                <div class="card-name" title="${escapeHtml(d.card_name)}">${escapeHtml(d.card_name)}</div>
+                <div class="card-name" title="${escapeHtml(d.card_name)}">${escapeHtml(cleanCardName(d.card_name))}</div>
                 <div class="card-series">${escapeHtml(d.series || "")}</div>
               </div>
             </div>
             <div class="price-box">
               <div class="price-grid">
                 <div>
-                  <div class="price-label">${isBin ? "eBay 一口價連運費" : "eBay 連運費"}</div>
+                  <div class="price-label main">${isBin ? "eBay 一口價連運費" : "eBay 連運費"}</div>
                   <div class="price-val">HK$${fmtNum(totalCost)}</div>
                   <div class="price-source">${isBin ? "即買價" : "現價 · 未截標"}</div>
                 </div>
                 <div>
                   <div class="price-label">日本市價 (¥${fmtNum(snkrRefJpy(d))})</div>
-                  <div class="price-val green">HK$${fmtNum(snkrHkd)}</div>
+                  <div class="price-val ref">HK$${fmtNum(snkrHkd)}</div>
                   <div class="price-source">${snkrSource}</div>
                 </div>
               </div>
-              <div class="price-note">${escapeHtml(shippingNote(d))}${isBin ? "" : ` · 9 折建議最高出價：<strong>HK$${fmtNum(maxBidHkd)}</strong>`}</div>
+              <div class="price-note">${escapeHtml(shippingNote(d))}${bidGuidanceHtml}</div>
             </div>
             ${profileNoteHtml(d)}
             <div class="card-footer">
@@ -1181,20 +1266,19 @@
                   <span class="badge badge-green badge-deal">${histBadgeText}</span>
                   <span class="badge badge-gray">${escapeHtml(d.closed_date || "近期截標")}</span>
                 </div>
-                <div class="card-name" title="${escapeHtml(d.card_name)}">${escapeHtml(d.card_name)}</div>
+                <div class="card-name" title="${escapeHtml(d.card_name)}">${escapeHtml(cleanCardName(d.card_name))}</div>
                 <div class="card-series">JP PSA 10 · ${escapeHtml(d.series || key)}</div>
               </div>
             </div>
             <div class="price-box">
               <div class="price-grid">
                 <div>
-                  <div class="price-label">eBay 結標連運費</div>
+                  <div class="price-label main">eBay 結標連運費</div>
                   <div class="price-val">HK$${fmtNum(soldHkd)}</div>
-                  <div class="price-source">已結標</div>
                 </div>
                 <div>
                   <div class="price-label">日本市價 (¥${fmtNum(snkrRefJpy(d))})</div>
-                  <div class="price-val green">HK$${fmtNum(snkrHkd)}</div>
+                  <div class="price-val ref">HK$${fmtNum(snkrHkd)}</div>
                   <div class="price-source">${snkrSource}</div>
                 </div>
               </div>
@@ -1291,6 +1375,8 @@
     });
 
     async function copyShareLink(shareId, btn) {
+      if (btn.disabled) return;
+      btn.disabled = true;
       const url = `${window.location.origin}${window.location.pathname}?card=${encodeURIComponent(shareId)}`;
       const originalText = btn.textContent;
       let copied = false;
@@ -1316,9 +1402,10 @@
       if (copied) {
         btn.textContent = "✓";
         clearTimeout(btn._copyTimer);
-        btn._copyTimer = setTimeout(() => { btn.textContent = "分享"; }, 2000);
+        btn._copyTimer = setTimeout(() => { btn.textContent = "分享"; btn.disabled = false; }, 2000);
       } else {
         window.prompt("複製唔到，請手動複製呢條分享連結：", url);
+        btn.disabled = false;
       }
     }
 
@@ -1473,7 +1560,7 @@
       highlightSharedCard();
     }
 
-    const PRICE_TIER_LABELS = { LOW: "價位 <HK$5,000", MID: "價位 HK$5,000–15,000", HIGH: "價位 ≥HK$15,000" };
+    const PRICE_TIER_LABELS = { LOW: "價位 <HK$5,000（日本市價）", MID: "價位 HK$5–15k（日本市價）", HIGH: "價位 ≥HK$15,000（日本市價）" };
     // 單一真相：所有 filter 掣嘅亮／暗、aria、開關字都由 state 推導，唔再逐處手動 toggle class
     function syncFilterUI() {
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.filter === currentFilter));
