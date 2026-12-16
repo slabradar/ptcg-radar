@@ -758,7 +758,108 @@ KNOWN_MISMATCH_ITEM_IDS = {"820449317747"}
 # apparels/93201。Override 後 edition_tag="1ED"，_edition_compatible
 # 只收 1ED tile，remap 返真卡真價，唔收起。其他 listing 標題無寫
 # edition 仍然預設 unlimited，唔受影響。
-KNOWN_EDITION_OVERRIDES = {"307324125548": "1ED"}
+KNOWN_EDITION_OVERRIDES = {
+    "307324125548": "1ED",
+    # 2026-12-16 11:27 scan 審計：同一病新 listing，圖係 1ED
+    # （label 明寫 1ST ED + 卡面 stamp），標題無寫 edition，
+    # 配咗再販 apparels/93202 ¥600,000；真 product apparels/93201。
+    "117561546964": "1ED",
+}
+
+# 標題無寫 edition 就分唔清 1ED/unlimited、兩版價差大嘅卡
+# （search_key, 日文名）：edition_tag == "" 時 fail-closed，
+# 唔再預設 unlimited 用錯版價；逐張審計確認後入上面 override 放行。
+# Charizard G LV.X 002/016 已連續兩張賣家漏寫 1ED（見上），
+# 預設 unlimited 喺呢張卡證明咗唔安全。標題/aspects 寫明
+# 1st Edition 或 Unlimited 嘅 listing 唔受影響。
+AMBIGUOUS_EDITION_KEYS = {("002/016", "リザードン")}
+
+# 同號多 variant promo（2026-12-16 審計 4 張 FAIL 之二）：
+# 卡號+卡名唔足以分辨，必須標題寫明 variant，先可以配對應
+# SNKR product；標題無寫 variant 一律 fail-closed，唔估。
+# 每個 variant：(tag, eBay 標題 regex, SNKR 必須出現字串 tuple,
+#                SNKR 唔可以出現字串 tuple, SNKR 搜尋加字)
+# - 001-003/T：2002 Trainers Magazine Vol.14 版 vs 2009 Expert Deck
+#   「PROMO E」版同號（Flareon 001/T 配錯 Expert Deck ¥368,000）。
+# - 064/XY-P Pikachu 四個 logo variant：McDonald's / Daiichi Pan
+#   （ポケモンパン）/ Marumiya（丸美屋）/ 無 logo 黒いメガサーナイト
+#   （Daiichi Pan 版配錯無 logo 版 ¥76,000；真 Daiichi 版
+#   SNKR product 係「ポケモンパン」嗰個）。065/XY-P 同理兩版。
+_T_PROMO_VARIANTS = (
+    ("TRAINERS_MAG",
+     r"trainers?\s*(?:magazine|mag\b|vol)|t\s+promo\s+vol|\b2002\b",
+     ("トレーナーズ",), ("エキスパートデッキ", "PROMO E"), "トレーナーズマガジン"),
+    ("EXPERT_DECK",
+     r"expert\s+deck|leafia|metagross|\b2009\b",
+     ("エキスパートデッキ",), ("トレーナーズ",), "エキスパートデッキ"),
+)
+_XY_P_LOGO_VARIANTS = (
+    ("DAIICHI_PAN",
+     r"daiichi|pok[eé]mon\s+(?:pan|bread)",
+     ("ポケモンパン",), ("マクドナルド", "丸美屋", "黒いメガサーナイト"), "ポケモンパン"),
+    ("MCDONALDS",
+     r"mcdonald",
+     ("マクドナルド",), ("ポケモンパン", "丸美屋", "黒いメガサーナイト"), "マクドナルド"),
+    ("MARUMIYA",
+     r"marumiya",
+     ("丸美屋",), ("ポケモンパン", "マクドナルド", "黒いメガサーナイト"), "丸美屋"),
+    ("NO_LOGO_GARDEVOIR",
+     r"black\s+mega\s+gardevoir|no\s+logo|heated\s+battle|get\s+ready\s+for",
+     ("黒いメガサーナイト",), ("ポケモンパン", "マクドナルド", "丸美屋"), "黒いメガサーナイト"),
+)
+AMBIGUOUS_PROMO_VARIANTS = {
+    "001/T": _T_PROMO_VARIANTS,
+    "002/T": _T_PROMO_VARIANTS,
+    "003/T": _T_PROMO_VARIANTS,
+    "064/XY-P": _XY_P_LOGO_VARIANTS,
+    # 065/XY-P Hawlucha 得 McDonald's / Daiichi Pan 兩版
+    "065/XY-P": _XY_P_LOGO_VARIANTS[:2],
+}
+
+# SNKR 外語版 product：SlabRadar 只做日版，SNKR tile 寫明外語版
+# 一律唔收。Mew ex 003/SV-P 係簡體中文限定（1,510 張、無日版），
+# eBay 標題寫 JPN，SNKR 唯一 product 係【中国語版】，之前照配
+# ¥6,800,000 入 JP list（2026-12-16 審計）。
+SNKR_NON_JP_RE = re.compile(
+    r"(?:中国語版|英語版|韓国語版|繁体字版|簡体字版|\[(?:CN|EN|KR)\])"
+)
+
+
+def extract_promo_variant_tag(title: str, search_key: str) -> str:
+    """同號多 variant promo：由 eBay 標題抽 variant tag，抽唔到回 ""。
+
+    唔喺 AMBIGUOUS_PROMO_VARIANTS 嘅卡號回 ""（唔需要分辨）。
+    喺表入面但標題無寫 variant 都回 ""，caller 會 fail-closed。
+    """
+    variants = AMBIGUOUS_PROMO_VARIANTS.get((search_key or "").upper())
+    if not variants:
+        return ""
+    t = (title or "").lower()
+    for tag, title_re, _req, _forbid, _q in variants:
+        if re.search(title_re, t):
+            return tag
+    return ""
+
+
+def _promo_variant_compatible(search_key: str, promo_variant_tag: str, text: str) -> bool:
+    """SNKR tile 必須係標題寫明嗰個 variant：必須字串出現、
+    其他 variant 嘅標記唔可以出現。"""
+    variants = AMBIGUOUS_PROMO_VARIANTS.get((search_key or "").upper())
+    if not variants:
+        return True
+    for tag, _title_re, required, forbidden, _q in variants:
+        if tag == promo_variant_tag:
+            return (any(r in text for r in required)
+                    and not any(f in text for f in forbidden))
+    return False
+
+
+def _promo_variant_query_word(search_key: str, promo_variant_tag: str) -> str:
+    for tag, _title_re, _req, _forbid, query_word in \
+            AMBIGUOUS_PROMO_VARIANTS.get((search_key or "").upper(), ()):
+        if tag == promo_variant_tag:
+            return query_word
+    return ""
 
 SET_MARKER_RE = re.compile(
     r"\b(?:sm\d+[a-z]?|s\d+[a-z]?|sv\d+[a-z]?|xy\d+[a-z]?|bw\d+[a-z]?|"
@@ -1280,7 +1381,7 @@ _select_robust_last_sold = _select_snkr_reference
 def _parse_snkr_jp_search_html(
     html: str, search_key: str, jp_name_hint: str, variant_tag: str,
     edition_tag: str, jpy_to_hkd: float, old_back_spec: dict | None = None,
-    diag: dict | None = None
+    diag: dict | None = None, promo_variant_tag: str = ""
 ):
     # diag：miss 原因分類計數（邊一關擋走），俾 SNKR_MISS log 用
     def _bump(reason):
@@ -1323,6 +1424,13 @@ def _parse_snkr_jp_search_html(
             _bump("code_mismatch")
             continue
         _bump("code_match")
+        if SNKR_NON_JP_RE.search(clean):
+            # 外語版 product（例 Mew ex 003/SV-P【中国語版】）唔係日版，唔收
+            _bump("non_jp_reject")
+            continue
+        if not _promo_variant_compatible(search_key, promo_variant_tag, clean):
+            _bump("promo_variant_reject")
+            continue
         if is_no_code and not _old_back_compatible(old_back_spec, clean):
             _bump("old_back_reject")
             continue
@@ -1406,7 +1514,7 @@ def _parse_snkr_jp_search_html(
 def get_snkrdunk_price(
     session, search_key: str, jp_name_hint: str, variant_tag: str, edition_tag: str,
     jpy_to_hkd: float, old_back_spec: dict | None = None, http_stats: dict | None = None,
-    diag: dict | None = None
+    diag: dict | None = None, promo_variant_tag: str = ""
 ):
     def _reason(r):
         if diag is not None:
@@ -1426,6 +1534,17 @@ def get_snkrdunk_price(
         _reason("NO_JP_NAME")
         return 0.0, 0, "", ""
     if is_no_code and old_back_spec is None:
+        return 0.0, 0, "", ""
+    if key_up in AMBIGUOUS_PROMO_VARIANTS and not promo_variant_tag:
+        # 同號多 variant、標題無寫邊版：配邊個 SNKR product 都係估，
+        # fail-closed 等審計，唔好用錯 variant 價（Flareon 001/T、
+        # Pikachu 064/XY-P，2026-12-16 審計）。
+        _reason("AMBIGUOUS_PROMO_VARIANT")
+        return 0.0, 0, "", ""
+    if (key_up, jp_name_hint) in AMBIGUOUS_EDITION_KEYS and not edition_tag:
+        # 標題/aspects 無寫 edition 嘅 Charizard G 002/016：
+        # 預設 unlimited 已兩次配錯 1ED 真卡，fail-closed 等審計 override。
+        _reason("EDITION_AMBIGUOUS")
         return 0.0, 0, "", ""
 
     queries = []
@@ -1458,6 +1577,11 @@ def get_snkrdunk_price(
         left, right = search_key.split("/", 1)
         norm_key = f"{left.zfill(3)}/{right.zfill(3)}" if (left.isdigit() and right.isdigit()) else search_key
         if jp_name_hint:
+            promo_q = _promo_variant_query_word(search_key, promo_variant_tag)
+            if promo_q:
+                # 同號多 variant：加 variant 日文字先搵得返真 product
+                # （例 Daiichi Pan -> ポケモンパン、Trainers Mag -> トレーナーズマガジン）
+                queries.append(f"{norm_key} {jp_name_hint} {promo_q}")
             queries.append(f"{norm_key} {jp_name_hint}")
             if not is_promo and edition_tag == "1ED":
                 queries.append(f"{norm_key} {jp_name_hint} 1ED")
@@ -1483,7 +1607,8 @@ def get_snkrdunk_price(
             if res.status_code == 200:
                 hkd_p, jpy_p, price_type, product_url = _parse_snkr_jp_search_html(
                     res.text or "", norm_key, jp_name_hint, variant_tag,
-                    edition_tag, jpy_to_hkd, old_back_spec=old_back_spec, diag=diag
+                    edition_tag, jpy_to_hkd, old_back_spec=old_back_spec, diag=diag,
+                    promo_variant_tag=promo_variant_tag
                 )
                 if hkd_p > 0:
                     # link 跟返配對嗰版 product；捉唔到 href 先 fallback
@@ -1501,6 +1626,10 @@ def get_snkrdunk_price(
             _reason("PRICE_OR_TIER1")  # 配到但價錢範圍/tier1 完整卡號問題
         elif diag.get("edition_reject") and not diag.get("name_reject"):
             _reason("EDITION_ONLY")
+        elif diag.get("non_jp_reject") and not diag.get("name_reject"):
+            _reason("NON_JP_SNKR")
+        elif diag.get("promo_variant_reject") and not diag.get("name_reject"):
+            _reason("PROMO_VARIANT_ONLY")
         elif diag.get("variant_reject") and not diag.get("name_reject"):
             _reason("VARIANT_ONLY")
         elif diag.get("name_reject"):
@@ -1976,6 +2105,7 @@ def scan_and_export():
                 "old_back_spec": ob_spec,
                 "jp_name_hint": extract_jp_name_hint(title),
                 "variant_tag": extract_variant_tag(title),
+                "promo_variant_tag": extract_promo_variant_tag(title, s_key),
                 "edition_tag": KNOWN_EDITION_OVERRIDES.get(clean_id) or extract_edition_tag(title, item),
                 "listing_type": listing_type,
                 "marketplace_id": item.get("_marketplace_id", "EBAY_US"),
@@ -2037,7 +2167,8 @@ def scan_and_export():
 
             new_hkd, new_jpy, new_url, new_type = get_snkrdunk_price(
                 session, h_key, h_jp, h_v, h_ed, jpy_to_hkd,
-                old_back_spec=h_ob_spec, http_stats=snkr_http_stats
+                old_back_spec=h_ob_spec, http_stats=snkr_http_stats,
+                promo_variant_tag=extract_promo_variant_tag(h_title, h_key or "")
             )
             time.sleep(0.35)
 
@@ -2121,10 +2252,13 @@ def scan_and_export():
         key_up = key.upper()
         ob_spec = c["old_back_spec"]
         jp_hint, v_tag, ed_tag = c["jp_name_hint"], c["variant_tag"], c["edition_tag"]
+        promo_v_tag = c.get("promo_variant_tag", "")
         is_promo_or_no = ("-P" in key_up) or key_up.endswith("/PLAY") or key_up.endswith("/T") or key_up.endswith("/P") or key_up.startswith("NO.")
         eff_ed_tag = "" if is_promo_or_no else ed_tag
         ob_cache = ob_spec["cache_key"] if ob_spec else None
-        cache_key = (key, jp_hint, v_tag, eff_ed_tag, ob_cache)
+        # 同號多 variant 唔可以共用 cache：Daiichi Pan 同無 logo 版
+        # 係唔同 product 唔同價，共用會俾錯 variant 價。
+        cache_key = (key, jp_hint, v_tag, eff_ed_tag, ob_cache, promo_v_tag)
 
         if cache_key not in snkr_cache:
             if len(snkr_cache) >= MAX_SNKR_LOOKUPS:
@@ -2133,13 +2267,16 @@ def scan_and_export():
             _diag = {}
             snkr_cache[cache_key] = get_snkrdunk_price(
                 session, key, jp_hint, v_tag, eff_ed_tag, jpy_to_hkd,
-                old_back_spec=ob_spec, http_stats=snkr_http_stats, diag=_diag
+                old_back_spec=ob_spec, http_stats=snkr_http_stats, diag=_diag,
+                promo_variant_tag=promo_v_tag
             )
             if snkr_cache[cache_key][0] <= 0:
                 _r = _diag.get("miss_reason", "UNKNOWN")
                 snkr_miss_reasons[_r] = snkr_miss_reasons.get(_r, 0) + 1
                 print(f"SNKR_MISS\treason={_r}\tkey={key}\thint={jp_hint or '-'}\tvariant={v_tag or '-'}\tedition={eff_ed_tag or 'unknown'}\ttitle={c['raw_title']}")
-            elif record_card_mapping(card_mapping, key, jp_hint, v_tag, eff_ed_tag,
+            elif record_card_mapping(card_mapping, key, jp_hint,
+                                     "+".join(t for t in (v_tag, promo_v_tag) if t),
+                                     eff_ed_tag,
                                      ob_cache, snkr_cache[cache_key][2],
                                      snkr_cache[cache_key][3], generated_at):
                 card_mapping_new += 1
