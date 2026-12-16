@@ -16,6 +16,12 @@ ALLOW_SNKR_ASK_REFERENCE = True
 ALLOW_SNKR_ASK_FALLBACK = ALLOW_SNKR_ASK_REFERENCE  # 向後兼容舊名
 BANNED_EBAY_ITEM_IDS = {
     "287775485832",               # 假卡黑名單（Luigi Pikachu 296/XY-P）
+    "960317362740",               # 可疑 BIN 人手拎起（2026-12-16 Lau 拍板）：
+                                  # Pretend Team Skull Pikachu 013/SM-P PSA 10，
+                                  # BIN US$8,500（市價約 US$12,600，平約 39%）、
+                                  # 9 張存貨、賣家 feedback 約 85。Mapping 無錯，
+                                  # 係 listing 本身可疑（釣魚/盜相/假 slab/唔出貨）。
+                                  # BANNED 同時擋 candidate、watchlist、history。
 }
 MIN_SNKR_VALUE_HKD = 3000         # 最低 SNKRDUNK 市值門檻 (HK$)
 MIN_EBAY_BID_HKD = 2500           # 提高 eBay 最低門檻，過濾低佣金平卡
@@ -29,6 +35,15 @@ MAX_EBAY_PAGES = 3                # eBay 拍賣自動翻頁上限（每頁最多
 MIN_DISCOUNT_PCT = 8.0
 MAX_BIN_DISCOUNT_PCT = 40.0
 MAX_AUCTION_DISCOUNT_PCT = 45.0
+# 可疑深折 BIN 組合閘（2026-12-16 Pretend Team Skull Pikachu 事件）：
+# BIN 價係最終價，唔同拍賣現價會升返；高單價 BIN 平過 SNKR >=30%
+# 本身已罕有，再加「多數量」或「低 feedback」就係釣魚/假 slab 典型
+# pattern。唔淨收緊 MAX_BIN_DISCOUNT_PCT：35% 硬上限會連大賣家真
+# 標錯價 35-40% 一齊殺，組合閘只擋 pattern 吻合嗰啲。
+SUSPECT_BIN_MIN_DISCOUNT_PCT = 30.0
+SUSPECT_BIN_MIN_EBAY_HKD = 7500      # 同 HIGH_VALUE_PRIORITY_HKD 一致
+SUSPECT_BIN_MIN_QUANTITY = 3          # PSA 10 每張 cert 唯一，高價卡多數量本身可疑
+SUSPECT_BIN_MAX_FEEDBACK_SCORE = 100  # feedback score 低過呢個當新/細賣家
 MIN_THREADS_DISCOUNT_PCT = 15.0
 MIN_SPREAD_PCT = MIN_DISCOUNT_PCT
 MAX_BIN_SPREAD_PCT = MAX_BIN_DISCOUNT_PCT
@@ -741,6 +756,45 @@ def is_suspect_trainer_bin(title: str, listing_type: str, discount_pct: float) -
                       ("cynthia", "gardenia", "lillie", "acerola", "marnie", "iono",
                        "misty", "erika", "sabrina", "serena", "skyla", "lisia"))
     return trainer_hit and not SET_MARKER_RE.search(title or "")
+
+
+def extract_estimated_quantity(item: dict) -> int | None:
+    """Browse API estimatedAvailabilities 嘅可用數量；欄位唔存在回 None。
+
+    Summary 未必每個 marketplace 都俾呢個欄位，拎唔到唔可以當 1，
+    要回 None 俾閘知道「未知」，唔好誤殺亦唔好扮有數據。"""
+    for avail in item.get("estimatedAvailabilities") or []:
+        if not isinstance(avail, dict):
+            continue
+        for field in ("estimatedAvailableQuantity", "estimatedRemainingQuantity"):
+            qty = avail.get(field)
+            if qty is not None:
+                try:
+                    return int(qty)
+                except (TypeError, ValueError):
+                    pass
+    return None
+
+
+def is_suspect_deep_bin(listing_type: str, discount_pct: float,
+                        quantity: int | None, seller_feedback_score: int,
+                        ebay_hkd: float) -> bool:
+    """高單價深折 BIN + (多數量 or 低 feedback) -> fail-closed 唔上網站。
+
+    2026-12-16 實例：Pretend Team Skull Pikachu 013/SM-P，BIN 平約 39%、
+    9 張存貨、feedback 約 85、eBay 約 HK$66,300，四個條件全中。
+    拍賣唔受影響（現價未截標，深折係常態）；平卡唔受影響（現代卡
+    經銷商多數量係正常）；大賣家深折唔受影響（可能係真標錯價，
+    嗰啲正係雷達要捉嘅筍盤）。數量未知（None）時只靠 feedback 判斷。"""
+    if listing_type != "BIN":
+        return False
+    if discount_pct < SUSPECT_BIN_MIN_DISCOUNT_PCT:
+        return False
+    if ebay_hkd < SUSPECT_BIN_MIN_EBAY_HKD:
+        return False
+    multi_qty = quantity is not None and quantity >= SUSPECT_BIN_MIN_QUANTITY
+    low_feedback = (seller_feedback_score or 0) < SUSPECT_BIN_MAX_FEEDBACK_SCORE
+    return multi_qty or low_feedback
 
 
 
@@ -1913,6 +1967,7 @@ def scan_and_export():
                 "bids_count": int(item.get("bidCount", 0)),
                 "hours_left": hours_left,
                 "item_end_time": item_end_time,
+                "estimated_quantity": extract_estimated_quantity(item),
                 "seller_feedback_pct": float(seller.get("feedbackPercentage", 0) or 0),
                 "seller_feedback_score": int(seller.get("feedbackScore", 0) or 0)
             })
@@ -2123,6 +2178,17 @@ def scan_and_export():
         if is_suspect_trainer_bin(c["raw_title"], c["listing_type"], spread_pct):
             print(f"  ! Suspect trainer BIN held for image audit: {key} {spread_pct}% {c['raw_title'][:60]}")
             continue
+        if is_suspect_deep_bin(c["listing_type"], spread_pct,
+                               c.get("estimated_quantity"),
+                               c["seller_feedback_score"],
+                               c["ebay_current_hkd"]):
+            print(
+                f"  ! Suspect deep BIN held: {key} {spread_pct}% "
+                f"qty={c.get('estimated_quantity')} "
+                f"feedback={c['seller_feedback_score']} "
+                f"eBay HK${int(c['ebay_current_hkd']):,} {c['raw_title'][:60]}"
+            )
+            continue
         if snkr_hkd >= MIN_SNKR_VALUE_HKD and spread_pct >= MIN_DISCOUNT_PCT:
             auction_deals.append({
                 "card_name": c["raw_title"][:75],
@@ -2141,6 +2207,7 @@ def scan_and_export():
                 "bids_count": c["bids_count"],
                 "hours_left": c["hours_left"],
                 "item_end_time": c.get("item_end_time"),
+                "estimated_quantity": c.get("estimated_quantity"),
                 "seller_feedback_pct": c["seller_feedback_pct"],
                 "seller_feedback_score": c["seller_feedback_score"],
                 "snkr_ref_hkd": snkr_hkd,
