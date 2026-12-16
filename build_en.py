@@ -54,9 +54,9 @@ def ebay_search_url(card):
 
 
 CSS = """
-:root{--bg:#0B161C;--surface:#101f28;--surface2:#0d1a22;--border:#1e3442;--text:#e8f1f4;--muted:#9db4bf;--green:#10C48C;--amber:#f5a623}
+:root{--bg:#0B161C;--surface:#101f28;--surface2:#0d1a22;--border:rgba(255,255,255,.08);--text:#e8f1f4;--muted:#9db4bf;--green:#10C48C;--amber:#f5a623}
 *{box-sizing:border-box;margin:0;padding:0}html{-webkit-text-size-adjust:100%}
-body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.55}
+body{background:radial-gradient(ellipse 90% 420px at 50% -80px,rgba(16,196,140,.16),transparent 70%),var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.55}
 a{color:var(--green)}img{max-width:100%}
 header{position:sticky;top:0;z-index:20;background:rgba(11,22,28,.94);border-bottom:1px solid var(--border)}
 .nav{max-width:1120px;margin:auto;padding:12px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
@@ -64,10 +64,11 @@ header{position:sticky;top:0;z-index:20;background:rgba(11,22,28,.94);border-bot
 .brand img{width:36px;height:36px;border-radius:9px}
 .nav nav{margin-left:auto;display:flex;gap:16px;flex-wrap:wrap}.nav nav a{color:var(--muted);text-decoration:none;font-weight:600}
 main{max-width:1120px;margin:auto;padding:26px 18px 70px}
-.hero h1{font-size:clamp(30px,6vw,52px);line-height:1.08;max-width:760px}
+.hero h1{font-size:clamp(30px,6vw,52px);line-height:1.08;max-width:760px;letter-spacing:-0.03em}.hero h1 .accent{color:#10C48C}
 .hero p{color:var(--muted);max-width:720px;margin-top:14px;font-size:17px}
 .trust{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:26px 0}
-.trust div,.panel,.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px}
+.trust div,.panel{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 55%),var(--surface);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:16px}
 .trust b{display:block}.trust span{color:var(--muted);font-size:14px}
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
 .filters button{background:var(--surface);color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:8px 16px;font:inherit;font-weight:700;cursor:pointer}
@@ -80,20 +81,29 @@ main{max-width:1120px;margin:auto;padding:26px 18px 70px}
 .ends{color:var(--amber);font-weight:800;font-size:13px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
 .card{display:flex;flex-direction:column;gap:10px}
-.card .thumb{display:block;text-align:center;background:var(--surface2);border-radius:12px;padding:10px}
-.card .thumb img{height:230px;width:auto;object-fit:contain}
+.card .thumb{position:relative;display:block;text-align:center;background:radial-gradient(ellipse at 50% 35%,#17453c 0,#0d1a22 68%);border-radius:12px;padding:10px;overflow:hidden}
+.card .thumb img{height:205px;width:auto;object-fit:contain}
+.offbadge{position:absolute;left:8px;top:8px;background:var(--green);color:#04231a;font-weight:900;font-size:13px;border-radius:999px;padding:3px 9px;z-index:2}
+.endschip{position:absolute;right:8px;bottom:8px;top:auto;background:rgba(4,20,16,.82);color:#ffd27a;font-weight:800;font-size:12px;border-radius:999px;padding:3px 8px;z-index:2}
+.vsline{color:var(--muted);font-size:13px}.vsline .dot{color:var(--green)}.vsline.askline .dot{color:var(--amber)}
+.save{color:var(--green);font-weight:800}
+.subline{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;font-size:12.5px;margin-top:2px}.subline a,.subline summary{color:var(--muted);font-weight:700;text-decoration:none}
+.tabs{display:flex;gap:4px;margin:16px 0 4px;background:#0d1a22;padding:4px;border-radius:14px;border:1px solid rgba(255,255,255,.08)}.tabs button{flex:1;background:transparent;color:var(--muted);border:0;border-radius:10px;padding:10px;font:inherit;font-weight:800;cursor:pointer}.tabs button.active{background:var(--green);color:#04231a}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 4px}.stats div{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px;text-align:center}.stats b{display:block;font-size:22px;color:var(--green)}.stats span{color:var(--muted);font-size:12px;font-weight:700}
+.soldtag{color:var(--green);font-weight:900;font-size:12px}
 .card h2,.card h3{font-size:18px;line-height:1.25}.card h2 a,.card h3 a{color:var(--text);text-decoration:none}
 .meta{color:var(--muted);font-size:13px}
 .prices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card .prices{display:block}.card .price{background:none;border:0;padding:0}.card .price-ebay small{display:none}.card .price-ebay strong{font-size:24px;font-variant-numeric:tabular-nums}
 .price{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:10px}
-.price small{display:block;color:var(--muted);font-size:12px}.price strong{font-size:20px}
+.price small{display:block;color:var(--muted);font-size:12px}.price strong{font-size:20px;font-variant-numeric:tabular-nums}
 .badge{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800}
 .sold{background:rgba(16,196,140,.16);color:var(--green);border:1px solid var(--green)}
 .ask{background:rgba(245,166,35,.14);color:var(--amber);border:1px solid var(--amber)}
 .deal{color:var(--green);font-weight:800}
 .jp-short{display:none}
-.guide{display:inline-block;font-size:11px;font-weight:800;color:var(--green);border:1px solid var(--green);border-radius:999px;padding:1px 8px;text-decoration:none}
-.listings{font-size:13px}.listings summary{cursor:pointer;color:var(--green);font-weight:800;list-style:none}.listings summary::-webkit-details-marker{display:none}.listings ul{list-style:none;margin-top:8px;display:grid;gap:6px}.listings li{display:flex;justify-content:space-between;gap:8px;align-items:center;background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:7px 9px}.listings li a{font-weight:800;text-decoration:none;white-space:nowrap}.listings .lmeta{color:var(--muted)}.nodeal{color:var(--muted);font-weight:700}
+.guide{font-size:12.5px;font-weight:700;color:var(--muted);text-decoration:none}
+.listings{font-size:13px;text-align:center}.listings summary{cursor:pointer;color:var(--muted);font-weight:700;list-style:none}.listings summary::-webkit-details-marker{display:none}.listings ul{list-style:none;margin-top:8px;display:grid;gap:6px}.listings li{display:flex;justify-content:space-between;gap:8px;align-items:center;background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:7px 9px}.listings li a{font-weight:800;text-decoration:none;white-space:nowrap}.listings .lmeta{color:var(--muted)}.nodeal{color:var(--muted);font-weight:700}
 .cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto}
 .btn{display:inline-flex;align-items:center;justify-content:center;background:var(--green);color:#04231a!important;text-decoration:none;font-weight:800;border-radius:999px;padding:11px 18px;border:1px solid var(--green)}
 .btn.secondary{background:transparent;color:var(--green)!important}
@@ -129,8 +139,8 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
  .nav nav{gap:12px;flex-wrap:nowrap;font-size:14px}
  .nav nav a[href="/en/#how"],.nav nav a[href="/en/#faq"]{display:none}
  main{padding:14px 12px 56px}
- .hero h1{font-size:25px;line-height:1.15}
- .hero p{font-size:14px;line-height:1.45;margin-top:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ .hero h1{font-size:27px;line-height:1.15}
+ .hero p{font-size:14px;line-height:1.45;margin-top:8px}
  .hero .trust{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0 4px}
  .hero .trust div{padding:4px 8px;border-radius:999px}
  .hero .trust b{display:inline;font-size:10.5px;white-space:nowrap}
@@ -146,8 +156,10 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
  .grid{grid-template-columns:1fr 1fr;gap:10px}
  .card{padding:10px;gap:6px;border-radius:13px;min-width:0}
  .card .thumb{padding:4px;border-radius:9px}
- .card .thumb img{height:92px}
- .card h2,.card h3{font-size:13.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:53px}
+ .card .thumb img{height:162px}
+ .offbadge{font-size:12px;padding:2px 7px}.endschip{font-size:11px;padding:2px 6px}
+ .stats{gap:7px}.stats div{padding:9px 4px}.stats b{font-size:18px}
+ .card h2,.card h3{font-size:13.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:35px}
  .meta{font-size:11.5px}
  .card .prices{display:block}
  .card .price{background:none;border:0;padding:0;border-radius:0;min-width:0}
@@ -198,19 +210,19 @@ applyFilters();
 function relTime(iso){
  var t=new Date(iso).getTime();if(isNaN(t))return'';
  var s=Math.max(0,Math.floor((Date.now()-t)/1000));
- if(s<60)return'just now';
- var m=Math.floor(s/60);if(m<60)return m+(m===1?' minute ago':' minutes ago');
- var h=Math.floor(m/60);if(h<24)return h+(h===1?' hour ago':' hours ago');
- var d=Math.floor(h/24);return d+(d===1?' day ago':' days ago');
+ if(s<60)return'now';
+ var m=Math.floor(s/60);if(m<60)return m+'m ago';
+ var h=Math.floor(m/60);if(h<24)return h+'h ago';
+ var d=Math.floor(h/24);return d+'d ago';
 }
 function endsIn(iso){
  var t=new Date(iso).getTime();if(isNaN(t))return'';
  var s=Math.floor((t-Date.now())/1000);
  if(s<=0)return'Ended';
  var d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);
- if(d>0)return'Ends in '+d+'d '+h+'h';
- if(h>0)return'Ends in '+h+'h '+m+'m';
- return'Ends in '+Math.max(m,1)+'m';
+ if(d>0)return d+'d left';
+ if(h>0)return h+'h left';
+ return Math.max(m,1)+'m left';
 }
 function tickTimes(){
  document.querySelectorAll('[data-rel-time]').forEach(function(el){el.textContent=relTime(el.dataset.relTime);});
@@ -223,11 +235,20 @@ if(sortSel){sortSel.addEventListener('change',function(){
  var cards=Array.prototype.slice.call(grid.querySelectorAll('[data-listing-card]'));
  cards.sort(function(a,b){
   if(sortSel.value==='discount')return parseFloat(a.dataset.discount)-parseFloat(b.dataset.discount);
+  if(sortSel.value==='saved')return parseFloat(b.dataset.save||0)-parseFloat(a.dataset.save||0);
   if(sortSel.value==='ending')return parseFloat(a.dataset.endsTs)-parseFloat(b.dataset.endsTs);
   return parseInt(a.dataset.order)-parseInt(b.dataset.order);
  });
  cards.forEach(function(c){grid.appendChild(c);});
 });}
+document.querySelectorAll('[data-tab]').forEach(function(btn){
+ btn.addEventListener('click',function(){
+  document.querySelectorAll('[data-tab]').forEach(function(b){b.classList.remove('active')});
+  btn.classList.add('active');
+  document.getElementById('live-panel').style.display=btn.dataset.tab==='live'?'':'none';
+  document.getElementById('recent-panel').style.display=btn.dataset.tab==='recent'?'':'none';
+ });
+});
 document.querySelectorAll('form.waitlist').forEach(function(form){
  form.addEventListener('submit',function(ev){
   ev.preventDefault();
@@ -311,8 +332,21 @@ def benchmark(card, deal, rate):
 
 def badge(btype):
     if btype == "ASK":
-        return '<span class="badge ask">ASK — not a sold price</span>'
-    return '<span class="badge sold">SOLD benchmark</span>'
+        return '<span class="badge ask">JP Ask — not a sold price</span>'
+    return '<span class="badge sold">JP Sold</span>'
+
+
+def off_badge(total, bench):
+    if not bench or total is None or total >= bench:
+        return ""
+    return f'<span class="offbadge">{round((1-total/bench)*100)}% OFF</span>'
+
+
+def vs_line(btype, bench, total=None):
+    label = "JP Ask" if btype == "ASK" else "JP Sold"
+    cls = "vsline askline" if btype == "ASK" else "vsline"
+    save = f' · <span class="save">Save ${bench-total:,.0f}</span>' if total is not None and bench > total else ""
+    return f'<p class="{cls}"><span class="dot">●</span> vs. {label} {money(bench)}{save}</p>'
 
 
 def waitlist_form(slug):
@@ -360,14 +394,14 @@ def card_tile(card, deals_by_url, rate, order=0, heading="h2", internal_cta=Fals
     listing_label = {"auction": "Auction", "bin": "Buy It Now"}.get(listing, "Price page")
     if deal and bench:
         pct = total / bench * 100
-        deal_line = f'<p class="deal">{pct:.0f}% of Japan price · {money(bench-total)} below</p>'
+        deal_line = vs_line(btype, bench, total)
         ebay = ebay_url(deal, card["slug"])
-        price_box = f'<div class="price price-ebay"><small>eBay incl. shipping</small><strong>{money(total)}</strong></div>'
+        price_box = f'<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>{money(total)}</strong></div></div>'
         discount = f"{pct:.2f}"
     else:
-        deal_line = '<p class="nodeal">No live deal right now</p>'
+        deal_line = vs_line(btype, bench)
         ebay = ebay_search_url(card)
-        price_box = '<div class="price price-ebay"><small>eBay</small><strong>—</strong></div>'
+        price_box = '<div class="prices"><div class="price price-ebay"><small>eBay</small><strong>—</strong></div></div>'
         discount = "999"
     if internal_cta:
         cta = f'<div class="cta"><a class="btn" href="/en/cards/{card["slug"]}/">View deal</a></div>'
@@ -376,12 +410,10 @@ def card_tile(card, deals_by_url, rate, order=0, heading="h2", internal_cta=Fals
                f'data-track="ebay_click" data-slug="{card["slug"]}" data-listing="{listing}" '
                f'data-benchmark="{btype.lower()}">View on eBay ↗</a></div>')
     return f"""<article class="card" data-listing-card="{listing}" data-order="{order}" data-discount="{discount}" data-ends-ts="{ends_ts(deal)}">
-<a class="thumb" href="/en/cards/{card['slug']}/"><img src="{esc(deal['image_url'] if deal else card['image_url'])}" alt="{esc(card['english_name'])} Japanese PSA 10 slab" loading="lazy" referrerpolicy="no-referrer" /></a>
+<a class="thumb" href="/en/cards/{card['slug']}/">{off_badge(total, bench) if deal else ''}<img src="{esc(deal['image_url'] if deal else card['image_url'])}" alt="{esc(card['english_name'])} Japanese PSA 10 slab" loading="lazy" referrerpolicy="no-referrer" /></a>
 <{heading}><a href="/en/cards/{card['slug']}/">{esc(short_curated_name(card))}</a></{heading}>
 <p class="meta">{esc(card['card_number'])} · PSA 10 · {listing_label}</p>
-{ends_line(deal)}
-<div class="prices">{price_box}<div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>{money(bench)}</strong></div></div>
-{badge(btype)}
+{price_box}
 {deal_line}
 {cta}
 </article>"""
@@ -396,7 +428,7 @@ def short_curated_name(card):
 
 _ACRONYMS = {"CD", "BW", "BW-P", "SM-P", "XY-P", "S-P", "DP-P", "ADV-P",
              "DPT-P", "L-P", "SM", "XY", "DP", "VS", "SV", "GX", "VMAX",
-             "VSTAR", "LV.X", "SAR", "MC", "PLAY"}
+             "VSTAR", "LV.X", "SAR", "MC", "PLAY", "DX"}
 
 
 def _case_word(word):
@@ -405,6 +437,8 @@ def _case_word(word):
     core = word.rstrip(".,:")
     suffix = word[len(core):]
     upper = core.upper()
+    if upper.startswith("DX'"):
+        return "DX's" + suffix
     if upper in _ACRONYMS:
         return upper + suffix
     if re.fullmatch(r"SV\d+[A-Za-z]", core, flags=re.I):
@@ -437,6 +471,13 @@ def clean_ebay_title(title):
     """
     text = re.sub(r"\s+", " ", str(title or "")).strip()
     text = re.sub(r"\bspecial art rare\b", "SAR", text, flags=re.I)
+    text = re.sub(r"\bhigh[- ]?cls\.?\s*dk\.?\b", " ", text, flags=re.I)
+    text = re.sub(r"\brsc\.tm\.dx's\b", "Rescue Team DX's", text, flags=re.I)
+    text = re.sub(r"\bp\.m\.d\.?\b", " ", text, flags=re.I)
+    text = re.sub(r"\b[A-Za-z]\d{4}\b", " ", text)  # cert-like tail e.g. Q5939
+    text = re.sub(r"\bgem\s+mi\w*\b", " ", text, flags=re.I)  # truncated Gem Mint
+    text = re.sub(r"\b(?:japanes|japane)\b", " ", text, flags=re.I)
+    text = re.sub(r"\b\d{2,3}/\d{2,3}\b", " ", text)  # before #-number strip
     text = re.sub(r"\b\d{6,}\b", " ", text)  # PSA certificate numbers
     text = re.sub(r"\bPSA(?:\s*10|\s*1)?\b", " ", text, flags=re.I)
     text = re.sub(r"\bGEM\s+MINT\b|\bGEM\b", " ", text, flags=re.I)
@@ -455,6 +496,7 @@ def clean_ebay_title(title):
     text = re.sub(r"\b1st\s+(?:edition|ed\.?)\b", " 1st Ed. ", text, flags=re.I)
     text = re.sub(r"\bFA\b", "Full Art", text)  # Fa/FA = Full Art
     text = re.sub(r"\bPS\b", " ", text, flags=re.I)  # truncated PSA
+    text = re.sub(r"\s+\d{4}\s*$", " ", text)  # short cert tail e.g. PSA 8314
     text = re.sub(r"\s+\d\s*$", " ", text)  # truncated tail e.g. CENTER KYOTO 0
     text = re.sub(r"\s+P\s*$", " ", text, flags=re.I)  # truncated PSA tail
     text = text.replace("/", " ")
@@ -470,6 +512,8 @@ def clean_ebay_title(title):
     text = re.sub(r"\bsubscription\b", " ", text, flags=re.I)
     text = re.sub(r"\bbattle collection\b", " ", text, flags=re.I)
     text = re.sub(r"\s+", " ", text).strip(" -–—:,")
+    # Drop repeated two-word phrases (Gengar VMAX Gengar VMAX).
+    text = re.sub(r"\b([A-Za-z]+\s+[A-Za-z0-9.]+)\s+\1\b", r"\1", text, flags=re.I)
     # Drop consecutive duplicate words (Promo Promo, Full Art Full Art...).
     words, out = text.split(" "), []
     for w in words:
@@ -483,7 +527,8 @@ def clean_ebay_title(title):
         words[0] = words[0].capitalize()
     text = " ".join(words)
     text = re.sub(r"\s+([.,:])", r"\1", text)
-    return re.sub(r"\s+", " ", text).strip(" -")
+    text = re.sub(r"(Rescue Team DX's Pikachu)\.?\s+Rescue Team$", r"\1", text, flags=re.I)
+    return re.sub(r"\s+", " ", text).strip(" -#")
 
 
 def deal_total_hkd(deal):
@@ -564,22 +609,61 @@ def deal_tile(group, curated_by_url, rate, order=0):
                 f'data-benchmark="{btype.lower()}">View ↗</a></li>')
         listings_html = (f'<details class="listings"><summary>{len(group)} listings ▾</summary>'
                          f'<ul>{"".join(rows)}</ul></details>')
-    guide_html = (f' <a class="guide" href="/en/cards/{slug}/">Price guide ↗</a>'
+    guide_html = (f'<a class="guide" href="/en/cards/{slug}/">Price guide →</a>'
                   if curated else "")
-    return f"""<article class="card" data-listing-card="{esc(' '.join(types))}" data-order="{order}" data-discount="{pct:.2f}" data-ends-ts="{ends_ts(soonest)}" data-listings="{len(group)}" data-search="{esc(search_text)}">
-<a class="thumb" href="{esc(thumb_link)}"{external}><img src="{esc(deal.get('image_url') or '')}" alt="{esc(name)} Japanese PSA 10 slab" loading="lazy" referrerpolicy="no-referrer" /></a>
+    subline = ""
+    if guide_html or listings_html:
+        subline = f'<div class="subline">{guide_html}{listings_html}</div>'
+    ends_chip = (f'<span class="endschip" data-ends="{esc(soonest["item_end_time"])}">Ending soon</span>'
+                 if ends_ts(soonest) != 9999999999 and soonest.get("item_end_time") else "")
+    return f"""<article class="card" data-listing-card="{esc(' '.join(types))}" data-order="{order}" data-discount="{pct:.2f}" data-save="{bench-total:.2f}" data-ends-ts="{ends_ts(soonest)}" data-listings="{len(group)}" data-search="{esc(search_text)}">
+<a class="thumb" href="{esc(thumb_link)}"{external}>{off_badge(total, bench)}{ends_chip}<img src="{esc(deal.get('image_url') or '')}" alt="{esc(name)} Japanese PSA 10 slab" loading="lazy" referrerpolicy="no-referrer" /></a>
 <h2><a href="{esc(title_link)}"{external}>{esc(name)}</a></h2>
 <p class="meta">{esc(number)} · PSA 10 · {listing_label}</p>
-{ends}
-<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>{money(total)}</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>{money(bench)}</strong></div></div>
-{badge(btype)}{guide_html}
-<p class="deal">{pct:.0f}% of Japan price · {money(bench-total)} below</p>
-{listings_html}
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>{money(total)}</strong></div></div>
+{vs_line(btype, bench, total)}
 <div class="cta"><a class="btn" href="{esc(ebay)}" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="{esc(slug)}" data-listing="{listing}" data-benchmark="{btype.lower()}">View on eBay ↗</a></div>
+{subline}
 </article>"""
 
 
-def home_page(cards, deals_by_url, rate, generated, all_deals=None):
+def recent_sales(closed, rate, limit=24, curated_by_url=None):
+    """Verified eBay sales that closed below the JP reference.
+
+    Only verified_sold outcomes with a real amount; unsold and
+    unverified records never appear. Returns (tiles_html, stats dict).
+    """
+    sold = [h for h in (closed or []) if h.get("verified_sold")
+            and str(h.get("outcome", "")).lower() == "sold"
+            and float(h.get("ebay_last_sold_hkd") or 0) > 0]
+    below = [h for h in sold if h.get("below_snkr_ref")]
+    below.sort(key=lambda z: z.get("item_end_time") or z.get("closed_date") or "",
+               reverse=True)
+    dates = sorted({h.get("closed_date") for h in sold if h.get("closed_date")})
+    tiles = []
+    for h in below[:limit]:
+        total = usd(float(h["ebay_last_sold_hkd"]), rate)
+        bench = usd(float(h.get("snkr_ref_hkd") or 0), rate)
+        btype = h.get("snkr_price_type") or "SOLD"
+        curated = (curated_by_url or {}).get(h.get("snkr_url"))
+        name = (short_curated_name(curated) if curated
+                else clean_ebay_title(h.get("card_name")))
+        slug = "recent" + re.sub(r"\D", "", str(h.get("ebay_item_id") or ""))
+        url = ebay_url(h, slug)
+        tiles.append(f"""<article class="card">
+<a class="thumb" href="{esc(url)}" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="{esc(slug)}" data-listing="sold" data-benchmark="{btype.lower()}">{off_badge(total, bench)}<img src="{esc(h.get('image_url') or '')}" alt="{esc(name)} Japanese PSA 10 slab" loading="lazy" referrerpolicy="no-referrer" /></a>
+<h3>{esc(name)}</h3>
+<p class="meta">{esc(h.get('search_key') or '')} · PSA 10 · <span class="soldtag">SOLD {esc(h.get('closed_date') or '')}</span></p>
+<div class="prices"><div class="price price-ebay"><small>eBay sold incl. shipping</small><strong>{money(total)}</strong></div></div>
+{vs_line(btype, bench, total)}
+</article>""")
+    stats = {"sold": len(sold), "below": len(below),
+             "from": dates[0] if dates else "", "to": dates[-1] if dates else "",
+             "shown": min(limit, len(below))}
+    return "".join(tiles), stats
+
+
+def home_page(cards, deals_by_url, rate, generated, all_deals=None, closed=None):
     def sort_key(pair):
         idx, card = pair
         deal, _b, bench, _j, _a, total = card_view(card, deals_by_url, rate)
@@ -600,25 +684,36 @@ def home_page(cards, deals_by_url, rate, generated, all_deals=None):
     groups = sorted(group_deals(all_deals or []), key=best_key)
     items = [deal_tile(group, curated_by_url, rate, order=i)
              for i, group in enumerate(groups)]
+    max_off = 0
+    for group in groups:
+        lead = group[0]
+        ref = float(lead.get("snkr_ref_hkd") or 0)
+        if ref:
+            max_off = max(max_off, round((1 - deal_total_hkd(lead) / ref) * 100))
+    recent_tiles, rstats = recent_sales(closed, rate, curated_by_url=curated_by_url)
     featured_links = "".join(
         f'<a href="/en/cards/{c["slug"]}/">{esc(c["english_name"])} · {esc(c["card_number"])}</a>'
         for c in featured)
-    title = "Japanese PSA 10 Deals vs Japan Market Price | SlabRadar"
-    desc = ("SlabRadar scans eBay for Japanese Pokémon PSA 10 slabs below the Japan Market Price, "
-            "anchored in SNKRDUNK sold prices. USD, shipping included, updated every 30 minutes.")
+    title = "Snipe Japanese PSA 10s Below Japan Prices | SlabRadar"
+    desc = ("Live eBay deals on Japanese Pokémon PSA 10 slabs vs JP Sold prices on SNKRDUNK. "
+            "USD, shipping included, updated every 30 minutes. JP Ask always labelled.")
     return head(title, desc, f"{SITE}/en/", f"{SITE}/og-image-en.png?v=1", hreflang=True) + header() + f"""
 <main>
 <section class="hero">
-<h1>Japanese PSA 10 deals, priced against Japan.</h1>
-<p>We scan eBay every 30 minutes and compare each Japanese Pokémon PSA 10 slab with the Japan Market Price — anchored in SNKRDUNK sold prices, with ASK listings always labelled separately. Prices in USD, shipping included.</p>
-<div class="trust">
-<div><b>Updated every 30 min</b><span>Last scan: <span data-rel-time="{esc(generated)}">recently</span></span></div>
-<div><b>SOLD ≠ ASK</b><span>Sold benchmarks and asking prices are never mixed.</span></div>
-<div><b>USD incl. shipping</b><span>Auction prices are current bids, not final prices.</span></div>
+<h1>Snipe Japanese PSA 10s <span class="accent">below Japan prices.</span></h1>
+<p>Live eBay deals vs. Japan sold prices · Updated every 30m · USD, shipping included</p>
+<div class="stats">
+<div><b>{len(groups)}</b><span>Live slabs</span></div>
+<div><b>{max_off}% OFF</b><span>Biggest discount</span></div>
+<div><b data-rel-time="{esc(generated)}">recently</b><span>Last scan</span></div>
 </div>
 </section>
+<div class="tabs" role="tablist">
+<button class="active" data-tab="live">Live Deals</button>
+<button data-tab="recent">Recent Sales</button>
+</div>
 <section id="deals">
-<h2>All live deals below Japan Market Price</h2>
+<div id="live-panel">
 <div class="searchbar"><input id="deal-search" type="search" placeholder="Search card name or number…" aria-label="Search live deals by card name or number" /></div>
 <p class="resultcount" id="result-count"></p>
 <div class="controls">
@@ -630,27 +725,33 @@ def home_page(cards, deals_by_url, rate, generated, all_deals=None):
 <label class="sortbox">Sort
 <select id="sort" aria-label="Sort deals">
 <option value="default">Best deals</option>
-<option value="discount">Biggest discount</option>
+<option value="discount">Biggest % off</option>
+<option value="saved">Most $ saved</option>
 <option value="ending">Ending soon</option>
 </select></label>
 </div>
 <div class="grid">{''.join(items)}</div>
 <p class="note" id="no-results" style="display:none">No live deals match that search.</p>
+</div>
+<div id="recent-panel" style="display:none">
+<p class="note">Verified eBay sales tracked by SlabRadar that closed below the JP reference. Showing the latest {rstats['shown']} of {rstats['below']} below-reference sales, from {rstats['sold']} verified sales recorded {esc(rstats['from'])} to {esc(rstats['to'])} — a short, early sample, not a guarantee of future prices. Auction results vary; JP Ask is an asking price, not a sale.</p>
+<div class="grid" style="margin-top:14px">{recent_tiles}</div>
+</div>
 </section>
 <section class="block"><h2>Featured card price pages</h2><p class="note">Verified English price pages for 20 popular Japanese PSA 10 cards.</p><div class="featuredlinks">{featured_links}</div></section>
 <section class="block" id="how">
 <h2>How it works</h2>
 <div class="trust">
-<div><b>1. Japan Market Price</b><span>SNKRDUNK sold price is the benchmark. If only an ASK listing exists, we label it clearly: not a sold price.</span></div>
+<div><b>1. JP Sold price</b><span>Real SNKRDUNK sold prices in Japan. If only an asking price exists, we label it JP Ask — never as a sale.</span></div>
 <div><b>2. eBay scan</b><span>Auctions and Buy It Now listings are checked against the benchmark, shipping included.</span></div>
 <div><b>3. You verify and bid</b><span>Open the eBay listing, check the slab and seller, and stay under the suggested maximum bid.</span></div>
 </div>
 </section>
 <section class="block faq" id="faq">
 <h2>FAQ</h2>
-<details><summary>What is the Japan Market Price?</summary><p>It is our benchmark for what a Japanese PSA 10 slab trades for in Japan, anchored in SNKRDUNK sold prices. ASK listings are shown separately and are never presented as sold prices.</p></details>
+<details><summary>What do JP Sold and JP Ask mean?</summary><p>JP Sold is a real SNKRDUNK sold price in Japan. JP Ask is the lowest asking price when no recent sale exists — it is not a sold price, and we always label it.</p></details>
 <details><summary>Are auction prices final?</summary><p>No. Auction figures are current bids including shipping at the last scan. Prices can rise before the auction ends.</p></details>
-<details><summary>Why is there no deal on some cards?</summary><p>Those pages stay live as price pages with the Japan Market Price and an alert signup, so you can see the benchmark even when eBay has nothing below it.</p></details>
+<details><summary>Why is there no deal on some cards?</summary><p>Those pages stay live as price pages with the Japan Market Price and an alert signup, so you can see the JP price even when eBay has nothing below it.</p></details>
 <details><summary>Does SlabRadar earn money from eBay links?</summary><p>Yes. eBay links are affiliate links and may earn SlabRadar a commission at no extra cost to you.</p></details>
 </section>
 </main>
@@ -668,19 +769,19 @@ def card_page(card, deals_by_url, history_by_url, rate, generated, all_cards=Non
         if btype == "ASK":
             desc = (f"{name} Japanese PSA 10: Japan Market Price {money(bench)} based on the lowest "
                     f"SNKRDUNK ASK listing (not a sold price) vs eBay {money(total)} incl. shipping — "
-                    f"{pct:.0f}% of Japan market.")
+                    f"{round(100-pct)}% off.")
         else:
             desc = (f"{name} Japanese PSA 10: Japan Market Price {money(bench)} (SNKRDUNK sold, "
                     f"{date_label}) vs eBay {money(total)} incl. shipping — {pct:.0f}% of Japan market. "
-                    f"ASK listings labelled separately.")
+                    f"JP Ask labelled separately.")
         listing = (deal.get("listing_type") or "").lower()
         listing_label = "Buy It Now" if listing == "bin" else "Auction — current bid, not final price"
         ends = deal.get("item_end_time") or ""
-        banner = f'<div class="banner">{pct:.0f}% of Japan Market Price — {money(bench-total)} below benchmark</div>'
+        banner = f'<div class="banner">{round(100-pct)}% OFF — Save {money(bench-total)} vs. {"JP Ask" if btype=="ASK" else "JP Sold"} {money(bench)}</div>'
         ebay = ebay_url(deal, card["slug"])
         deal_panel = f"""<div class="price"><small>eBay incl. shipping</small><strong>{money(total)}</strong><br /><span class="meta">{listing_label}</span></div>"""
         rows = "" if listing == "bin" else f"""
-<tr><th>Suggested maximum bid (90% of benchmark)</th><td>{money(bench*0.9)}</td></tr>
+<tr><th>Suggested maximum bid (90% of JP price)</th><td>{money(bench*0.9)}</td></tr>
 <tr><th>eBay listing ends</th><td><span class="ends" data-ends="{esc(ends)}">Ending soon</span></td></tr>
 <tr><th>Bids</th><td>{esc(deal.get('bids_count','—'))}</td></tr>"""
         image = deal.get("image_url") or card["image_url"]
@@ -706,7 +807,7 @@ def card_page(card, deals_by_url, history_by_url, rate, generated, all_cards=Non
             f"<tr><td>{esc(h.get('closed_date',''))}</td><td>{hamount(h)}</td>"
             f"<td>{esc(h.get('outcome',''))}</td></tr>" for h in history)
         history_html = f"""<section class="block"><h2>Recent verified eBay outcomes</h2>
-<p class="note">Recorded by SlabRadar when auctions closed. These are eBay outcomes, not the Japan Market Price benchmark.</p>
+<p class="note">Recorded by SlabRadar when auctions closed. These are eBay outcomes, not JP Sold prices.</p>
 <table><tr><th>Date</th><th>eBay total</th><th>Outcome</th></tr>{hrows}</table></section>"""
     else:
         history_html = """<section class="block"><h2>Price history</h2>
@@ -747,14 +848,14 @@ def card_page(card, deals_by_url, history_by_url, rate, generated, all_cards=Non
 <h1 class="cardtitle">{esc(setname)} {esc(name)} (JP) PSA 10</h1>
 <div class="chips"><span class="chip">Japanese</span><span class="chip">{esc(setname)}</span><span class="chip">{esc(card['card_number'])}</span><span class="chip">PSA 10</span></div>
 <div class="prices">
-<div class="price"><small>Japan Market Price</small><strong>{money(bench)}</strong><br />{badge(btype)}</div>
+<div class="price"><small>{'JP Ask (not a sold price)' if btype=='ASK' else 'JP Sold'}</small><strong>{money(bench)}</strong><br />{badge(btype)}</div>
 {deal_panel}
 </div>
 {banner}
 <table>
-<tr><th>Benchmark source</th><td><a href="{esc(card['snkr_url'])}" target="_blank" rel="noopener" data-track="snkr_click" data-slug="{card['slug']}" data-benchmark="{btype.lower()}">SNKRDUNK</a> — {'lowest ASK listing (not a sold price)' if btype=='ASK' else 'latest sold price'}</td></tr>
-<tr><th>Benchmark in JPY</th><td>¥{int(bench_jpy):,}</td></tr>
-<tr><th>Benchmark as of</th><td>{esc((asof or generated or "")[:10])}</td></tr>
+<tr><th>JP price source</th><td><a href="{esc(card['snkr_url'])}" target="_blank" rel="noopener" data-track="snkr_click" data-slug="{card['slug']}" data-benchmark="{btype.lower()}">SNKRDUNK</a> — {'lowest ASK listing (not a sold price)' if btype=='ASK' else 'latest sold price'}</td></tr>
+<tr><th>JP price in JPY</th><td>¥{int(bench_jpy):,}</td></tr>
+<tr><th>JP price as of</th><td>{esc((asof or generated or "")[:10])}</td></tr>
 {rows}
 <tr><th>FX</th><td>USD/HKD {rate} (scanner rate, updated with each scan)</td></tr>
 <tr><th>Last scan</th><td><span data-rel-time="{esc(generated)}">recently</span></td></tr>
@@ -794,7 +895,7 @@ def main():
 
     en_dir = ROOT / "en"
     (en_dir / "cards").mkdir(parents=True, exist_ok=True)
-    (en_dir / "index.html").write_text(home_page(cards, deals_by_url, rate, generated, all_deals=data.get("auction_deals", [])))
+    (en_dir / "index.html").write_text(home_page(cards, deals_by_url, rate, generated, all_deals=data.get("auction_deals", []), closed=data.get("closed_outcomes", [])))
     urls = [(f"{SITE}/", generated), (f"{SITE}/en/", generated)]
     for card in cards:
         page_dir = en_dir / "cards" / card["slug"]

@@ -60,7 +60,7 @@ class EnPagesTests(unittest.TestCase):
     def test_ui_polish_sort_countdown_reltime_related(self):
         home = (ROOT / "en/index.html").read_text()
         self.assertIn('id="sort"', home)
-        self.assertIn("Biggest discount", home)
+        self.assertIn("Biggest % off", home)
         self.assertIn("Ending soon", home)
         self.assertIn("data-discount=", home)
         self.assertIn("data-ends-ts=", home)
@@ -152,22 +152,51 @@ class EnPagesTests(unittest.TestCase):
         # Benchmark as of is a date, never a raw ISO timestamp.
         for c in self.cards:
             page = (ROOT / "en/cards" / c["slug"] / "index.html").read_text()
-            m = re.search(r"Benchmark as of</th><td>([^<]+)</td>", page)
+            m = re.search(r"JP price as of</th><td>([^<]+)</td>", page)
             self.assertRegex(m.group(1), r"^\d{4}-\d{2}-\d{2}$", c["slug"])
 
     def test_cut2_mobile_prices_and_guide_marker(self):
         home = (ROOT / "en/index.html").read_text()
         # Mobile: one big eBay price line + small "vs JP" line, no nested boxes.
         self.assertIn(".card .prices{display:block}", home)
-        self.assertIn(".card .jp-short{display:inline}", home)
         self.assertIn('class="price price-ebay"', home)
-        self.assertIn('<span class="jp-short">vs JP </span>', home)
+        self.assertIn("vs. JP Sold", home)
         # Curated board cards carry a Price guide marker to their card page;
         # featured links section stays at the bottom.
         guides = re.findall(r'class="guide" href="(/en/cards/[^"]+/)"', home)
         self.assertTrue(guides)
         self.assertLess(home.index('class="guide"'),
                         home.index("Featured card price pages"))
+
+    def test_redesign_native_wording_badges_recent_sales(self):
+        home = (ROOT / "en/index.html").read_text()
+        self.assertIn('Snipe Japanese PSA 10s <span class="accent">below Japan prices.</span>', home)
+        self.assertIn("letter-spacing:-0.03em", home)
+        self.assertIn(".endschip{position:absolute;right:8px;bottom:8px;top:auto;", home)
+        self.assertIn("return m+'m ago'", home)
+        self.assertNotIn("(ask) ·", home)
+        self.assertIn("background:#0d1a22;padding:4px;border-radius:14px", home)
+        self.assertIn("font-variant-numeric:tabular-nums", home)
+        self.assertNotIn("SOLD benchmark", home)
+        self.assertNotIn("of Japan price", home)
+        self.assertIn('class="offbadge"', home)
+        self.assertIn("vs. JP Sold", home)
+        self.assertIn("height:162px", home)
+        self.assertIn('data-tab="recent"', home)
+        self.assertIn("Most $ saved", home)
+        data = json.loads((ROOT / "deals_data.json").read_text())
+        sold = [h for h in data["closed_outcomes"] if h.get("verified_sold")
+                and h.get("outcome") == "sold"
+                and float(h.get("ebay_last_sold_hkd") or 0) > 0]
+        below = [h for h in sold if h.get("below_snkr_ref")]
+        recent = home.split('id="recent-panel"', 1)[1].split(
+            "Featured card price pages", 1)[0]
+        self.assertEqual(recent.count('class="soldtag"'), min(24, len(below)))
+        self.assertIn(f"{len(below)} below-reference sales", recent)
+        self.assertIn(f"{len(sold)} verified sales", recent)
+        for link in re.findall(r'href="https://www\.ebay\.[^"]*"[^>]*>', recent):
+            self.assertIn('data-track="ebay_click"', link)
+            self.assertIn("campid=5339265301", link)
 
     def test_waitlist_function_honest_without_kv(self):
         fn = (ROOT / "functions/api/waitlist.js").read_text()
