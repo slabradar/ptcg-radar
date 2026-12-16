@@ -40,6 +40,11 @@ main{max-width:1120px;margin:auto;padding:26px 18px 70px}
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
 .filters button{background:var(--surface);color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:8px 16px;font:inherit;font-weight:700;cursor:pointer}
 .filters button.active{background:var(--green);color:#04231a;border-color:var(--green)}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.controls .filters{margin:18px 0}
+.sortbox{display:flex;gap:8px;align-items:center;color:var(--muted);font-weight:700}
+.sortbox select{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}
+.ends{color:var(--amber);font-weight:800;font-size:13px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
 .card{display:flex;flex-direction:column;gap:10px}
 .card .thumb{display:block;text-align:center;background:var(--surface2);border-radius:12px;padding:10px}
@@ -95,13 +100,17 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
  .hero .trust b{display:inline;font-size:10.5px;white-space:nowrap}
  .hero .trust span{display:none}
  #deals h2{font-size:20px;margin-top:10px}
- .filters{margin:10px 0;gap:6px}
- .filters button{padding:6px 13px;font-size:14px}
+ .controls{flex-wrap:nowrap}
+ .controls .filters{margin:10px 0;gap:5px;flex-wrap:nowrap}
+ .filters button{padding:6px 8px;font-size:12.5px;white-space:nowrap}
+ .sortbox{font-size:13px;gap:5px}
+ .sortbox select{padding:6px 6px;font-size:12.5px;max-width:106px}
+ .ends{font-size:11.5px}
  .grid{grid-template-columns:1fr 1fr;gap:10px}
  .card{padding:10px;gap:6px;border-radius:13px;min-width:0}
  .card .thumb{padding:4px;border-radius:9px}
  .card .thumb img{height:92px}
- .card h2{font-size:13.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:35px}
+ .card h2,.card h3{font-size:13.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:35px}
  .meta{font-size:11.5px}
  .prices{gap:6px}
  .price{padding:7px;border-radius:9px;min-width:0}
@@ -136,10 +145,10 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <tr><th>Benchmark as of</th><td>2026-12-16T15:00:29+08:00</td></tr>
 
 <tr><th>Suggested maximum bid (90% of benchmark)</th><td>$2,335</td></tr>
-<tr><th>eBay listing ends</th><td>2026-12-17T02:29:00+00:00</td></tr>
+<tr><th>eBay listing ends</th><td><span class="ends" data-ends="2026-12-17T02:29:00+00:00">Ending soon</span></td></tr>
 <tr><th>Bids</th><td>1</td></tr>
 <tr><th>FX</th><td>USD/HKD 7.8342 (scanner rate, updated with each scan)</td></tr>
-<tr><th>Last scan</th><td>2026-12-16T15:00:29+08:00</td></tr>
+<tr><th>Last scan</th><td><span data-rel-time="2026-12-16T15:00:29+08:00">recently</span></td></tr>
 </table>
 <div class="cta">
 <a class="btn" href="https://www.ebay.com/itm/900154855921?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=enuniqlorayquazajppsa10&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="uniqlo-rayquaza-jp-psa-10" data-listing="auction" data-benchmark="sold">View on eBay ↗</a>
@@ -165,6 +174,43 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 </div>
 <section class="block"><h2>Price history</h2>
 <p class="note">SlabRadar is still accumulating verified closing records for this card. We show records only when they exist — no invented history.</p></section>
+<section class="block"><h2>More below-market deals</h2><div class="grid"><article class="card" data-listing-card="auction" data-order="0" data-discount="61.03" data-ends-ts="1797474840">
+<a class="thumb" href="/en/cards/armored-mewtwo-jp-psa-10/"><img src="https://i.ebayimg.com/images/g/fz0AAeSwWq1rFd4U/s-l225.jpg" alt="Armored Mewtwo Japanese PSA 10 slab" loading="lazy" referrerpolicy="no-referrer" /></a>
+<h3><a href="/en/cards/armored-mewtwo-jp-psa-10/">SM-P Promo Armored Mewtwo (JP) PSA 10</a></h3>
+<p class="meta">365/SM-P · Auction</p>
+<p class="ends" data-ends="2026-12-17T02:34:00+00:00">Ending soon</p>
+<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$411</strong></div><div class="price"><small>Japan Market Price</small><strong>$673</strong></div></div>
+<span class="badge sold">SOLD benchmark</span>
+<p class="deal">61% of Japan price · $262 below</p>
+<div class="cta"><a class="btn" href="/en/cards/armored-mewtwo-jp-psa-10/">View deal</a></div>
+</article><article class="card" data-listing-card="auction" data-order="1" data-discount="65.90" data-ends-ts="1797479220">
+<a class="thumb" href="/en/cards/expedition-gengar-jp-psa-10/"><img src="https://i.ebayimg.com/images/g/eUIAAeSwPjFrFK-V/s-l225.jpg" alt="Gengar Japanese PSA 10 slab" loading="lazy" referrerpolicy="no-referrer" /></a>
+<h3><a href="/en/cards/expedition-gengar-jp-psa-10/">Expedition 1st Edition Gengar (JP) PSA 10</a></h3>
+<p class="meta">117/128 · Auction</p>
+<p class="ends" data-ends="2026-12-17T03:47:00+00:00">Ending soon</p>
+<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$5,008</strong></div><div class="price"><small>Japan Market Price</small><strong>$7,599</strong></div></div>
+<span class="badge sold">SOLD benchmark</span>
+<p class="deal">66% of Japan price · $2,591 below</p>
+<div class="cta"><a class="btn" href="/en/cards/expedition-gengar-jp-psa-10/">View deal</a></div>
+</article><article class="card" data-listing-card="auction" data-order="2" data-discount="69.90" data-ends-ts="1797475357">
+<a class="thumb" href="/en/cards/pokemon-151-charizard-ex-jp-psa-10/"><img src="https://i.ebayimg.com/images/g/478AAeSwRwtrHHno/s-l225.jpg" alt="Charizard ex Japanese PSA 10 slab" loading="lazy" referrerpolicy="no-referrer" /></a>
+<h3><a href="/en/cards/pokemon-151-charizard-ex-jp-psa-10/">Pokémon Card 151 Charizard ex (JP) PSA 10</a></h3>
+<p class="meta">201/165 · Auction</p>
+<p class="ends" data-ends="2026-12-17T02:42:37+00:00">Ending soon</p>
+<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$401</strong></div><div class="price"><small>Japan Market Price</small><strong>$573</strong></div></div>
+<span class="badge sold">SOLD benchmark</span>
+<p class="deal">70% of Japan price · $173 below</p>
+<div class="cta"><a class="btn" href="/en/cards/pokemon-151-charizard-ex-jp-psa-10/">View deal</a></div>
+</article><article class="card" data-listing-card="auction" data-order="3" data-discount="70.14" data-ends-ts="1797477320">
+<a class="thumb" href="/en/cards/tea-party-pikachu-jp-psa-10/"><img src="https://i.ebayimg.com/images/g/Rm8AAeSwyLNrFv6B/s-l225.jpg" alt="Tea Party Pikachu Japanese PSA 10 slab" loading="lazy" referrerpolicy="no-referrer" /></a>
+<h3><a href="/en/cards/tea-party-pikachu-jp-psa-10/">SM-P Promo Tea Party Pikachu (JP) PSA 10</a></h3>
+<p class="meta">325/SM-P · Auction</p>
+<p class="ends" data-ends="2026-12-17T03:15:20+00:00">Ending soon</p>
+<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$650</strong></div><div class="price"><small>Japan Market Price</small><strong>$927</strong></div></div>
+<span class="badge sold">SOLD benchmark</span>
+<p class="deal">70% of Japan price · $277 below</p>
+<div class="cta"><a class="btn" href="/en/cards/tea-party-pikachu-jp-psa-10/">View deal</a></div>
+</article></div></section>
 </main>
 <footer>
 <p>SlabRadar tracks Japanese Pokémon PSA 10 slabs on eBay against the Japan Market Price, anchored in SNKRDUNK sold prices. ASK listings are labelled separately and are not sold prices.</p>
@@ -188,6 +234,39 @@ document.querySelectorAll('.filters button').forEach(function(btn){
   });
  });
 });
+function relTime(iso){
+ var t=new Date(iso).getTime();if(isNaN(t))return'';
+ var s=Math.max(0,Math.floor((Date.now()-t)/1000));
+ if(s<60)return'just now';
+ var m=Math.floor(s/60);if(m<60)return m+(m===1?' minute ago':' minutes ago');
+ var h=Math.floor(m/60);if(h<24)return h+(h===1?' hour ago':' hours ago');
+ var d=Math.floor(h/24);return d+(d===1?' day ago':' days ago');
+}
+function endsIn(iso){
+ var t=new Date(iso).getTime();if(isNaN(t))return'';
+ var s=Math.floor((t-Date.now())/1000);
+ if(s<=0)return'Ended';
+ var d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);
+ if(d>0)return'Ends in '+d+'d '+h+'h';
+ if(h>0)return'Ends in '+h+'h '+m+'m';
+ return'Ends in '+Math.max(m,1)+'m';
+}
+function tickTimes(){
+ document.querySelectorAll('[data-rel-time]').forEach(function(el){el.textContent=relTime(el.dataset.relTime);});
+ document.querySelectorAll('[data-ends]').forEach(function(el){el.textContent=endsIn(el.dataset.ends);});
+}
+tickTimes();setInterval(tickTimes,30000);
+var sortSel=document.getElementById('sort');
+if(sortSel){sortSel.addEventListener('change',function(){
+ var grid=document.querySelector('#deals .grid');if(!grid)return;
+ var cards=Array.prototype.slice.call(grid.querySelectorAll('[data-listing-card]'));
+ cards.sort(function(a,b){
+  if(sortSel.value==='discount')return parseFloat(a.dataset.discount)-parseFloat(b.dataset.discount);
+  if(sortSel.value==='ending')return parseFloat(a.dataset.endsTs)-parseFloat(b.dataset.endsTs);
+  return parseInt(a.dataset.order)-parseInt(b.dataset.order);
+ });
+ cards.forEach(function(c){grid.appendChild(c);});
+});}
 document.querySelectorAll('form.waitlist').forEach(function(form){
  form.addEventListener('submit',function(ev){
   ev.preventDefault();

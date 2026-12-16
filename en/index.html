@@ -40,6 +40,11 @@ main{max-width:1120px;margin:auto;padding:26px 18px 70px}
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
 .filters button{background:var(--surface);color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:8px 16px;font:inherit;font-weight:700;cursor:pointer}
 .filters button.active{background:var(--green);color:#04231a;border-color:var(--green)}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.controls .filters{margin:18px 0}
+.sortbox{display:flex;gap:8px;align-items:center;color:var(--muted);font-weight:700}
+.sortbox select{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}
+.ends{color:var(--amber);font-weight:800;font-size:13px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
 .card{display:flex;flex-direction:column;gap:10px}
 .card .thumb{display:block;text-align:center;background:var(--surface2);border-radius:12px;padding:10px}
@@ -95,13 +100,17 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
  .hero .trust b{display:inline;font-size:10.5px;white-space:nowrap}
  .hero .trust span{display:none}
  #deals h2{font-size:20px;margin-top:10px}
- .filters{margin:10px 0;gap:6px}
- .filters button{padding:6px 13px;font-size:14px}
+ .controls{flex-wrap:nowrap}
+ .controls .filters{margin:10px 0;gap:5px;flex-wrap:nowrap}
+ .filters button{padding:6px 8px;font-size:12.5px;white-space:nowrap}
+ .sortbox{font-size:13px;gap:5px}
+ .sortbox select{padding:6px 6px;font-size:12.5px;max-width:106px}
+ .ends{font-size:11.5px}
  .grid{grid-template-columns:1fr 1fr;gap:10px}
  .card{padding:10px;gap:6px;border-radius:13px;min-width:0}
  .card .thumb{padding:4px;border-radius:9px}
  .card .thumb img{height:92px}
- .card h2{font-size:13.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:35px}
+ .card h2,.card h3{font-size:13.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:35px}
  .meta{font-size:11.5px}
  .prices{gap:6px}
  .price{padding:7px;border-radius:9px;min-width:0}
@@ -123,174 +132,202 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h1>Japanese PSA 10 deals, priced against Japan.</h1>
 <p>We scan eBay every 30 minutes and compare each Japanese Pokémon PSA 10 slab with the Japan Market Price — anchored in SNKRDUNK sold prices, with ASK listings always labelled separately. Prices in USD, shipping included.</p>
 <div class="trust">
-<div><b>Updated every 30 min</b><span>Last scan: 2026-12-16T15:00:29+08:00</span></div>
+<div><b>Updated every 30 min</b><span>Last scan: <span data-rel-time="2026-12-16T15:00:29+08:00">recently</span></span></div>
 <div><b>SOLD ≠ ASK</b><span>Sold benchmarks and asking prices are never mixed.</span></div>
 <div><b>USD incl. shipping</b><span>Auction prices are current bids, not final prices.</span></div>
 </div>
 </section>
 <section id="deals">
 <h2>Below Japan Market Price</h2>
+<div class="controls">
 <div class="filters">
 <button class="active" data-filter="all">All</button>
 <button data-filter="auction">Auction</button>
 <button data-filter="bin">Buy It Now</button>
 </div>
-<div class="grid"><article class="card" data-listing-card="auction">
+<label class="sortbox">Sort
+<select id="sort" aria-label="Sort deals">
+<option value="default">Best deals</option>
+<option value="discount">Biggest discount</option>
+<option value="ending">Ending soon</option>
+</select></label>
+</div>
+<div class="grid"><article class="card" data-listing-card="auction" data-order="0" data-discount="61.03" data-ends-ts="1797474840">
 <a class="thumb" href="/en/cards/armored-mewtwo-jp-psa-10/"><img src="https://i.ebayimg.com/images/g/fz0AAeSwWq1rFd4U/s-l225.jpg" alt="Armored Mewtwo Japanese PSA 10 slab" loading="lazy" referrerpolicy="no-referrer" /></a>
 <h2><a href="/en/cards/armored-mewtwo-jp-psa-10/">SM-P Promo Armored Mewtwo (JP) PSA 10</a></h2>
 <p class="meta">365/SM-P · Auction</p>
+<p class="ends" data-ends="2026-12-17T02:34:00+00:00">Ending soon</p>
 <div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$411</strong></div><div class="price"><small>Japan Market Price</small><strong>$673</strong></div></div>
 <span class="badge sold">SOLD benchmark</span>
 <p class="deal">61% of Japan price · $262 below</p>
 <div class="cta"><a class="btn" href="https://www.ebay.com/itm/900151393522?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=enarmoredmewtwojppsa10&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="armored-mewtwo-jp-psa-10" data-listing="auction" data-benchmark="sold">View on eBay ↗</a></div>
-</article><article class="card" data-listing-card="auction">
+</article><article class="card" data-listing-card="auction" data-order="1" data-discount="65.90" data-ends-ts="1797479220">
 <a class="thumb" href="/en/cards/expedition-gengar-jp-psa-10/"><img src="https://i.ebayimg.com/images/g/eUIAAeSwPjFrFK-V/s-l225.jpg" alt="Gengar Japanese PSA 10 slab" loading="lazy" referrerpolicy="no-referrer" /></a>
 <h2><a href="/en/cards/expedition-gengar-jp-psa-10/">Expedition 1st Edition Gengar (JP) PSA 10</a></h2>
 <p class="meta">117/128 · Auction</p>
+<p class="ends" data-ends="2026-12-17T03:47:00+00:00">Ending soon</p>
 <div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$5,008</strong></div><div class="price"><small>Japan Market Price</small><strong>$7,599</strong></div></div>
 <span class="badge sold">SOLD benchmark</span>
 <p class="deal">66% of Japan price · $2,591 below</p>
 <div class="cta"><a class="btn" href="https://www.ebay.com/itm/801008252148?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=enexpeditiongengarjppsa10&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="expedition-gengar-jp-psa-10" data-listing="auction" data-benchmark="sold">View on eBay ↗</a></div>
-</article><article class="card" data-listing-card="auction">
+</article><article class="card" data-listing-card="auction" data-order="2" data-discount="69.60" data-ends-ts="1797474540">
 <a class="thumb" href="/en/cards/uniqlo-rayquaza-jp-psa-10/"><img src="https://i.ebayimg.com/images/g/fN0AAeSwq05rF7xW/s-l225.jpg" alt="Rayquaza Japanese PSA 10 slab" loading="lazy" referrerpolicy="no-referrer" /></a>
 <h2><a href="/en/cards/uniqlo-rayquaza-jp-psa-10/">XY-P Uniqlo Promo Rayquaza (JP) PSA 10</a></h2>
 <p class="meta">215/XY-P · Auction</p>
+<p class="ends" data-ends="2026-12-17T02:29:00+00:00">Ending soon</p>
 <div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$1,806</strong></div><div class="price"><small>Japan Market Price</small><strong>$2,595</strong></div></div>
 <span class="badge sold">SOLD benchmark</span>
 <p class="deal">70% of Japan price · $789 below</p>
 <div class="cta"><a class="btn" href="https://www.ebay.com/itm/900154855921?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=enuniqlorayquazajppsa10&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="uniqlo-rayquaza-jp-psa-10" data-listing="auction" data-benchmark="sold">View on eBay ↗</a></div>
-</article><article class="card" data-listing-card="auction">
+</article><article class="card" data-listing-card="auction" data-order="3" data-discount="69.90" data-ends-ts="1797475357">
 <a class="thumb" href="/en/cards/pokemon-151-charizard-ex-jp-psa-10/"><img src="https://i.ebayimg.com/images/g/478AAeSwRwtrHHno/s-l225.jpg" alt="Charizard ex Japanese PSA 10 slab" loading="lazy" referrerpolicy="no-referrer" /></a>
 <h2><a href="/en/cards/pokemon-151-charizard-ex-jp-psa-10/">Pokémon Card 151 Charizard ex (JP) PSA 10</a></h2>
 <p class="meta">201/165 · Auction</p>
+<p class="ends" data-ends="2026-12-17T02:42:37+00:00">Ending soon</p>
 <div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$401</strong></div><div class="price"><small>Japan Market Price</small><strong>$573</strong></div></div>
 <span class="badge sold">SOLD benchmark</span>
 <p class="deal">70% of Japan price · $173 below</p>
 <div class="cta"><a class="btn" href="https://www.ebay.com/itm/128246523841?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=enpokemon151charizardexjppsa10&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="pokemon-151-charizard-ex-jp-psa-10" data-listing="auction" data-benchmark="sold">View on eBay ↗</a></div>
-</article><article class="card" data-listing-card="auction">
+</article><article class="card" data-listing-card="auction" data-order="4" data-discount="70.14" data-ends-ts="1797477320">
 <a class="thumb" href="/en/cards/tea-party-pikachu-jp-psa-10/"><img src="https://i.ebayimg.com/images/g/Rm8AAeSwyLNrFv6B/s-l225.jpg" alt="Tea Party Pikachu Japanese PSA 10 slab" loading="lazy" referrerpolicy="no-referrer" /></a>
 <h2><a href="/en/cards/tea-party-pikachu-jp-psa-10/">SM-P Promo Tea Party Pikachu (JP) PSA 10</a></h2>
 <p class="meta">325/SM-P · Auction</p>
+<p class="ends" data-ends="2026-12-17T03:15:20+00:00">Ending soon</p>
 <div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$650</strong></div><div class="price"><small>Japan Market Price</small><strong>$927</strong></div></div>
 <span class="badge sold">SOLD benchmark</span>
 <p class="deal">70% of Japan price · $277 below</p>
 <div class="cta"><a class="btn" href="https://www.ebay.com/itm/880187420369?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=enteapartypikachujppsa10&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="tea-party-pikachu-jp-psa-10" data-listing="auction" data-benchmark="sold">View on eBay ↗</a></div>
-</article><article class="card" data-listing-card="auction">
+</article><article class="card" data-listing-card="auction" data-order="5" data-discount="75.36" data-ends-ts="1797483360">
 <a class="thumb" href="/en/cards/high-class-deck-gengar-vmax-jp-psa-10/"><img src="https://i.ebayimg.com/images/g/bQUAAeSwSfRrGZGA/s-l225.jpg" alt="Gengar VMAX Japanese PSA 10 slab" loading="lazy" referrerpolicy="no-referrer" /></a>
 <h2><a href="/en/cards/high-class-deck-gengar-vmax-jp-psa-10/">High-Class Deck Gengar VMAX (JP) PSA 10</a></h2>
 <p class="meta">020 · Auction</p>
+<p class="ends" data-ends="2026-12-17T04:56:00+00:00">Ending soon</p>
 <div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$1,583</strong></div><div class="price"><small>Japan Market Price</small><strong>$2,101</strong></div></div>
 <span class="badge sold">SOLD benchmark</span>
 <p class="deal">75% of Japan price · $518 below</p>
 <div class="cta"><a class="btn" href="https://www.ebay.com/itm/801023812743?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=enhighclassdeckgengarvmaxjppsa10&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="high-class-deck-gengar-vmax-jp-psa-10" data-listing="auction" data-benchmark="sold">View on eBay ↗</a></div>
-</article><article class="card" data-listing-card="auction">
+</article><article class="card" data-listing-card="auction" data-order="6" data-discount="75.51" data-ends-ts="1797474600">
 <a class="thumb" href="/en/cards/dp-card-exchange-pikachu-jp-psa-10/"><img src="https://i.ebayimg.com/images/g/iQUAAeSwdmJrF7xg/s-l225.jpg" alt="Pikachu Japanese PSA 10 slab" loading="lazy" referrerpolicy="no-referrer" /></a>
 <h2><a href="/en/cards/dp-card-exchange-pikachu-jp-psa-10/">DP-P Card Exchange Promo Pikachu (JP) PSA 10</a></h2>
 <p class="meta">048/DP-P · Auction</p>
+<p class="ends" data-ends="2026-12-17T02:30:00+00:00">Ending soon</p>
 <div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$2,006</strong></div><div class="price"><small>Japan Market Price</small><strong>$2,657</strong></div></div>
 <span class="badge sold">SOLD benchmark</span>
 <p class="deal">76% of Japan price · $651 below</p>
 <div class="cta"><a class="btn" href="https://www.ebay.com/itm/900154856019?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=endpcardexchangepikachujppsa10&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="dp-card-exchange-pikachu-jp-psa-10" data-listing="auction" data-benchmark="sold">View on eBay ↗</a></div>
-</article><article class="card" data-listing-card="auction">
+</article><article class="card" data-listing-card="auction" data-order="7" data-discount="78.26" data-ends-ts="1797473520">
 <a class="thumb" href="/en/cards/shiny-treasure-ex-mew-ex-jp-psa-10/"><img src="https://i.ebayimg.com/images/g/FMEAAeSwaiRrGF91/s-l225.jpg" alt="Mew ex Japanese PSA 10 slab" loading="lazy" referrerpolicy="no-referrer" /></a>
 <h2><a href="/en/cards/shiny-treasure-ex-mew-ex-jp-psa-10/">Shiny Treasure ex Mew ex (JP) PSA 10</a></h2>
 <p class="meta">347/190 · Auction</p>
+<p class="ends" data-ends="2026-12-17T02:12:00+00:00">Ending soon</p>
 <div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$556</strong></div><div class="price"><small>Japan Market Price</small><strong>$710</strong></div></div>
 <span class="badge sold">SOLD benchmark</span>
 <p class="deal">78% of Japan price · $154 below</p>
 <div class="cta"><a class="btn" href="https://www.ebay.com/itm/900156092252?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=enshinytreasureexmewexjppsa10&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="shiny-treasure-ex-mew-ex-jp-psa-10" data-listing="auction" data-benchmark="sold">View on eBay ↗</a></div>
-</article><article class="card" data-listing-card="auction">
+</article><article class="card" data-listing-card="auction" data-order="8" data-discount="81.47" data-ends-ts="1797473760">
 <a class="thumb" href="/en/cards/vs-clairs-dragonite-jp-psa-10/"><img src="https://i.ebayimg.com/images/g/EeoAAeSw375rF6NS/s-l225.jpg" alt="Clair&#x27;s Dragonite Japanese PSA 10 slab" loading="lazy" referrerpolicy="no-referrer" /></a>
 <h2><a href="/en/cards/vs-clairs-dragonite-jp-psa-10/">VS 1st Edition Clair&#x27;s Dragonite (JP) PSA 10</a></h2>
 <p class="meta">049/141 · Auction</p>
+<p class="ends" data-ends="2026-12-17T02:16:00+00:00">Ending soon</p>
 <div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$906</strong></div><div class="price"><small>Japan Market Price</small><strong>$1,112</strong></div></div>
 <span class="badge sold">SOLD benchmark</span>
 <p class="deal">81% of Japan price · $206 below</p>
 <div class="cta"><a class="btn" href="https://www.ebay.com/itm/900154664220?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=envsclairsdragonitejppsa10&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="vs-clairs-dragonite-jp-psa-10" data-listing="auction" data-benchmark="sold">View on eBay ↗</a></div>
-</article><article class="card" data-listing-card="auction">
+</article><article class="card" data-listing-card="auction" data-order="9" data-discount="82.36" data-ends-ts="1797474600">
 <a class="thumb" href="/en/cards/expedition-mewtwo-jp-psa-10/"><img src="https://i.ebayimg.com/images/g/CGoAAeSwhSRrF7sZ/s-l225.jpg" alt="Mewtwo Japanese PSA 10 slab" loading="lazy" referrerpolicy="no-referrer" /></a>
 <h2><a href="/en/cards/expedition-mewtwo-jp-psa-10/">Expedition 1st Edition Mewtwo (JP) PSA 10</a></h2>
 <p class="meta">118/128 · Auction</p>
+<p class="ends" data-ends="2026-12-17T02:30:00+00:00">Ending soon</p>
 <div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$3,506</strong></div><div class="price"><small>Japan Market Price</small><strong>$4,257</strong></div></div>
 <span class="badge ask">ASK — not a sold price</span>
 <p class="deal">82% of Japan price · $751 below</p>
 <div class="cta"><a class="btn" href="https://www.ebay.com/itm/307324125430?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=enexpeditionmewtwojppsa10&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="expedition-mewtwo-jp-psa-10" data-listing="auction" data-benchmark="ask">View on eBay ↗</a></div>
-</article><article class="card" data-listing-card="auction">
+</article><article class="card" data-listing-card="auction" data-order="10" data-discount="83.41" data-ends-ts="1797474133">
 <a class="thumb" href="/en/cards/shibuyas-pikachu-jp-psa-10/"><img src="https://i.ebayimg.com/images/g/VIYAAeSwKuVrFv6B/s-l225.jpg" alt="Shibuya&#x27;s Pikachu Japanese PSA 10 slab" loading="lazy" referrerpolicy="no-referrer" /></a>
 <h2><a href="/en/cards/shibuyas-pikachu-jp-psa-10/">S-P Promo Shibuya&#x27;s Pikachu (JP) PSA 10</a></h2>
 <p class="meta">002/S-P · Auction</p>
+<p class="ends" data-ends="2026-12-17T02:22:13+00:00">Ending soon</p>
 <div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$670</strong></div><div class="price"><small>Japan Market Price</small><strong>$803</strong></div></div>
 <span class="badge sold">SOLD benchmark</span>
 <p class="deal">83% of Japan price · $133 below</p>
 <div class="cta"><a class="btn" href="https://www.ebay.com/itm/880187420368?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=enshibuyaspikachujppsa10&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="shibuyas-pikachu-jp-psa-10" data-listing="auction" data-benchmark="sold">View on eBay ↗</a></div>
-</article><article class="card" data-listing-card="auction">
+</article><article class="card" data-listing-card="auction" data-order="11" data-discount="83.87" data-ends-ts="1797474720">
 <a class="thumb" href="/en/cards/holon-research-tower-rayquaza-jp-psa-10/"><img src="https://i.ebayimg.com/images/g/NtkAAeSw7x1rF7xt/s-l225.jpg" alt="Rayquaza Japanese PSA 10 slab" loading="lazy" referrerpolicy="no-referrer" /></a>
 <h2><a href="/en/cards/holon-research-tower-rayquaza-jp-psa-10/">Holon Research Tower 1st Edition Rayquaza (JP) PSA 10</a></h2>
 <p class="meta">043/086 · Auction</p>
+<p class="ends" data-ends="2026-12-17T02:32:00+00:00">Ending soon</p>
 <div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$2,228</strong></div><div class="price"><small>Japan Market Price</small><strong>$2,657</strong></div></div>
 <span class="badge sold">SOLD benchmark</span>
 <p class="deal">84% of Japan price · $429 below</p>
 <div class="cta"><a class="btn" href="https://www.ebay.com/itm/307324129857?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=enholonresearchtowerrayquazajppsa10&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="holon-research-tower-rayquaza-jp-psa-10" data-listing="auction" data-benchmark="sold">View on eBay ↗</a></div>
-</article><article class="card" data-listing-card="bin">
+</article><article class="card" data-listing-card="bin" data-order="12" data-discount="85.36" data-ends-ts="9999999999">
 <a class="thumb" href="/en/cards/blue-sky-stream-dragonite-v-jp-psa-10/"><img src="https://i.ebayimg.com/images/g/RqIAAeSwDzFrHiw3/s-l225.jpg" alt="Dragonite V Japanese PSA 10 slab" loading="lazy" referrerpolicy="no-referrer" /></a>
 <h2><a href="/en/cards/blue-sky-stream-dragonite-v-jp-psa-10/">Blue Sky Stream Dragonite V (JP) PSA 10</a></h2>
 <p class="meta">074/067 · Buy It Now</p>
+
 <div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$659</strong></div><div class="price"><small>Japan Market Price</small><strong>$772</strong></div></div>
 <span class="badge sold">SOLD benchmark</span>
 <p class="deal">85% of Japan price · $113 below</p>
 <div class="cta"><a class="btn" href="https://www.ebay.com/itm/920249486287?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=enblueskystreamdragonitevjppsa10&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="blue-sky-stream-dragonite-v-jp-psa-10" data-listing="bin" data-benchmark="sold">View on eBay ↗</a></div>
-</article><article class="card" data-listing-card="auction">
+</article><article class="card" data-listing-card="auction" data-order="13" data-discount="87.09" data-ends-ts="1797475200">
 <a class="thumb" href="/en/cards/poncho-wearing-pikachu-jp-psa-10/"><img src="https://i.ebayimg.com/images/g/kFcAAeSwlqVrF8~2/s-l225.jpg" alt="Poncho-Wearing Pikachu Japanese PSA 10 slab" loading="lazy" referrerpolicy="no-referrer" /></a>
 <h2><a href="/en/cards/poncho-wearing-pikachu-jp-psa-10/">XY-P Promo Poncho-Wearing Pikachu (JP) PSA 10</a></h2>
 <p class="meta">203/XY-P · Auction</p>
+<p class="ends" data-ends="2026-12-17T02:40:00+00:00">Ending soon</p>
 <div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$1,711</strong></div><div class="price"><small>Japan Market Price</small><strong>$1,965</strong></div></div>
 <span class="badge sold">SOLD benchmark</span>
 <p class="deal">87% of Japan price · $254 below</p>
 <div class="cta"><a class="btn" href="https://www.ebay.com/itm/900155044022?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=enponchowearingpikachujppsa10&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="poncho-wearing-pikachu-jp-psa-10" data-listing="auction" data-benchmark="sold">View on eBay ↗</a></div>
-</article><article class="card" data-listing-card="auction">
+</article><article class="card" data-listing-card="auction" data-order="14" data-discount="88.01" data-ends-ts="1797473820">
 <a class="thumb" href="/en/cards/mcdonalds-promo-umbreon-jp-psa-10/"><img src="https://i.ebayimg.com/images/g/slkAAeSwqeNrF7sT/s-l225.jpg" alt="Umbreon Japanese PSA 10 slab" loading="lazy" referrerpolicy="no-referrer" /></a>
 <h2><a href="/en/cards/mcdonalds-promo-umbreon-jp-psa-10/">McDonald&#x27;s P Promo Umbreon (JP) PSA 10</a></h2>
 <p class="meta">025/P · Auction</p>
+<p class="ends" data-ends="2026-12-17T02:17:00+00:00">Ending soon</p>
 <div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$3,806</strong></div><div class="price"><small>Japan Market Price</small><strong>$4,325</strong></div></div>
 <span class="badge sold">SOLD benchmark</span>
 <p class="deal">88% of Japan price · $519 below</p>
 <div class="cta"><a class="btn" href="https://www.ebay.com/itm/900154851232?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=enmcdonaldspromoumbreonjppsa10&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="mcdonalds-promo-umbreon-jp-psa-10" data-listing="auction" data-benchmark="sold">View on eBay ↗</a></div>
-</article><article class="card" data-listing-card="auction">
+</article><article class="card" data-listing-card="auction" data-order="15" data-discount="90.55" data-ends-ts="1797473040">
 <a class="thumb" href="/en/cards/split-earth-vaporeon-jp-psa-10/"><img src="https://i.ebayimg.com/images/g/5SgAAeSwasRrF7se/s-l225.jpg" alt="Vaporeon Japanese PSA 10 slab" loading="lazy" referrerpolicy="no-referrer" /></a>
 <h2><a href="/en/cards/split-earth-vaporeon-jp-psa-10/">Split Earth 1st Edition Vaporeon (JP) PSA 10</a></h2>
 <p class="meta">027/088 · Auction</p>
+<p class="ends" data-ends="2026-12-17T02:04:00+00:00">Ending soon</p>
 <div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$2,506</strong></div><div class="price"><small>Japan Market Price</small><strong>$2,768</strong></div></div>
 <span class="badge ask">ASK — not a sold price</span>
 <p class="deal">91% of Japan price · $262 below</p>
 <div class="cta"><a class="btn" href="https://www.ebay.com/itm/117561546944?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=ensplitearthvaporeonjppsa10&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="split-earth-vaporeon-jp-psa-10" data-listing="auction" data-benchmark="ask">View on eBay ↗</a></div>
-</article><article class="card" data-listing-card="auction">
+</article><article class="card" data-listing-card="auction" data-order="16" data-discount="91.40" data-ends-ts="1797475560">
 <a class="thumb" href="/en/cards/pikachu-m-lv-x-jp-psa-10/"><img src="https://i.ebayimg.com/images/g/eyYAAeSwJqlrF7sS/s-l225.jpg" alt="Pikachu M LV.X Japanese PSA 10 slab" loading="lazy" referrerpolicy="no-referrer" /></a>
 <h2><a href="/en/cards/pikachu-m-lv-x-jp-psa-10/">DPt-P Promo Pikachu M LV.X (JP) PSA 10</a></h2>
 <p class="meta">043/DPt-P · Auction</p>
+<p class="ends" data-ends="2026-12-17T02:46:00+00:00">Ending soon</p>
 <div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$4,506</strong></div><div class="price"><small>Japan Market Price</small><strong>$4,930</strong></div></div>
 <span class="badge ask">ASK — not a sold price</span>
 <p class="deal">91% of Japan price · $424 below</p>
 <div class="cta"><a class="btn" href="https://www.ebay.com/itm/900154851199?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=enpikachumlvxjppsa10&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="pikachu-m-lv-x-jp-psa-10" data-listing="auction" data-benchmark="ask">View on eBay ↗</a></div>
-</article><article class="card" data-listing-card="none">
+</article><article class="card" data-listing-card="none" data-order="17" data-discount="999" data-ends-ts="9999999999">
 <a class="thumb" href="/en/cards/pretend-team-skull-pikachu-jp-psa-10/"><img src="https://i.ebayimg.com/images/g/0IcAAeSwxl9rIfT3/s-l225.jpg" alt="Pretend Team Skull Pikachu Japanese PSA 10 slab" loading="lazy" referrerpolicy="no-referrer" /></a>
 <h2><a href="/en/cards/pretend-team-skull-pikachu-jp-psa-10/">SM-P Promo Pretend Team Skull Pikachu (JP) PSA 10</a></h2>
 <p class="meta">013/SM-P · Price page</p>
+
 <div class="prices"><div class="price"><small>eBay</small><strong>—</strong></div><div class="price"><small>Japan Market Price</small><strong>$13,901</strong></div></div>
 <span class="badge sold">SOLD benchmark</span>
 <p class="nodeal">No live deal right now</p>
 <div class="cta"><a class="btn" href="https://www.ebay.com/sch/i.html?_nkw=pokemon%20japanese%20Pretend%20Team%20Skull%20Pikachu%20013/SM-P%20psa%2010&amp;_sop=15&amp;mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=enpretendteamskullpikachujppsa10&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="pretend-team-skull-pikachu-jp-psa-10" data-listing="none" data-benchmark="sold">View on eBay ↗</a></div>
-</article><article class="card" data-listing-card="none">
+</article><article class="card" data-listing-card="none" data-order="18" data-discount="999" data-ends-ts="9999999999">
 <a class="thumb" href="/en/cards/charizard-half-deck-charizard-g-lv-x-jp-psa-10/"><img src="https://i.ebayimg.com/images/g/zOEAAeSws7trF7sh/s-l225.jpg" alt="Charizard G LV.X Japanese PSA 10 slab" loading="lazy" referrerpolicy="no-referrer" /></a>
 <h2><a href="/en/cards/charizard-half-deck-charizard-g-lv-x-jp-psa-10/">Charizard Half Deck Charizard G LV.X (JP) PSA 10</a></h2>
 <p class="meta">002/016 · Price page</p>
+
 <div class="prices"><div class="price"><small>eBay</small><strong>—</strong></div><div class="price"><small>Japan Market Price</small><strong>$3,707</strong></div></div>
 <span class="badge sold">SOLD benchmark</span>
 <p class="nodeal">No live deal right now</p>
 <div class="cta"><a class="btn" href="https://www.ebay.com/sch/i.html?_nkw=pokemon%20japanese%20Charizard%20G%20LV.X%20002/016%20psa%2010&amp;_sop=15&amp;mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=encharizardhalfdeckcharizardglvxjppsa10&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="charizard-half-deck-charizard-g-lv-x-jp-psa-10" data-listing="none" data-benchmark="sold">View on eBay ↗</a></div>
-</article><article class="card" data-listing-card="none">
+</article><article class="card" data-listing-card="none" data-order="19" data-discount="999" data-ends-ts="9999999999">
 <a class="thumb" href="/en/cards/eevee-heroes-glaceon-vmax-jp-psa-10/"><img src="https://i.ebayimg.com/images/g/jjcAAeSwelVrEdrh/s-l225.jpg" alt="Glaceon VMAX Japanese PSA 10 slab" loading="lazy" referrerpolicy="no-referrer" /></a>
 <h2><a href="/en/cards/eevee-heroes-glaceon-vmax-jp-psa-10/">Eevee Heroes Glaceon VMAX (JP) PSA 10</a></h2>
 <p class="meta">091/069 · Price page</p>
+
 <div class="prices"><div class="price"><small>eBay</small><strong>—</strong></div><div class="price"><small>Japan Market Price</small><strong>$772</strong></div></div>
 <span class="badge sold">SOLD benchmark</span>
 <p class="nodeal">No live deal right now</p>
@@ -335,6 +372,39 @@ document.querySelectorAll('.filters button').forEach(function(btn){
   });
  });
 });
+function relTime(iso){
+ var t=new Date(iso).getTime();if(isNaN(t))return'';
+ var s=Math.max(0,Math.floor((Date.now()-t)/1000));
+ if(s<60)return'just now';
+ var m=Math.floor(s/60);if(m<60)return m+(m===1?' minute ago':' minutes ago');
+ var h=Math.floor(m/60);if(h<24)return h+(h===1?' hour ago':' hours ago');
+ var d=Math.floor(h/24);return d+(d===1?' day ago':' days ago');
+}
+function endsIn(iso){
+ var t=new Date(iso).getTime();if(isNaN(t))return'';
+ var s=Math.floor((t-Date.now())/1000);
+ if(s<=0)return'Ended';
+ var d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);
+ if(d>0)return'Ends in '+d+'d '+h+'h';
+ if(h>0)return'Ends in '+h+'h '+m+'m';
+ return'Ends in '+Math.max(m,1)+'m';
+}
+function tickTimes(){
+ document.querySelectorAll('[data-rel-time]').forEach(function(el){el.textContent=relTime(el.dataset.relTime);});
+ document.querySelectorAll('[data-ends]').forEach(function(el){el.textContent=endsIn(el.dataset.ends);});
+}
+tickTimes();setInterval(tickTimes,30000);
+var sortSel=document.getElementById('sort');
+if(sortSel){sortSel.addEventListener('change',function(){
+ var grid=document.querySelector('#deals .grid');if(!grid)return;
+ var cards=Array.prototype.slice.call(grid.querySelectorAll('[data-listing-card]'));
+ cards.sort(function(a,b){
+  if(sortSel.value==='discount')return parseFloat(a.dataset.discount)-parseFloat(b.dataset.discount);
+  if(sortSel.value==='ending')return parseFloat(a.dataset.endsTs)-parseFloat(b.dataset.endsTs);
+  return parseInt(a.dataset.order)-parseInt(b.dataset.order);
+ });
+ cards.forEach(function(c){grid.appendChild(c);});
+});}
 document.querySelectorAll('form.waitlist').forEach(function(form){
  form.addEventListener('submit',function(ev){
   ev.preventDefault();

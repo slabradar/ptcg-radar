@@ -72,6 +72,11 @@ main{max-width:1120px;margin:auto;padding:26px 18px 70px}
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
 .filters button{background:var(--surface);color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:8px 16px;font:inherit;font-weight:700;cursor:pointer}
 .filters button.active{background:var(--green);color:#04231a;border-color:var(--green)}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.controls .filters{margin:18px 0}
+.sortbox{display:flex;gap:8px;align-items:center;color:var(--muted);font-weight:700}
+.sortbox select{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}
+.ends{color:var(--amber);font-weight:800;font-size:13px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
 .card{display:flex;flex-direction:column;gap:10px}
 .card .thumb{display:block;text-align:center;background:var(--surface2);border-radius:12px;padding:10px}
@@ -127,13 +132,17 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
  .hero .trust b{display:inline;font-size:10.5px;white-space:nowrap}
  .hero .trust span{display:none}
  #deals h2{font-size:20px;margin-top:10px}
- .filters{margin:10px 0;gap:6px}
- .filters button{padding:6px 13px;font-size:14px}
+ .controls{flex-wrap:nowrap}
+ .controls .filters{margin:10px 0;gap:5px;flex-wrap:nowrap}
+ .filters button{padding:6px 8px;font-size:12.5px;white-space:nowrap}
+ .sortbox{font-size:13px;gap:5px}
+ .sortbox select{padding:6px 6px;font-size:12.5px;max-width:106px}
+ .ends{font-size:11.5px}
  .grid{grid-template-columns:1fr 1fr;gap:10px}
  .card{padding:10px;gap:6px;border-radius:13px;min-width:0}
  .card .thumb{padding:4px;border-radius:9px}
  .card .thumb img{height:92px}
- .card h2{font-size:13.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:35px}
+ .card h2,.card h3{font-size:13.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:35px}
  .meta{font-size:11.5px}
  .prices{gap:6px}
  .price{padding:7px;border-radius:9px;min-width:0}
@@ -162,6 +171,39 @@ document.querySelectorAll('.filters button').forEach(function(btn){
   });
  });
 });
+function relTime(iso){
+ var t=new Date(iso).getTime();if(isNaN(t))return'';
+ var s=Math.max(0,Math.floor((Date.now()-t)/1000));
+ if(s<60)return'just now';
+ var m=Math.floor(s/60);if(m<60)return m+(m===1?' minute ago':' minutes ago');
+ var h=Math.floor(m/60);if(h<24)return h+(h===1?' hour ago':' hours ago');
+ var d=Math.floor(h/24);return d+(d===1?' day ago':' days ago');
+}
+function endsIn(iso){
+ var t=new Date(iso).getTime();if(isNaN(t))return'';
+ var s=Math.floor((t-Date.now())/1000);
+ if(s<=0)return'Ended';
+ var d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);
+ if(d>0)return'Ends in '+d+'d '+h+'h';
+ if(h>0)return'Ends in '+h+'h '+m+'m';
+ return'Ends in '+Math.max(m,1)+'m';
+}
+function tickTimes(){
+ document.querySelectorAll('[data-rel-time]').forEach(function(el){el.textContent=relTime(el.dataset.relTime);});
+ document.querySelectorAll('[data-ends]').forEach(function(el){el.textContent=endsIn(el.dataset.ends);});
+}
+tickTimes();setInterval(tickTimes,30000);
+var sortSel=document.getElementById('sort');
+if(sortSel){sortSel.addEventListener('change',function(){
+ var grid=document.querySelector('#deals .grid');if(!grid)return;
+ var cards=Array.prototype.slice.call(grid.querySelectorAll('[data-listing-card]'));
+ cards.sort(function(a,b){
+  if(sortSel.value==='discount')return parseFloat(a.dataset.discount)-parseFloat(b.dataset.discount);
+  if(sortSel.value==='ending')return parseFloat(a.dataset.endsTs)-parseFloat(b.dataset.endsTs);
+  return parseInt(a.dataset.order)-parseInt(b.dataset.order);
+ });
+ cards.forEach(function(c){grid.appendChild(c);});
+});}
 document.querySelectorAll('form.waitlist').forEach(function(form){
  form.addEventListener('submit',function(ev){
   ev.preventDefault();
@@ -272,6 +314,54 @@ def card_view(card, deals_by_url, rate):
         total_usd = usd(float(deal.get("ebay_current_hkd") or 0) + float(deal.get("ebay_shipping_hkd") or 0), rate)
     return deal, btype, bench_usd, bench_jpy, asof, total_usd
 
+def ends_ts(deal):
+    """Epoch seconds for auction end, or a far-future sentinel for sorting."""
+    if deal and (deal.get("listing_type") or "").lower() == "auction" and deal.get("item_end_time"):
+        try:
+            return int(datetime.fromisoformat(deal["item_end_time"]).timestamp())
+        except ValueError:
+            pass
+    return 9999999999
+
+
+def ends_line(deal):
+    if deal and (deal.get("listing_type") or "").lower() == "auction" and deal.get("item_end_time"):
+        return f'<p class="ends" data-ends="{esc(deal["item_end_time"])}">Ending soon</p>'
+    return ""
+
+
+def card_tile(card, deals_by_url, rate, order=0, heading="h2", internal_cta=False):
+    deal, btype, bench, _jpy, _asof, total = card_view(card, deals_by_url, rate)
+    listing = (deal.get("listing_type") or "").lower() if deal else "none"
+    listing_label = {"auction": "Auction", "bin": "Buy It Now"}.get(listing, "Price page")
+    if deal and bench:
+        pct = total / bench * 100
+        deal_line = f'<p class="deal">{pct:.0f}% of Japan price · {money(bench-total)} below</p>'
+        ebay = ebay_url(deal, card["slug"])
+        price_box = f'<div class="price"><small>eBay incl. shipping</small><strong>{money(total)}</strong></div>'
+        discount = f"{pct:.2f}"
+    else:
+        deal_line = '<p class="nodeal">No live deal right now</p>'
+        ebay = ebay_search_url(card)
+        price_box = '<div class="price"><small>eBay</small><strong>—</strong></div>'
+        discount = "999"
+    if internal_cta:
+        cta = f'<div class="cta"><a class="btn" href="/en/cards/{card["slug"]}/">View deal</a></div>'
+    else:
+        cta = (f'<div class="cta"><a class="btn" href="{esc(ebay)}" target="_blank" rel="sponsored noopener" '
+               f'data-track="ebay_click" data-slug="{card["slug"]}" data-listing="{listing}" '
+               f'data-benchmark="{btype.lower()}">View on eBay ↗</a></div>')
+    return f"""<article class="card" data-listing-card="{listing}" data-order="{order}" data-discount="{discount}" data-ends-ts="{ends_ts(deal)}">
+<a class="thumb" href="/en/cards/{card['slug']}/"><img src="{esc(deal['image_url'] if deal else card['image_url'])}" alt="{esc(card['english_name'])} Japanese PSA 10 slab" loading="lazy" referrerpolicy="no-referrer" /></a>
+<{heading}><a href="/en/cards/{card['slug']}/">{esc(card['set_name_en'])} {esc(card['english_name'])} (JP) PSA 10</a></{heading}>
+<p class="meta">{esc(card['card_number'])} · {listing_label}</p>
+{ends_line(deal)}
+<div class="prices">{price_box}<div class="price"><small>Japan Market Price</small><strong>{money(bench)}</strong></div></div>
+{badge(btype)}
+{deal_line}
+{cta}
+</article>"""
+
 
 def home_page(cards, deals_by_url, rate, generated):
     def sort_key(pair):
@@ -281,29 +371,7 @@ def home_page(cards, deals_by_url, rate, generated):
             return (0, total / bench, idx)
         return (1, 0, idx)
     cards = [c for _i, c in sorted(enumerate(cards), key=sort_key)]
-    items = []
-    for card in cards:
-        deal, btype, bench, _jpy, _asof, total = card_view(card, deals_by_url, rate)
-        listing = (deal.get("listing_type") or "").lower() if deal else "none"
-        listing_label = {"auction": "Auction", "bin": "Buy It Now"}.get(listing, "Price page")
-        if deal and bench:
-            pct = total / bench * 100
-            deal_line = f'<p class="deal">{pct:.0f}% of Japan price · {money(bench-total)} below</p>'
-            ebay = ebay_url(deal, card["slug"])
-            price_box = f'<div class="price"><small>eBay incl. shipping</small><strong>{money(total)}</strong></div>'
-        else:
-            deal_line = '<p class="nodeal">No live deal right now</p>'
-            ebay = ebay_search_url(card)
-            price_box = '<div class="price"><small>eBay</small><strong>—</strong></div>'
-        items.append(f"""<article class="card" data-listing-card="{listing}">
-<a class="thumb" href="/en/cards/{card['slug']}/"><img src="{esc(deal['image_url'] if deal else card['image_url'])}" alt="{esc(card['english_name'])} Japanese PSA 10 slab" loading="lazy" referrerpolicy="no-referrer" /></a>
-<h2><a href="/en/cards/{card['slug']}/">{esc(card['set_name_en'])} {esc(card['english_name'])} (JP) PSA 10</a></h2>
-<p class="meta">{esc(card['card_number'])} · {listing_label}</p>
-<div class="prices">{price_box}<div class="price"><small>Japan Market Price</small><strong>{money(bench)}</strong></div></div>
-{badge(btype)}
-{deal_line}
-<div class="cta"><a class="btn" href="{esc(ebay)}" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="{card['slug']}" data-listing="{listing}" data-benchmark="{btype.lower()}">View on eBay ↗</a></div>
-</article>""")
+    items = [card_tile(card, deals_by_url, rate, order=i) for i, card in enumerate(cards)]
     title = "Japanese PSA 10 Deals vs Japan Market Price | SlabRadar"
     desc = ("SlabRadar scans eBay for Japanese Pokémon PSA 10 slabs below the Japan Market Price, "
             "anchored in SNKRDUNK sold prices. USD, shipping included, updated every 30 minutes.")
@@ -313,17 +381,25 @@ def home_page(cards, deals_by_url, rate, generated):
 <h1>Japanese PSA 10 deals, priced against Japan.</h1>
 <p>We scan eBay every 30 minutes and compare each Japanese Pokémon PSA 10 slab with the Japan Market Price — anchored in SNKRDUNK sold prices, with ASK listings always labelled separately. Prices in USD, shipping included.</p>
 <div class="trust">
-<div><b>Updated every 30 min</b><span>Last scan: {esc(generated)}</span></div>
+<div><b>Updated every 30 min</b><span>Last scan: <span data-rel-time="{esc(generated)}">recently</span></span></div>
 <div><b>SOLD ≠ ASK</b><span>Sold benchmarks and asking prices are never mixed.</span></div>
 <div><b>USD incl. shipping</b><span>Auction prices are current bids, not final prices.</span></div>
 </div>
 </section>
 <section id="deals">
 <h2>Below Japan Market Price</h2>
+<div class="controls">
 <div class="filters">
 <button class="active" data-filter="all">All</button>
 <button data-filter="auction">Auction</button>
 <button data-filter="bin">Buy It Now</button>
+</div>
+<label class="sortbox">Sort
+<select id="sort" aria-label="Sort deals">
+<option value="default">Best deals</option>
+<option value="discount">Biggest discount</option>
+<option value="ending">Ending soon</option>
+</select></label>
 </div>
 <div class="grid">{''.join(items)}</div>
 </section>
@@ -346,7 +422,7 @@ def home_page(cards, deals_by_url, rate, generated):
 """ + footer()
 
 
-def card_page(card, deals_by_url, history_by_url, rate, generated):
+def card_page(card, deals_by_url, history_by_url, rate, generated, all_cards=None):
     deal, btype, bench, bench_jpy, asof, total = card_view(card, deals_by_url, rate)
     name = card["english_name"]
     setname = card["set_name_en"]
@@ -370,7 +446,7 @@ def card_page(card, deals_by_url, history_by_url, rate, generated):
         deal_panel = f"""<div class="price"><small>eBay incl. shipping</small><strong>{money(total)}</strong><br /><span class="meta">{listing_label}</span></div>"""
         rows = "" if listing == "bin" else f"""
 <tr><th>Suggested maximum bid (90% of benchmark)</th><td>{money(bench*0.9)}</td></tr>
-<tr><th>eBay listing ends</th><td>{esc(ends)}</td></tr>
+<tr><th>eBay listing ends</th><td><span class="ends" data-ends="{esc(ends)}">Ending soon</span></td></tr>
 <tr><th>Bids</th><td>{esc(deal.get('bids_count','—'))}</td></tr>"""
         image = deal.get("image_url") or card["image_url"]
     else:
@@ -400,6 +476,23 @@ def card_page(card, deals_by_url, history_by_url, rate, generated):
     else:
         history_html = """<section class="block"><h2>Price history</h2>
 <p class="note">SlabRadar is still accumulating verified closing records for this card. We show records only when they exist — no invented history.</p></section>"""
+
+    related_html = ""
+    if all_cards:
+        cands = []
+        for other in all_cards:
+            if other["slug"] == card["slug"]:
+                continue
+            odeal, _ob, obench, _oj, _oa, ototal = card_view(other, deals_by_url, rate)
+            if odeal and obench and ototal:
+                cands.append((ototal / obench, other))
+        cands.sort(key=lambda z: z[0])
+        tiles = "".join(card_tile(o, deals_by_url, rate, order=i, heading="h3",
+                                  internal_cta=True)
+                        for i, (_r, o) in enumerate(cands[:4]))
+        if tiles:
+            related_html = ('<section class="block"><h2>More below-market deals</h2>'
+                            f'<div class="grid">{tiles}</div></section>')
     canonical = f"{SITE}/en/cards/{card['slug']}/"
     breadcrumb_ld = {
         "@context": "https://schema.org", "@type": "BreadcrumbList",
@@ -429,7 +522,7 @@ def card_page(card, deals_by_url, history_by_url, rate, generated):
 <tr><th>Benchmark as of</th><td>{esc(asof or generated)}</td></tr>
 {rows}
 <tr><th>FX</th><td>USD/HKD {rate} (scanner rate, updated with each scan)</td></tr>
-<tr><th>Last scan</th><td>{esc(generated)}</td></tr>
+<tr><th>Last scan</th><td><span data-rel-time="{esc(generated)}">recently</span></td></tr>
 </table>
 <div class="cta">
 <a class="btn" href="{esc(ebay)}" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="{card['slug']}" data-listing="{listing}" data-benchmark="{btype.lower()}">View on eBay ↗</a>
@@ -444,6 +537,7 @@ def card_page(card, deals_by_url, history_by_url, rate, generated):
 </div>
 </div>
 {history_html}
+{related_html}
 </main>
 """ + footer()
 
@@ -471,7 +565,7 @@ def main():
         page_dir = en_dir / "cards" / card["slug"]
         page_dir.mkdir(parents=True, exist_ok=True)
         (page_dir / "index.html").write_text(
-            card_page(card, deals_by_url, history_by_url, rate, generated))
+            card_page(card, deals_by_url, history_by_url, rate, generated, all_cards=cards))
         urls.append((f"{SITE}/en/cards/{card['slug']}/", generated))
     lastmod = (generated or datetime.now(timezone.utc).isoformat())[:10]
     sitemap = ['<?xml version="1.0" encoding="UTF-8"?>',
