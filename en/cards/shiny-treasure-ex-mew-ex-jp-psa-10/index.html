@@ -90,6 +90,16 @@ th{color:var(--muted);font-weight:600;width:42%}
 form.waitlist{display:grid;gap:10px;margin-top:12px}
 form.waitlist input[type=email]{width:100%;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font:inherit}
 form.waitlist label{display:block;color:var(--muted)}
+.pay-options{display:flex;gap:8px}
+.pay-options label{flex:1;cursor:pointer}
+.pay-options input{position:absolute;opacity:0;pointer-events:none}
+.pay-options span{display:block;text-align:center;padding:9px 6px;border:1px solid var(--border);border-radius:999px;color:var(--muted);font-weight:800;background:var(--surface2)}
+.pay-options input:checked+span{border-color:var(--green);color:var(--green);background:rgba(16,196,140,.14)}
+.pay-options input:focus-visible+span{outline:2px solid var(--green);outline-offset:2px}
+.cardpage .cta{margin:0 0 4px}
+.related .card .thumb{padding-top:34px}
+.vsline .save{display:block;margin-top:1px}
+.history-note{margin-top:18px}
 footer{border-top:1px solid var(--border);color:var(--muted);padding:26px 18px;max-width:1120px;margin:auto;font-size:14px}
 section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 .faq details{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:10px}
@@ -157,10 +167,14 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h1 class="cardtitle">Shiny Treasure ex Mew ex (JP) PSA 10</h1>
 <div class="chips"><span class="chip">Japanese</span><span class="chip">Shiny Treasure ex</span><span class="chip">347/190</span><span class="chip">PSA 10</span></div>
 <div class="prices">
-<div class="price"><small>JP Ask (not a sold price)</small><strong>$717</strong><br /><span class="badge ask">JP Ask — not a sold price</span></div>
 <div class="price"><small>eBay incl. shipping</small><strong>$556</strong><br /><span class="meta">Auction — current bid, not final price</span></div>
+<div class="price"><small>JP Ask (not a sold price)</small><strong>$717</strong><br /><span class="badge ask">JP Ask — not a sold price</span></div>
 </div>
 <div class="banner">22% OFF — Save $161 vs. JP Ask $717</div>
+<div class="cta">
+<a class="btn" href="https://www.ebay.com/itm/900156092252?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=enshinytreasureexmewexjppsa10&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="shiny-treasure-ex-mew-ex-jp-psa-10" data-listing="auction" data-benchmark="ask">View on eBay ↗</a>
+<a class="btn secondary" href="#alerts">Get price alerts</a>
+</div>
 <table>
 <tr><th>JP price source</th><td><a href="https://snkrdunk.com/apparels/164250" target="_blank" rel="noopener" data-track="snkr_click" data-slug="shiny-treasure-ex-mew-ex-jp-psa-10" data-benchmark="ask">SNKRDUNK</a> — lowest ASK listing (not a sold price)</td></tr>
 <tr><th>JP price in JPY</th><td>¥116,000</td></tr>
@@ -169,13 +183,9 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <tr><th>Suggested maximum bid (90% of JP price)</th><td>$645</td></tr>
 <tr><th>eBay listing ends</th><td><span class="ends" data-ends="2026-12-17T02:12:00+00:00">Ending soon</span></td></tr>
 <tr><th>Bids</th><td>23</td></tr>
-<tr><th>FX</th><td>USD/HKD 7.8342 (scanner rate, updated with each scan)</td></tr>
+<tr><th>FX</th><td>JPY → USD at scan time (~161.9)</td></tr>
 <tr><th>Last scan</th><td><span data-rel-time="2026-12-16T18:30:36+08:00">recently</span></td></tr>
 </table>
-<div class="cta">
-<a class="btn" href="https://www.ebay.com/itm/900156092252?mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339265301&amp;customid=enshinytreasureexmewexjppsa10&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="shiny-treasure-ex-mew-ex-jp-psa-10" data-listing="auction" data-benchmark="ask">View on eBay ↗</a>
-<a class="btn secondary" href="#alerts">Get price alerts</a>
-</div>
 <p class="disclosure">Affiliate disclosure: the eBay link above is an affiliate link. SlabRadar may earn a commission if you buy, at no extra cost to you. Always verify the slab, edition and seller on eBay before bidding.</p>
 <div class="panel" id="alerts" style="margin-top:22px">
 <h2>Instant deal alerts</h2>
@@ -185,10 +195,12 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <label>Email for instant price alerts
 <input type="email" name="email" required autocomplete="email" placeholder="you@example.com" /></label>
 <fieldset style="border:0"><legend style="color:var(--muted);margin-bottom:6px">Would you pay US$9/month for instant Buy It Now alerts?</legend>
-<label><input type="radio" name="pay_intent" value="yes" required /> Yes</label>
-<label><input type="radio" name="pay_intent" value="maybe" /> Maybe</label>
-<label><input type="radio" name="pay_intent" value="no" /> No</label></fieldset>
-<button class="btn" type="submit" data-track="alert_signup_click" data-slug="shiny-treasure-ex-mew-ex-jp-psa-10">Get price alerts</button>
+<div class="pay-options">
+<label><input type="radio" name="pay_intent" value="yes" required /><span>Yes</span></label>
+<label><input type="radio" name="pay_intent" value="maybe" /><span>Maybe</span></label>
+<label><input type="radio" name="pay_intent" value="no" /><span>No</span></label>
+</div></fieldset>
+<button class="btn" type="submit" data-track="alert_signup_click" data-slug="shiny-treasure-ex-mew-ex-jp-psa-10">Join waitlist</button>
 <p class="form-status note" role="status"></p>
 </form>
 </div>
@@ -197,33 +209,33 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <section class="block"><h2>Recent verified eBay outcomes</h2>
 <p class="note">Recorded by SlabRadar when auctions closed. These are eBay outcomes, not JP Sold prices.</p>
 <table><tr><th>Date</th><th>eBay total</th><th>Outcome</th></tr><tr><td>2026-12-16</td><td>$818</td><td>sold</td></tr></table></section>
-<section class="block"><h2>More below-market deals</h2><div class="grid"><article class="card" data-listing-card="auction" data-order="0" data-discount="59.11" data-ends-ts="1797477320">
+<section class="block related"><h2>More below-market deals</h2><div class="grid"><article class="card" data-listing-card="auction" data-order="0" data-discount="59.11" data-ends-ts="1797477320">
 <a class="thumb" href="/en/cards/tea-party-pikachu-jp-psa-10/"><span class="offbadge">41% OFF</span><img src="https://i.ebayimg.com/images/g/Rm8AAeSwyLNrFv6B/s-l225.jpg" alt="Tea Party Pikachu Japanese PSA 10 slab" loading="lazy" referrerpolicy="no-referrer" /></a>
 <h3><a href="/en/cards/tea-party-pikachu-jp-psa-10/">SM-P Promo Tea Party Pikachu</a></h3>
 <p class="meta">325/SM-P · PSA 10 · Auction</p>
 <div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$650</strong></div></div>
-<p class="vsline"><span class="dot">●</span> vs. JP Sold $1,100 · <span class="save">Save $450</span></p>
+<p class="vsline"><span class="dot">●</span> vs. JP Sold $1,100<span class="save">Save $450</span></p>
 <div class="cta"><a class="btn" href="/en/cards/tea-party-pikachu-jp-psa-10/">View deal</a></div>
 </article><article class="card" data-listing-card="auction" data-order="1" data-discount="61.03" data-ends-ts="1797474840">
 <a class="thumb" href="/en/cards/armored-mewtwo-jp-psa-10/"><span class="offbadge">39% OFF</span><img src="https://i.ebayimg.com/images/g/fz0AAeSwWq1rFd4U/s-l225.jpg" alt="Armored Mewtwo Japanese PSA 10 slab" loading="lazy" referrerpolicy="no-referrer" /></a>
 <h3><a href="/en/cards/armored-mewtwo-jp-psa-10/">SM-P Promo Armored Mewtwo</a></h3>
 <p class="meta">365/SM-P · PSA 10 · Auction</p>
 <div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$411</strong></div></div>
-<p class="vsline"><span class="dot">●</span> vs. JP Sold $673 · <span class="save">Save $262</span></p>
+<p class="vsline"><span class="dot">●</span> vs. JP Sold $673<span class="save">Save $262</span></p>
 <div class="cta"><a class="btn" href="/en/cards/armored-mewtwo-jp-psa-10/">View deal</a></div>
 </article><article class="card" data-listing-card="auction" data-order="2" data-discount="65.90" data-ends-ts="1797479220">
 <a class="thumb" href="/en/cards/expedition-gengar-jp-psa-10/"><span class="offbadge">34% OFF</span><img src="https://i.ebayimg.com/images/g/eUIAAeSwPjFrFK-V/s-l225.jpg" alt="Gengar Japanese PSA 10 slab" loading="lazy" referrerpolicy="no-referrer" /></a>
 <h3><a href="/en/cards/expedition-gengar-jp-psa-10/">Expedition 1st Ed. Gengar</a></h3>
 <p class="meta">117/128 · PSA 10 · Auction</p>
 <div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$5,008</strong></div></div>
-<p class="vsline"><span class="dot">●</span> vs. JP Sold $7,599 · <span class="save">Save $2,591</span></p>
+<p class="vsline"><span class="dot">●</span> vs. JP Sold $7,599<span class="save">Save $2,591</span></p>
 <div class="cta"><a class="btn" href="/en/cards/expedition-gengar-jp-psa-10/">View deal</a></div>
 </article><article class="card" data-listing-card="auction" data-order="3" data-discount="69.60" data-ends-ts="1797474540">
 <a class="thumb" href="/en/cards/uniqlo-rayquaza-jp-psa-10/"><span class="offbadge">30% OFF</span><img src="https://i.ebayimg.com/images/g/fN0AAeSwq05rF7xW/s-l225.jpg" alt="Rayquaza Japanese PSA 10 slab" loading="lazy" referrerpolicy="no-referrer" /></a>
 <h3><a href="/en/cards/uniqlo-rayquaza-jp-psa-10/">XY-P Uniqlo Promo Rayquaza</a></h3>
 <p class="meta">215/XY-P · PSA 10 · Auction</p>
 <div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$1,806</strong></div></div>
-<p class="vsline"><span class="dot">●</span> vs. JP Sold $2,595 · <span class="save">Save $789</span></p>
+<p class="vsline"><span class="dot">●</span> vs. JP Sold $2,595<span class="save">Save $789</span></p>
 <div class="cta"><a class="btn" href="/en/cards/uniqlo-rayquaza-jp-psa-10/">View deal</a></div>
 </article></div></section>
 </main>

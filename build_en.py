@@ -122,6 +122,16 @@ th{color:var(--muted);font-weight:600;width:42%}
 form.waitlist{display:grid;gap:10px;margin-top:12px}
 form.waitlist input[type=email]{width:100%;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font:inherit}
 form.waitlist label{display:block;color:var(--muted)}
+.pay-options{display:flex;gap:8px}
+.pay-options label{flex:1;cursor:pointer}
+.pay-options input{position:absolute;opacity:0;pointer-events:none}
+.pay-options span{display:block;text-align:center;padding:9px 6px;border:1px solid var(--border);border-radius:999px;color:var(--muted);font-weight:800;background:var(--surface2)}
+.pay-options input:checked+span{border-color:var(--green);color:var(--green);background:rgba(16,196,140,.14)}
+.pay-options input:focus-visible+span{outline:2px solid var(--green);outline-offset:2px}
+.cardpage .cta{margin:0 0 4px}
+.related .card .thumb{padding-top:34px}
+.vsline .save{display:block;margin-top:1px}
+.history-note{margin-top:18px}
 footer{border-top:1px solid var(--border);color:var(--muted);padding:26px 18px;max-width:1120px;margin:auto;font-size:14px}
 section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 .faq details{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:10px}
@@ -345,7 +355,7 @@ def off_badge(total, bench):
 def vs_line(btype, bench, total=None):
     label = "JP Ask" if btype == "ASK" else "JP Sold"
     cls = "vsline askline" if btype == "ASK" else "vsline"
-    save = f' · <span class="save">Save ${bench-total:,.0f}</span>' if total is not None and bench > total else ""
+    save = f'<span class="save">Save ${bench-total:,.0f}</span>' if total is not None and bench > total else ""
     return f'<p class="{cls}"><span class="dot">●</span> vs. {label} {money(bench)}{save}</p>'
 
 
@@ -355,10 +365,12 @@ def waitlist_form(slug):
 <label>Email for instant price alerts
 <input type="email" name="email" required autocomplete="email" placeholder="you@example.com" /></label>
 <fieldset style="border:0"><legend style="color:var(--muted);margin-bottom:6px">Would you pay US$9/month for instant Buy It Now alerts?</legend>
-<label><input type="radio" name="pay_intent" value="yes" required /> Yes</label>
-<label><input type="radio" name="pay_intent" value="maybe" /> Maybe</label>
-<label><input type="radio" name="pay_intent" value="no" /> No</label></fieldset>
-<button class="btn" type="submit" data-track="alert_signup_click" data-slug="{esc(slug)}">Get price alerts</button>
+<div class="pay-options">
+<label><input type="radio" name="pay_intent" value="yes" required /><span>Yes</span></label>
+<label><input type="radio" name="pay_intent" value="maybe" /><span>Maybe</span></label>
+<label><input type="radio" name="pay_intent" value="no" /><span>No</span></label>
+</div></fieldset>
+<button class="btn" type="submit" data-track="alert_signup_click" data-slug="{esc(slug)}">Join waitlist</button>
 <p class="form-status note" role="status"></p>
 </form>"""
 
@@ -758,7 +770,7 @@ def home_page(cards, deals_by_url, rate, generated, all_deals=None, closed=None)
 """ + footer()
 
 
-def card_page(card, deals_by_url, history_by_url, rate, generated, all_cards=None):
+def card_page(card, deals_by_url, history_by_url, rate, generated, all_cards=None, jpy_to_hkd=None):
     deal, btype, bench, bench_jpy, asof, total = card_view(card, deals_by_url, rate)
     name = card["english_name"]
     setname = card["set_name_en"]
@@ -810,8 +822,7 @@ def card_page(card, deals_by_url, history_by_url, rate, generated, all_cards=Non
 <p class="note">Recorded by SlabRadar when auctions closed. These are eBay outcomes, not JP Sold prices.</p>
 <table><tr><th>Date</th><th>eBay total</th><th>Outcome</th></tr>{hrows}</table></section>"""
     else:
-        history_html = """<section class="block"><h2>Price history</h2>
-<p class="note">SlabRadar is still accumulating verified closing records for this card. We show records only when they exist — no invented history.</p></section>"""
+        history_html = '<p class="note history-note">Price history: SlabRadar is still accumulating verified eBay closing records for this card. Records appear here only when they exist — no invented history.</p>'
 
     related_html = ""
     if all_cards:
@@ -827,7 +838,7 @@ def card_page(card, deals_by_url, history_by_url, rate, generated, all_cards=Non
                                   internal_cta=True)
                         for i, (_r, o) in enumerate(cands[:4]))
         if tiles:
-            related_html = ('<section class="block"><h2>More below-market deals</h2>'
+            related_html = ('<section class="block related"><h2>More below-market deals</h2>'
                             f'<div class="grid">{tiles}</div></section>')
     canonical = f"{SITE}/en/cards/{card['slug']}/"
     breadcrumb_ld = {
@@ -848,22 +859,22 @@ def card_page(card, deals_by_url, history_by_url, rate, generated, all_cards=Non
 <h1 class="cardtitle">{esc(setname)} {esc(name)} (JP) PSA 10</h1>
 <div class="chips"><span class="chip">Japanese</span><span class="chip">{esc(setname)}</span><span class="chip">{esc(card['card_number'])}</span><span class="chip">PSA 10</span></div>
 <div class="prices">
-<div class="price"><small>{'JP Ask (not a sold price)' if btype=='ASK' else 'JP Sold'}</small><strong>{money(bench)}</strong><br />{badge(btype)}</div>
 {deal_panel}
+<div class="price"><small>{'JP Ask (not a sold price)' if btype=='ASK' else 'JP Sold'}</small><strong>{money(bench)}</strong>{'<br />' + badge(btype) if btype=='ASK' else ''}</div>
 </div>
 {banner}
+<div class="cta">
+<a class="btn" href="{esc(ebay)}" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="{card['slug']}" data-listing="{listing}" data-benchmark="{btype.lower()}">View on eBay ↗</a>
+<a class="btn secondary" href="#alerts">Get price alerts</a>
+</div>
 <table>
 <tr><th>JP price source</th><td><a href="{esc(card['snkr_url'])}" target="_blank" rel="noopener" data-track="snkr_click" data-slug="{card['slug']}" data-benchmark="{btype.lower()}">SNKRDUNK</a> — {'lowest ASK listing (not a sold price)' if btype=='ASK' else 'latest sold price'}</td></tr>
 <tr><th>JP price in JPY</th><td>¥{int(bench_jpy):,}</td></tr>
 <tr><th>JP price as of</th><td>{esc((asof or generated or "")[:10])}</td></tr>
 {rows}
-<tr><th>FX</th><td>USD/HKD {rate} (scanner rate, updated with each scan)</td></tr>
+<tr><th>FX</th><td>JPY → USD at scan time{f' (~{rate/jpy_to_hkd:,.1f})' if jpy_to_hkd else ''}</td></tr>
 <tr><th>Last scan</th><td><span data-rel-time="{esc(generated)}">recently</span></td></tr>
 </table>
-<div class="cta">
-<a class="btn" href="{esc(ebay)}" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="{card['slug']}" data-listing="{listing}" data-benchmark="{btype.lower()}">View on eBay ↗</a>
-<a class="btn secondary" href="#alerts">Get price alerts</a>
-</div>
 <p class="disclosure">Affiliate disclosure: the eBay link above is an affiliate link. SlabRadar may earn a commission if you buy, at no extra cost to you. Always verify the slab, edition and seller on eBay before bidding.</p>
 <div class="panel" id="alerts" style="margin-top:22px">
 <h2>Instant deal alerts</h2>
@@ -901,7 +912,8 @@ def main():
         page_dir = en_dir / "cards" / card["slug"]
         page_dir.mkdir(parents=True, exist_ok=True)
         (page_dir / "index.html").write_text(
-            card_page(card, deals_by_url, history_by_url, rate, generated, all_cards=cards))
+            card_page(card, deals_by_url, history_by_url, rate, generated, all_cards=cards,
+                      jpy_to_hkd=float(data.get("rates", {}).get("jpy_to_hkd") or 0) or None))
         urls.append((f"{SITE}/en/cards/{card['slug']}/", generated))
     lastmod = (generated or datetime.now(timezone.utc).isoformat())[:10]
     sitemap = ['<?xml version="1.0" encoding="UTF-8"?>',

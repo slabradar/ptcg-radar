@@ -198,6 +198,38 @@ class EnPagesTests(unittest.TestCase):
             self.assertIn('data-track="ebay_click"', link)
             self.assertIn("campid=5339265301", link)
 
+    def test_cardpage_polish_cta_fx_pills_related(self):
+        data = json.loads((ROOT / "deals_data.json").read_text())
+        jpy_usd = data["rates"]["usd_to_hkd"] / data["rates"]["jpy_to_hkd"]
+        for c in self.cards:
+            page = (ROOT / "en/cards" / c["slug"] / "index.html").read_text()
+            self.assertNotIn("USD/HKD", page, c["slug"])
+            self.assertIn(f"JPY → USD at scan time (~{jpy_usd:,.1f})", page, c["slug"])
+            # CTA sits between banner and detail table.
+            self.assertLess(page.index('class="banner"'), page.index('class="cta"'), c["slug"])
+            self.assertLess(page.index('class="cta"'), page.index("<table>"), c["slug"])
+            # eBay price box before JP price box; no duplicated JP Sold capsule.
+            prices = page.split('<div class="prices">', 1)[1].split('<div class="banner">', 1)[0]
+            self.assertLess(prices.index("eBay"), max(prices.index("JP Sold") if "JP Sold" in prices else 0,
+                                                       prices.index("JP Ask") if "JP Ask" in prices else 0), c["slug"])
+            self.assertNotIn('class="badge sold"', page, c["slug"])
+            if 'JP Ask (not a sold price)' in page:
+                self.assertIn('class="badge ask"', page, c["slug"])
+            # Waitlist pills + Join waitlist, form fields unchanged.
+            self.assertIn('class="pay-options"', page, c["slug"])
+            self.assertIn(">Join waitlist</button>", page, c["slug"])
+            for v in ("yes", "maybe", "no"):
+                self.assertIn(f'name="pay_intent" value="{v}"', page, c["slug"])
+            # Related clearance + Save on own line.
+            self.assertIn(".related .card .thumb{padding-top:34px}", page, c["slug"])
+            self.assertIn(".vsline .save{display:block", page, c["slug"])
+            self.assertNotIn("· <span class=\"save\">", page, c["slug"])
+            # Empty history is a small note, not a big section.
+            if "Recent verified eBay outcomes" not in page:
+                self.assertNotIn("<h2>Price history</h2>", page, c["slug"])
+                self.assertIn('class="note history-note"', page, c["slug"])
+
+
     def test_waitlist_function_honest_without_kv(self):
         fn = (ROOT / "functions/api/waitlist.js").read_text()
         self.assertIn("WAITLIST_KV", fn)
