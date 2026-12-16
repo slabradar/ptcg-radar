@@ -710,11 +710,22 @@ def _match_play_promo_code(title: str) -> str:
     return ""
 
 
-def calc_discount_pct(total_cost_hkd: float, snkr_ref_hkd: float) -> float:
-    """統一折數：低過 SNKR 參考價幾多 %。總成本高過參考價時回傳負數。"""
+def calc_discount_pct_raw(total_cost_hkd: float, snkr_ref_hkd: float) -> float:
+    """未四捨五入折數，門檻比較專用。
+
+    Latios #014 1ED（2026-12-16 審計）：總成本 HK$13,365 / SNKR
+    HK$14,520，精確折數 7.95%，低過 8% 門檻；舊寫法先 round 到
+    1 位小數變 8.0% 先同門檻比，唔夠平都入選。入選/異常上限/
+    suspect 判斷一律用精確值，round 只留俾顯示。"""
     if not snkr_ref_hkd or snkr_ref_hkd <= 0 or total_cost_hkd is None:
         return 0.0
-    return round(((snkr_ref_hkd - total_cost_hkd) / snkr_ref_hkd) * 100, 1)
+    return ((snkr_ref_hkd - total_cost_hkd) / snkr_ref_hkd) * 100
+
+
+def calc_discount_pct(total_cost_hkd: float, snkr_ref_hkd: float) -> float:
+    """統一折數（顯示用，round 1 位）：低過 SNKR 參考價幾多 %。
+    總成本高過參考價時回傳負數。門檻比較唔好用呢個，用 raw 版。"""
+    return round(calc_discount_pct_raw(total_cost_hkd, snkr_ref_hkd), 1)
 
 
 def is_discount_within_cap(listing_type: str, discount_pct: float) -> bool:
@@ -724,6 +735,15 @@ def is_discount_within_cap(listing_type: str, discount_pct: float) -> bool:
 
 # 已知賣家標題同相片唔一致嘅 item（2026-12-16 Cynthia/Gardenia 070/066）
 KNOWN_MISMATCH_ITEM_IDS = {"820449317747"}
+
+# 已知標題漏寫 edition、逐張審計確認真版嘅 item（item_id -> edition）。
+# Charizard G LV.X 002/016（2026-12-16 審計）：標題無寫 1st Edition，
+# edition_tag="" 預設 unlimited，配咗 SNKR 再販 product
+# （apparels/93202，SOLD ¥600,000）；真卡係 1ED，真 product 係
+# apparels/93201。Override 後 edition_tag="1ED"，_edition_compatible
+# 只收 1ED tile，remap 返真卡真價，唔收起。其他 listing 標題無寫
+# edition 仍然預設 unlimited，唔受影響。
+KNOWN_EDITION_OVERRIDES = {"307324125548": "1ED"}
 
 SET_MARKER_RE = re.compile(
     r"\b(?:sm\d+[a-z]?|s\d+[a-z]?|sv\d+[a-z]?|xy\d+[a-z]?|bw\d+[a-z]?|"
@@ -1900,7 +1920,7 @@ def scan_and_export():
                 "old_back_spec": ob_spec,
                 "jp_name_hint": extract_jp_name_hint(title),
                 "variant_tag": extract_variant_tag(title),
-                "edition_tag": extract_edition_tag(title, item),
+                "edition_tag": KNOWN_EDITION_OVERRIDES.get(clean_id) or extract_edition_tag(title, item),
                 "listing_type": listing_type,
                 "marketplace_id": item.get("_marketplace_id", "EBAY_US"),
                 "image_url": img_url,
@@ -2073,7 +2093,9 @@ def scan_and_export():
         spread_hkd = round(snkr_hkd - total_cost, 0) if snkr_hkd > 0 else 0
         # 統一定義：低過 SNKR 參考價幾多 %（同歷史 edge_pct / 前端一致）
         spread_pct = calc_discount_pct(total_cost, snkr_hkd) if snkr_hkd > 0 else 0
-        discount_within_cap = is_discount_within_cap(c["listing_type"], spread_pct)
+        # 門檻比較用精確折數，唔可以用 round 咗嘅顯示值（7.95% -> 8.0% 誤入選）
+        spread_pct_raw = calc_discount_pct_raw(total_cost, snkr_hkd) if snkr_hkd > 0 else 0
+        discount_within_cap = is_discount_within_cap(c["listing_type"], spread_pct_raw)
         if snkr_hkd > 0 and spread_pct > 0 and not discount_within_cap:
             print(
                 f"  ! Anomaly discount skipped [{c['listing_type']}] {key}: "
@@ -2120,10 +2142,10 @@ def scan_and_export():
         if c["ebay_item_id"] in KNOWN_MISMATCH_ITEM_IDS:
             print(f"  ! Known title/photo mismatch skipped: {c['ebay_item_id']} {key}")
             continue
-        if is_suspect_trainer_bin(c["raw_title"], c["listing_type"], spread_pct):
+        if is_suspect_trainer_bin(c["raw_title"], c["listing_type"], spread_pct_raw):
             print(f"  ! Suspect trainer BIN held for image audit: {key} {spread_pct}% {c['raw_title'][:60]}")
             continue
-        if snkr_hkd >= MIN_SNKR_VALUE_HKD and spread_pct >= MIN_DISCOUNT_PCT:
+        if snkr_hkd >= MIN_SNKR_VALUE_HKD and spread_pct_raw >= MIN_DISCOUNT_PCT:
             auction_deals.append({
                 "card_name": c["raw_title"][:75],
                 "series": f"JP PSA 10 · {key} · {extra_tag}" if extra_tag else f"JP PSA 10 · {key}",
