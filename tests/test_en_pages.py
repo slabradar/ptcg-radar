@@ -3,6 +3,7 @@ import re
 import subprocess
 import sys
 import unittest
+import importlib.util
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -76,7 +77,9 @@ class EnPagesTests(unittest.TestCase):
         data = json.loads((ROOT / "deals_data.json").read_text())
         home = (ROOT / "en/index.html").read_text()
         deals = home.split('id="deals"', 1)[1].split("Featured card price pages", 1)[0]
-        self.assertEqual(deals.count("data-listing-card="), len(data["auction_deals"]))
+        # Same-card listings group into one tile per snkr_url.
+        self.assertEqual(deals.count("data-listing-card="),
+                         len({d["snkr_url"] for d in data["auction_deals"]}))
         self.assertIn('id="deal-search"', home)
         self.assertIn("data-search=", deals)
         self.assertIn("campid=5339265301", deals)
@@ -102,6 +105,55 @@ class EnPagesTests(unittest.TestCase):
             self.assertIn("locale:'en'", page, c["slug"])
         root = (ROOT / "index.html").read_text()
         self.assertIn('locale: "zh"', root)
+
+
+    def test_cut1_name_cleaning_grouping_sort_date(self):
+        spec = importlib.util.spec_from_file_location("build_en", ROOT / "build_en.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        cases = {
+            "2002 Pokemon JPN Mysterious Mountains 1st Ed Crobat Crystal Holo #090 PSA 1":
+                "Mysterious Mountains 1st Ed. Crobat Crystal",
+            "VENUSAUR PSA 10 Gem Mint #3 1998 POKEMON JAPANESE CD PROMO HOLO Rare":
+                "Venusaur CD Promo",
+            "2012 POKEMON JAPANESE BW-P NOBUNAGA'S AMBITION #144 RAYQUAZA-HOLO PSA 10":
+                "BW-P Nobunaga's Ambition Rayquaza",
+            "1998 POKEMON JAPANESE VENDING SERIES III #80 SLOWBRO PSA 10":
+                "Vending Series III Slowbro",
+            "2008 POKEMON JAPANESE GALACTIC'S CONQUEST 1ST EDITION #051 GIRATINA-HOLO PS":
+                "Galactic's Conquest 1st Ed. Giratina",
+            "2016 Pokemon Japanese XY Promo Special Box #296 FA Luigi Pikachu PSA 10 GEM":
+                "XY Special Box Full Art Luigi Pikachu",
+        }
+        for raw, expected in cases.items():
+            self.assertEqual(mod.clean_ebay_title(raw), expected, raw)
+        # Grouping: cheapest first, every listing retained.
+        deals = [
+            {"snkr_url": "u1", "ebay_current_hkd": 300, "ebay_shipping_hkd": 0},
+            {"snkr_url": "u1", "ebay_current_hkd": 200, "ebay_shipping_hkd": 50},
+            {"snkr_url": "u2", "ebay_current_hkd": 100, "ebay_shipping_hkd": 0},
+        ]
+        groups = mod.group_deals(deals)
+        self.assertEqual(len(groups), 2)
+        self.assertEqual(mod.deal_total_hkd(groups[0][0]), 250)
+        self.assertEqual(sum(len(g) for g in groups), 3)
+        home = (ROOT / "en/index.html").read_text()
+        deals_html = home.split('id="deals"', 1)[1].split(
+            "Featured card price pages", 1)[0]
+        data = json.loads((ROOT / "deals_data.json").read_text())
+        for d in data["auction_deals"]:
+            self.assertIn(str(d["ebay_item_id"]), deals_html)
+        if any(len(g) > 1 for g in mod.group_deals(data["auction_deals"])):
+            self.assertIn("listings ▾", deals_html)
+        # Best deals order: SOLD benchmark tiles before ASK tiles.
+        badges = re.findall(r'data-benchmark="(sold|ask)"[^>]*>View on eBay',
+                            deals_html)
+        self.assertEqual(badges, sorted(badges, key=lambda b: b != "sold"))
+        # Benchmark as of is a date, never a raw ISO timestamp.
+        for c in self.cards:
+            page = (ROOT / "en/cards" / c["slug"] / "index.html").read_text()
+            m = re.search(r"Benchmark as of</th><td>([^<]+)</td>", page)
+            self.assertRegex(m.group(1), r"^\d{4}-\d{2}-\d{2}$", c["slug"])
 
     def test_waitlist_function_honest_without_kv(self):
         fn = (ROOT / "functions/api/waitlist.js").read_text()
