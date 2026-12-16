@@ -250,6 +250,25 @@ class EnPagesTests(unittest.TestCase):
         self.assertIn('<span class="vs">', home)
         self.assertIn(".vsline .save{display:block", home)
 
+    def test_recent_sales_sold_date_not_truncated(self):
+        spec = importlib.util.spec_from_file_location("build_en", ROOT / "build_en.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        self.assertEqual(mod.sold_date_label("2026-12-16"), "Sold Dec 16")
+        self.assertEqual(mod.sold_date_label("2026-01-05"), "Sold Jan 5")
+        home = (ROOT / "en/index.html").read_text()
+        recent = home.split('id="recent-panel"', 1)[1].split(
+            "Featured card price pages", 1)[0]
+        metas = re.findall(r'<p class="meta">(.*?)</p>', recent)
+        self.assertTrue(metas)
+        for meta in metas:
+            self.assertNotIn("PSA 10", meta)
+            self.assertRegex(meta, r"Sold [A-Z][a-z]{2} \d{1,2}</span>$")
+            self.assertNotRegex(meta, r"\d{4}-\d{2}-\d{2}")
+        # Live Deals meta keeps PSA 10.
+        live = home.split('id="live-panel"', 1)[1].split('id="recent-panel"', 1)[0]
+        self.assertIn("· PSA 10 ·", live)
+
     def test_waitlist_function_honest_without_kv(self):
         fn = (ROOT / "functions/api/waitlist.js").read_text()
         self.assertIn("WAITLIST_KV", fn)

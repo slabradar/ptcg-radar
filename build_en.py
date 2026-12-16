@@ -640,6 +640,15 @@ def deal_tile(group, curated_by_url, rate, order=0):
 </article>"""
 
 
+def sold_date_label(closed_date):
+    """Short sold date for narrow mobile tiles: 'Sold Dec 16'."""
+    try:
+        d = datetime.strptime(str(closed_date or ""), "%Y-%m-%d")
+    except ValueError:
+        return f"Sold {closed_date}" if closed_date else "Sold"
+    return f"Sold {d.strftime('%b')} {d.day}"
+
+
 def recent_sales(closed, rate, limit=24, curated_by_url=None):
     """Verified eBay sales that closed below the JP reference.
 
@@ -666,7 +675,7 @@ def recent_sales(closed, rate, limit=24, curated_by_url=None):
         tiles.append(f"""<article class="card">
 <a class="thumb" href="{esc(url)}" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="{esc(slug)}" data-listing="sold" data-benchmark="{btype.lower()}">{off_badge(total, bench)}<img src="{esc(h.get('image_url') or '')}" alt="{esc(name)} Japanese PSA 10 slab" loading="lazy" referrerpolicy="no-referrer" /></a>
 <h3>{esc(name)}</h3>
-<p class="meta">{esc(h.get('search_key') or '')} · PSA 10 · <span class="soldtag">SOLD {esc(h.get('closed_date') or '')}</span></p>
+<p class="meta">{esc(h.get('search_key') or '')} · <span class="soldtag">{esc(sold_date_label(h.get('closed_date')))}</span></p>
 <div class="prices"><div class="price price-ebay"><small>eBay sold incl. shipping</small><strong>{money(total)}</strong></div></div>
 {vs_line(btype, bench, total)}
 </article>""")
