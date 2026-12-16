@@ -155,6 +155,20 @@ class EnPagesTests(unittest.TestCase):
             m = re.search(r"Benchmark as of</th><td>([^<]+)</td>", page)
             self.assertRegex(m.group(1), r"^\d{4}-\d{2}-\d{2}$", c["slug"])
 
+    def test_cut2_mobile_prices_and_guide_marker(self):
+        home = (ROOT / "en/index.html").read_text()
+        # Mobile: one big eBay price line + small "vs JP" line, no nested boxes.
+        self.assertIn(".card .prices{display:block}", home)
+        self.assertIn(".card .jp-short{display:inline}", home)
+        self.assertIn('class="price price-ebay"', home)
+        self.assertIn('<span class="jp-short">vs JP </span>', home)
+        # Curated board cards carry a Price guide marker to their card page;
+        # featured links section stays at the bottom.
+        guides = re.findall(r'class="guide" href="(/en/cards/[^"]+/)"', home)
+        self.assertTrue(guides)
+        self.assertLess(home.index('class="guide"'),
+                        home.index("Featured card price pages"))
+
     def test_waitlist_function_honest_without_kv(self):
         fn = (ROOT / "functions/api/waitlist.js").read_text()
         self.assertIn("WAITLIST_KV", fn)

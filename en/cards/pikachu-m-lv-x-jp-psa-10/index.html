@@ -59,6 +59,8 @@ main{max-width:1120px;margin:auto;padding:26px 18px 70px}
 .sold{background:rgba(16,196,140,.16);color:var(--green);border:1px solid var(--green)}
 .ask{background:rgba(245,166,35,.14);color:var(--amber);border:1px solid var(--amber)}
 .deal{color:var(--green);font-weight:800}
+.jp-short{display:none}
+.guide{display:inline-block;font-size:11px;font-weight:800;color:var(--green);border:1px solid var(--green);border-radius:999px;padding:1px 8px;text-decoration:none}
 .listings{font-size:13px}.listings summary{cursor:pointer;color:var(--green);font-weight:800;list-style:none}.listings summary::-webkit-details-marker{display:none}.listings ul{list-style:none;margin-top:8px;display:grid;gap:6px}.listings li{display:flex;justify-content:space-between;gap:8px;align-items:center;background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:7px 9px}.listings li a{font-weight:800;text-decoration:none;white-space:nowrap}.listings .lmeta{color:var(--muted)}.nodeal{color:var(--muted);font-weight:700}
 .cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto}
 .btn{display:inline-flex;align-items:center;justify-content:center;background:var(--green);color:#04231a!important;text-decoration:none;font-weight:800;border-radius:999px;padding:11px 18px;border:1px solid var(--green)}
@@ -115,10 +117,15 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
  .card .thumb img{height:92px}
  .card h2,.card h3{font-size:13.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:53px}
  .meta{font-size:11.5px}
- .prices{gap:6px}
- .price{padding:7px;border-radius:9px;min-width:0}
- .price small{font-size:10px;line-height:1.25;min-height:25px}
- .price strong{font-size:16px;white-space:nowrap}
+ .card .prices{display:block}
+ .card .price{background:none;border:0;padding:0;border-radius:0;min-width:0}
+ .card .price-ebay small{display:none}
+ .card .price-ebay strong{font-size:20px;white-space:nowrap}
+ .card .price-jp{margin-top:1px;color:var(--muted);font-size:12px}
+ .card .price-jp small{display:inline;font-size:12px}
+ .card .jp-long{display:none}
+ .card .jp-short{display:inline}
+ .card .price-jp strong{font-size:12.5px;font-weight:700;color:var(--muted);white-space:nowrap}
  .badge{font-size:10.5px;padding:2px 7px}
  .deal,.nodeal{font-size:12.5px;line-height:1.4}
  .card .btn{padding:9px 6px;font-size:13.5px;width:100%}
@@ -182,7 +189,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h3><a href="/en/cards/tea-party-pikachu-jp-psa-10/">SM-P Promo Tea Party Pikachu</a></h3>
 <p class="meta">325/SM-P · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-17T03:15:20+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$650</strong></div><div class="price"><small>Japan Market Price</small><strong>$1,100</strong></div></div>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$650</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$1,100</strong></div></div>
 <span class="badge sold">SOLD benchmark</span>
 <p class="deal">59% of Japan price · $450 below</p>
 <div class="cta"><a class="btn" href="/en/cards/tea-party-pikachu-jp-psa-10/">View deal</a></div>
@@ -191,7 +198,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h3><a href="/en/cards/armored-mewtwo-jp-psa-10/">SM-P Promo Armored Mewtwo</a></h3>
 <p class="meta">365/SM-P · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-17T02:34:00+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$411</strong></div><div class="price"><small>Japan Market Price</small><strong>$673</strong></div></div>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$411</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$673</strong></div></div>
 <span class="badge sold">SOLD benchmark</span>
 <p class="deal">61% of Japan price · $262 below</p>
 <div class="cta"><a class="btn" href="/en/cards/armored-mewtwo-jp-psa-10/">View deal</a></div>
@@ -200,7 +207,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h3><a href="/en/cards/expedition-gengar-jp-psa-10/">Expedition 1st Ed. Gengar</a></h3>
 <p class="meta">117/128 · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-17T03:47:00+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$5,008</strong></div><div class="price"><small>Japan Market Price</small><strong>$7,599</strong></div></div>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$5,008</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$7,599</strong></div></div>
 <span class="badge sold">SOLD benchmark</span>
 <p class="deal">66% of Japan price · $2,591 below</p>
 <div class="cta"><a class="btn" href="/en/cards/expedition-gengar-jp-psa-10/">View deal</a></div>
@@ -209,7 +216,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h3><a href="/en/cards/uniqlo-rayquaza-jp-psa-10/">XY-P Uniqlo Promo Rayquaza</a></h3>
 <p class="meta">215/XY-P · PSA 10 · Auction</p>
 <p class="ends" data-ends="2026-12-17T02:29:00+00:00">Ending soon</p>
-<div class="prices"><div class="price"><small>eBay incl. shipping</small><strong>$1,806</strong></div><div class="price"><small>Japan Market Price</small><strong>$2,595</strong></div></div>
+<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>$1,806</strong></div><div class="price price-jp"><small><span class="jp-long">Japan Market Price</span><span class="jp-short">vs JP </span></small><strong>$2,595</strong></div></div>
 <span class="badge sold">SOLD benchmark</span>
 <p class="deal">70% of Japan price · $789 below</p>
 <div class="cta"><a class="btn" href="/en/cards/uniqlo-rayquaza-jp-psa-10/">View deal</a></div>
