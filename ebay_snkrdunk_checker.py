@@ -168,6 +168,19 @@ EN_TO_JP_NAME = {
     "vulpix": "ロコン", "jigglypuff": "プリン", "golbat": "ゴルバット",
     "oddish": "ナゾノクサ", "diglett": "ディグダ", "meowth": "ニャース",
     "golduck": "ゴルダック", "primeape": "オコリザル", "growlithe ex": "ガーディ",
+    # 2026-12-16 SNKR miss 修復補名表：無日文名對照會即刻 fail-closed 計 miss
+    "dawn": "ヒカリ", "may": "ハルカ", "rosa": "メイ", "hilda": "トウコ",
+    "korrina": "コルニ", "wally": "ミツル", "steven": "ダイゴ", "wallace": "ミクリ",
+    "archie": "アオギリ", "maxie": "マツブサ", "lusamine": "ルザミーネ",
+    "gladion": "グラジオ", "plumeria": "プルメリ", "olivia": "ライチ",
+    "lana": "スイレン", "kiawe": "カキ", "mallow": "マオ", "illima": "イリマ",
+    "dragapult": "ドラパルト", "toxtricity": "ストリンダー", "kabutops": "カブトプス",
+    "omastar": "オムスター", "dragonair": "ハクリュー", "dratini": "ミニリュウ",
+    "togetic": "トゲチック", "bellossom": "キレイハナ", "azumarill": "マリルリ",
+    "sudowoodo": "ウソッキー", "politoed": "ニョロトノ", "quagsire": "ヌオー",
+    "murkrow": "ヤミカラス", "misdreavus": "ムウマ", "wobbuffet": "ソーナンス",
+    "steelix": "ハガネール", "heracross": "ヘラクロス", "ursaring": "リングマ",
+    "houndoom": "ヘルガー", "kingdra ex": "キングドラ", "porygon-z gx": "ポリゴンZ",
 }
 
 SORTED_EN_TO_JP = sorted(EN_TO_JP_NAME.items(), key=lambda x: len(x[0]), reverse=True)
@@ -364,6 +377,7 @@ def build_scan_metadata(
     snkr_lookup_hits: int,
     snkr_skipped_over_cap: int,
     snkr_http_stats: dict,
+    snkr_miss_reasons: dict | None = None,
     auction_deals: list,
     historical_deals: list,
     watchlist_count: int,
@@ -381,6 +395,7 @@ def build_scan_metadata(
         "snkr_candidate_lookups": snkr_candidate_lookups,
         "snkr_lookup_hits": snkr_lookup_hits,
         "snkr_lookup_misses": max(0, snkr_candidate_lookups - snkr_lookup_hits),
+        "snkr_miss_reasons": dict(snkr_miss_reasons or {}),
         "snkr_skipped_over_cap": snkr_skipped_over_cap,
         "snkr_lookup_cap": MAX_SNKR_LOOKUPS,
         "snkr_http_stats": dict(snkr_http_stats or {}),
@@ -603,7 +618,7 @@ def fetch_ebay_final_sold_price(token: str, session, item_id: str, marketplace_i
 
 def extract_jp_name_hint(title: str) -> str:
     t = title.lower()
-    trainer_names = {"sabrina", "blaine", "brock", "lt. surge", "lt surge", "koga", "misty", "erika", "giovanni", "cynthia", "lillie", "acerola", "marnie", "iono", "gardenia", "mars", "cyrus", "candice", "volkner", "lisia", "serena", "skyla", "bianca", "sonia", "nessa", "caitlin", "irida", "guzma"}
+    trainer_names = {"dawn", "may", "rosa", "hilda", "korrina", "wally", "steven", "wallace", "archie", "maxie", "lusamine", "gladion", "plumeria", "olivia", "lana", "kiawe", "mallow", "illima", "sabrina", "blaine", "brock", "lt. surge", "lt surge", "koga", "misty", "erika", "giovanni", "cynthia", "lillie", "acerola", "marnie", "iono", "gardenia", "mars", "cyrus", "candice", "volkner", "lisia", "serena", "skyla", "bianca", "sonia", "nessa", "caitlin", "irida", "guzma"}
     pokemon_hit, trainer_hit = "", ""
     for en_name, jp_name in SORTED_EN_TO_JP:
         if re.search(rf"\b{re.escape(en_name)}\b", t):
@@ -1035,9 +1050,14 @@ def _old_back_compatible(old_back_spec: dict | None, text: str) -> bool:
     return True
 
 
+FORM_VARIANT_TAGS = ("VSTAR", "VMAX", "V-UNION", "GX", "EX", "V")
+
 def _variant_compatible(variant_tag: str, text: str) -> bool:
+    # 只強制形態 tag（V/VMAX/GX/EX...）：稀有度 tag（SR/SAR/AR/HR/UR/CHR/CSR/SSR/RRR）
+    # 係卡號+卡名本身嘅屬性，SNKR 標題有時唔寫，強制要求會造成 variant miss；
+    # 卡號精確配對+卡名一致性已經守住唔配錯卡。
     text_up = (text or "").upper()
-    tags = [t for t in str(variant_tag or "").split("+") if t]
+    tags = [t for t in str(variant_tag or "").split("+") if t in FORM_VARIANT_TAGS]
     if tags:
         return all(
             re.search(rf"(?<![A-Z0-9]){re.escape(tag)}(?![A-Z0-9])", text_up)
@@ -1112,8 +1132,13 @@ _select_robust_last_sold = _select_snkr_reference
 
 def _parse_snkr_jp_search_html(
     html: str, search_key: str, jp_name_hint: str, variant_tag: str,
-    edition_tag: str, jpy_to_hkd: float, old_back_spec: dict | None = None
+    edition_tag: str, jpy_to_hkd: float, old_back_spec: dict | None = None,
+    diag: dict | None = None
 ):
+    # diag：miss 原因分類計數（邊一關擋走），俾 SNKR_MISS log 用
+    def _bump(reason):
+        if diag is not None:
+            diag[reason] = diag.get(reason, 0) + 1
     blocks = re.split(r"<a\b", html)
     key_up = search_key.upper()
     is_tier1_hash = key_up.startswith("#")
@@ -1148,12 +1173,17 @@ def _parse_snkr_jp_search_html(
         if re.search(r"PSA\s*[1-9]\b(?!0)", clean, re.IGNORECASE):
             continue
         if not _code_matches_text(search_key, clean):
+            _bump("code_mismatch")
             continue
+        _bump("code_match")
         if is_no_code and not _old_back_compatible(old_back_spec, clean):
+            _bump("old_back_reject")
             continue
         if not _variant_compatible(variant_tag, clean):
+            _bump("variant_reject")
             continue
         if not _edition_compatible(edition_tag, (is_promo or is_no_code), clean):
+            _bump("edition_reject")
             continue
 
         # 卡名一致性檢查（包括 promo）：SNKR listing 日文名要同 eBay 標題
@@ -1161,7 +1191,9 @@ def _parse_snkr_jp_search_html(
         # 舊寫法 promo 豁免卡名檢查，配錯 suffix 嘅 Raikou/Mew 都照入 promo pool。
         name_ok = bool(jp_name_hint and jp_name_hint in clean)
         if not name_ok:
+            _bump("name_reject")
             continue
+        _bump("full_match")
 
         if is_tier1_hash:
             # 記低配到嘅完整卡號；多過一個唔同卡號 = 撞版，成批掉
@@ -1197,6 +1229,7 @@ def _parse_snkr_jp_search_html(
             )
 
     if is_tier1_hash and len(tier1_matched_codes) != 1:
+        _bump("tier1_ambiguous" if len(tier1_matched_codes) > 1 else "tier1_no_full_code")
         return 0.0, 0, "", ""
 
     def _pick_link(ref_jpy, p_type, want_exact):
@@ -1225,8 +1258,12 @@ def _parse_snkr_jp_search_html(
 
 def get_snkrdunk_price(
     session, search_key: str, jp_name_hint: str, variant_tag: str, edition_tag: str,
-    jpy_to_hkd: float, old_back_spec: dict | None = None, http_stats: dict | None = None
+    jpy_to_hkd: float, old_back_spec: dict | None = None, http_stats: dict | None = None,
+    diag: dict | None = None
 ):
+    def _reason(r):
+        if diag is not None:
+            diag["miss_reason"] = r
     if not search_key:
         return 0.0, 0, "", ""
 
@@ -1239,6 +1276,7 @@ def get_snkrdunk_price(
         return 0.0, 0, "", ""
     if not jp_name_hint:
         # 無日文名對照就無從做卡名一致性檢查，一律 fail-closed（promo 都唔例外）
+        _reason("NO_JP_NAME")
         return 0.0, 0, "", ""
     if is_no_code and old_back_spec is None:
         return 0.0, 0, "", ""
@@ -1298,7 +1336,7 @@ def get_snkrdunk_price(
             if res.status_code == 200:
                 hkd_p, jpy_p, price_type, product_url = _parse_snkr_jp_search_html(
                     res.text or "", norm_key, jp_name_hint, variant_tag,
-                    edition_tag, jpy_to_hkd, old_back_spec=old_back_spec
+                    edition_tag, jpy_to_hkd, old_back_spec=old_back_spec, diag=diag
                 )
                 if hkd_p > 0:
                     # link 跟返配對嗰版 product；捉唔到 href 先 fallback
@@ -1308,6 +1346,22 @@ def get_snkrdunk_price(
             if http_stats is not None:
                 err_key = f"ERR_{type(e).__name__}"
                 http_stats[err_key] = http_stats.get(err_key, 0) + 1
+    # miss 分類：邊一關擋走晒，決定修名表/suffix/variant 定 SNKR 真係無卡
+    if diag is not None and "miss_reason" not in diag:
+        if diag.get("tier1_ambiguous"):
+            _reason("TIER1_AMBIGUOUS")
+        elif diag.get("full_match"):
+            _reason("PRICE_OR_TIER1")  # 配到但價錢範圍/tier1 完整卡號問題
+        elif diag.get("edition_reject") and not diag.get("name_reject"):
+            _reason("EDITION_ONLY")
+        elif diag.get("variant_reject") and not diag.get("name_reject"):
+            _reason("VARIANT_ONLY")
+        elif diag.get("name_reject"):
+            _reason("NAME_MISMATCH")
+        elif diag.get("code_match"):
+            _reason("OLD_BACK_OR_OTHER")
+        else:
+            _reason("NO_SNKR_LISTING")  # SNKR 搜尋無同號 listing：無卡或 suffix 格式唔同
     return 0.0, 0, "", ""
 
 
@@ -1758,6 +1812,7 @@ def scan_and_export():
     session = cffi_req.Session(impersonate="chrome124")
     auction_deals, new_watchlist, snkr_cache, scored_preview = [], {}, {}, []
     snkr_http_stats = {}
+    snkr_miss_reasons = {}
     snkr_skipped_over_cap = 0
 
     historical_deals = []
@@ -1871,10 +1926,15 @@ def scan_and_export():
             if len(snkr_cache) >= MAX_SNKR_LOOKUPS:
                 snkr_skipped_over_cap += 1
                 continue
+            _diag = {}
             snkr_cache[cache_key] = get_snkrdunk_price(
                 session, key, jp_hint, v_tag, eff_ed_tag, jpy_to_hkd,
-                old_back_spec=ob_spec, http_stats=snkr_http_stats
+                old_back_spec=ob_spec, http_stats=snkr_http_stats, diag=_diag
             )
+            if snkr_cache[cache_key][0] <= 0:
+                _r = _diag.get("miss_reason", "UNKNOWN")
+                snkr_miss_reasons[_r] = snkr_miss_reasons.get(_r, 0) + 1
+                print(f"SNKR_MISS\treason={_r}\tkey={key}\thint={jp_hint or '-'}\tvariant={v_tag or '-'}\tedition={eff_ed_tag or 'unknown'}\ttitle={c['raw_title']}")
             time.sleep(0.35)
 
         snkr_hkd, snkr_jpy, snkr_url, snkr_price_type = snkr_cache[cache_key]
@@ -1990,6 +2050,7 @@ def scan_and_export():
             snkr_lookup_hits=snkr_hits,
             snkr_skipped_over_cap=snkr_skipped_over_cap,
             snkr_http_stats=snkr_http_stats,
+            snkr_miss_reasons=snkr_miss_reasons,
             auction_deals=auction_deals,
             historical_deals=historical_deals,
             watchlist_count=len(new_watchlist),
