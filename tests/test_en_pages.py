@@ -269,6 +269,39 @@ class EnPagesTests(unittest.TestCase):
         live = home.split('id="live-panel"', 1)[1].split('id="recent-panel"', 1)[0]
         self.assertIn("· PSA 10 ·", live)
 
+    def test_group_tile_survives_one_ended_listing(self):
+        # Regression: a same-card group whose earliest auction ended must
+        # stay visible while another listing is still live (EN 37 vs ZH 39).
+        spec = importlib.util.spec_from_file_location(
+            "build_en", ROOT / "build_en.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        from datetime import datetime, timedelta, timezone
+        now = datetime.now(timezone.utc)
+        base = {"snkr_url": "u1", "card_name": "Gyarados", "series": "L-P",
+                "search_key": "004/L-P", "snkr_price_type": "SOLD",
+                "listing_type": "auction", "image_url": "https://x/y.jpg",
+                "ebay_shipping_hkd": 0, "snkr_ref_hkd": 10000}
+        ended = dict(base, ebay_item_id=111, ebay_current_hkd=5000,
+                     item_end_time=(now - timedelta(hours=1)).isoformat())
+        live = dict(base, ebay_item_id=222, ebay_current_hkd=6000,
+                    item_end_time=(now + timedelta(hours=2)).isoformat())
+        tile = mod.deal_tile([ended, live], {}, 7.8)
+        # Every listing end is carried for per-listing live counting.
+        self.assertIn("data-ends-list=", tile)
+        ends = re.search(r'data-ends-list="([\d,]+)"', tile).group(1)
+        self.assertEqual(len(ends.split(",")), 2)
+        # data-ends-ts is the latest end, so the tile is not "ended".
+        self.assertGreater(
+            int(re.search(r'data-ends-ts="(\d+)"', tile).group(1)),
+            int(now.timestamp()))
+        # Headline is the live listing, countdown carries both ends.
+        self.assertIn("222", tile.split("View on eBay")[0])
+        self.assertIn("data-ends-group=", tile)
+        home = (ROOT / "en/index.html").read_text()
+        self.assertIn("function liveListings(card)", home)
+        self.assertIn("liveListings(card)===0", home)
+
     def test_waitlist_function_honest_without_kv(self):
         fn = (ROOT / "functions/api/waitlist.js").read_text()
         self.assertIn("WAITLIST_KV", fn)

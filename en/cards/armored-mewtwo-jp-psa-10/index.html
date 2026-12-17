@@ -281,12 +281,28 @@ document.querySelectorAll('[data-track]').forEach(function(el){
  });
 });
 var activeFilter='all';var showEnded=false;
-function isEnded(card){var ts=parseFloat(card.dataset.endsTs||'0');return ts>0&&ts<9999999999&&ts*1000<=Date.now();}
+function endsList(card){return (card.dataset.endsList||'').split(',').filter(Boolean).map(Number);}
+function liveListings(card){
+ var list=endsList(card);
+ if(!list.length)return parseInt(card.dataset.listings||'1');
+ var now=Date.now()/1000;
+ return list.filter(function(ts){return !(ts>0&&ts<9999999999&&ts<=now);}).length;
+}
+function isEnded(card){
+ if(endsList(card).length)return liveListings(card)===0;
+ var ts=parseFloat(card.dataset.endsTs||'0');return ts>0&&ts<9999999999&&ts*1000<=Date.now();
+}
+function nextEndsTs(card){
+ var now=Date.now()/1000;
+ var future=endsList(card).filter(function(ts){return ts>now;});
+ if(future.length)return Math.min.apply(null,future);
+ return parseFloat(card.dataset.endsTs||'9999999999');
+}
 function refreshStats(){
  var live=0,best=0;
  document.querySelectorAll('#deals [data-listing-card]').forEach(function(card){
   if(isEnded(card)&&!showEnded)return;
-  live+=parseInt(card.dataset.listings||'1');
+  live+=showEnded?parseInt(card.dataset.listings||'1'):liveListings(card);
   var off=Math.round(100-parseFloat(card.dataset.discount||'100'));
   if(off>best)best=off;
  });
@@ -299,7 +315,7 @@ function applyFilters(){
  document.querySelectorAll('#deals [data-listing-card]').forEach(function(card){
   var types=(card.dataset.listingCard||'').split(' ');
   var ok=(showEnded||!isEnded(card))&&(activeFilter==='all'||types.indexOf(activeFilter)>-1)&&(!q||(card.dataset.search||'').indexOf(q)>-1);
-  card.style.display=ok?'':'none';if(ok){shown++;listings+=parseInt(card.dataset.listings||'1');}
+  card.style.display=ok?'':'none';if(ok){shown++;listings+=showEnded?parseInt(card.dataset.listings||'1'):liveListings(card);}
  });
  var count=document.getElementById('result-count');
  if(count)count.textContent=shown+' cards · '+listings+' listings shown';
@@ -347,7 +363,11 @@ function endsIn(iso){
 }
 function tickTimes(){
  document.querySelectorAll('[data-rel-time]').forEach(function(el){el.textContent=relTime(el.dataset.relTime);});
- document.querySelectorAll('[data-ends]').forEach(function(el){el.textContent=endsIn(el.dataset.ends);});applyFilters();refreshStats();
+ document.querySelectorAll('[data-ends]').forEach(function(el){
+  var isos=(el.dataset.endsGroup||el.dataset.ends||'').split('|').filter(Boolean);
+  var next=isos.filter(function(iso){return new Date(iso).getTime()>Date.now();})[0];
+  el.textContent=next?endsIn(next):'Ended';
+ });applyFilters();refreshStats();
 }
 tickTimes();setInterval(tickTimes,30000);
 var sortSel=document.getElementById('sort');
@@ -357,7 +377,7 @@ if(sortSel){sortSel.addEventListener('change',function(){
  cards.sort(function(a,b){
   if(sortSel.value==='discount')return parseFloat(a.dataset.discount)-parseFloat(b.dataset.discount);
   if(sortSel.value==='saved')return parseFloat(b.dataset.save||0)-parseFloat(a.dataset.save||0);
-  if(sortSel.value==='ending')return parseFloat(a.dataset.endsTs)-parseFloat(b.dataset.endsTs);
+  if(sortSel.value==='ending')return nextEndsTs(a)-nextEndsTs(b);
   return parseInt(a.dataset.order)-parseInt(b.dataset.order);
  });
  cards.forEach(function(c){grid.appendChild(c);});
