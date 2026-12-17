@@ -185,17 +185,20 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
  .card .thumb img{height:162px}
  .offbadge{font-size:11px;padding:1px 7px}.endschip{font-size:11px;padding:2px 6px}
  .stats{gap:7px}.stats div{padding:9px 4px}.stats b{font-size:18px}
- .card h2,.card h3{font-size:13.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}
+ .card h2{font-size:14.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.5em}
+ .card h3{font-size:13.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}
  .meta{font-size:11.5px}
  .card .prices{padding:7px 8px}
  .card .price-jp{padding-left:8px}
- .card .price strong{font-size:16.5px}
+ .card .price-ebay strong{font-size:18px;font-weight:800;color:#fff}
+ .card .price-jp strong{font-size:14.5px;color:var(--muted)}
  .card .jp-long{display:none}
  .card .jp-short{display:inline}
  .badge{font-size:10.5px;padding:2px 7px}
  .deal,.nodeal{font-size:12.5px;line-height:1.4}
  .card .btn{padding:9px 6px;font-size:13.5px;width:100%}
- .subline{font-size:12px}
+ .subline{font-size:11.5px;justify-content:flex-start;flex-wrap:nowrap;gap:4px 8px}
+ .subline .guide,.subline summary{white-space:nowrap;font-size:inherit}
  .vsline{font-size:12.5px}
 }
 """
