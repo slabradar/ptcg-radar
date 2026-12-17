@@ -61,7 +61,7 @@ a{color:var(--green)}img{max-width:100%}
 header{position:sticky;top:0;z-index:20;background:rgba(11,22,28,.94);border-bottom:1px solid var(--border)}
 .nav{max-width:1120px;margin:auto;padding:12px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;font-weight:800;font-size:19px}
-.brand img{width:36px;height:36px;border-radius:9px}
+.brand .sr-badge{width:36px;height:36px;border-radius:9px;background:#0d1512;border:1px solid rgba(16,196,140,.55);display:inline-flex;align-items:center;justify-content:center;flex:none}
 .nav nav{margin-left:auto;display:flex;gap:16px;flex-wrap:wrap}.nav nav a{color:var(--muted);text-decoration:none;font-weight:600}
 main{max-width:1120px;margin:auto;padding:26px 18px 70px}
 .hero h1{font-size:clamp(30px,6vw,52px);line-height:1.08;max-width:760px;letter-spacing:-0.03em}.hero h1 .accent{color:#10C48C}
@@ -72,7 +72,7 @@ main{max-width:1120px;margin:auto;padding:26px 18px 70px}
 .trust b{display:block}.trust span{color:var(--muted);font-size:14px}
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
 .filters button{background:var(--surface);color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:8px 16px;font:inherit;font-weight:700;cursor:pointer}
-.filters button.active{background:var(--green);color:#04231a;border-color:var(--green)}
+.filters button.active{background:rgba(16,196,140,.16);color:#34d399;border-color:rgba(52,211,153,.5)}
 .searchbar{margin:14px 0 0}.searchbar input{width:100%;padding:13px 16px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit}.searchbar input:focus{outline:2px solid var(--green);outline-offset:2px}.resultcount{color:var(--muted);font-size:13px;margin:8px 2px 0}.featuredlinks{display:flex;flex-wrap:wrap;gap:8px}.featuredlinks a{border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:7px 12px;color:var(--text);text-decoration:none;font-size:13px;font-weight:700}
 .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
 .controls .filters{margin:18px 0}
@@ -81,20 +81,20 @@ main{max-width:1120px;margin:auto;padding:26px 18px 70px}
 .ends{color:var(--amber);font-weight:800;font-size:13px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;align-items:stretch}
 .card{display:flex;flex-direction:column;gap:10px;height:100%}
-.card .thumb{position:relative;display:block;text-align:center;background:radial-gradient(ellipse at 50% 35%,#17453c 0,#0d1a22 68%);border-radius:12px;padding:34px 10px 10px;overflow:hidden}
+.card .thumb{text-decoration:none;position:relative;display:block;text-align:center;background:radial-gradient(ellipse at 50% 35%,#17453c 0,#0d1a22 68%);border-radius:12px;padding:36px 10px 32px;overflow:hidden}
 .card .thumb img{height:205px;width:auto;object-fit:contain;display:block;margin:auto}
-.offbadge{position:absolute;left:8px;top:8px;background:var(--green);color:#04231a;font-weight:900;font-size:13px;border-radius:999px;padding:3px 9px;z-index:2}
+.offbadge{position:absolute;left:8px;top:8px;background:rgba(4,20,16,.82);color:#34d399;border:1px solid rgba(52,211,153,.45);font-weight:800;font-size:11.5px;border-radius:999px;padding:2px 8px;z-index:2}
 .endschip{position:absolute;right:8px;bottom:8px;top:auto;background:rgba(4,20,16,.82);color:#ffd27a;font-weight:800;font-size:12px;border-radius:999px;padding:3px 8px;z-index:2}
 .vsline{color:var(--muted);font-size:13px;line-height:1.4;min-height:2.8em}.vsline .vs{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vsline .dot{color:var(--green)}.vsline.askline .dot{color:var(--amber)}
 .save{color:var(--green);font-weight:800}
-.subline{display:flex;gap:4px 12px;flex-wrap:wrap;justify-content:center;align-content:flex-start;font-size:12.5px;line-height:1.4;margin-top:2px;min-height:40px}.subline a,.subline summary{color:var(--muted);font-weight:700;text-decoration:none}.subline .listings{font-size:inherit;line-height:1.4}
-.tabs{display:flex;gap:4px;margin:16px 0 4px;background:#0d1a22;padding:4px;border-radius:14px;border:1px solid rgba(255,255,255,.08)}.tabs button{flex:1;background:transparent;color:var(--muted);border:0;border-radius:10px;padding:10px;font:inherit;font-weight:800;cursor:pointer}.tabs button.active{background:var(--green);color:#04231a}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 4px}.stats div{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px;text-align:center}.stats b{display:block;font-size:22px;color:var(--green)}.stats span{color:var(--muted);font-size:12px;font-weight:700}
-.soldtag{color:var(--green);font-weight:900;font-size:12px}
+.subline{display:flex;gap:4px 12px;flex-wrap:wrap;justify-content:center;align-content:flex-start;font-size:12.5px;line-height:1.4;margin-top:auto;min-height:1.4em}.subline+.cta{margin-top:0}.subline a,.subline summary{color:var(--muted);font-weight:700;text-decoration:none}.subline .listings{font-size:inherit;line-height:1.4}
+.tabs{display:flex;gap:4px;margin:16px 0 4px;background:#0d1a22;padding:4px;border-radius:14px;border:1px solid rgba(255,255,255,.08)}.tabs button{flex:1;background:transparent;color:var(--muted);border:0;border-radius:10px;padding:10px;font:inherit;font-weight:800;cursor:pointer}.tabs button.active{background:rgba(16,196,140,.16);color:#34d399}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 4px}.stats div{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px;text-align:center}.stats b{display:block;font-size:22px;color:#fff}.stats div:nth-child(2) b{color:#34d399}.stats span{color:var(--muted);font-size:12px;font-weight:700}
+.soldtag{color:var(--muted);font-weight:700;font-size:12px}
 .card h2,.card h3{font-size:18px;line-height:1.25;min-height:2.5em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.card h2 a,.card h3 a{color:var(--text);text-decoration:none}
 .meta{color:var(--muted);font-size:13px;line-height:1.4;min-height:1.4em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .prices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.card .prices{display:block;line-height:1.3;min-height:32px}.card .price{background:none;border:0;padding:0}.card .price-ebay small{display:none}.card .price-ebay strong{font-size:24px;font-variant-numeric:tabular-nums}
+.card .prices{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:8px 10px;line-height:1.25}.card .price{background:none;border:0;padding:0;min-width:0}.card .price-jp{border-left:1px solid var(--border);padding-left:10px}.card .price small{display:block;color:var(--muted);font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.card .price strong{font-size:19px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}.card .price-jp strong{color:#cbd5e1}.saveline{font-size:11.5px;color:var(--muted);margin-top:2px}.saveline b{color:#34d399;font-weight:800}
 .price{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:10px}
 .price small{display:block;color:var(--muted);font-size:12px}.price strong{font-size:20px;font-variant-numeric:tabular-nums}
 .badge{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800}
@@ -132,6 +132,22 @@ form.waitlist label{display:block;color:var(--muted)}
 .related .card .thumb{padding-top:34px}
 .vsline .save{display:block;margin-top:1px}
 .history-note{margin-top:18px}
+.slab-fallback{width:170px;max-width:100%;height:240px;margin:auto;border-radius:12px;background:linear-gradient(160deg,#173442,#0A1820);border:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;text-align:center}
+.slab-fallback .psa-head{background:#c0392b;color:#fff;font-weight:800;font-size:11px;padding:5px}
+.slab-fallback .psa-body{flex:1;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:10px;color:var(--text);font-weight:800;font-size:14px;overflow-wrap:anywhere}
+.slab-fallback .psa-body small{color:var(--muted);font-weight:700}
+.card .thumb .slab-fallback,.rel-thumb .slab-fallback{width:96px;height:132px;margin:0 auto}
+.card .thumb .slab-fallback .psa-body{font-size:11px;padding:6px}
+.cardpage .prices{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:14px;gap:0}
+.cardpage .price{background:none;border:0;padding:0 10px 0 0;min-width:0}.cardpage .price small{white-space:normal}.cardpage table .ends{font-size:inherit}
+.cardpage .price-jp{border-left:1px solid var(--border);padding-left:14px}
+.cardpage .price strong{font-size:26px;color:#fff}
+.cardpage .price-jp strong{color:#cbd5e1}
+.banner{border-color:rgba(52,211,153,.45);background:rgba(16,196,140,.08);font-size:15px}
+.banner.ask-banner{border-color:rgba(245,166,35,.5);background:rgba(245,166,35,.09)}
+.related .grid{grid-template-columns:repeat(2,1fr)}
+@media(min-width:861px){.related .grid{grid-template-columns:repeat(4,1fr)}}
+.stale-banner{margin:12px 0 4px;padding:10px 14px;border-radius:12px;background:rgba(245,166,35,.12);border:1px solid rgba(245,166,35,.4);font-size:12.5px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.stale-banner[hidden]{display:none}.stale-toggle{background:rgba(245,166,35,.18);color:#ffd27a;border:1px solid rgba(245,166,35,.45);border-radius:999px;padding:4px 10px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
 footer{border-top:1px solid var(--border);color:var(--muted);padding:26px 18px;max-width:1120px;margin:auto;font-size:14px}
 section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 .faq details{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:10px}
@@ -145,7 +161,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 }
 @media(max-width:640px){
  .nav{padding:8px 12px;flex-wrap:nowrap}
- .brand{font-size:17px}.brand img{width:30px;height:30px}
+ .brand{font-size:17px}.brand .sr-badge{width:30px;height:30px}.nav nav a[href="/en/#deals"]{display:none}
  .nav nav{gap:12px;flex-wrap:nowrap;font-size:14px}
  .nav nav a[href="/en/#how"],.nav nav a[href="/en/#faq"]{display:none}
  main{padding:14px 12px 56px}
@@ -157,38 +173,45 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
  .hero .trust span{display:none}
  #deals h2{font-size:20px;margin-top:10px}
  .searchbar{margin-top:10px}.searchbar input{padding:11px 14px;font-size:16px}
- .controls{flex-wrap:nowrap}
- .controls .filters{margin:10px 0;gap:5px;flex-wrap:nowrap}
+ .controls{flex-direction:column;align-items:stretch;flex-wrap:nowrap}
+ .controls .filters{margin:10px 0 4px;gap:5px;flex-wrap:nowrap}
  .filters button{padding:6px 8px;font-size:12.5px;white-space:nowrap}
  .sortbox{font-size:13px;gap:5px}
- .sortbox select{padding:6px 6px;font-size:12.5px;max-width:106px}
+ .sortbox select{padding:6px 10px;font-size:12.5px;max-width:none;flex:1}
  .ends{font-size:11.5px}
  .grid{grid-template-columns:1fr 1fr;gap:10px}
  .card{padding:10px;gap:6px;border-radius:13px;min-width:0}
- .card .thumb{padding:34px 4px 4px;border-radius:9px}
+ .card .thumb{padding:36px 4px 32px;border-radius:9px}
  .card .thumb img{height:162px}
- .offbadge{font-size:12px;padding:2px 7px}.endschip{font-size:11px;padding:2px 6px}
+ .offbadge{font-size:11px;padding:1px 7px}.endschip{font-size:11px;padding:2px 6px}
  .stats{gap:7px}.stats div{padding:9px 4px}.stats b{font-size:18px}
  .card h2,.card h3{font-size:13.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}
  .meta{font-size:11.5px}
- .card .prices{display:block;min-height:26px}
- .card .price{background:none;border:0;padding:0;border-radius:0;min-width:0}
- .card .price-ebay small{display:none}
- .card .price-ebay strong{font-size:20px;white-space:nowrap}
- .card .price-jp{margin-top:1px;color:var(--muted);font-size:12px}
- .card .price-jp small{display:inline;font-size:12px}
+ .card .prices{padding:7px 8px}
+ .card .price-jp{padding-left:8px}
+ .card .price strong{font-size:16.5px}
  .card .jp-long{display:none}
  .card .jp-short{display:inline}
- .card .price-jp strong{font-size:12.5px;font-weight:700;color:var(--muted);white-space:nowrap}
  .badge{font-size:10.5px;padding:2px 7px}
  .deal,.nodeal{font-size:12.5px;line-height:1.4}
  .card .btn{padding:9px 6px;font-size:13.5px;width:100%}
- .subline{font-size:12px;min-height:38px}
+ .subline{font-size:12px}
  .vsline{font-size:12.5px}
 }
 """
 
 JS = """
+document.addEventListener('error',function(ev){
+ var img=ev.target;
+ if(!img||img.tagName!=='IMG'||!img.dataset.fallbackName)return;
+ var fb=document.createElement('div');fb.className='slab-fallback';
+ var head=document.createElement('div');head.className='psa-head';head.textContent='PSA 10';
+ var body=document.createElement('div');body.className='psa-body';
+ var name=document.createElement('span');name.textContent=img.dataset.fallbackName;
+ var small=document.createElement('small');small.textContent='Japanese PSA 10';
+ body.appendChild(name);body.appendChild(small);fb.appendChild(head);fb.appendChild(body);
+ img.replaceWith(fb);
+},true);
 document.querySelectorAll('[data-track]').forEach(function(el){
  el.addEventListener('click',function(){
   if(window.umami&&window.umami.track){
@@ -196,13 +219,25 @@ document.querySelectorAll('[data-track]').forEach(function(el){
   }
  });
 });
-var activeFilter='all';
+var activeFilter='all';var showEnded=false;
+function isEnded(card){var ts=parseFloat(card.dataset.endsTs||'0');return ts>0&&ts<9999999999&&ts*1000<=Date.now();}
+function refreshStats(){
+ var live=0,best=0;
+ document.querySelectorAll('#deals [data-listing-card]').forEach(function(card){
+  if(isEnded(card)&&!showEnded)return;
+  live+=parseInt(card.dataset.listings||'1');
+  var off=Math.round(100-parseFloat(card.dataset.discount||'100'));
+  if(off>best)best=off;
+ });
+ var lc=document.getElementById('stat-live-count');if(lc)lc.textContent=live;
+ var bo=document.getElementById('stat-best-off');if(bo)bo.textContent=best+'% OFF';
+}
 function applyFilters(){
  var q=((document.getElementById('deal-search')||{}).value||'').trim().toLowerCase();
  var shown=0,listings=0;
  document.querySelectorAll('#deals [data-listing-card]').forEach(function(card){
   var types=(card.dataset.listingCard||'').split(' ');
-  var ok=(activeFilter==='all'||types.indexOf(activeFilter)>-1)&&(!q||(card.dataset.search||'').indexOf(q)>-1);
+  var ok=(showEnded||!isEnded(card))&&(activeFilter==='all'||types.indexOf(activeFilter)>-1)&&(!q||(card.dataset.search||'').indexOf(q)>-1);
   card.style.display=ok?'':'none';if(ok){shown++;listings+=parseInt(card.dataset.listings||'1');}
  });
  var count=document.getElementById('result-count');
@@ -218,7 +253,20 @@ document.querySelectorAll('.filters button').forEach(function(btn){
 });
 var searchBox=document.getElementById('deal-search');
 if(searchBox)searchBox.addEventListener('input',applyFilters);
-applyFilters();
+applyFilters();refreshStats();
+(function(){
+ var banner=document.getElementById('stale-banner');if(!banner)return;
+ var gen=banner.dataset.generated;var t=new Date(gen).getTime();
+ var stale=!isNaN(t)&&(Date.now()-t>45*60*1000);
+ var ended=0;document.querySelectorAll('#deals [data-listing-card]').forEach(function(c){if(isEnded(c))ended++;});
+ if(!stale&&!ended)return;
+ banner.hidden=false;
+ var msg=document.createElement('span');
+ msg.textContent=stale?'This snapshot is over 45 minutes old — some auctions may have ended.':'Some auctions in this snapshot have ended and are hidden.';
+ var btn=document.createElement('button');btn.className='stale-toggle';btn.type='button';btn.textContent='Show ended snapshot';
+ btn.addEventListener('click',function(){showEnded=!showEnded;btn.textContent=showEnded?'Hide ended':'Show ended snapshot';applyFilters();refreshStats();});
+ banner.appendChild(msg);banner.appendChild(btn);
+})();
 function relTime(iso){
  var t=new Date(iso).getTime();if(isNaN(t))return'';
  var s=Math.max(0,Math.floor((Date.now()-t)/1000));
@@ -238,7 +286,7 @@ function endsIn(iso){
 }
 function tickTimes(){
  document.querySelectorAll('[data-rel-time]').forEach(function(el){el.textContent=relTime(el.dataset.relTime);});
- document.querySelectorAll('[data-ends]').forEach(function(el){el.textContent=endsIn(el.dataset.ends);});
+ document.querySelectorAll('[data-ends]').forEach(function(el){el.textContent=endsIn(el.dataset.ends);});applyFilters();refreshStats();
 }
 tickTimes();setInterval(tickTimes,30000);
 var sortSel=document.getElementById('sort');
@@ -266,6 +314,7 @@ document.querySelectorAll('form.waitlist').forEach(function(form){
   ev.preventDefault();
   var status=form.querySelector('.form-status');
   var data=Object.fromEntries(new FormData(form).entries());
+  var btn=form.querySelector('button[type=submit]');if(btn)btn.disabled=true;
   status.textContent='Sending…';
   fetch('/api/waitlist',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)})
    .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
@@ -273,7 +322,8 @@ document.querySelectorAll('form.waitlist').forEach(function(form){
      if(res.ok){status.textContent='You are on the list. We will email you when instant alerts launch.';form.reset();}
      else{status.textContent=res.j.error||'Signup is not available yet. Please try again later.';}
    })
-   .catch(function(){status.textContent='Signup is not available yet. Please try again later.';});
+   .catch(function(){status.textContent='Signup is not available yet. Please try again later.';})
+   .finally(function(){if(btn)btn.disabled=false;});
  });
 });
 """
@@ -316,7 +366,7 @@ def head(title, desc, canonical, og_image, hreflang=False, extra=""):
 def header():
     return """<body>
 <header><div class="nav">
-<a class="brand" href="/en/"><img src="/logo-icon.png" alt="SlabRadar logo" />SlabRadar</a>
+<a class="brand" href="/en/"><span class="sr-badge" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M11 5H5.5C4.67 5 4 5.67 4 6.5V10.5C4 11.33 4.67 12 5.5 12H9.5C10.33 12 11 12.67 11 13.5V17.5C11 18.33 10.33 19 9.5 19H4" stroke="#10C48C" stroke-width="2.6" stroke-linecap="round"/><path d="M14 19V5H18C19.38 5 20.5 6.12 20.5 7.5V9.5C20.5 10.88 19.38 12 18 12H14M17.5 12L20.5 19" stroke="#2CE0A8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>SlabRadar</a>
 <nav><a href="/en/#deals">Live deals</a><a href="/en/#how">How it works</a><a href="/en/#faq">FAQ</a><a href="/">繁中</a></nav>
 </div></header>"""
 
@@ -355,16 +405,28 @@ def off_badge(total, bench):
 
 
 def vs_line(btype, bench, total=None):
-    label = "JP Ask" if btype == "ASK" else "JP Sold"
-    cls = "vsline askline" if btype == "ASK" else "vsline"
-    save = f'<span class="save">Save ${bench-total:,.0f}</span>' if total is not None and bench > total else ""
-    return (f'<p class="{cls}"><span class="vs"><span class="dot">●</span> '
-            f'vs. {label} {money(bench)}</span>{save}</p>')
+    if total is None or bench <= total:
+        return ""
+    ask = " · asking price, not sold" if btype == "ASK" else ""
+    return f'<p class="saveline">Save <b>${bench-total:,.0f}</b>{ask}</p>'
 
 
-def waitlist_form(slug):
+def price_grid(ebay_label, total, btype, bench):
+    jp_label = "JP Ask" if btype == "ASK" else "JP Sold"
+    return (f'<div class="prices"><div class="price price-ebay"><small>{ebay_label}</small>'
+            f'<strong>{money(total)}</strong></div>'
+            f'<div class="price price-jp"><small>{jp_label}</small>'
+            f'<strong>{money(bench)}</strong></div></div>')
+
+
+def waitlist_form(card):
+    slug = card['slug'] if isinstance(card, dict) else card
+    code = card.get('card_number','') if isinstance(card, dict) else ''
+    cname = card.get('english_name','') if isinstance(card, dict) else ''
     return f"""<form class="waitlist" method="post" action="/api/waitlist">
 <input type="hidden" name="card_slug" value="{esc(slug)}" />
+<input type="hidden" name="card_code" value="{esc(code)}" />
+<input type="hidden" name="card_name" value="{esc(cname)}" />
 <label>Email for instant price alerts
 <input type="email" name="email" required autocomplete="email" placeholder="you@example.com" /></label>
 <fieldset style="border:0"><legend style="color:var(--muted);margin-bottom:6px">Would you pay US$9/month for instant Buy It Now alerts?</legend>
@@ -411,7 +473,7 @@ def card_tile(card, deals_by_url, rate, order=0, heading="h2", internal_cta=Fals
         pct = total / bench * 100
         deal_line = vs_line(btype, bench, total)
         ebay = ebay_url(deal, card["slug"])
-        price_box = f'<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>{money(total)}</strong></div></div>'
+        price_box = price_grid('eBay + ship', total, btype, bench)
         discount = f"{pct:.2f}"
     else:
         deal_line = vs_line(btype, bench)
@@ -425,7 +487,7 @@ def card_tile(card, deals_by_url, rate, order=0, heading="h2", internal_cta=Fals
                f'data-track="ebay_click" data-slug="{card["slug"]}" data-listing="{listing}" '
                f'data-benchmark="{btype.lower()}">View on eBay ↗</a></div>')
     return f"""<article class="card" data-listing-card="{listing}" data-order="{order}" data-discount="{discount}" data-ends-ts="{ends_ts(deal)}">
-<a class="thumb" href="/en/cards/{card['slug']}/">{off_badge(total, bench) if deal else ''}<img src="{esc(deal['image_url'] if deal else card['image_url'])}" alt="{esc(card['english_name'])} Japanese PSA 10 slab" loading="lazy" referrerpolicy="no-referrer" /></a>
+<a class="thumb" href="/en/cards/{card['slug']}/">{off_badge(total, bench) if deal else ''}<img src="{esc(deal['image_url'] if deal else card['image_url'])}" alt="{esc(card['english_name'])} Japanese PSA 10 slab" data-fallback-name="{esc(card['english_name'])}" loading="lazy" referrerpolicy="no-referrer" /></a>
 <{heading}><a href="/en/cards/{card['slug']}/">{esc(short_curated_name(card))}</a></{heading}>
 <p class="meta">{esc(card['card_number'])} · PSA 10 · {listing_label}</p>
 {price_box}
@@ -437,13 +499,13 @@ def card_tile(card, deals_by_url, rate, order=0, heading="h2", internal_cta=Fals
 
 def short_curated_name(card):
     """Board display name for curated cards; PSA 10 lives in the meta line."""
-    name = f"{card['set_name_en']} {card['english_name']}"
+    name = f"{card['english_name']} · {card['set_name_en']}"
     return name.replace("1st Edition", "1st Ed.")
 
 
 _ACRONYMS = {"CD", "BW", "BW-P", "SM-P", "XY-P", "S-P", "DP-P", "ADV-P",
              "DPT-P", "L-P", "SM", "XY", "DP", "VS", "SV", "GX", "VMAX",
-             "VSTAR", "LV.X", "SAR", "MC", "PLAY", "DX"}
+             "VSTAR", "LV.X", "SAR", "MC", "PLAY", "DX", "SR"}
 
 
 def _case_word(word):
@@ -546,6 +608,79 @@ def clean_ebay_title(title):
     return re.sub(r"\s+", " ", text).strip(" -#")
 
 
+
+_SPECIES = ("Pikachu|Charizard|Mewtwo|Mew|Gengar|Eevee|Umbreon|Espeon|"
+            "Vaporeon|Jolteon|Flareon|Glaceon|Leafeon|Sylveon|Rayquaza|"
+            "Dragonite|Gyarados|Blastoise|Venusaur|Alakazam|Machamp|Raichu|"
+            "Crobat|Giratina|Celebi|Jirachi|Hoopa|Altaria|Cramorant|Skarmory|"
+            "Yanmega|Kingdra|Psyduck|Slowpoke|Slowbro|Ditto|Magneton|"
+            "Charmander|Pichu|Tyranitar|Ninetales|Arbok|Zapdos|Aerodactyl|"
+            "Scizor|Archeops|Suicune|Rowlet|Cynthia|Jessie & James|"
+            "Bulbasaur|Squirtle|Snorlax|Lapras|Articuno|Moltres|Lugia|Ho-Oh|"
+            "Gardevoir|Lucario|Greninja|Mimikyu|Rowlet|Litten|Popplio|"
+            "Togepi|Marill|Wooper|Mareep|Houndoom|Ampharos|Blissey|"
+            "Salamence|Metagross|Milotic|Absol|Flygon|Aggron|Latias|Latios|"
+            "Kyogre|Groudon|Dialga|Palkia|Darkrai|Shaymin|Arceus|Zoroark|"
+            "Reshiram|Zekrom|Kyurem|Genesect|Xerneas|Yveltal|Zygarde|"
+            "Decidueye|Incineroar|Primarina|Lunala|Solgaleo|Necrozma|"
+            "Zacian|Zamazenta|Eternatus|Corviknight|Toxtricity|Alcremie|"
+            "Koraidon|Miraidon|Terapagos|Ogerpon|Pecharunt|Bulbasaur")
+_SPECIES_RE = re.compile(
+    r"(?P<mod>(?:[A-Z][\w'-]*'s\s+|Lt\.\s+Surge's\s+|Dark\s+|Armored\s+|"
+    r"Detective\s+|Warm\s+|Cosplay\s+|Poncho-Wearing\s+|Tea Party\s+|"
+    r"Pretend Team Skull\s+|Rescue Team DX's\s+|Shiny\s+)?)"
+    r"(?P<species>" + _SPECIES + r")"
+    r"(?P<variant>(?:\s+(?:ex|EX|GX|VMAX|VSTAR|V|LV\.X|G|Crystal|Bros\.))*)\b")
+
+
+def species_first(clean):
+    """'SM-P Promo Red's Pikachu' -> "Red's Pikachu · SM-P Promo".
+
+    Same 'Species · Set' shape for curated and non-curated tiles alike,
+    so narrow 2-column cards never truncate the Pokemon name.
+    """
+    if " · " in clean:
+        left, right = clean.split(" · ", 1)
+        lm = _SPECIES_RE.search(left)
+        if lm and lm.start() == 0:
+            return clean
+        clean = f"{left} {right}"
+    m = _SPECIES_RE.search(clean)
+    if not m:
+        return clean
+    species = re.sub(r"\s+", " ", m.group(0)).strip()
+    prefix = clean[:m.start()].strip(" -·")
+    suffix = clean[m.end():].strip(" -·")
+    # XY Promo - XY-P Hoopa: drop the duplicated promo code.
+    prefix = re.sub(r"\b(XY|BW|SM) Promo\s*-\s*\1-P$", r"\1-P Promo", prefix)
+    rest = " ".join(x for x in (prefix, suffix) if x)
+    rest = re.sub(r"\s+", " ", rest).strip(" -·")
+    return f"{species} · {rest}" if rest else species
+
+
+def display_name(title):
+    """Species-first display name: 'Ditto · Clash at the Summit 1st Ed.'
+
+    The species phrase usually follows the card number in eBay titles
+    (#064 DITTO, 004/L-P Gyarados-HOLO); move it to the front so narrow
+    2-column tiles never truncate the Pokemon name. Falls back to the
+    cleaned title when no species phrase is recognisable.
+    """
+    clean = clean_ebay_title(title)
+    raw = re.sub(r"\s+", " ", str(title or ""))
+    m = re.search(r"#\s*\d+(?:/[A-Za-z-]+)?\s+([A-Za-z][A-Za-z'\.\- ]{1,40}?)(?:\s*-?\s*(?:HOLO|PSA|GEM)\b|\s+Japanese\b|$)", raw, flags=re.I)
+    if not m:
+        m = re.search(r"\b\d{2,3}/[A-Za-z-]+\s+([A-Za-z][A-Za-z'\.\- ]{1,40}?)(?:\s*-?\s*(?:HOLO|PSA|GEM)\b|\s+Japanese\b|$)", raw, flags=re.I)
+    if not m:
+        return species_first(clean)
+    species = clean_ebay_title(m.group(1))
+    if not species or len(species.split()) > 4 or re.search(r'\b(full art|stamp|promo|edition|series|collection)\b', species, flags=re.I):
+        return species_first(clean)
+    rest = re.sub(re.escape(species), "", clean, flags=re.I)
+    rest = re.sub(r"\s+", " ", rest).strip(" -·")
+    return species_first(f"{species} · {rest}") if rest else species
+
+
 def deal_total_hkd(deal):
     return (float(deal.get("ebay_current_hkd") or 0) +
             float(deal.get("ebay_shipping_hkd") or 0))
@@ -590,7 +725,7 @@ def deal_tile(group, curated_by_url, rate, order=0):
         slug = curated["slug"]
         title_link = thumb_link = f"/en/cards/{slug}/"
     else:
-        name = clean_ebay_title(deal.get("card_name"))
+        name = display_name(deal.get("card_name"))
         number = deal.get("search_key") or ""
         slug = "deal" + re.sub(r"\D", "", str(deal.get("ebay_item_id") or ""))
         title_link = thumb_link = ebay_url(deal, slug)
@@ -630,13 +765,13 @@ def deal_tile(group, curated_by_url, rate, order=0):
     ends_chip = (f'<span class="endschip" data-ends="{esc(soonest["item_end_time"])}">Ending soon</span>'
                  if ends_ts(soonest) != 9999999999 and soonest.get("item_end_time") else "")
     return f"""<article class="card" data-listing-card="{esc(' '.join(types))}" data-order="{order}" data-discount="{pct:.2f}" data-save="{bench-total:.2f}" data-ends-ts="{ends_ts(soonest)}" data-listings="{len(group)}" data-search="{esc(search_text)}">
-<a class="thumb" href="{esc(thumb_link)}"{external}>{off_badge(total, bench)}{ends_chip}<img src="{esc(deal.get('image_url') or '')}" alt="{esc(name)} Japanese PSA 10 slab" loading="lazy" referrerpolicy="no-referrer" /></a>
+<a class="thumb" href="{esc(thumb_link)}"{external}>{off_badge(total, bench)}{ends_chip}<img src="{esc(deal.get('image_url') or '')}" alt="{esc(name)} Japanese PSA 10 slab" data-fallback-name="{esc(name)}" loading="lazy" referrerpolicy="no-referrer" /></a>
 <h2><a href="{esc(title_link)}"{external}>{esc(name)}</a></h2>
 <p class="meta">{esc(number)} · PSA 10 · {listing_label}</p>
-<div class="prices"><div class="price price-ebay"><small>eBay incl. shipping</small><strong>{money(total)}</strong></div></div>
+{price_grid("eBay + ship", total, btype, bench)}
 {vs_line(btype, bench, total)}
-<div class="cta"><a class="btn" href="{esc(ebay)}" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="{esc(slug)}" data-listing="{listing}" data-benchmark="{btype.lower()}">View on eBay ↗</a></div>
 {subline}
+<div class="cta"><a class="btn" href="{esc(ebay)}" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="{esc(slug)}" data-listing="{listing}" data-benchmark="{btype.lower()}">View on eBay ↗</a></div>
 </article>"""
 
 
@@ -669,15 +804,20 @@ def recent_sales(closed, rate, limit=24, curated_by_url=None):
         btype = h.get("snkr_price_type") or "SOLD"
         curated = (curated_by_url or {}).get(h.get("snkr_url"))
         name = (short_curated_name(curated) if curated
-                else clean_ebay_title(h.get("card_name")))
+                else display_name(h.get("card_name")))
         slug = "recent" + re.sub(r"\D", "", str(h.get("ebay_item_id") or ""))
         url = ebay_url(h, slug)
+        q = quote(f"pokemon japanese {name} {h.get('search_key') or ''} psa 10")
+        find_url = (f"https://www.ebay.com/sch/i.html?_nkw={q}&_sop=15&mkcid=1"
+                    f"&mkrid=711-53200-19255-0&siteid=0&campid={EPN_CAMP_ID}"
+                    f"&customid={custom_id(slug)}&toolid=10001&mkevt=1")
         tiles.append(f"""<article class="card">
-<a class="thumb" href="{esc(url)}" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="{esc(slug)}" data-listing="sold" data-benchmark="{btype.lower()}">{off_badge(total, bench)}<img src="{esc(h.get('image_url') or '')}" alt="{esc(name)} Japanese PSA 10 slab" loading="lazy" referrerpolicy="no-referrer" /></a>
+<a class="thumb" href="{esc(url)}" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="{esc(slug)}" data-listing="sold" data-benchmark="{btype.lower()}">{off_badge(total, bench)}<img src="{esc(h.get('image_url') or '')}" alt="{esc(name)} Japanese PSA 10 slab" data-fallback-name="{esc(name)}" loading="lazy" referrerpolicy="no-referrer" /></a>
 <h3>{esc(name)}</h3>
 <p class="meta">{esc(h.get('search_key') or '')} · <span class="soldtag">{esc(sold_date_label(h.get('closed_date')))}</span></p>
-<div class="prices"><div class="price price-ebay"><small>eBay sold incl. shipping</small><strong>{money(total)}</strong></div></div>
+{price_grid("eBay sold", total, btype, bench)}
 {vs_line(btype, bench, total)}
+<div class="cta"><a class="btn" href="{esc(find_url)}" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="{esc(slug)}" data-listing="sold" data-benchmark="{btype.lower()}">Find on eBay ↗</a></div>
 </article>""")
     stats = {"sold": len(sold), "below": len(below),
              "from": dates[0] if dates else "", "to": dates[-1] if dates else "",
@@ -725,11 +865,12 @@ def home_page(cards, deals_by_url, rate, generated, all_deals=None, closed=None)
 <h1>Snipe Japanese PSA 10s <span class="accent">below Japan prices.</span></h1>
 <p>Live eBay deals vs. Japan sold prices · Updated every 30m · USD, shipping included</p>
 <div class="stats">
-<div><b>{len(all_deals or [])}</b><span>Live listings</span></div>
-<div><b>{max_off}% OFF</b><span>Biggest discount</span></div>
+<div><b id="stat-live-count">{len(all_deals or [])}</b><span>Live listings</span></div>
+<div><b id="stat-best-off">{max_off}% OFF</b><span>Biggest discount</span></div>
 <div><b data-rel-time="{esc(generated)}">recently</b><span>Last scan</span></div>
 </div>
 </section>
+<div class="stale-banner" id="stale-banner" role="alert" hidden data-generated="{esc(generated)}"></div>
 <div class="tabs" role="tablist">
 <button class="active" data-tab="live">Live Deals</button>
 <button data-tab="recent">Recent Sales</button>
@@ -756,7 +897,7 @@ def home_page(cards, deals_by_url, rate, generated, all_deals=None, closed=None)
 <p class="note" id="no-results" style="display:none">No live deals match that search.</p>
 </div>
 <div id="recent-panel" style="display:none">
-<p class="note">Verified eBay sales tracked by SlabRadar that closed below the JP reference. Showing the latest {rstats['shown']} of {rstats['below']} below-reference sales, from {rstats['sold']} verified sales recorded {esc(rstats['from'])} to {esc(rstats['to'])} — a short, early sample, not a guarantee of future prices. Auction results vary; JP Ask is an asking price, not a sale.</p>
+<p class="note">Latest {rstats['shown']} verified eBay sales that closed below the JP reference ({esc(rstats['from'])} to {esc(rstats['to'])}). Early sample — not a guarantee. JP Ask is an asking price, not a sale.</p>
 <div class="grid" style="margin-top:14px">{recent_tiles}</div>
 </div>
 </section>
@@ -797,13 +938,19 @@ def card_page(card, deals_by_url, history_by_url, rate, generated, all_cards=Non
                     f"{date_label}) vs eBay {money(total)} incl. shipping — {pct:.0f}% of Japan market. "
                     f"JP Ask labelled separately.")
         listing = (deal.get("listing_type") or "").lower()
-        listing_label = "Buy It Now" if listing == "bin" else "Auction — current bid, not final price"
+        listing_label = "Buy It Now" if listing == "bin" else "Auction · current bid"
         ends = deal.get("item_end_time") or ""
-        banner = f'<div class="banner">{round(100-pct)}% OFF — Save {money(bench-total)} vs. {"JP Ask" if btype=="ASK" else "JP Sold"} {money(bench)}</div>'
+        banner = f'<div class="banner{" ask-banner" if btype=="ASK" else ""}">{round(100-pct)}% OFF — Save {money(bench-total)} vs. {"JP Ask" if btype=="ASK" else "JP Sold"} {money(bench)}</div>'
         ebay = ebay_url(deal, card["slug"])
-        deal_panel = f"""<div class="price"><small>eBay incl. shipping</small><strong>{money(total)}</strong><br /><span class="meta">{listing_label}</span></div>"""
+        deal_panel = f"""<div class="price"><small>eBay + ship</small><strong>{money(total)}</strong><br /><span class="meta">{listing_label}</span></div>"""
+        if listing == "bin" or btype == "ASK":
+            bid_row = ""
+        elif total > bench * 0.9:
+            bid_row = '<tr><th>Suggested max bid (90%)</th><td>Current bid already above 90% of JP Sold</td></tr>'
+        else:
+            bid_row = f'<tr><th>Suggested max bid (90%)</th><td>{money(bench*0.9)} (incl. shipping)</td></tr>'
         rows = "" if listing == "bin" else f"""
-<tr><th>Suggested maximum bid (90% of JP price)</th><td>{money(bench*0.9)}</td></tr>
+{bid_row}
 <tr><th>eBay listing ends</th><td><span class="ends" data-ends="{esc(ends)}">Ending soon</span></td></tr>
 <tr><th>Bids</th><td>{esc(deal.get('bids_count','—'))}</td></tr>"""
         image = deal.get("image_url") or card["image_url"]
@@ -856,21 +1003,21 @@ def card_page(card, deals_by_url, history_by_url, rate, generated, all_cards=Non
         "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{SITE}/en/"},
             {"@type": "ListItem", "position": 2, "name": "Cards", "item": f"{SITE}/en/#deals"},
-            {"@type": "ListItem", "position": 3, "name": f"{setname} {name} (JP) PSA 10", "item": canonical},
+            {"@type": "ListItem", "position": 3, "name": f"{name} ({setname} JP) PSA 10", "item": canonical},
         ],
     }
     ld = f'<script type="application/ld+json">{json.dumps(breadcrumb_ld)}</script>'
     return head(title, desc, canonical, image, extra=ld) + header() + f"""
 <main>
-<p class="crumb"><a href="/en/">Home</a> / <a href="/en/#deals">Cards</a> / {esc(setname)} {esc(name)} (JP) PSA 10</p>
+<p class="crumb"><a href="/en/">Home</a> / <a href="/en/#deals">Cards</a> / {esc(name)} ({esc(setname)} JP) PSA 10</p>
 <div class="cardpage">
-<div class="bigslab"><img src="{esc(image)}" alt="{esc(name)} Japanese PSA 10 slab, {esc(setname)} {esc(card["card_number"])}" referrerpolicy="no-referrer" /></div>
+<div class="bigslab"><img src="{esc(image)}" alt="{esc(name)} Japanese PSA 10 slab, {esc(setname)} {esc(card["card_number"])}" data-fallback-name="{esc(name)}" referrerpolicy="no-referrer" /></div>
 <div>
-<h1 class="cardtitle">{esc(setname)} {esc(name)} (JP) PSA 10</h1>
+<h1 class="cardtitle">{esc(name)} ({esc(setname)} JP) PSA 10</h1>
 <div class="chips"><span class="chip">Japanese</span><span class="chip">{esc(setname)}</span><span class="chip">{esc(card['card_number'])}</span><span class="chip">PSA 10</span></div>
 <div class="prices">
 {deal_panel}
-<div class="price"><small>{'JP Ask (not a sold price)' if btype=='ASK' else 'JP Sold'}</small><strong>{money(bench)}</strong>{'<br />' + badge(btype) if btype=='ASK' else ''}</div>
+<div class="price price-jp"><small>{'JP Ask' if btype=='ASK' else 'JP Sold'}</small><strong>{money(bench)}</strong>{'<br />' + badge(btype) if btype=='ASK' else ''}</div>
 </div>
 {banner}
 <div class="cta">
@@ -889,7 +1036,7 @@ def card_page(card, deals_by_url, history_by_url, rate, generated, all_cards=Non
 <div class="panel" id="alerts" style="margin-top:22px">
 <h2>Instant deal alerts</h2>
 <p class="note">Premium alerts are not live yet. Join the waitlist and tell us whether instant Buy It Now alerts would be worth US$9/month.</p>
-{waitlist_form(card['slug'])}
+{waitlist_form(card)}
 </div>
 </div>
 </div>
