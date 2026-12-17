@@ -223,12 +223,28 @@ document.querySelectorAll('[data-track]').forEach(function(el){
  });
 });
 var activeFilter='all';var showEnded=false;
-function isEnded(card){var ts=parseFloat(card.dataset.endsTs||'0');return ts>0&&ts<9999999999&&ts*1000<=Date.now();}
+function endsList(card){return (card.dataset.endsList||'').split(',').filter(Boolean).map(Number);}
+function liveListings(card){
+ var list=endsList(card);
+ if(!list.length)return parseInt(card.dataset.listings||'1');
+ var now=Date.now()/1000;
+ return list.filter(function(ts){return !(ts>0&&ts<9999999999&&ts<=now);}).length;
+}
+function isEnded(card){
+ if(endsList(card).length)return liveListings(card)===0;
+ var ts=parseFloat(card.dataset.endsTs||'0');return ts>0&&ts<9999999999&&ts*1000<=Date.now();
+}
+function nextEndsTs(card){
+ var now=Date.now()/1000;
+ var future=endsList(card).filter(function(ts){return ts>now;});
+ if(future.length)return Math.min.apply(null,future);
+ return parseFloat(card.dataset.endsTs||'9999999999');
+}
 function refreshStats(){
  var live=0,best=0;
  document.querySelectorAll('#deals [data-listing-card]').forEach(function(card){
   if(isEnded(card)&&!showEnded)return;
-  live+=parseInt(card.dataset.listings||'1');
+  live+=showEnded?parseInt(card.dataset.listings||'1'):liveListings(card);
   var off=Math.round(100-parseFloat(card.dataset.discount||'100'));
   if(off>best)best=off;
  });
@@ -241,7 +257,7 @@ function applyFilters(){
  document.querySelectorAll('#deals [data-listing-card]').forEach(function(card){
   var types=(card.dataset.listingCard||'').split(' ');
   var ok=(showEnded||!isEnded(card))&&(activeFilter==='all'||types.indexOf(activeFilter)>-1)&&(!q||(card.dataset.search||'').indexOf(q)>-1);
-  card.style.display=ok?'':'none';if(ok){shown++;listings+=parseInt(card.dataset.listings||'1');}
+  card.style.display=ok?'':'none';if(ok){shown++;listings+=showEnded?parseInt(card.dataset.listings||'1'):liveListings(card);}
  });
  var count=document.getElementById('result-count');
  if(count)count.textContent=shown+' cards · '+listings+' listings shown';
@@ -289,7 +305,11 @@ function endsIn(iso){
 }
 function tickTimes(){
  document.querySelectorAll('[data-rel-time]').forEach(function(el){el.textContent=relTime(el.dataset.relTime);});
- document.querySelectorAll('[data-ends]').forEach(function(el){el.textContent=endsIn(el.dataset.ends);});applyFilters();refreshStats();
+ document.querySelectorAll('[data-ends]').forEach(function(el){
+  var isos=(el.dataset.endsGroup||el.dataset.ends||'').split('|').filter(Boolean);
+  var next=isos.filter(function(iso){return new Date(iso).getTime()>Date.now();})[0];
+  el.textContent=next?endsIn(next):'Ended';
+ });applyFilters();refreshStats();
 }
 tickTimes();setInterval(tickTimes,30000);
 var sortSel=document.getElementById('sort');
@@ -299,7 +319,7 @@ if(sortSel){sortSel.addEventListener('change',function(){
  cards.sort(function(a,b){
   if(sortSel.value==='discount')return parseFloat(a.dataset.discount)-parseFloat(b.dataset.discount);
   if(sortSel.value==='saved')return parseFloat(b.dataset.save||0)-parseFloat(a.dataset.save||0);
-  if(sortSel.value==='ending')return parseFloat(a.dataset.endsTs)-parseFloat(b.dataset.endsTs);
+  if(sortSel.value==='ending')return nextEndsTs(a)-nextEndsTs(b);
   return parseInt(a.dataset.order)-parseInt(b.dataset.order);
  });
  cards.forEach(function(c){grid.appendChild(c);});
@@ -711,7 +731,10 @@ def group_deals(deals):
 
 
 def deal_tile(group, curated_by_url, rate, order=0):
-    deal = group[0]  # lowest price
+    # Headline = cheapest listing still live at build time; an ended
+    # cheapest listing must not hide or headline the whole group.
+    now_ts = datetime.now(timezone.utc).timestamp()
+    deal = next((d for d in group if ends_ts(d) > now_ts), group[0])
     curated = curated_by_url.get(deal.get("snkr_url"))
     listing = (deal.get("listing_type") or "").lower()
     types = sorted({(d.get("listing_type") or "").lower() for d in group})
@@ -740,13 +763,20 @@ def deal_tile(group, curated_by_url, rate, order=0):
         ' target="_blank" rel="sponsored noopener" data-track="ebay_click" '
         f'data-slug="{esc(slug)}" data-listing="{listing}" '
         f'data-benchmark="{btype.lower()}"')
-    # Headline countdown = earliest ending auction in the group.
-    soonest = min(group, key=ends_ts)
-    ends = ends_line(soonest) if ends_ts(soonest) != 9999999999 else ""
+    # Countdown carries every auction end in the group (earliest first);
+    # the frontend shows the nearest still-live one and only hides the
+    # tile when every listing has ended.
+    auctions = sorted((d for d in group if ends_ts(d) != 9999999999
+                       and d.get("item_end_time")), key=ends_ts)
+    soonest = auctions[0] if auctions else deal
+    ends_group = "|".join(d["item_end_time"] for d in auctions)
+    ends_list = ",".join(str(ends_ts(d)) for d in group)
     listings_html = ""
     if len(group) > 1:
         rows = []
-        for other in group[1:]:
+        for other in group:
+            if other is deal:
+                continue
             otype = (other.get("listing_type") or "").lower()
             olabel = {"auction": "Auction", "bin": "Buy It Now"}.get(otype, "Listing")
             oslug = slug if curated else "deal" + re.sub(
@@ -765,9 +795,10 @@ def deal_tile(group, curated_by_url, rate, order=0):
     guide_html = (f'<a class="guide" href="/en/cards/{slug}/">Price guide →</a>'
                   if curated else "")
     subline = f'<div class="subline">{guide_html}{listings_html}</div>'
-    ends_chip = (f'<span class="endschip" data-ends="{esc(soonest["item_end_time"])}">Ending soon</span>'
-                 if ends_ts(soonest) != 9999999999 and soonest.get("item_end_time") else "")
-    return f"""<article class="card" data-listing-card="{esc(' '.join(types))}" data-order="{order}" data-discount="{pct:.2f}" data-save="{bench-total:.2f}" data-ends-ts="{ends_ts(soonest)}" data-listings="{len(group)}" data-search="{esc(search_text)}">
+    ends_chip = (f'<span class="endschip" data-ends="{esc(soonest["item_end_time"])}" '
+                 f'data-ends-group="{esc(ends_group)}">Ending soon</span>'
+                 if auctions else "")
+    return f"""<article class="card" data-listing-card="{esc(' '.join(types))}" data-order="{order}" data-discount="{pct:.2f}" data-save="{bench-total:.2f}" data-ends-ts="{max(ends_ts(d) for d in group)}" data-ends-list="{ends_list}" data-listings="{len(group)}" data-search="{esc(search_text)}">
 <a class="thumb" href="{esc(thumb_link)}"{external}>{off_badge(total, bench)}{ends_chip}<img src="{esc(deal.get('image_url') or '')}" alt="{esc(name)} Japanese PSA 10 slab" data-fallback-name="{esc(name)}" loading="lazy" referrerpolicy="no-referrer" /></a>
 <h2><a href="{esc(title_link)}"{external}>{esc(name)}</a></h2>
 <p class="meta">{esc(number)} · PSA 10 · {listing_label}</p>
