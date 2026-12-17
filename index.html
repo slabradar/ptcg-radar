@@ -52,7 +52,7 @@
     .brand-icon { width: 40px; height: 40px; flex: 0 0 40px; border-radius: var(--r-md);
       background: #0d1512; border: 1.5px solid var(--green-border); display: flex;
       align-items: center; justify-content: center; color: var(--green);
-      font-weight: 800; font-size: 17px; letter-spacing: -1px; object-fit: cover; }
+      font-weight: 800; font-size: 17px; letter-spacing: -1px; object-fit: cover; overflow: hidden; }
     .brand-text { min-width: 0; }
     .brand-title { font-size: 20px; font-weight: 800; letter-spacing: .4px; line-height: 1.15;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -91,7 +91,8 @@
     .meta-line { margin-bottom: var(--sp-4); }
     .meta-primary { font-size: 14px; line-height: 1.55; }
     .meta-primary strong { color: var(--green); font-weight: 700; }
-    .meta-secondary { font-size: 11.5px; color: var(--faint); line-height: 1.6; margin-top: 2px; }
+    .meta-secondary { font-size: 11.5px; color: var(--faint); line-height: 1.6; margin-top: 2px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .meta-secondary .meta-strong { color: var(--muted); font-weight: 600; }
 
     .stale-data-banner { background: var(--amber-bg); border: 1px solid var(--amber);
@@ -111,7 +112,6 @@
       color: var(--green); border-color: var(--green-border); }
     .tier-btn.urgent-active { background: var(--red-bg); color: var(--red); border-color: rgba(244,63,94,.45); }
     #urgent-toggle:not(.urgent-active) { opacity: .55; }
-    #urgent-toggle .toggle-state { font-weight: 800; }
     .active-filters { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center;
       margin: 0 0 var(--sp-2); font-size: 12.5px; color: var(--muted); }
     .active-filters[hidden] { display: none; }
@@ -143,6 +143,15 @@
     .reset-btn:hover { border-color: var(--border-hover); color: var(--text); }
     .reset-btn[hidden] { display: none; }
     .select-input:focus, .search-input:focus { border-color: var(--green-border); }
+    /* 排行榜／結標紀錄唔使即時盤篩選同排序：收起，只留搜尋框（搜尋同時篩三個 section） */
+    body.non-live-section .filter-scroll,
+    body.non-live-section .active-filters,
+    body.non-live-section #price-select,
+    body.non-live-section #sort-select,
+    body.non-live-section #reset-filters,
+    body.non-live-section label[for="price-select"],
+    body.non-live-section label[for="sort-select"] { display: none; }
+    body.non-live-section .search-sort-row { grid-template-columns: minmax(0,1fr); }
 
     .section-head { margin-bottom: var(--sp-3); }
     .section-title { font-size: 16px; font-weight: 700; line-height: 1.35;
@@ -159,7 +168,8 @@
       box-shadow: 0 0 0 2px var(--green-border), 0 0 24px rgba(16,185,129,.22); }
     .card-top { display: flex; gap: var(--sp-3); align-items: flex-start; }
     .thumb { width: 88px; height: 117px; flex: 0 0 88px; border-radius: var(--r-sm);
-      background: #0d1512; border: 1px solid var(--border); object-fit: cover; cursor: zoom-in; }
+      background: #0d1512; border: 1px solid var(--border); object-fit: cover; cursor: zoom-in;
+      overflow: hidden; color: transparent; font-size: 0; }
     .thumb:hover { border-color: var(--green-border); }
     .card-meta { flex: 1; min-width: 0; }
     .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: var(--sp-2); }
@@ -170,8 +180,9 @@
     .badge-amber { background: var(--amber-bg); color: var(--amber); }
     .badge-red { background: var(--red-bg); color: var(--red); }
     .badge-gray { background: rgba(139,148,158,.13); color: var(--muted); }
-    .badge-deal { font-size: 14px; font-weight: 800; padding: 6px 12px; }
-    .price-source { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.3; }
+    .badge-deal { font-size: 11.5px; font-weight: 700; padding: 2px 8px; background: rgba(16,185,129,.12); color: #34d399; border: 1px solid rgba(16,185,129,.24); }
+    .badge-urgent { color: var(--red); font-weight: 700; }
+    .price-source { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .card-name { font-size: 15px; font-weight: 700; line-height: 1.4; margin-bottom: 2px;
       display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .card-series { font-size: 12px; color: var(--muted); white-space: nowrap;
@@ -179,13 +190,16 @@
 
     .price-box { background: var(--surface-inner); border: 1px solid var(--border);
       border-radius: var(--r-md); padding: var(--sp-3); display: flex; flex-direction: column; gap: var(--sp-2); }
-    .price-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: var(--sp-3); align-items: end; }
+    .price-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 0; align-items: start; }
+    .price-col { min-width: 0; }
+    .price-col:first-child { padding-right: 12px; }
+    .price-col:last-child { padding-left: 12px; border-left: 1px solid var(--border); }
     .price-label { font-size: 11.5px; color: var(--muted); margin-bottom: 2px;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .price-val { font-size: 23px; font-weight: 800; letter-spacing: -.3px; line-height: 1.15;
+    .price-val { font-size: 21px; color: #fff; font-weight: 800; letter-spacing: -.3px; line-height: 1.15;
       font-variant-numeric: tabular-nums; }
-    /* 日本市價只係對照，退後一級，唔好綠色搶過 eBay 主價 */
-    .price-val.ref { font-size: 16px; font-weight: 700; color: var(--muted); }
+    /* eBay 連運費同日本市價同級主角：同字號同粗度，純白 vs 淺灰白分主次，綠留俾折數同 CTA */
+    .price-val.ref { color: #cbd5e1; }
     .price-label.main { color: var(--text); font-weight: 700; }
     .price-note { font-size: 12px; color: var(--muted); border-top: 1px solid var(--border);
       padding-top: var(--sp-2); }
@@ -204,10 +218,6 @@
     .btn-outline:hover, .share-btn:hover { border-color: var(--border-hover); }
     .btn-primary { background: var(--green); color: #052e1e; border: 1px solid var(--green); }
 
-    .profile-note { font-size: 11.5px; color: var(--muted); line-height: 1.45;
-      padding: 0 2px;
-      display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
-    .profile-note strong { color: var(--text); }
     .leaderboard { display: flex; flex-direction: column; gap: var(--sp-2); }
     .leader-row { display: grid; grid-template-columns: 64px minmax(0,1fr); gap: var(--sp-3);
       align-items: start; background: var(--surface); border: 1px solid var(--border);
@@ -226,6 +236,7 @@
     .leader-thumb {
       width: 64px; height: 85px; object-fit: cover; border-radius: var(--r-sm);
       background: #0d1512; border: 1px solid var(--border); display: block; cursor: zoom-in;
+      overflow: hidden; color: transparent; font-size: 0;
     }
     .leader-main { min-width: 0; }
     .leader-name { font-size: 13.5px; font-weight: 700; line-height: 1.4;
@@ -240,7 +251,7 @@
     .leader-key-stats .stat strong { color: #fff; font-weight: 800; }
     .leader-key-stats .stat .fold { color: var(--green); font-weight: 800; white-space: nowrap; }
     .leader-key-stats .stat .fold.fold-high { color: var(--text); }
-    .leader-key-stats .stat.sample-low, .profile-note .sample-low { color: var(--faint); font-size: 11.5px; }
+    .leader-key-stats .stat.sample-low { color: var(--faint); font-size: 11.5px; }
     .leader-key-stats .stat.sample-low strong { color: var(--faint); font-weight: 600; }
     .leader-latest {
       display: flex; flex-wrap: wrap; gap: 2px 6px;
@@ -324,7 +335,7 @@
   <div class="container">
     <header class="header">
       <div class="brand">
-        <img class="brand-icon" src="/logo-icon.png?v=4" alt="SlabRadar" />
+        <img class="brand-icon" src="/logo-icon.png?v=4" alt="" data-fallback="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' fill='%230d1512'/%3E%3Ctext x='50%25' y='52%25' dominant-baseline='middle' text-anchor='middle' fill='%2310b981' font-family='system-ui,sans-serif' font-weight='800' font-size='44' letter-spacing='-2'%3ESR%3C/text%3E%3C/svg%3E" onerror="this.onerror=null;this.src=this.dataset.fallback" />
         <div class="brand-text">
           <div class="brand-title">SLABRADAR</div>
           <div class="brand-sub">日版 PSA10 低水雷達</div>
@@ -348,7 +359,7 @@
 
     <div class="meta-line">
       <div class="meta-primary live-summary-bar" id="live-summary-bar">🔥 載入中…</div>
-      <div class="meta-secondary">歷史結標 <span class="meta-strong" id="hist-summary">—</span> · <span class="meta-strong" id="last-updated">載入中</span> 更新 · <span id="fx-rates">—</span> · 每 30 分鐘掃描</div>
+      <div class="meta-secondary"><span class="meta-strong" id="last-updated">載入中</span> 更新 · <span id="fx-rates">—</span> · 每 30 分鐘掃描</div>
     </div>
 
     <div class="stale-data-banner" id="stale-data-banner" role="alert" hidden></div>
@@ -357,7 +368,7 @@
       <button class="tab-btn active" data-filter="ALL" id="tab-all">全部盤源 (…)</button>
       <button class="tab-btn" data-filter="AUCTION" id="tab-auction">24h 內拍賣 (…)</button>
       <button class="tab-btn" data-filter="BIN" id="tab-bin">一口價 BIN (…)</button>
-      <button class="tier-btn" id="urgent-toggle" aria-pressed="false" title="一撳開／關">🔥 2 小時內截標 · <span class="toggle-state">關</span> (…)</button>
+      <button class="tier-btn" id="urgent-toggle" aria-pressed="false" title="一撳開／關">🔥 2 小時內截標 (…)</button>
     </div>
     <div class="active-filters" id="active-filters" hidden></div>
 
@@ -870,8 +881,6 @@
         return;
       }
       const visibleDeals = visibleActiveDeals();
-      const histSummary = document.getElementById("hist-summary");
-      if (histSummary) histSummary.textContent = `${historicalDeals.length} 筆`;
       if (!visibleDeals.length) {
         bar.innerHTML = `⚡ 監測 <strong>${watchlistCount} 張</strong>即將截標`;
         return;
@@ -959,16 +968,6 @@
       return Number.isFinite(value) ? `${value.toFixed(1).replace(/\.0$/, "")} 折` : "—";
     }
 
-    function profileNoteHtml(deal) {
-      const profile = cardProfiles.get(profileKeyOf(deal));
-      if (!profile || !profile.saleCount) return "";
-      const avgOffPct = Number.isFinite(profile.avgFold) ? Math.round((10 - profile.avgFold) * 10) : null;
-      const avgText = avgOffPct === null ? "" : (avgOffPct > 0
-        ? `平均平日本市價 ${avgOffPct}%`
-        : (avgOffPct < 0 ? `平均貴過日本市價 ${-avgOffPct}%` : "平均同日本市價差唔多"));
-      return `<div class="profile-note">過去成交 ${profile.saleCount} 次 · ${avgText} · ${profile.belowRatePct}% 平過市價${profile.saleCount < 3 ? "（次數少，參考下）" : ""}</div>`;
-    }
-
     function renderLeaderboard() {
       const container = document.getElementById("leaderboard-container");
       const note = document.getElementById("leaderboard-note");
@@ -1022,7 +1021,7 @@
           <article class="leader-row">
             <div class="leader-thumb-wrap">
               <div class="leader-rank${rankClass}">${index + 1}</div>
-              <img class="leader-thumb thumb" src="${escapeHtml(imgSrc)}" data-zoom-src="${escapeHtml(imgSrc)}" data-zoom-title="${escapeHtml(p.cardName)}" alt="${escapeHtml(p.cardName)}" loading="lazy" tabindex="0" role="button" aria-label="放大卡圖" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" />
+              <img class="leader-thumb thumb" src="${escapeHtml(imgSrc)}" data-zoom-src="${escapeHtml(imgSrc)}" data-zoom-title="${escapeHtml(p.cardName)}" alt="" loading="lazy" tabindex="0" role="button" aria-label="放大卡圖" data-fallback="${FALLBACK_IMG}" onerror="this.onerror=null;this.src=this.dataset.fallback" />
             </div>
             <div class="leader-main">
               <div class="leader-name" title="${escapeHtml(p.cardName)}">${escapeHtml(cleanName)}</div>
@@ -1055,7 +1054,7 @@
       const filteredByQuery = visibleActiveDeals().filter(d => matchesQuery(d, q));
 
       const urgentCount = filteredByQuery.filter(d => isWithinTwoHours(d) && matchesPriceTier(d, currentPriceTier)).length;
-      document.getElementById("urgent-toggle").innerHTML = `🔥 2 小時內截標 · <span class="toggle-state">${onlyUrgent ? "開" : "關"}</span> (${urgentCount})`;
+      document.getElementById("urgent-toggle").textContent = `🔥 2 小時內截標 (${urgentCount})`;
       renderActiveFilterPills();
 
       const filteredBase = onlyUrgent ? filteredByQuery.filter(isWithinTwoHours) : filteredByQuery;
@@ -1129,12 +1128,10 @@
 
         const isUrgent = isWithinTwoHours(d);
         const remainingText = formatRemainingAt(d, dataGeneratedAtMs, Date.now());
-        const dealBadge = isUrgent
-          ? `<span class="badge badge-red badge-deal">🔥 ${dealBadgeText}</span>`
-          : `<span class="badge badge-green badge-deal">${dealBadgeText}</span>`;
+        const dealBadge = `<span class="badge badge-deal">${dealBadgeText}</span>`;
         const metaBadge = isBin
           ? `<span class="badge badge-gray">一口價 BIN</span>`
-          : `<span class="badge badge-gray">${remainingText} · ${d.bids_count || 0} 出價</span>`;
+          : `<span class="badge badge-gray${isUrgent ? " badge-urgent" : ""}">${isUrgent ? "🔥 " : ""}${remainingText} · ${d.bids_count || 0} 出價</span>`;
         const typeBadge = `${dealBadge}${metaBadge}`;
 
         const imgSrc = (d.image_url && d.image_url.startsWith("https://")) ? d.image_url : FALLBACK_IMG;
@@ -1145,12 +1142,12 @@
         const shortName = String(d.card_name || "").slice(0, 50);
         const cleanItemId = extractCleanEbayItemId(d.ebay_item_id) || String(d.ebay_item_id || "");
         const safeEbayHref = getSafeEbayUrl(d);
-        const snkrSource = d.snkr_price_type === "ASK" ? "SNKRDUNK 最低掛盤 · 未成交" : "SNKRDUNK 最新成交";
+        const snkrSource = d.snkr_price_type === "ASK" ? "SNKR 掛盤（未成交）" : "SNKR 最新成交";
 
         return `
           <article class="card" data-card-id="${escapeHtml(cleanItemId)}">
             <div class="card-top">
-              <img class="thumb" src="${escapeHtml(imgSrc)}" data-zoom-src="${escapeHtml(imgSrc)}" data-zoom-title="${escapeHtml(d.card_name)}" alt="${escapeHtml(d.card_name)}" loading="lazy" tabindex="0" role="button" aria-label="放大卡圖" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" />
+              <img class="thumb" src="${escapeHtml(imgSrc)}" data-zoom-src="${escapeHtml(imgSrc)}" data-zoom-title="${escapeHtml(d.card_name)}" alt="" loading="lazy" tabindex="0" role="button" aria-label="放大卡圖" data-fallback="${FALLBACK_IMG}" onerror="this.onerror=null;this.src=this.dataset.fallback" />
               <div class="card-meta">
                 <div class="badges">
                   ${typeBadge}
@@ -1161,12 +1158,12 @@
             </div>
             <div class="price-box">
               <div class="price-grid">
-                <div>
+                <div class="price-col">
                   <div class="price-label main">${isBin ? "eBay 一口價連運費" : "eBay 連運費"}</div>
                   <div class="price-val">HK$${fmtNum(totalCost)}</div>
                   <div class="price-source">${isBin ? "即買價" : "現價 · 未截標"}</div>
                 </div>
-                <div>
+                <div class="price-col">
                   <div class="price-label">日本市價 (¥${fmtNum(snkrRefJpy(d))})</div>
                   <div class="price-val ref">HK$${fmtNum(snkrHkd)}</div>
                   <div class="price-source">${snkrSource}</div>
@@ -1174,7 +1171,6 @@
               </div>
               <div class="price-note">${escapeHtml(shippingNote(d))}${bidGuidanceHtml}</div>
             </div>
-            ${profileNoteHtml(d)}
             <div class="card-footer">
               <div class="seller">${escapeHtml(sellerText)}</div>
               <div class="actions">
@@ -1249,7 +1245,7 @@
         const cleanItemId = extractCleanEbayItemId(d.ebay_item_id) || String(d.ebay_item_id || "");
         const originalEndedHref = getOriginalEndedUrl(d);
         const activeSearchHref = getEbayActiveSearchUrl(d);
-        const snkrSource = d.snkr_price_type === "ASK" ? "SNKRDUNK 最低掛盤 · 未成交" : "SNKRDUNK 最新成交";
+        const snkrSource = d.snkr_price_type === "ASK" ? "SNKR 掛盤（未成交）" : "SNKR 最新成交";
         const soldHkd = Number(d.ebay_last_sold_hkd || 0);
         const snkrHkd = snkrRefHkd(d);
         const { foldStr, offPct, savedHkd } = calcDiscountMetrics(soldHkd, snkrHkd);
@@ -1260,7 +1256,7 @@
         return `
           <article class="card" data-card-id="${escapeHtml(cleanItemId)}">
             <div class="card-top">
-              <img class="thumb" src="${escapeHtml(imgSrc)}" data-zoom-src="${escapeHtml(imgSrc)}" data-zoom-title="${escapeHtml(d.card_name)}" alt="${escapeHtml(d.card_name)}" loading="lazy" tabindex="0" role="button" aria-label="放大卡圖" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" />
+              <img class="thumb" src="${escapeHtml(imgSrc)}" data-zoom-src="${escapeHtml(imgSrc)}" data-zoom-title="${escapeHtml(d.card_name)}" alt="" loading="lazy" tabindex="0" role="button" aria-label="放大卡圖" data-fallback="${FALLBACK_IMG}" onerror="this.onerror=null;this.src=this.dataset.fallback" />
               <div class="card-meta">
                 <div class="badges">
                   <span class="badge badge-green badge-deal">${histBadgeText}</span>
@@ -1272,11 +1268,12 @@
             </div>
             <div class="price-box">
               <div class="price-grid">
-                <div>
+                <div class="price-col">
                   <div class="price-label main">eBay 結標連運費</div>
                   <div class="price-val">HK$${fmtNum(soldHkd)}</div>
+                  <div class="price-source">已結標</div>
                 </div>
-                <div>
+                <div class="price-col">
                   <div class="price-label">日本市價 (¥${fmtNum(snkrRefJpy(d))})</div>
                   <div class="price-val ref">HK$${fmtNum(snkrHkd)}</div>
                   <div class="price-source">${snkrSource}</div>
@@ -1284,7 +1281,6 @@
               </div>
               ${d.shipping_unknown ? `<div class="price-note">${escapeHtml(shippingNote(d))}</div>` : ""}
             </div>
-            ${profileNoteHtml(d)}
             <div class="card-footer hist-footer">
               <div class="actions">
                 <button type="button" class="btn share-btn" data-share-id="${escapeHtml(cleanItemId)}" data-share-section="historical" data-card-code="${escapeHtml(key)}" data-card-name="${escapeHtml(shortName)}" aria-label="複製呢張卡嘅分享連結">分享</button>
@@ -1486,6 +1482,7 @@
         updateResetVisibility();
         renderActiveDeals();
         renderHistoricalDeals();
+        if (window.switchTab) window.switchTab("history-section");
         document.getElementById("history-section").scrollIntoView({ behavior: "smooth", block: "start" });
         return;
       }
@@ -1704,21 +1701,29 @@
       if (e.target.open) trackEvent("methodology_open", { source: trafficSource });
     });
 
-    // 頂部 tab：捲到邊個 section 就 highlight 邊個 tab。
+    // 頂部 tab active 只跟切換分頁函式更新，唔用 IntersectionObserver／scroll 判斷，
+    // 避免頁頂強制亮返即時低水。排行榜／結標紀錄同時收起即時盤篩選同排序（只留搜尋框）。
     (function initSectionNav() {
       const links = Array.from(document.querySelectorAll(".section-nav a"));
       const byId = new Map(links.map(a => [a.getAttribute("href").slice(1), a]));
-      if (!("IntersectionObserver" in window)) return;
-      const observer = new IntersectionObserver((entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          links.forEach(a => a.classList.toggle("active", a === byId.get(entry.target.id)));
+      window.switchTab = (tabId) => {
+        if (!byId.has(tabId)) return;
+        links.forEach(a => a.classList.toggle("active", a.getAttribute("href") === `#${tabId}`));
+        // 篩選列喺頁頂、唔係 sticky：收起／恢復會改變上方高度，
+        // 用 live-section 位置差補償 scroll，避免捲到一半跳版。
+        const anchor = document.getElementById("live-section");
+        const beforeTop = anchor ? anchor.getBoundingClientRect().top : 0;
+        document.body.classList.toggle("non-live-section", tabId !== "live-section");
+        if (anchor && window.scrollY > 0) {
+          const delta = anchor.getBoundingClientRect().top - beforeTop;
+          if (delta) window.scrollBy(0, delta);
         }
-      }, { rootMargin: "-80px 0px -55% 0px" });
-      byId.forEach((_, id) => {
-        const el = document.getElementById(id);
-        if (el) observer.observe(el);
-      });
+      };
+      links.forEach(a => a.addEventListener("click", () => {
+        window.switchTab(a.getAttribute("href").slice(1));
+      }));
+      const initial = location.hash.slice(1);
+      if (byId.has(initial)) window.switchTab(initial);
     })();
 
     loadData();
