@@ -2076,18 +2076,23 @@ def scan_and_export():
 
     # BIN 分價位段補掃：newlyListed 只睇到最新 100，舊 BIN／平 BIN 入唔到。
     # 每段 sort=price（平到貴），段內最平嗰批最有機會低水；dedupe 之後先入 candidates。
-    # 段界用 HKD 換算：HK$2.5k–5k / 5k–10k / 10k–20k，20k+ 由 high-value BIN 線覆蓋。
-    for lo_hkd, hi_hkd in [(2500, 5000), (5000, 10000), (10000, 20000)]:
+    # 段界用 HKD 換算：HK$2.5k–5k / 5k–10k / 10k–20k / 20k+（無上限）。
+    # 20k+ 段專掃高價 BIN 最平 100 張：high-value BIN 線只睇最新 100，
+    # 舊掛盤永遠入唔到，呢段補返嗰個漏位。
+    for lo_hkd, hi_hkd in [(2500, 5000), (5000, 10000), (10000, 20000), (20000, None)]:
+        band_label = f"HK${lo_hkd}-{hi_hkd}" if hi_hkd else f"HK${lo_hkd}+"
         try:
             band = fetch_ebay_listings(
                 token, "EBAY_US", "USD", int(lo_hkd / usd_to_hkd), "BIN",
                 "pokemon (japanese,jpn,jp) psa 10", limit=100, max_pages=1,
-                now_utc=now_utc, max_price=int(hi_hkd / usd_to_hkd), sort="price",
+                now_utc=now_utc,
+                max_price=int(hi_hkd / usd_to_hkd) if hi_hkd else None,
+                sort="price",
             )
             bin_summaries.extend(band)
-            print(f"  + BIN price band HK${lo_hkd}-{hi_hkd}: {len(band)} items")
+            print(f"  + BIN price band {band_label}: {len(band)} items")
         except Exception as e:
-            print(f"  ! BIN price band HK${lo_hkd}-{hi_hkd} skipped: {e}")
+            print(f"  ! BIN price band {band_label} skipped: {e}")
 
     extra_sources = [
         ("EBAY_US (HIGH-VALUE >=HK$7.5k ALL)", "EBAY_US", "USD", high_min_usd, "AUCTION", "psa 10", 200),
