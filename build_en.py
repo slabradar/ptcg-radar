@@ -390,7 +390,7 @@ def header():
     return """<body>
 <header><div class="nav">
 <a class="brand" href="/en/"><span class="sr-badge" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M11 5H5.5C4.67 5 4 5.67 4 6.5V10.5C4 11.33 4.67 12 5.5 12H9.5C10.33 12 11 12.67 11 13.5V17.5C11 18.33 10.33 19 9.5 19H4" stroke="#10C48C" stroke-width="2.6" stroke-linecap="round"/><path d="M14 19V5H18C19.38 5 20.5 6.12 20.5 7.5V9.5C20.5 10.88 19.38 12 18 12H14M17.5 12L20.5 19" stroke="#2CE0A8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>SlabRadar</a>
-<nav><a href="/en/#deals">Live deals</a><a href="/en/#how">How it works</a><a href="/en/#faq">FAQ</a><a href="/">繁中</a></nav>
+<nav><a href="/en/#deals">Live deals</a><a href="/en/#how">How it works</a><a href="/en/#faq">FAQ</a><a href="/" aria-label="中文版" title="中文">🌐 中文</a></nav>
 </div></header>"""
 
 
