@@ -271,7 +271,18 @@ document.querySelectorAll('.filters button').forEach(function(btn){
  });
 });
 var searchBox=document.getElementById('deal-search');
-if(searchBox)searchBox.addEventListener('input',applyFilters);
+var searchTimer=null;
+if(searchBox)searchBox.addEventListener('input',function(){
+ applyFilters();
+ clearTimeout(searchTimer);
+ searchTimer=setTimeout(function(){
+  var q=(searchBox.value||'').trim().toLowerCase();
+  if(q.length<2)return;
+  var shown=0;
+  document.querySelectorAll('#deals [data-listing-card]').forEach(function(card){if(card.style.display!=='none')shown++;});
+  if(window.umami&&window.umami.track)window.umami.track('search_used',{query:q.slice(0,50),query_length:q.length,has_results:shown>0,results_count:shown,locale:'en'});
+ },800);
+});
 applyFilters();refreshStats();
 (function(){
  var banner=document.getElementById('stale-banner');if(!banner)return;

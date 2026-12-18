@@ -1677,6 +1677,7 @@
           visibleActiveDeals().filter(d => matchesQuery(d, q)).length +
           historicalDeals.filter(d => matchesQuery(d, q)).length;
         trackEvent("search_used", {
+          query: q.toLowerCase().slice(0, 50),
           query_length: q.length,
           has_results: resultsCount > 0,
           results_count: resultsCount,
