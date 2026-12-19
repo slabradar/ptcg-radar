@@ -58,7 +58,8 @@ SITE_URL = "https://slab-radar.com"
 MAX_HISTORICAL_ITEMS = 300        # 放寬歷史上限至 300 單，方便日後統計低水常客
 MAX_CLOSED_OUTCOMES = 1000       # 完整結標結果上限（包括高過參考價、未售出、核實失敗）
 ALERT_TTL_SECONDS = 48 * 3600
-MAX_SNKR_LOOKUPS = 420  # 2026-12-16: candidates 407、cap 260 撞爆 skipped 114；unique 需求上限 374，420 留約 12% headroom
+MAX_SNKR_LOOKUPS = 500  # 2026-12-19: BIN 20k+ band 後 candidates 增加、cap 420 最新一輪 skipped 51；加到 500 睇 SNKR 有無 429 先再加
+HIGH_VALUE_NOTIFY_HKD = 50000  # 2026-12-19 Lau 定：連運費 ≥HK$50,000 入選照上網站，Discord 標記通知人手 double check（唔 hold）
 THREADS_API_BASE = "https://graph.threads.net/v1.0"
 
 PROMO_SUFFIX_RE_STR = r"SM-P|S-P|SV-P|XY-P|BW-P|M-P|DPT-P|DP-P|ADV-P|PCG-P|L-P|P|PLAY|T"  # DPT-P 唔加會將「DPT-P PROMO #035」誤抽做 035/P
@@ -1792,6 +1793,10 @@ def _notify_safely(label: str, notify_fn):
         return []
 
 
+def _deal_total_hkd(d) -> float:
+    return (d.get("ebay_current_hkd") or 0) + (d.get("ebay_shipping_hkd") or 0)
+
+
 def send_discord_alerts(new_deals: list, scan_time_str: str, is_test: bool = False) -> list:
     """回傳真係成功送出嘅 eBay item ids（最多頭 5 張）；失敗時 raise，畀 caller 安全處理。"""
     webhook_url = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
@@ -1814,8 +1819,9 @@ def send_discord_alerts(new_deals: list, scan_time_str: str, is_test: bool = Fal
         snkr_ref_jpy = d.get("snkr_ref_jpy") or d.get("snkr_last_sold_jpy") or 0
         shipping_note = "（運費估算/未確認）" if d.get("shipping_unknown") else ""
 
+        high_value_flag = "⚠️ HK$50,000+ 高價卡已上網站，請人手 double check 真偽/配對 | " if total_cost >= HIGH_VALUE_NOTIFY_HKD else ""
         embeds.append({
-            "title": f"[{'一口價' if is_bin else '拍賣現價·未截標'}] 低過 SNKR {d['spread_pct']}% (平 HK${int(d['spread_hkd']):,}) | {d['series']}",
+            "title": f"{high_value_flag}[{'一口價' if is_bin else '拍賣現價·未截標'}] 低過 SNKR {d['spread_pct']}% (平 HK${int(d['spread_hkd']):,}) | {d['series']}",
             "description": f"**[{d['card_name']}]({epn_url})**\n[核對 SNKRDUNK 日本站成交及掛盤 ↗]({snkr_url})",
             "url": epn_url,
             "color": 3447003 if is_bin else 1096065,
@@ -2210,17 +2216,24 @@ def scan_and_export():
 
     # SNKR lookup 優先次序（cap 撞爆時尾段先俾擋，所以排前面要係最唔想漏嘅）：
     # 1) 上輪 watchlist（要延續追蹤結標）2) 12 小時內截標拍賣（就截標先）
-    # 3) BIN 平先（分價位段補掃入嚟嘅平 BIN，之前排尾段俾 cap 擋晒）
-    # 4) 其餘拍賣按截標時間
+    # 3) 高價 HK$10,000+（eBay 連運費計，貴先）
+    # 4) BIN 平先（分價位段補掃入嚟嘅平 BIN，之前排尾段俾 cap 擋晒）
+    # 5) 其餘拍賣按截標時間
+    # 高價 tier 放 12 小時拍賣之後：就截標嗰批錯過今輪可能已經結標、冇得追；
+    # 高價 BIN 同 12 小時外拍賣下一輪（約 30 分鐘後）仲查得返，唔應該擠走就截標嗰批。
+    # 但高價排喺平 BIN 同其餘拍賣之前，cap 真係截斷嗰陣先截低價，唔截高價。
     def _snkr_priority(c):
         is_auction = c["listing_type"] == "AUCTION"
         hours = c["hours_left"] or 99.0
+        total_hkd = c["ebay_current_hkd"] + c["ebay_shipping_hkd"]
         if is_auction and hours <= 12:
             bucket, secondary = 1, hours
+        elif total_hkd >= 10000:
+            bucket, secondary = 2, -total_hkd
         elif not is_auction:
-            bucket, secondary = 2, c["ebay_current_hkd"]
+            bucket, secondary = 3, c["ebay_current_hkd"]
         else:
-            bucket, secondary = 3, hours
+            bucket, secondary = 4, hours
         return (c["ebay_item_id"] not in prev_watchlist, bucket, secondary)
     candidates.sort(key=_snkr_priority)
     print(f"Step 2: {len(candidates)} strict-coded candidates passed filters ({skipped_no_code} skipped no code, {skipped_ambiguous_old_back} skipped ambiguous old-back).")
@@ -2527,7 +2540,13 @@ def scan_and_export():
     # 先保存數據，通知失敗唔可以令成輪掃描唔發布。
     save_payload(payload)
 
+    # HK$50,000+ 照上網站唔 hold；log 逐張列明 + Discord 排頭標記，通知 Lau 人手 double check。
+    for d in auction_deals:
+        if _deal_total_hkd(d) >= HIGH_VALUE_NOTIFY_HKD:
+            print(f"HIGH_VALUE_50K selected (already on site, manual double-check): {d.get('card_name')} | {d.get('series')} | total HK${int(_deal_total_hkd(d)):,} | spread {d.get('spread_pct')}% | item {d.get('ebay_item_id')}")
     new_deals_to_alert = [d for d in auction_deals if d["ebay_item_id"] not in alerted_history]
+    # 高價排頭，確保入到 Discord 每輪頭 5 張，唔會俾平卡擠走通知。
+    new_deals_to_alert.sort(key=lambda d: -_deal_total_hkd(d) if _deal_total_hkd(d) >= HIGH_VALUE_NOTIFY_HKD else 0)
     sent_discord_ids = _notify_safely(
         "Discord", lambda: send_discord_alerts(new_deals_to_alert, now_hk_str)
     )
