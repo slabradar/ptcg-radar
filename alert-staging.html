@@ -921,9 +921,8 @@
           ? 'bg-sr-amber/15 text-sr-amber border-sr-amber/30'
           : 'bg-sr-surface2 text-sr-muted border-sr-border';
         const jpLabel = deal.jp_type === 'ASK' ? 'JP Ask（掛盤）' : 'JP Sold（成交）';
-        const ebayLabel = state.lang === 'zh' ? `eBay 現價 (含運${deal.shipping_estimated ? '·估算' : ''})` : `eBay now (incl. ship${deal.shipping_estimated ? ' est.' : ''})`;
-        const edition = String(deal.set || '').split('·').map(x => x.trim()).filter(x => x && x !== 'JP PSA 10' && x !== deal.number).join(' · ');
-        const subtitle = [deal.number, 'JP PSA 10', edition, deal.bids != null ? `${deal.bids} bids` : ''].filter(Boolean).join(' · ');
+        const ebayLabel = state.lang === 'zh' ? `eBay 現價 (含運${deal.shipping_estimated ? '*' : ''})` : `eBay now (incl. ship${deal.shipping_estimated ? '*' : ''})`;
+        const subtitle = [deal.number, 'JP PSA 10', deal.bids != null ? `${deal.bids} bids` : ''].filter(Boolean).join(' · ');
         return `
           <article class="bg-sr-surface border border-sr-border rounded-2xl p-4 flex flex-col justify-between hover:border-sr-emerald/45 transition-colors">
             <div>
@@ -936,7 +935,7 @@
               <p class="text-xs text-sr-muted mt-0.5 whitespace-nowrap overflow-hidden text-ellipsis">${escapeHtml(subtitle)}</p>
               <div class="mt-3.5 grid grid-cols-2 items-end rounded-xl bg-sr-bg border border-sr-border divide-x divide-sr-border p-2.5">
                 <div class="pr-2 flex flex-col justify-end">
-                  <div class="text-[10px] leading-tight text-sr-muted whitespace-nowrap overflow-hidden">${ebayLabel}</div>
+                  <div title="${deal.shipping_estimated ? (state.lang === 'zh' ? '運費為估算' : 'Shipping estimated') : ''}" class="text-[10px] leading-tight text-sr-muted whitespace-nowrap overflow-hidden">${ebayLabel}</div>
                   <div class="text-base font-extrabold text-white mt-0.5 whitespace-nowrap">HK$${deal.ebay_hkd.toLocaleString()}</div>
                 </div>
                 <div class="pl-2.5 flex flex-col justify-end">
