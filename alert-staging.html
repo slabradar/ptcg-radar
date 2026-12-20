@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SlabRadar Staging — 低水截標提醒（真實拍賣數據）</title>
+  <meta name="robots" content="noindex,nofollow" />
+  <!-- Load Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'PingFang HK', 'Microsoft JhengHei', 'sans-serif'],
+          },
+          colors: {
+            sr: {
+              bg: '#0B0F14',
+              surface: '#131922',
+              surface2: '#19222E',
+              border: '#1E293B',
+              emerald: '#10B981',
+              emeraldBright: '#22C55E',
+              emeraldDark: '#052E16',
+              muted: '#94A3B8',
+              amber: '#F59E0B',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0B0F14;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1E293B;
+      border-radius: 9999px;
+    }
+    .sheet-backdrop {
+      transition: opacity 0.24s ease;
+    }
+    .sheet-panel {
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease;
+    }
+    body.modal-open {
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body class="bg-sr-bg text-slate-100 font-sans antialiased min-h-screen selection:bg-sr-emerald/30 selection:text-sr-emeraldBright">
+  <div style="background:#451a03;color:#fde68a;border-bottom:1px solid #92400e;padding:8px 16px;text-align:center;font-size:12px;font-weight:700;line-height:1.5">
+    STAGING PREVIEW · 真實拍賣數據 · 唔影響 slab-radar.com 正式網站 · 表格只係示範，唔會儲存 Email／唔會寄信
+    <span id="stagingDataMeta" style="display:block;font-weight:500;color:#fcd34d"></span>
+  </div>
+
+
+  <!-- ==================== STICKY NAVBAR ==================== -->
+  <header class="sticky top-0 z-30 bg-sr-bg/90 backdrop-blur-md border-b border-sr-border">
+    <div class="max-w-5xl mx-auto px-4 h-15 py-2.5 flex items-center justify-between gap-2">
+      <!-- Brand Logo -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-xl bg-sr-emerald/15 border border-sr-emerald/40 flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4 text-sr-emeraldBright" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.348 14.651a3.75 3.75 0 010-5.303m5.304 0a3.75 3.75 0 010 5.303m-7.425 2.122a6.75 6.75 0 010-9.546m9.546 0a6.75 6.75 0 010 9.546M5.106 18.894c-3.808-3.808-3.808-9.98 0-13.789m13.788 0c3.808 3.808 3.808 9.981 0 13.79M12 12h.008v.007H12V12zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+          </svg>
+        </div>
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="font-extrabold text-base tracking-tight text-white">SlabRadar</span>
+          <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sr-surface border border-sr-border text-sr-muted">
+            PSA 10 Radar
+          </span>
+        </div>
+      </div>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="langToggleBtn"
+          type="button"
+          class="px-3 py-2 rounded-xl text-xs font-bold bg-sr-surface border border-sr-border text-slate-200 hover:border-sr-emerald/60 hover:text-sr-emeraldBright transition-colors cursor-pointer"
+        >
+          EN
+        </button>
+        <button
+          id="navAlertBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sr-emerald hover:bg-sr-emeraldBright text-sr-emeraldDark font-bold text-xs shadow-lg shadow-sr-emerald/15 transition-all active:scale-[0.98] cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
+          </svg>
+          <span data-i18n="navAlertBtn">設截標提醒</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== TOP TAB SWITCHER ==================== -->
+  <div class="border-b border-sr-border bg-sr-surface/50">
+    <div class="max-w-5xl mx-auto px-4 py-2.5 flex items-center gap-2 overflow-x-auto">
+      <button
+        id="tabBtnWeb"
+        type="button"
+        class="tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap cursor-pointer"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 01-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0115 18.257V17.25m6-12V15a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 15V5.25m18 0A2.25 2.25 0 0018.75 3H5.25A2.25 2.25 0 003 5.25m18 0V12a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 12V5.25" />
+        </svg>
+        <span data-i18n="tabWeb">網站互動預覽 (Website & Modal)</span>
+      </button>
+      <button
+        id="tabBtnEmail"
+        type="button"
+        class="tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap cursor-pointer"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+        </svg>
+        <span data-i18n="tabEmail">通知 Email 預覽 (Resend)</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="max-w-5xl mx-auto px-4 pt-6 pb-16">
+
+    <!-- ==================== TAB 1: WEBSITE & ALERT MODAL ==================== -->
+    <section id="tabPanelWeb" class="space-y-6">
+
+      <!-- Hero Positioning Strip -->
+      <div class="rounded-2xl bg-gradient-to-br from-sr-surface via-sr-surface to-sr-emerald/10 border border-sr-border p-5 sm:p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-2 max-w-2xl">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sr-emerald/15 border border-sr-emerald/30 text-sr-emeraldBright text-[11px] font-bold">
+              <span class="w-1.5 h-1.5 rounded-full bg-sr-emeraldBright animate-pulse"></span>
+              <span data-i18n="heroBadge">每 30 分鐘自動掃描 eBay · 截標前 2 小時即時出信</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+              <span data-i18n="heroTitle">低水截標提醒</span>
+            </h1>
+            <p class="text-sm sm:text-base text-slate-300 font-medium" data-i18n="heroSubtitle">
+              幫你喺截標前捉到低水卡，唔使自己日日 mon。
+            </p>
+          </div>
+
+          <button
+            id="heroAlertBtn"
+            type="button"
+            class="w-full md:w-auto shrink-0 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-sr-emerald hover:bg-sr-emeraldBright text-sr-emeraldDark font-extrabold text-sm shadow-lg shadow-sr-emerald/20 transition-all active:scale-[0.98] cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+            </svg>
+            <span data-i18n="heroCta">搜尋卡款 / 提交許願</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Grid Header -->
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-sr-emeraldBright"></span>
+          <h2 class="text-sm font-bold text-slate-200" data-i18n="gridHeading">進行中嘅低水拍賣（真實數據）</h2>
+        </div>
+        <span class="text-xs text-sr-muted" data-i18n="gridHint">撳卡片「🔔 設截標提醒」可直接預選</span>
+      </div>
+
+      <!-- 4 Sample Cards Grid -->
+      <div id="dealsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"><p class="text-sm text-sr-muted">載入真實拍賣數據中…</p></div>
+    </section>
+
+    <!-- ==================== TAB 2: RESEND EMAIL PREVIEW ==================== -->
+    <section id="tabPanelEmail" class="hidden">
+      <div class="max-w-2xl mx-auto space-y-4">
+        <!-- Inbox Meta Header -->
+        <div class="rounded-2xl bg-sr-surface border border-sr-border p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sr-emerald/15 text-sr-emeraldBright border border-sr-emerald/30">
+              Resend · alerts@slab-radar.com
+            </span>
+            <span class="text-xs text-sr-muted" data-i18n="emailTimestamp">剛剛 · 截標前 2 小時自動觸發</span>
+          </div>
+          <div class="text-sm sm:text-base font-extrabold text-white leading-snug" id="emailSubjectLine">
+            <!-- Populated by JS -->
+          </div>
+          <div class="text-xs text-sr-muted flex flex-wrap gap-x-4 gap-y-1">
+            <span><strong class="text-slate-300">From:</strong> SlabRadar Alerts &lt;alerts@slab-radar.com&gt;</span>
+            <span><strong class="text-slate-300">To:</strong> collector@example.com</span>
+          </div>
+        </div>
+
+        <!-- Email Body Container -->
+        <div class="rounded-2xl bg-[#0F151D] border border-sr-border overflow-hidden shadow-2xl">
+          <!-- Email Top Brand Bar -->
+          <div class="px-6 py-4 bg-sr-surface border-b border-sr-border flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 rounded-lg bg-sr-emerald/15 border border-sr-emerald/40 flex items-center justify-center">
+                <svg class="w-3.5 h-3.5 text-sr-emeraldBright" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9.348 14.651a3.75 3.75 0 010-5.303m5.304 0a3.75 3.75 0 010 5.303M12 12h.008v.007H12V12z" />
+                </svg>
+              </div>
+              <span class="font-extrabold text-sm text-white">SlabRadar</span>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-sr-amber/15 text-sr-amber border border-sr-amber/30" data-i18n="emailUrgentPill">
+              ⚡ 仲有 1h 45m 截標
+            </span>
+          </div>
+
+          <!-- Email Content -->
+          <div class="p-6 space-y-5">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-sr-emeraldBright mb-1" data-i18n="emailKicker">
+                SNIPE ALERT · 截標前低水通知
+              </p>
+              <h2 class="text-xl font-extrabold text-white" id="emailCardTitle">
+                Tea Party Pikachu · SM-P Promo (PSA 10)
+              </h2>
+              <p class="text-xs text-sr-muted mt-1" data-i18n="emailIntro">
+                你追蹤嘅卡即將截標，目前 eBay 競投價仍然大幅低於日本成交價：
+              </p>
+            </div>
+
+            <!-- Price Comparison Card -->
+            <div class="rounded-xl bg-sr-bg border border-sr-border p-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div>
+                <div class="text-[11px] text-sr-muted" data-i18n="emailCurrentBid">現時 eBay 價</div>
+                <div class="text-lg font-extrabold text-white mt-0.5">$835</div>
+              </div>
+              <div>
+                <div class="text-[11px] text-sr-muted" data-i18n="emailJpSold">日本成交價</div>
+                <div class="text-lg font-bold text-slate-300 mt-0.5">$1,100</div>
+              </div>
+              <div>
+                <div class="text-[11px] text-sr-muted" data-i18n="emailSavings">低水幅度</div>
+                <div class="text-lg font-extrabold text-sr-emeraldBright mt-0.5">-24% (-$265)</div>
+              </div>
+              <div>
+                <div class="text-[11px] text-sr-muted" data-i18n="emailTimeLeft">剩餘時間</div>
+                <div class="text-lg font-extrabold text-sr-amber mt-0.5">1h 45m</div>
+              </div>
+            </div>
+
+            <!-- Primary CTA Button -->
+            <div class="space-y-2.5">
+              <button
+                id="emailCtaBtn"
+                type="button"
+                class="w-full py-3.5 px-5 rounded-xl bg-sr-emerald hover:bg-sr-emeraldBright text-sr-emeraldDark font-extrabold text-sm sm:text-base shadow-lg shadow-sr-emerald/20 transition-all active:scale-[0.99] cursor-pointer flex items-center justify-center gap-2"
+              >
+                <span data-i18n="emailCta">立即前往 eBay 落 Bid →</span>
+              </button>
+
+              <!-- EPN URL Inspection Box -->
+              <div class="p-2.5 rounded-lg bg-sr-bg/80 border border-sr-border/80 flex items-center justify-between gap-2">
+                <code class="text-[10px] sm:text-[11px] font-mono text-sr-muted truncate">
+                  https://www.ebay.com/itm/387492019283?mkcid=1&amp;mkrid=711-53200-19255-0&amp;campid=5339265301&amp;customid=slabradar
+                </code>
+                <span class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-sr-emerald/15 text-sr-emeraldBright">EPN</span>
+              </div>
+            </div>
+
+            <!-- Email Footer -->
+            <div class="pt-4 border-t border-sr-border flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-sr-muted">
+              <span data-i18n="emailFooterNote">同一件拍賣只會發送一次提醒，絕不轟炸。</span>
+              <button
+                id="emailUnsubBtn"
+                type="button"
+                class="text-left sm:text-right underline hover:text-white transition-colors cursor-pointer"
+                data-i18n="emailUnsub"
+              >
+                一鍵取消追蹤 (/api/alerts?action=delete&amp;id=9f8a7b6c)
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== HYBRID ALERT MODAL / BOTTOM SHEET ==================== -->
+  <div
+    id="alertModalRoot"
+    class="fixed inset-0 z-50 hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalTitle"
+  >
+    <!-- Backdrop -->
+    <div id="alertBackdrop" class="sheet-backdrop fixed inset-0 bg-black/75 backdrop-blur-xs opacity-0"></div>
+
+    <!-- Container -->
+    <div class="fixed inset-0 flex items-end sm:items-center justify-center sm:p-4 pointer-events-none">
+      <div
+        id="alertPanel"
+        class="sheet-panel pointer-events-auto w-full sm:max-w-md bg-sr-surface border-t sm:border border-sr-border rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[90vh] flex flex-col translate-y-full sm:translate-y-4 sm:opacity-0"
+      >
+        <!-- Mobile Drag Handle -->
+        <div class="sm:hidden flex justify-center pt-2.5 pb-1">
+          <div class="w-10 h-1 rounded-full bg-sr-border"></div>
+        </div>
+
+        <!-- Modal Header -->
+        <div class="px-5 pt-3 sm:pt-5 pb-3.5 border-b border-sr-border flex items-center justify-between shrink-0">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-lg bg-sr-emerald/15 text-sr-emeraldBright flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
+              </svg>
+            </span>
+            <h3 id="modalTitle" class="font-extrabold text-base text-white" data-i18n="modalTitle">設定低水截標提醒</h3>
+          </div>
+          <button
+            id="closeModalBtn"
+            type="button"
+            aria-label="Close"
+            class="w-8 h-8 rounded-lg flex items-center justify-center text-sr-muted hover:text-white hover:bg-sr-surface2 transition-colors cursor-pointer"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Modal Body -->
+        <div class="p-5 overflow-y-auto flex-1">
+
+          <!-- ========== STEP 1: HYBRID SEARCH ========== -->
+          <div id="stepSearch" class="space-y-3">
+            <label for="cardSearchInput" class="block text-xs font-semibold text-sr-muted" data-i18n="searchLabel">
+              搜尋現有卡池（搵唔到可直接提交許願卡名）
+            </label>
+            <div class="relative">
+              <svg class="w-4 h-4 text-sr-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+              </svg>
+              <input
+                id="cardSearchInput"
+                type="text"
+                autocomplete="off"
+                placeholder="例如 Pikachu, 325/SM-P, Umbreon, Poncho..."
+                class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-sr-bg border border-sr-border text-sm text-white placeholder-sr-muted/60 focus:outline-none focus:border-sr-emerald transition-colors"
+              />
+              <button
+                id="clearSearchBtn"
+                type="button"
+                class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md text-sr-muted hover:text-white flex items-center justify-center cursor-pointer"
+              >
+                ×
+              </button>
+            </div>
+
+            <!-- Autocomplete Results + Always-Visible Wishlist Fallback -->
+            <div id="searchResultsBox" class="rounded-xl bg-sr-bg border border-sr-border overflow-hidden divide-y divide-sr-border/70">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- ========== STEP 2: ALERT CONFIG FORM ========== -->
+          <form id="stepConfig" class="hidden space-y-4" novalidate>
+            <!-- Selected Card / Wishlist Pill -->
+            <div id="selectedCardPill" class="p-3.5 rounded-xl bg-sr-bg border border-sr-border flex items-start justify-between gap-3">
+              <!-- Populated by JS -->
+            </div>
+
+            <!-- Fixed Trigger Rule Info Box (Not Editable Checkboxes) -->
+            <div class="p-3 rounded-xl bg-sr-emerald/10 border border-sr-emerald/25 flex items-start gap-2.5">
+              <span class="text-sr-emeraldBright text-sm leading-none mt-0.5 shrink-0">⚡</span>
+              <p class="text-xs text-slate-200 leading-relaxed" data-i18n="fixedRuleText">
+                <strong class="text-sr-emeraldBright">觸發條件：</strong>BIN 低水，或拍賣截標前 2 小時仍低過日本市價（每 30 分鐘自動掃描，同一盤源只通知一次）
+              </p>
+            </div>
+
+            <!-- Optional Target Max Price -->
+            <div class="space-y-1.5">
+              <label for="maxPriceInput" class="block text-xs font-semibold text-sr-muted" data-i18n="maxPriceLabel">
+                目標價上限 (USD)
+              </label>
+              <div class="relative">
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-sr-muted">$</span>
+                <input
+                  id="maxPriceInput"
+                  type="number"
+                  min="1"
+                  step="1"
+                  inputmode="numeric"
+                  class="w-full pl-8 pr-14 py-2.5 rounded-xl bg-sr-bg border border-sr-border text-sm text-white placeholder-sr-muted/60 focus:outline-none focus:border-sr-emerald transition-colors"
+                />
+                <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-sr-muted">USD</span>
+              </div>
+              <p id="maxPriceHint" class="text-[11px] text-sr-muted"></p>
+            </div>
+
+            <!-- Required Email Input -->
+            <div class="space-y-1.5">
+              <label for="alertEmailInput" class="block text-xs font-semibold text-sr-muted" data-i18n="emailLabel">
+                接收通知 Email *
+              </label>
+              <input
+                id="alertEmailInput"
+                type="email"
+                required
+                placeholder="you@example.com"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-sr-bg border border-sr-border text-sm text-white placeholder-sr-muted/60 focus:outline-none focus:border-sr-emerald transition-colors"
+              />
+              <p id="formErrorMsg" class="hidden text-xs text-rose-400 font-medium"></p>
+            </div>
+
+            <!-- Submit Button -->
+            <button
+              id="submitAlertBtn"
+              type="submit"
+              class="w-full py-3 rounded-xl font-extrabold text-sm transition-all active:scale-[0.98] cursor-pointer shadow-lg"
+            >
+              <!-- Dynamic text -->
+            </button>
+          </form>
+
+          <!-- ========== STEP 3: SUCCESS & KV JSON PAYLOAD ========== -->
+          <div id="stepSuccess" class="hidden space-y-4">
+            <div class="text-center pt-1">
+              <div id="successIconWrap" class="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center mb-3">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                </svg>
+              </div>
+              <h4 id="successTitle" class="text-lg font-extrabold text-white"></h4>
+              <p id="successDesc" class="mt-1 text-xs text-sr-muted leading-relaxed"></p>
+            </div>
+
+            <!-- Cloudflare KV Payload Box -->
+            <div class="rounded-xl bg-sr-bg border border-sr-border overflow-hidden">
+              <div class="px-3.5 py-2 bg-sr-surface2 border-b border-sr-border flex items-center justify-between gap-2">
+                <span id="kvKeyLabel" class="text-[11px] font-mono font-bold text-sr-emeraldBright truncate">alert:...</span>
+                <button
+                  id="copyPayloadBtn"
+                  type="button"
+                  class="shrink-0 text-[11px] font-semibold text-sr-muted hover:text-white transition-colors cursor-pointer"
+                  data-i18n="copyJson"
+                >
+                  複製 JSON
+                </button>
+              </div>
+              <pre id="kvPayloadCode" class="p-3.5 text-[11px] font-mono text-slate-300 overflow-x-auto leading-relaxed"></pre>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <button
+                id="viewEmailFromSuccessBtn"
+                type="button"
+                class="py-2.5 px-3 rounded-xl bg-sr-emerald/15 hover:bg-sr-emerald/25 text-sr-emeraldBright border border-sr-emerald/30 font-bold text-xs transition-colors cursor-pointer"
+                data-i18n="previewEmailBtn"
+              >
+                睇下通知 Email 樣式
+              </button>
+              <button
+                id="testAnotherBtn"
+                type="button"
+                class="py-2.5 px-3 rounded-xl bg-sr-surface2 hover:bg-sr-border text-white border border-sr-border font-semibold text-xs transition-colors cursor-pointer"
+                data-i18n="testAnother"
+              >
+                再測試另一張卡
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST ==================== -->
+  <div
+    id="toastEl"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-xl bg-sr-surface2 border border-sr-emerald/40 text-xs font-semibold text-white shadow-xl opacity-0 pointer-events-none transition-all duration-200 translate-y-2"
+  ></div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    // ---------- 1. DATA (STAGING: live deals_data) ----------
+    const DEALS_URL = 'https://raw.githubusercontent.com/slabradar/ptcg-radar/main/deals_data.json';
+    const FALLBACK_SNAPSHOT = {"last_updated": "2026-12-20 09:30 HKT", "generated_at": "2026-12-20T09:30:50+08:00", "rates": {"usd_to_hkd": 7.835, "jpy_to_hkd": 0.04845}, "auction_deals": [{"card_name": "2002 POKEMON JAPANESE WIND FROM THE SEA #014 EXEGGUTOR-HOLO PSA 10", "series": "JP PSA 10 · 014/087", "search_key": "014/087", "ebay_url": "https://www.ebay.com/itm/307330974534?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/91874", "snkr_price_type": "SOLD", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/8ZUAAeSw2J5rHKVA/s-l225.jpg", "ebay_item_id": "307330974534", "ebay_current_hkd": 4787.0, "ebay_shipping_hkd": 47.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 31, "hours_left": 0.6, "item_end_time": "2026-12-20T02:07:00+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.9, "seller_feedback_score": 944537, "snkr_ref_hkd": 8721.0, "snkr_ref_jpy": 180000, "snkr_last_sold_hkd": 8721.0, "snkr_last_sold_jpy": 180000, "spread_hkd": 3887.0, "spread_pct": 44.6}, {"card_name": "1998 Pokemon TCG Japanese Machop Vending Series II #066 PSA 10 EC56", "series": "JP PSA 10 · NO.066 · VENDING", "search_key": "NO.066", "ebay_url": "https://www.ebay.com/itm/407436229859?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/454950", "snkr_price_type": "ASK", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/Y2gAAeSw5DVrIeT2/s-l225.jpg", "ebay_item_id": "407436229859", "ebay_current_hkd": 6346.0, "ebay_shipping_hkd": 392.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 7, "hours_left": 23.5, "item_end_time": "2026-12-21T01:02:01+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.7, "seller_feedback_score": 89850, "snkr_ref_hkd": 12112.0, "snkr_ref_jpy": 250000, "snkr_last_sold_hkd": null, "snkr_last_sold_jpy": null, "spread_hkd": 5374.0, "spread_pct": 44.4}, {"card_name": "Pokemon Tea Party Pikachu Sm-P Promo 325 Pokemon Center Kyoto Japanese PSA ", "series": "JP PSA 10 · 325/SM-P", "search_key": "325/SM-P", "ebay_url": "https://www.ebay.com/itm/287795837609?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/91260", "snkr_price_type": "SOLD", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/nLcAAeSwkcZrCdak/s-l225.jpg", "ebay_item_id": "287795837609", "ebay_current_hkd": 4779.0, "ebay_shipping_hkd": 63.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 37, "hours_left": 22.7, "item_end_time": "2026-12-21T00:14:00+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.8, "seller_feedback_score": 128168, "snkr_ref_hkd": 8668.0, "snkr_ref_jpy": 178900, "snkr_last_sold_hkd": 8668.0, "snkr_last_sold_jpy": 178900, "spread_hkd": 3826.0, "spread_pct": 44.1}, {"card_name": "Pokemon PSA 10 Rocket's Tyranitar Japanese VS Holo 1st Ed 142/141", "series": "JP PSA 10 · 142/141 · 1ED", "search_key": "142/141", "ebay_url": "https://www.ebay.com/itm/940166990261?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/92087", "snkr_price_type": "SOLD", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/~WMAAeSwKl9rHwG8/s-l225.jpg", "ebay_item_id": "940166990261", "ebay_current_hkd": 8031.0, "ebay_shipping_hkd": 150.0, "shipping_estimated": true, "shipping_unknown": true, "bids_count": 39, "hours_left": 22.5, "item_end_time": "2026-12-21T00:00:01+00:00", "estimated_quantity": null, "seller_feedback_pct": 100.0, "seller_feedback_score": 668, "snkr_ref_hkd": 14535.0, "snkr_ref_jpy": 300000, "snkr_last_sold_hkd": 14535.0, "snkr_last_sold_jpy": 300000, "spread_hkd": 6354.0, "spread_pct": 43.7}, {"card_name": "2015 POKEMON JAPANESE XY-P PROMO DOUBLE CRISIS COMBINI #109 MUDKIP PSA 10", "series": "JP PSA 10 · 109/XY-P", "search_key": "109/XY-P", "ebay_url": "https://www.ebay.com/itm/117560843066?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/411754", "snkr_price_type": "SOLD", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/szAAAeSw9yprFvI4/s-l225.jpg", "ebay_item_id": "117560843066", "ebay_current_hkd": 6346.0, "ebay_shipping_hkd": 47.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 14, "hours_left": 1.2, "item_end_time": "2026-12-20T02:43:00+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.9, "seller_feedback_score": 944537, "snkr_ref_hkd": 11144.0, "snkr_ref_jpy": 230000, "snkr_last_sold_hkd": 11144.0, "snkr_last_sold_jpy": 230000, "spread_hkd": 4751.0, "spread_pct": 42.6}, {"card_name": "2002 POKEMON JAPANESE T PROMO VOL. 15 #005/T SLOWBRO PSA 10", "series": "JP PSA 10 · 005/T", "search_key": "005/T", "ebay_url": "https://www.ebay.com/itm/117564477202?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/91861", "snkr_price_type": "SOLD", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/cjgAAeSw1AxrGtWV/s-l225.jpg", "ebay_item_id": "117564477202", "ebay_current_hkd": 4200.0, "ebay_shipping_hkd": 47.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 23, "hours_left": 0.7, "item_end_time": "2026-12-20T02:13:00+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.9, "seller_feedback_score": 944537, "snkr_ref_hkd": 7268.0, "snkr_ref_jpy": 150000, "snkr_last_sold_hkd": 7268.0, "snkr_last_sold_jpy": 150000, "spread_hkd": 3021.0, "spread_pct": 41.6}, {"card_name": "Pokemon Card PSA 10 Latios 046/L-P Lp HG & SS Special Pack Japanese Promo G", "series": "JP PSA 10 · 046/L-P", "search_key": "046/L-P", "ebay_url": "https://www.ebay.com/itm/287790914444?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/453469", "snkr_price_type": "ASK", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/84kAAeSwc9NrGXP6/s-l225.jpg", "ebay_item_id": "287790914444", "ebay_current_hkd": 4203.0, "ebay_shipping_hkd": 150.0, "shipping_estimated": true, "shipping_unknown": true, "bids_count": 13, "hours_left": 20.0, "item_end_time": "2026-12-20T21:32:00+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.9, "seller_feedback_score": 16424, "snkr_ref_hkd": 7267.0, "snkr_ref_jpy": 149999, "snkr_last_sold_hkd": null, "snkr_last_sold_jpy": null, "spread_hkd": 2914.0, "spread_pct": 40.1}, {"card_name": "2002 POKEMON JAPANESE SPLIT EARTH 1ST EDITION #065 EEVEE PSA 10", "series": "JP PSA 10 · 065/088 · 1ED", "search_key": "065/088", "ebay_url": "https://www.ebay.com/itm/840223984659?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/430149", "snkr_price_type": "SOLD", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/9jsAAeSwoy1rIaqN/s-l225.jpg", "ebay_item_id": "840223984659", "ebay_current_hkd": 3134.0, "ebay_shipping_hkd": 78.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 0, "hours_left": 19.6, "item_end_time": "2026-12-20T21:07:01+00:00", "estimated_quantity": null, "seller_feedback_pct": 100.0, "seller_feedback_score": 38, "snkr_ref_hkd": 5330.0, "snkr_ref_jpy": 110000, "snkr_last_sold_hkd": 5330.0, "snkr_last_sold_jpy": 110000, "spread_hkd": 2118.0, "spread_pct": 39.7}, {"card_name": "PSA 10 Cynthia Full Art 070/066 SR Ultra Moon SM5M 2017 Japanese Pokemon Ca", "series": "JP PSA 10 · 070/066", "search_key": "070/066", "ebay_url": "https://www.ebay.com/itm/336943424036?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/91317", "snkr_price_type": "SOLD", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/FkQAAeSwjzFrALDe/s-l225.jpg", "ebay_item_id": "336943424036", "ebay_current_hkd": 4603.0, "ebay_shipping_hkd": 150.0, "shipping_estimated": true, "shipping_unknown": true, "bids_count": 0, "hours_left": 12.0, "item_end_time": "2026-12-20T13:33:39+00:00", "estimated_quantity": null, "seller_feedback_pct": 100.0, "seller_feedback_score": 99, "snkr_ref_hkd": 7510.0, "snkr_ref_jpy": 155000, "snkr_last_sold_hkd": 7510.0, "snkr_last_sold_jpy": 155000, "spread_hkd": 2757.0, "spread_pct": 36.7}, {"card_name": "2002 Pokemon Japanese Promo Pikachu JR Rally #044/P PSA 10 GEM MINT", "series": "JP PSA 10 · 044/P", "search_key": "044/P", "ebay_url": "https://www.ebay.com/itm/128250898118?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/452584", "snkr_price_type": "SOLD", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/xeoAAeSwVJFrH~lo/s-l225.jpg", "ebay_item_id": "128250898118", "ebay_current_hkd": 27814.0, "ebay_shipping_hkd": 45.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 18, "hours_left": 0.6, "item_end_time": "2026-12-20T02:05:54+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.8, "seller_feedback_score": 1953866, "snkr_ref_hkd": 43605.0, "snkr_ref_jpy": 900000, "snkr_last_sold_hkd": 43605.0, "snkr_last_sold_jpy": 900000, "spread_hkd": 15746.0, "spread_pct": 36.1}, {"card_name": "2003 POKEMON JAPANESE RULERS OF THE HEAVENS #047 RAYQUAZA EX-HOLO PSA 10", "series": "JP PSA 10 · #047", "search_key": "#047", "ebay_url": "https://www.ebay.com/itm/900163464087?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/91829", "snkr_price_type": "ASK", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/6-oAAeSwFHZrHCfN/s-l225.jpg", "ebay_item_id": "900163464087", "ebay_current_hkd": 30948.0, "ebay_shipping_hkd": 47.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 56, "hours_left": 1.1, "item_end_time": "2026-12-20T02:37:00+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.9, "seller_feedback_score": 944537, "snkr_ref_hkd": 48353.0, "snkr_ref_jpy": 998000, "snkr_last_sold_hkd": null, "snkr_last_sold_jpy": null, "spread_hkd": 17358.0, "spread_pct": 35.9}, {"card_name": "2018 POKEMON JAPANESE SM-P PROMO #297 FULL ART/EEVEE & SNORLAX GX PSA 10", "series": "JP PSA 10 · 297/SM-P", "search_key": "297/SM-P", "ebay_url": "https://www.ebay.com/itm/117562639813?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/107497", "snkr_price_type": "SOLD", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/8z8AAeSwAbRrGPmt/s-l225.jpg", "ebay_item_id": "117562639813", "ebay_current_hkd": 2742.0, "ebay_shipping_hkd": 47.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 8, "hours_left": 1.1, "item_end_time": "2026-12-20T02:39:00+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.9, "seller_feedback_score": 944537, "snkr_ref_hkd": 4302.0, "snkr_ref_jpy": 88800, "snkr_last_sold_hkd": 4302.0, "snkr_last_sold_jpy": 88800, "spread_hkd": 1513.0, "spread_pct": 35.2}, {"card_name": "2012 Pokemon Japanese Promo Black White Rayquaza Holo #144/BW-P PSA 10 GEM ", "series": "JP PSA 10 · 144/BW-P", "search_key": "144/BW-P", "ebay_url": "https://www.ebay.com/itm/377731926512?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/91570", "snkr_price_type": "ASK", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/MkcAAeSwjYtrH~mk/s-l225.jpg", "ebay_item_id": "377731926512", "ebay_current_hkd": 3722.0, "ebay_shipping_hkd": 45.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 22, "hours_left": 1.2, "item_end_time": "2026-12-20T02:41:23+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.8, "seller_feedback_score": 1953866, "snkr_ref_hkd": 5812.0, "snkr_ref_jpy": 119950, "snkr_last_sold_hkd": null, "snkr_last_sold_jpy": null, "spread_hkd": 2045.0, "spread_pct": 35.2}, {"card_name": "2018 Pokemon SM-P Promos Pretend Boss Pikachu Team Skull #197/SM-P PSA 10", "series": "JP PSA 10 · 197/SM-P", "search_key": "197/SM-P", "ebay_url": "https://www.ebay.com/itm/377731924918?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/91230", "snkr_price_type": "SOLD", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/n5oAAeSwZYVrH~le/s-l225.jpg", "ebay_item_id": "377731924918", "ebay_current_hkd": 15255.0, "ebay_shipping_hkd": 45.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 29, "hours_left": 0.5, "item_end_time": "2026-12-20T02:00:39+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.8, "seller_feedback_score": 1953866, "snkr_ref_hkd": 23498.0, "snkr_ref_jpy": 485000, "snkr_last_sold_hkd": 23498.0, "snkr_last_sold_jpy": 485000, "spread_hkd": 8198.0, "spread_pct": 34.9}, {"card_name": "2020 POKEMON JAPANESE S-P PROMO #099 DETECTIVE PIKACHU PSA 10", "series": "JP PSA 10 · 099/S-P", "search_key": "099/S-P", "ebay_url": "https://www.ebay.com/itm/117564476741?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/91122", "snkr_price_type": "SOLD", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/LUwAAeSwBTJrGtWJ/s-l225.jpg", "ebay_item_id": "117564476741", "ebay_current_hkd": 3557.0, "ebay_shipping_hkd": 47.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 49, "hours_left": 1.0, "item_end_time": "2026-12-20T02:33:00+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.9, "seller_feedback_score": 944537, "snkr_ref_hkd": 5523.0, "snkr_ref_jpy": 114000, "snkr_last_sold_hkd": 5523.0, "snkr_last_sold_jpy": 114000, "spread_hkd": 1919.0, "spread_pct": 34.7}, {"card_name": "2017 Pokemon SM-P Promos Pikachu #068/SM-P PSA 10 GEM MINT", "series": "JP PSA 10 · 068/SM-P", "search_key": "068/SM-P", "ebay_url": "https://www.ebay.com/itm/128250898311?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/91209", "snkr_price_type": "SOLD", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/LGoAAeSwektrH~mB/s-l225.jpg", "ebay_item_id": "128250898311", "ebay_current_hkd": 15670.0, "ebay_shipping_hkd": 45.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 45, "hours_left": 0.8, "item_end_time": "2026-12-20T02:20:21+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.8, "seller_feedback_score": 1953866, "snkr_ref_hkd": 23498.0, "snkr_ref_jpy": 485000, "snkr_last_sold_hkd": 23498.0, "snkr_last_sold_jpy": 485000, "spread_hkd": 7783.0, "spread_pct": 33.1}, {"card_name": "Pokemon Dragonite Holo Expedition 126/128 1st Edition Japanese PSA 10 Gem M", "series": "JP PSA 10 · 126/128 · 1ED", "search_key": "126/128", "ebay_url": "https://www.ebay.com/itm/287795837645?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/92023", "snkr_price_type": "SOLD", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/vCYAAeSw3YRrCdX6/s-l225.jpg", "ebay_item_id": "287795837645", "ebay_current_hkd": 27814.0, "ebay_shipping_hkd": 63.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 17, "hours_left": 21.8, "item_end_time": "2026-12-20T23:16:00+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.8, "seller_feedback_score": 128168, "snkr_ref_hkd": 41182.0, "snkr_ref_jpy": 850000, "snkr_last_sold_hkd": 41182.0, "snkr_last_sold_jpy": 850000, "spread_hkd": 13305.0, "spread_pct": 32.3}, {"card_name": "2018 Pokemon SM-P Promos Pretend Tea Ceremony Pikachu #325/SM-P PSA 10 GEM ", "series": "JP PSA 10 · 325/SM-P", "search_key": "325/SM-P", "ebay_url": "https://www.ebay.com/itm/377731923163?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/91260", "snkr_price_type": "SOLD", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/KPAAAeSwAANrH~lA/s-l225.jpg", "ebay_item_id": "377731923163", "ebay_current_hkd": 5876.0, "ebay_shipping_hkd": 45.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 41, "hours_left": 0.2, "item_end_time": "2026-12-20T01:40:56+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.8, "seller_feedback_score": 1953866, "snkr_ref_hkd": 8668.0, "snkr_ref_jpy": 178900, "snkr_last_sold_hkd": 8668.0, "snkr_last_sold_jpy": 178900, "spread_hkd": 2747.0, "spread_pct": 31.7}, {"card_name": "2002 Pokemon Japanese e-Card 3 Scizor #75 PSA 10 GEM MINT", "series": "JP PSA 10 · #075", "search_key": "#075", "ebay_url": "https://www.ebay.com/itm/128250898709?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/91895", "snkr_price_type": "SOLD", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/CO0AAeSwwcdrH~mr/s-l225.jpg", "ebay_item_id": "128250898709", "ebay_current_hkd": 6190.0, "ebay_shipping_hkd": 45.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 31, "hours_left": 1.2, "item_end_time": "2026-12-20T02:45:19+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.8, "seller_feedback_score": 1953866, "snkr_ref_hkd": 9109.0, "snkr_ref_jpy": 188000, "snkr_last_sold_hkd": 9109.0, "snkr_last_sold_jpy": 188000, "spread_hkd": 2874.0, "spread_pct": 31.6}, {"card_name": "2010 POKEMON JAPANESE REVIVING LEGENDS 1ST EDITION #037 UMBREON-HOLO PSA 10", "series": "JP PSA 10 · 037/080 · 1ED", "search_key": "037/080", "ebay_url": "https://www.ebay.com/itm/307330517283?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/320350", "snkr_price_type": "SOLD", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/oWoAAeSw-kNrHEBz/s-l225.jpg", "ebay_item_id": "307330517283", "ebay_current_hkd": 6511.0, "ebay_shipping_hkd": 47.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 15, "hours_left": 1.0, "item_end_time": "2026-12-20T02:28:00+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.9, "seller_feedback_score": 944537, "snkr_ref_hkd": 9448.0, "snkr_ref_jpy": 195000, "snkr_last_sold_hkd": 9448.0, "snkr_last_sold_jpy": 195000, "spread_hkd": 2890.0, "spread_pct": 30.6}, {"card_name": "2018 Pokemon Japanese Pretend Boss Pikachu Rockets Ambition #195/SM-P PSA 1", "series": "JP PSA 10 · 195/SM-P", "search_key": "195/SM-P", "ebay_url": "https://www.ebay.com/itm/128250898027?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/91228", "snkr_price_type": "SOLD", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/-IQAAeSwhrBrH~lc/s-l225.jpg", "ebay_item_id": "128250898027", "ebay_current_hkd": 13092.0, "ebay_shipping_hkd": 45.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 15, "hours_left": 0.5, "item_end_time": "2026-12-20T01:59:20+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.8, "seller_feedback_score": 1953866, "snkr_ref_hkd": 18896.0, "snkr_ref_jpy": 390000, "snkr_last_sold_hkd": 18896.0, "snkr_last_sold_jpy": 390000, "spread_hkd": 5759.0, "spread_pct": 30.5}, {"card_name": "Pokemon XY Promos JP - XY-P Pikachu #175/XY-P PSA 10 GEM MINT", "series": "JP PSA 10 · 175/XY-P", "search_key": "175/XY-P", "ebay_url": "https://www.ebay.com/itm/377731926310?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/91412", "snkr_price_type": "SOLD", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/UQkAAeSw75trH~mY/s-l225.jpg", "ebay_item_id": "377731926310", "ebay_current_hkd": 17433.0, "ebay_shipping_hkd": 45.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 28, "hours_left": 1.0, "item_end_time": "2026-12-20T02:33:30+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.8, "seller_feedback_score": 1953866, "snkr_ref_hkd": 24952.0, "snkr_ref_jpy": 515000, "snkr_last_sold_hkd": 24952.0, "snkr_last_sold_jpy": 515000, "spread_hkd": 7474.0, "spread_pct": 30.0}, {"card_name": "1999 POKEMON JAPANESE GYM 2 #6 BLAINE'S CHARIZARD-HOLO PSA 10", "series": "JP PSA 10 · NO.006 · PMCG-G2·BLAINE", "search_key": "NO.006", "ebay_url": "https://www.ebay.com/itm/117564274008?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/92141", "snkr_price_type": "SOLD", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/LLoAAeSw9idrGq3A/s-l225.jpg", "ebay_item_id": "117564274008", "ebay_current_hkd": 16258.0, "ebay_shipping_hkd": 47.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 44, "hours_left": 1.2, "item_end_time": "2026-12-20T02:40:00+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.9, "seller_feedback_score": 944537, "snkr_ref_hkd": 23256.0, "snkr_ref_jpy": 480000, "snkr_last_sold_hkd": 23256.0, "snkr_last_sold_jpy": 480000, "spread_hkd": 6951.0, "spread_pct": 29.9}, {"card_name": "2018 Pokemon SM-P Promos Gentlemanly Pikachu #210/SM-P PSA 10 GEM MINT", "series": "JP PSA 10 · 210/SM-P", "search_key": "210/SM-P", "ebay_url": "https://www.ebay.com/itm/128250899098?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/91242", "snkr_price_type": "SOLD", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/h78AAeSwuPlrH~nj/s-l225.jpg", "ebay_item_id": "128250899098", "ebay_current_hkd": 11557.0, "ebay_shipping_hkd": 45.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 14, "hours_left": 1.8, "item_end_time": "2026-12-20T03:20:48+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.8, "seller_feedback_score": 1953866, "snkr_ref_hkd": 16473.0, "snkr_ref_jpy": 340000, "snkr_last_sold_hkd": 16473.0, "snkr_last_sold_jpy": 340000, "spread_hkd": 4871.0, "spread_pct": 29.6}, {"card_name": "Mewtwo EX Pokemon 2011 BW3 Psycho Drive SR 1st Japanese 055/052 PSA 10 Pop ", "series": "JP PSA 10 · 055/052 · 1ED", "search_key": "055/052", "ebay_url": "https://www.ebay.com/itm/227663552170?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/404640", "snkr_price_type": "ASK", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/qPwAAeSwP7Rq82nB/s-l225.jpg", "ebay_item_id": "227663552170", "ebay_current_hkd": 18020.0, "ebay_shipping_hkd": 0.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 0, "hours_left": 17.6, "item_end_time": "2026-12-20T19:03:59+00:00", "estimated_quantity": null, "seller_feedback_pct": 100.0, "seller_feedback_score": 206, "snkr_ref_hkd": 25582.0, "snkr_ref_jpy": 528000, "snkr_last_sold_hkd": null, "snkr_last_sold_jpy": null, "spread_hkd": 7562.0, "spread_pct": 29.6}, {"card_name": "2018 Pokemon SM-P Promos Easter's Pikachu #055/SM-P PSA 10 GEM MINT", "series": "JP PSA 10 · 055/SM-P", "search_key": "055/SM-P", "ebay_url": "https://www.ebay.com/itm/128250899072?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/91222", "snkr_price_type": "SOLD", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/PB0AAeSw0lVrH~ni/s-l225.jpg", "ebay_item_id": "128250899072", "ebay_current_hkd": 17825.0, "ebay_shipping_hkd": 45.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 23, "hours_left": 1.8, "item_end_time": "2026-12-20T03:19:29+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.8, "seller_feedback_score": 1953866, "snkr_ref_hkd": 25194.0, "snkr_ref_jpy": 520000, "snkr_last_sold_hkd": 25194.0, "snkr_last_sold_jpy": 520000, "spread_hkd": 7324.0, "spread_pct": 29.1}, {"card_name": "2018 Pokemon SM-P Promos Cherry Blossom Afro Pikachu #211/SM-P PSA 10 GEM M", "series": "JP PSA 10 · 211/SM-P", "search_key": "211/SM-P", "ebay_url": "https://www.ebay.com/itm/128250899197?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/91251", "snkr_price_type": "SOLD", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/PuMAAeSwIJlrH~nt/s-l225.jpg", "ebay_item_id": "128250899197", "ebay_current_hkd": 9794.0, "ebay_shipping_hkd": 45.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 41, "hours_left": 1.9, "item_end_time": "2026-12-20T03:27:22+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.8, "seller_feedback_score": 1953866, "snkr_ref_hkd": 13566.0, "snkr_ref_jpy": 279999, "snkr_last_sold_hkd": 13566.0, "snkr_last_sold_jpy": 279999, "spread_hkd": 3727.0, "spread_pct": 27.5}, {"card_name": "Pokemon 2021 S6a #089 Leafeon VMAX Hyper Rare Japanese Holo PSA 10 TCG", "series": "JP PSA 10 · #089", "search_key": "#089", "ebay_url": "https://www.ebay.com/itm/960331512534?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/93023", "snkr_price_type": "SOLD", "listing_type": "BIN", "image_url": "https://i.ebayimg.com/images/g/2N8AAeSw2BprJxlF/s-l225.jpg", "ebay_item_id": "960331512534", "ebay_current_hkd": 3918.0, "ebay_shipping_hkd": 150.0, "shipping_estimated": true, "shipping_unknown": true, "bids_count": 0, "hours_left": null, "item_end_time": null, "estimated_quantity": null, "seller_feedback_pct": 100.0, "seller_feedback_score": 31, "snkr_ref_hkd": 5572.0, "snkr_ref_jpy": 115000, "snkr_last_sold_hkd": 5572.0, "snkr_last_sold_jpy": 115000, "spread_hkd": 1504.0, "spread_pct": 27.0}, {"card_name": "2018 Pokemon SM-P Promos Pretend Grunt Pikachu #014/SM-P PSA 10 GEM MINT", "series": "JP PSA 10 · 014/SM-P", "search_key": "014/SM-P", "ebay_url": "https://www.ebay.com/itm/128250898056?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/91231", "snkr_price_type": "SOLD", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/~~wAAeSwdxlrH~lh/s-l225.jpg", "ebay_item_id": "128250898056", "ebay_current_hkd": 17629.0, "ebay_shipping_hkd": 45.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 14, "hours_left": 0.5, "item_end_time": "2026-12-20T02:01:58+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.8, "seller_feedback_score": 1953866, "snkr_ref_hkd": 24128.0, "snkr_ref_jpy": 498000, "snkr_last_sold_hkd": 24128.0, "snkr_last_sold_jpy": 498000, "spread_hkd": 6454.0, "spread_pct": 26.7}, {"card_name": "2020 POKEMON JAPANESE S-P PROMO #036 RESCUE TEAM DX'S PIKACHU PSA 10", "series": "JP PSA 10 · 036/S-P", "search_key": "036/S-P", "ebay_url": "https://www.ebay.com/itm/900163542978?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/91121", "snkr_price_type": "SOLD", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/CDoAAeSwQa1rHC~Y/s-l225.jpg", "ebay_item_id": "900163542978", "ebay_current_hkd": 5210.0, "ebay_shipping_hkd": 47.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 27, "hours_left": 0.8, "item_end_time": "2026-12-20T02:16:00+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.9, "seller_feedback_score": 944537, "snkr_ref_hkd": 7171.0, "snkr_ref_jpy": 148000, "snkr_last_sold_hkd": 7171.0, "snkr_last_sold_jpy": 148000, "spread_hkd": 1914.0, "spread_pct": 26.7}, {"card_name": "Pokemon XY Promos JP - XY-P Okuge-sama and Maiko-han Pikachu #221/XY-P PSA ", "series": "JP PSA 10 · 221/XY-P", "search_key": "221/XY-P", "ebay_url": "https://www.ebay.com/itm/128250899108?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/91423", "snkr_price_type": "SOLD", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/GJ4AAeSwbIdrH~nk/s-l225.jpg", "ebay_item_id": "128250899108", "ebay_current_hkd": 11165.0, "ebay_shipping_hkd": 45.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 12, "hours_left": 1.9, "item_end_time": "2026-12-20T03:22:07+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.8, "seller_feedback_score": 1953866, "snkr_ref_hkd": 15262.0, "snkr_ref_jpy": 315000, "snkr_last_sold_hkd": 15262.0, "snkr_last_sold_jpy": 315000, "spread_hkd": 4052.0, "spread_pct": 26.5}, {"card_name": "Japanese Gym 2 Sabrina's Gengar Holo #94 PSA 10 Gem Mint with a Swirl!", "series": "JP PSA 10 · NO.094 · PMCG-G2·SABRINA", "search_key": "NO.094", "ebay_url": "https://www.ebay.com/itm/267859030900?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/92143", "snkr_price_type": "SOLD", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/7HoAAeSw5xRrCJTJ/s-l225.jpg", "ebay_item_id": "267859030900", "ebay_current_hkd": 47010.0, "ebay_shipping_hkd": 0.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 0, "hours_left": 12.5, "item_end_time": "2026-12-20T14:00:01+00:00", "estimated_quantity": null, "seller_feedback_pct": 0.0, "seller_feedback_score": 36, "snkr_ref_hkd": 62985.0, "snkr_ref_jpy": 1300000, "snkr_last_sold_hkd": 62985.0, "snkr_last_sold_jpy": 1300000, "spread_hkd": 15975.0, "spread_pct": 25.4}, {"card_name": "2002 Pokemon Japanese Promo Dragonite Trainers Magazine Vol 19 #018/T PSA 1", "series": "JP PSA 10 · 018/T", "search_key": "018/T", "ebay_url": "https://www.ebay.com/itm/377731923623?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/91845", "snkr_price_type": "SOLD", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/F1sAAeSwLotrH~lE/s-l225.jpg", "ebay_item_id": "377731923623", "ebay_current_hkd": 24680.0, "ebay_shipping_hkd": 45.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 20, "hours_left": 0.2, "item_end_time": "2026-12-20T01:43:34+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.8, "seller_feedback_score": 1953866, "snkr_ref_hkd": 32946.0, "snkr_ref_jpy": 680000, "snkr_last_sold_hkd": 32946.0, "snkr_last_sold_jpy": 680000, "spread_hkd": 8221.0, "spread_pct": 25.0}, {"card_name": "2019 POKEMON JAPANESE SM-P PROMO #365 FULL ART/ARMORED MEWTWO PSA 10", "series": "JP PSA 10 · 365/SM-P", "search_key": "365/SM-P", "ebay_url": "https://www.ebay.com/itm/307326763800?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/107574", "snkr_price_type": "SOLD", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/KKEAAeSw1WVrGYkE/s-l225.jpg", "ebay_item_id": "307326763800", "ebay_current_hkd": 4035.0, "ebay_shipping_hkd": 47.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 12, "hours_left": 1.3, "item_end_time": "2026-12-20T02:51:00+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.9, "seller_feedback_score": 944537, "snkr_ref_hkd": 5426.0, "snkr_ref_jpy": 112000, "snkr_last_sold_hkd": 5426.0, "snkr_last_sold_jpy": 112000, "spread_hkd": 1344.0, "spread_pct": 24.8}, {"card_name": "Pokemon Card PSA 10 Jirachi 235/XY-P Premoim Champion Pack Promo Holo Japan", "series": "JP PSA 10 · 235/XY-P", "search_key": "235/XY-P", "ebay_url": "https://www.ebay.com/itm/287785440249?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/91414", "snkr_price_type": "SOLD", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/rW0AAeSwwTlrFr3C/s-l225.jpg", "ebay_item_id": "287785440249", "ebay_current_hkd": 10207.0, "ebay_shipping_hkd": 1501.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 19, "hours_left": 20.4, "item_end_time": "2026-12-20T21:54:00+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.9, "seller_feedback_score": 16424, "snkr_ref_hkd": 15504.0, "snkr_ref_jpy": 320000, "snkr_last_sold_hkd": 15504.0, "snkr_last_sold_jpy": 320000, "spread_hkd": 3796.0, "spread_pct": 24.5}, {"card_name": "2018 Pokemon Japanese SM Promo Munch A Retrospective #288/SM-P Pikachu PSA ", "series": "JP PSA 10 · 288/SM-P", "search_key": "288/SM-P", "ebay_url": "https://www.ebay.com/itm/960314211752?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/100090", "snkr_price_type": "ASK", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/weAAAeSwl8NrId~H/s-l225.jpg", "ebay_item_id": "960314211752", "ebay_current_hkd": 79134.0, "ebay_shipping_hkd": 0.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 23, "hours_left": 4.8, "item_end_time": "2026-12-20T06:19:33+00:00", "estimated_quantity": null, "seller_feedback_pct": 100.0, "seller_feedback_score": 543, "snkr_ref_hkd": 103925.0, "snkr_ref_jpy": 2145000, "snkr_last_sold_hkd": null, "snkr_last_sold_jpy": null, "spread_hkd": 24791.0, "spread_pct": 23.9}, {"card_name": "Pokemon Card PSA 10 Venusaur 012/P Starter Triple Get Campaign Promo Japane", "series": "JP PSA 10 · 012/P", "search_key": "012/P", "ebay_url": "https://www.ebay.com/itm/287785440313?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/91836", "snkr_price_type": "ASK", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/hDkAAeSwdM5rFr3C/s-l225.jpg", "ebay_item_id": "287785440313", "ebay_current_hkd": 15010.0, "ebay_shipping_hkd": 1501.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 29, "hours_left": 21.1, "item_end_time": "2026-12-20T22:37:00+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.9, "seller_feedback_score": 16424, "snkr_ref_hkd": 21706.0, "snkr_ref_jpy": 448000, "snkr_last_sold_hkd": null, "snkr_last_sold_jpy": null, "spread_hkd": 5195.0, "spread_pct": 23.9}, {"card_name": "Pokemon Card PSA 10 Pikachu 369/SM-P Together With The Wind JPN Promo", "series": "JP PSA 10 · 369/SM-P", "search_key": "369/SM-P", "ebay_url": "https://www.ebay.com/itm/287785440296?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/93071", "snkr_price_type": "ASK", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/wxMAAeSwQ8NrFr3G/s-l225.jpg", "ebay_item_id": "287785440296", "ebay_current_hkd": 6705.0, "ebay_shipping_hkd": 1501.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 21, "hours_left": 20.5, "item_end_time": "2026-12-20T22:00:00+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.9, "seller_feedback_score": 16424, "snkr_ref_hkd": 10659.0, "snkr_ref_jpy": 220000, "snkr_last_sold_hkd": null, "snkr_last_sold_jpy": null, "spread_hkd": 2453.0, "spread_pct": 23.0}, {"card_name": "Pokemon Psyduck The Town On No Map 020/092 1st Edition Japanese PSA 10 Gem ", "series": "JP PSA 10 · 020/092 · 1ED", "search_key": "020/092", "ebay_url": "https://www.ebay.com/itm/287795837625?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/429462", "snkr_price_type": "SOLD", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/XBcAAeSwv~xrCdW8/s-l225.jpg", "ebay_item_id": "287795837625", "ebay_current_hkd": 10773.0, "ebay_shipping_hkd": 102.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 20, "hours_left": 21.8, "item_end_time": "2026-12-20T23:19:00+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.8, "seller_feedback_score": 128168, "snkr_ref_hkd": 14050.0, "snkr_ref_jpy": 290000, "snkr_last_sold_hkd": 14050.0, "snkr_last_sold_jpy": 290000, "spread_hkd": 3175.0, "spread_pct": 22.6}, {"card_name": "2002 POKEMON JAPANESE P PROMO JR POKEMON HAPPY ADVENTURE RALLY #047 LUGIA P", "series": "JP PSA 10 · 047/P", "search_key": "047/P", "ebay_url": "https://www.ebay.com/itm/307330365671?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/452587", "snkr_price_type": "ASK", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/nBoAAeSw9HprHCJp/s-l225.jpg", "ebay_item_id": "307330365671", "ebay_current_hkd": 27422.0, "ebay_shipping_hkd": 47.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 0, "hours_left": 0.8, "item_end_time": "2026-12-20T02:20:00+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.9, "seller_feedback_score": 944537, "snkr_ref_hkd": 35417.0, "snkr_ref_jpy": 731000, "snkr_last_sold_hkd": null, "snkr_last_sold_jpy": null, "spread_hkd": 7948.0, "spread_pct": 22.4}, {"card_name": "The Pokémon Company Umbreon ex SV8a 217/187 JP Special Art Rare Foil PSA 10", "series": "JP PSA 10 · 217/187", "search_key": "217/187", "ebay_url": "https://www.ebay.com/itm/366878966564?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/455596", "snkr_price_type": "ASK", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/evcAAeSwDl5rHnux/s-l225.jpg", "ebay_item_id": "366878966564", "ebay_current_hkd": 2633.0, "ebay_shipping_hkd": 0.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 22, "hours_left": 9.8, "item_end_time": "2026-12-20T11:21:43+00:00", "estimated_quantity": null, "seller_feedback_pct": 100.0, "seller_feedback_score": 7, "snkr_ref_hkd": 3392.0, "snkr_ref_jpy": 70000, "snkr_last_sold_hkd": null, "snkr_last_sold_jpy": null, "spread_hkd": 759.0, "spread_pct": 22.4}, {"card_name": "2022 POKEMON JAPANESE S-P PROMO #323 FULL ART/PIKACHU PSA 10", "series": "JP PSA 10 · 323/S-P", "search_key": "323/S-P", "ebay_url": "https://www.ebay.com/itm/117561823821?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/104514", "snkr_price_type": "SOLD", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/xJ0AAeSw5I5rGANM/s-l225.jpg", "ebay_item_id": "117561823821", "ebay_current_hkd": 3565.0, "ebay_shipping_hkd": 47.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 55, "hours_left": 0.7, "item_end_time": "2026-12-20T02:12:00+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.9, "seller_feedback_score": 944537, "snkr_ref_hkd": 4646.0, "snkr_ref_jpy": 95900, "snkr_last_sold_hkd": 4646.0, "snkr_last_sold_jpy": 95900, "spread_hkd": 1034.0, "spread_pct": 22.3}, {"card_name": "Pokémon PSA 10 Latios EX 054/051 Spiral Force Japanese 1st Edition Full Art", "series": "JP PSA 10 · 054/051 · 1ED", "search_key": "054/051", "ebay_url": "https://www.ebay.com/itm/940166998851?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/91594", "snkr_price_type": "ASK", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/uokAAeSwJOdrHwTs/s-l225.jpg", "ebay_item_id": "940166998851", "ebay_current_hkd": 11126.0, "ebay_shipping_hkd": 150.0, "shipping_estimated": true, "shipping_unknown": true, "bids_count": 30, "hours_left": 23.3, "item_end_time": "2026-12-21T00:50:01+00:00", "estimated_quantity": null, "seller_feedback_pct": 100.0, "seller_feedback_score": 668, "snkr_ref_hkd": 14438.0, "snkr_ref_jpy": 298000, "snkr_last_sold_hkd": null, "snkr_last_sold_jpy": null, "spread_hkd": 3162.0, "spread_pct": 21.9}, {"card_name": "2018 Pokemon SM-P Promos Yokohama's Pikachu #280/SM-P PSA 10 GEM MINT", "series": "JP PSA 10 · 280/SM-P", "search_key": "280/SM-P", "ebay_url": "https://www.ebay.com/itm/377731923468?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/93067", "snkr_price_type": "SOLD", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/-ZgAAeSw9bZrH~lC/s-l225.jpg", "ebay_item_id": "377731923468", "ebay_current_hkd": 11901.0, "ebay_shipping_hkd": 45.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 23, "hours_left": 0.2, "item_end_time": "2026-12-20T01:42:15+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.8, "seller_feedback_score": 1953866, "snkr_ref_hkd": 15262.0, "snkr_ref_jpy": 315000, "snkr_last_sold_hkd": 15262.0, "snkr_last_sold_jpy": 315000, "spread_hkd": 3316.0, "spread_pct": 21.7}, {"card_name": "Pokemon Card PSA 10 Red's Pikachu 270/SM-P 20th Anniversary Promo JPN GEM M", "series": "JP PSA 10 · 270/SM-P", "search_key": "270/SM-P", "ebay_url": "https://www.ebay.com/itm/287785440250?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/107447", "snkr_price_type": "SOLD", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/z6MAAeSwsO1rFr3H/s-l225.jpg", "ebay_item_id": "287785440250", "ebay_current_hkd": 5853.0, "ebay_shipping_hkd": 150.0, "shipping_estimated": true, "shipping_unknown": true, "bids_count": 11, "hours_left": 20.4, "item_end_time": "2026-12-20T21:55:00+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.9, "seller_feedback_score": 16424, "snkr_ref_hkd": 7655.0, "snkr_ref_jpy": 158000, "snkr_last_sold_hkd": 7655.0, "snkr_last_sold_jpy": 158000, "spread_hkd": 1652.0, "spread_pct": 21.6}, {"card_name": "2019 PIKACHU 054/049 DREAM LEAGUE POKEMON JAPANESE PSA 10 GEM MINT", "series": "JP PSA 10 · 054/049", "search_key": "054/049", "ebay_url": "https://www.ebay.com/itm/900154059324?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/126664", "snkr_price_type": "SOLD", "listing_type": "BIN", "image_url": "https://i.ebayimg.com/images/g/JHYAAeSwXVNrF0Yu/s-l225.jpg", "ebay_item_id": "900154059324", "ebay_current_hkd": 2507.0, "ebay_shipping_hkd": 0.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 0, "hours_left": null, "item_end_time": null, "estimated_quantity": null, "seller_feedback_pct": 99.7, "seller_feedback_score": 4022, "snkr_ref_hkd": 3198.0, "snkr_ref_jpy": 66000, "snkr_last_sold_hkd": 3198.0, "snkr_last_sold_jpy": 66000, "spread_hkd": 691.0, "spread_pct": 21.6}, {"card_name": "2019 Pokemon Sun And Moon Japanese Pikachu #054 PSA 10 Dream League Gem Min", "series": "JP PSA 10 · #054", "search_key": "#054", "ebay_url": "https://www.ebay.com/itm/920124752771?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/126664", "snkr_price_type": "SOLD", "listing_type": "BIN", "image_url": "https://i.ebayimg.com/images/g/7TMAAeSwUUNq9Ru3/s-l225.jpg", "ebay_item_id": "920124752771", "ebay_current_hkd": 2507.0, "ebay_shipping_hkd": 0.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 0, "hours_left": null, "item_end_time": null, "estimated_quantity": null, "seller_feedback_pct": 100.0, "seller_feedback_score": 2802, "snkr_ref_hkd": 3198.0, "snkr_ref_jpy": 66000, "snkr_last_sold_hkd": 3198.0, "snkr_last_sold_jpy": 66000, "spread_hkd": 691.0, "spread_pct": 21.6}, {"card_name": "2020 POKEMON JAPANESE S-P PROMO #036 RESCUE TEAM DX'S PIKACHU PSA 10", "series": "JP PSA 10 · 036/S-P", "search_key": "036/S-P", "ebay_url": "https://www.ebay.com/itm/117565512129?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/91121", "snkr_price_type": "SOLD", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/fH8AAeSwnqJrG~Ei/s-l225.jpg", "ebay_item_id": "117565512129", "ebay_current_hkd": 5641.0, "ebay_shipping_hkd": 47.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 15, "hours_left": 0.8, "item_end_time": "2026-12-20T02:19:00+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.9, "seller_feedback_score": 944537, "snkr_ref_hkd": 7171.0, "snkr_ref_jpy": 148000, "snkr_last_sold_hkd": 7171.0, "snkr_last_sold_jpy": 148000, "spread_hkd": 1483.0, "spread_pct": 20.7}, {"card_name": "2002 POKEMON JAPANESE THEATER LIMITED VS #003 MISTY'S POLITOED PSA 10", "series": "JP PSA 10 · 003/018", "search_key": "003/018", "ebay_url": "https://www.ebay.com/itm/900164299893?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/110726", "snkr_price_type": "SOLD", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/stkAAeSwIPJrHKRr/s-l225.jpg", "ebay_item_id": "900164299893", "ebay_current_hkd": 3526.0, "ebay_shipping_hkd": 47.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 28, "hours_left": 0.8, "item_end_time": "2026-12-20T02:20:00+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.9, "seller_feedback_score": 944537, "snkr_ref_hkd": 4457.0, "snkr_ref_jpy": 92000, "snkr_last_sold_hkd": 4457.0, "snkr_last_sold_jpy": 92000, "spread_hkd": 884.0, "spread_pct": 19.8}, {"card_name": "2024 Pokemon Japanese SV8a Terastal Fest ex SAR #217 Umbreon ex PSA 10", "series": "JP PSA 10 · 217/187", "search_key": "217/187", "ebay_url": "https://www.ebay.com/itm/227655410385?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/455596", "snkr_price_type": "ASK", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/gHAAAeSwnMBrGl8b/s-l225.jpg", "ebay_item_id": "227655410385", "ebay_current_hkd": 2586.0, "ebay_shipping_hkd": 150.0, "shipping_estimated": true, "shipping_unknown": true, "bids_count": 57, "hours_left": 8.4, "item_end_time": "2026-12-20T09:54:00+00:00", "estimated_quantity": null, "seller_feedback_pct": 100.0, "seller_feedback_score": 923, "snkr_ref_hkd": 3392.0, "snkr_ref_jpy": 70000, "snkr_last_sold_hkd": null, "snkr_last_sold_jpy": null, "spread_hkd": 656.0, "spread_pct": 19.3}, {"card_name": "2004 POKEMON JAPANESE PLAY PROMO SUBSCRIPTION BONUS #013 _____'S MEW PSA 10", "series": "JP PSA 10 · 013/PLAY", "search_key": "013/PLAY", "ebay_url": "https://www.ebay.com/itm/307330365967?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/440467", "snkr_price_type": "SOLD", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/PH0AAeSwX25rHCJ5/s-l225.jpg", "ebay_item_id": "307330365967", "ebay_current_hkd": 47010.0, "ebay_shipping_hkd": 47.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 0, "hours_left": 1.2, "item_end_time": "2026-12-20T02:44:00+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.9, "seller_feedback_score": 944537, "snkr_ref_hkd": 58140.0, "snkr_ref_jpy": 1200000, "snkr_last_sold_hkd": 58140.0, "snkr_last_sold_jpy": 1200000, "spread_hkd": 11083.0, "spread_pct": 19.1}, {"card_name": "2018 POKEMON JAPANESE SM-P PROMO #280 YOKOHAMA'S PIKACHU PSA 10", "series": "JP PSA 10 · 280/SM-P", "search_key": "280/SM-P", "ebay_url": "https://www.ebay.com/itm/900162975288?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/93067", "snkr_price_type": "SOLD", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/ucAAAeSweZNrG~Wy/s-l225.jpg", "ebay_item_id": "900162975288", "ebay_current_hkd": 12324.0, "ebay_shipping_hkd": 47.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 20, "hours_left": 1.4, "item_end_time": "2026-12-20T02:54:00+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.9, "seller_feedback_score": 944537, "snkr_ref_hkd": 15262.0, "snkr_ref_jpy": 315000, "snkr_last_sold_hkd": 15262.0, "snkr_last_sold_jpy": 315000, "spread_hkd": 2891.0, "spread_pct": 18.9}, {"card_name": "2023 Pokemon Japanese Pikachu Ex #001/030 PSA 10 GEM MINT", "series": "JP PSA 10 · 001/030", "search_key": "001/030", "ebay_url": "https://www.ebay.com/itm/377731926372?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/131236", "snkr_price_type": "SOLD", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/92cAAeSwt1drH~md/s-l225.jpg", "ebay_item_id": "377731926372", "ebay_current_hkd": 2742.0, "ebay_shipping_hkd": 45.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 28, "hours_left": 1.1, "item_end_time": "2026-12-20T02:36:07+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.8, "seller_feedback_score": 1953866, "snkr_ref_hkd": 3430.0, "snkr_ref_jpy": 70800, "snkr_last_sold_hkd": 3430.0, "snkr_last_sold_jpy": 70800, "spread_hkd": 643.0, "spread_pct": 18.7}, {"card_name": "2020 POKEMON JAPANESE S-P RESCUE TEAM DX #036 RESCUE TEAM DX'S PIKACHU PSA ", "series": "JP PSA 10 · 036/S-P", "search_key": "036/S-P", "ebay_url": "https://www.ebay.com/itm/117565771921?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/91121", "snkr_price_type": "SOLD", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/qG8AAeSw4w9rHEB~/s-l225.jpg", "ebay_item_id": "117565771921", "ebay_current_hkd": 5798.0, "ebay_shipping_hkd": 47.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 25, "hours_left": 1.2, "item_end_time": "2026-12-20T02:40:00+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.9, "seller_feedback_score": 944537, "snkr_ref_hkd": 7171.0, "snkr_ref_jpy": 148000, "snkr_last_sold_hkd": 7171.0, "snkr_last_sold_jpy": 148000, "spread_hkd": 1326.0, "spread_pct": 18.5}, {"card_name": "The Pokémon Company 2022 Japanese S12 Paradigm Trigger Lugia V 110/098 PSA ", "series": "JP PSA 10 · 110/098", "search_key": "110/098", "ebay_url": "https://www.ebay.com/itm/900168352696?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/100567", "snkr_price_type": "ASK", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/vZoAAeSwJUVq-hze/s-l225.jpg", "ebay_item_id": "900168352696", "ebay_current_hkd": 7007.0, "ebay_shipping_hkd": 68.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 0, "hours_left": 19.5, "item_end_time": "2026-12-20T21:01:26+00:00", "estimated_quantity": null, "seller_feedback_pct": 100.0, "seller_feedback_score": 24, "snkr_ref_hkd": 8673.0, "snkr_ref_jpy": 179000, "snkr_last_sold_hkd": null, "snkr_last_sold_jpy": null, "spread_hkd": 1598.0, "spread_pct": 18.4}, {"card_name": "2002 Pokemon Japanese Alto Mare's Latias Theater Limited Vs #011/018 PSA 10", "series": "JP PSA 10 · 011/018", "search_key": "011/018", "ebay_url": "https://www.ebay.com/itm/377731922755?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/91940", "snkr_price_type": "ASK", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/Fv8AAeSwLotrH~k3/s-l225.jpg", "ebay_item_id": "377731922755", "ebay_current_hkd": 31544.0, "ebay_shipping_hkd": 45.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 32, "hours_left": 0.8, "item_end_time": "2026-12-20T02:21:25+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.8, "seller_feedback_score": 1953866, "snkr_ref_hkd": 38518.0, "snkr_ref_jpy": 795000, "snkr_last_sold_hkd": null, "snkr_last_sold_jpy": null, "spread_hkd": 6929.0, "spread_pct": 18.0}, {"card_name": "2010 POKEMON JAPANESE LOST LINK #012 PACHIRISU-HOLO PSA 10", "series": "JP PSA 10 · #012", "search_key": "#012", "ebay_url": "https://www.ebay.com/itm/900157765888?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/562581", "snkr_price_type": "SOLD", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/at8AAeSwxQVrGU1i/s-l225.jpg", "ebay_item_id": "900157765888", "ebay_current_hkd": 3134.0, "ebay_shipping_hkd": 47.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 1, "hours_left": 1.2, "item_end_time": "2026-12-20T02:43:00+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.9, "seller_feedback_score": 944537, "snkr_ref_hkd": 3852.0, "snkr_ref_jpy": 79500, "snkr_last_sold_hkd": 3852.0, "snkr_last_sold_jpy": 79500, "spread_hkd": 671.0, "spread_pct": 17.4}, {"card_name": "Pokemon Psyduck Japanese Munch Scream Promo 286/SM-P PSA 10 Gem Mint 2018", "series": "JP PSA 10 · 286/SM-P", "search_key": "286/SM-P", "ebay_url": "https://www.ebay.com/itm/257898855964?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/100091", "snkr_price_type": "SOLD", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/1yUAAeSw73FrIMG0/s-l225.jpg", "ebay_item_id": "257898855964", "ebay_current_hkd": 70523.0, "ebay_shipping_hkd": 39.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 26, "hours_left": 3.0, "item_end_time": "2026-12-20T04:29:02+00:00", "estimated_quantity": null, "seller_feedback_pct": 100.0, "seller_feedback_score": 3534, "snkr_ref_hkd": 84788.0, "snkr_ref_jpy": 1750000, "snkr_last_sold_hkd": 84788.0, "snkr_last_sold_jpy": 1750000, "spread_hkd": 14226.0, "spread_pct": 16.8}, {"card_name": "Pokemon Card PSA 10 Latias 045/L-P Lp HG & SS Special Pack Japanese Promo G", "series": "JP PSA 10 · 045/L-P", "search_key": "045/L-P", "ebay_url": "https://www.ebay.com/itm/287790914448?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/453468", "snkr_price_type": "ASK", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/luQAAeSw9CdrGXP6/s-l225.jpg", "ebay_item_id": "287790914448", "ebay_current_hkd": 5304.0, "ebay_shipping_hkd": 150.0, "shipping_estimated": true, "shipping_unknown": true, "bids_count": 14, "hours_left": 20.0, "item_end_time": "2026-12-20T21:33:00+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.9, "seller_feedback_score": 16424, "snkr_ref_hkd": 6531.0, "snkr_ref_jpy": 134800, "snkr_last_sold_hkd": null, "snkr_last_sold_jpy": null, "spread_hkd": 1077.0, "spread_pct": 16.5}, {"card_name": "2001 POKEMON JAPANESE VS 1ST EDITION #085 BRUNO'S URSARING PSA 10", "series": "JP PSA 10 · 085/141 · 1ED", "search_key": "085/141", "ebay_url": "https://www.ebay.com/itm/307330101631?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/427909", "snkr_price_type": "ASK", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/nlcAAeSwKQ1rG~L5/s-l225.jpg", "ebay_item_id": "307330101631", "ebay_current_hkd": 4004.0, "ebay_shipping_hkd": 47.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 0, "hours_left": 0.7, "item_end_time": "2026-12-20T02:13:00+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.9, "seller_feedback_score": 944537, "snkr_ref_hkd": 4845.0, "snkr_ref_jpy": 100000, "snkr_last_sold_hkd": null, "snkr_last_sold_jpy": null, "spread_hkd": 794.0, "spread_pct": 16.4}, {"card_name": "2001 POKEMON JAPANESE EXPEDITION 1ST EDITION #081 RAICHU PSA 10", "series": "JP PSA 10 · 081/128 · 1ED", "search_key": "081/128", "ebay_url": "https://www.ebay.com/itm/900164300310?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/431110", "snkr_price_type": "ASK", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/mQkAAeSwiLprHKR6/s-l225.jpg", "ebay_item_id": "900164300310", "ebay_current_hkd": 3722.0, "ebay_shipping_hkd": 47.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 35, "hours_left": 1.4, "item_end_time": "2026-12-20T02:53:00+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.9, "seller_feedback_score": 944537, "snkr_ref_hkd": 4482.0, "snkr_ref_jpy": 92500, "snkr_last_sold_hkd": null, "snkr_last_sold_jpy": null, "spread_hkd": 713.0, "spread_pct": 15.9}, {"card_name": "1998 POKEMON JAPANESE VENDING SERIES III #150 MEWTWO PSA 10", "series": "JP PSA 10 · NO.150 · VENDING", "search_key": "NO.150", "ebay_url": "https://www.ebay.com/itm/147730548510?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/838475", "snkr_price_type": "SOLD", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/UyUAAeSwKwVrEpfd/s-l225.jpg", "ebay_item_id": "147730548510", "ebay_current_hkd": 20371.0, "ebay_shipping_hkd": 102.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 0, "hours_left": 11.0, "item_end_time": "2026-12-20T12:29:41+00:00", "estimated_quantity": null, "seller_feedback_pct": 98.5, "seller_feedback_score": 65, "snkr_ref_hkd": 24225.0, "snkr_ref_jpy": 500000, "snkr_last_sold_hkd": 24225.0, "snkr_last_sold_jpy": 500000, "spread_hkd": 3752.0, "spread_pct": 15.5}, {"card_name": "1998 POKEMON JAPANESE GYM #112 BROCK'S RHYDON HOLO PSA 10", "series": "JP PSA 10 · NO.112 · BROCK", "search_key": "NO.112", "ebay_url": "https://www.ebay.com/itm/307323504370?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/309412", "snkr_price_type": "SOLD", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/IEYAAeSw2DVrFzEf/s-l225.jpg", "ebay_item_id": "307323504370", "ebay_current_hkd": 2733.0, "ebay_shipping_hkd": 152.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 8, "hours_left": 0.5, "item_end_time": "2026-12-20T02:00:00+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.9, "seller_feedback_score": 17509, "snkr_ref_hkd": 3391.0, "snkr_ref_jpy": 69999, "snkr_last_sold_hkd": 3391.0, "snkr_last_sold_jpy": 69999, "spread_hkd": 506.0, "spread_pct": 14.9}, {"card_name": "PSA 10 Omastar Delta Species Holo 027/052 Pokemon Holon Phantoms Japanese 2", "series": "JP PSA 10 · 027/052", "search_key": "027/052", "ebay_url": "https://www.ebay.com/itm/128226311647?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/109363", "snkr_price_type": "SOLD", "listing_type": "BIN", "image_url": "https://i.ebayimg.com/images/g/xXwAAeSwpX1rDioT/s-l225.jpg", "ebay_item_id": "128226311647", "ebay_current_hkd": 5039.0, "ebay_shipping_hkd": 0.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 0, "hours_left": null, "item_end_time": null, "estimated_quantity": null, "seller_feedback_pct": 99.2, "seller_feedback_score": 672, "snkr_ref_hkd": 5814.0, "snkr_ref_jpy": 120000, "snkr_last_sold_hkd": 5814.0, "snkr_last_sold_jpy": 120000, "spread_hkd": 775.0, "spread_pct": 13.3}, {"card_name": "2002 POKEMON JAPANESE THEATER LIMITED VS #009 ALTO MARE'S AERODACTYL PSA 10", "series": "JP PSA 10 · 009/018", "search_key": "009/018", "ebay_url": "https://www.ebay.com/itm/117566052944?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/110732", "snkr_price_type": "ASK", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/0poAAeSwZYVrHKRs/s-l225.jpg", "ebay_item_id": "117566052944", "ebay_current_hkd": 2899.0, "ebay_shipping_hkd": 47.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 20, "hours_left": 0.7, "item_end_time": "2026-12-20T02:15:00+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.9, "seller_feedback_score": 944537, "snkr_ref_hkd": 3392.0, "snkr_ref_jpy": 70000, "snkr_last_sold_hkd": null, "snkr_last_sold_jpy": null, "spread_hkd": 446.0, "spread_pct": 13.1}, {"card_name": "2001 POKEMON JAPANESE EXPEDITION 1ST EDITION #109 POLIWRATH-HOLO PSA 10", "series": "JP PSA 10 · 109/128 · 1ED", "search_key": "109/128", "ebay_url": "https://www.ebay.com/itm/117562953486?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/92036", "snkr_price_type": "SOLD", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/7k0AAeSwZY5rGUqo/s-l225.jpg", "ebay_item_id": "117562953486", "ebay_current_hkd": 6660.0, "ebay_shipping_hkd": 47.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 0, "hours_left": 1.0, "item_end_time": "2026-12-20T02:29:00+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.9, "seller_feedback_score": 944537, "snkr_ref_hkd": 7655.0, "snkr_ref_jpy": 158000, "snkr_last_sold_hkd": 7655.0, "snkr_last_sold_jpy": 158000, "spread_hkd": 948.0, "spread_pct": 12.4}, {"card_name": "2008 POKEMON JAPANESE DP-P PROMO DOMINO'S PIZZA #126 SNORLAX-HOLO PSA 10", "series": "JP PSA 10 · 126/DP-P", "search_key": "126/DP-P", "ebay_url": "https://www.ebay.com/itm/900163408399?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/91694", "snkr_price_type": "SOLD", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/reUAAeSwxl9rHCJW/s-l225.jpg", "ebay_item_id": "900163408399", "ebay_current_hkd": 15670.0, "ebay_shipping_hkd": 47.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 0, "hours_left": 1.1, "item_end_time": "2026-12-20T02:36:00+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.9, "seller_feedback_score": 944537, "snkr_ref_hkd": 17926.0, "snkr_ref_jpy": 370000, "snkr_last_sold_hkd": 17926.0, "snkr_last_sold_jpy": 370000, "spread_hkd": 2209.0, "spread_pct": 12.3}, {"card_name": "Pokemon TCG JP 2023 SV2a 151 Charizard ex 201/165 SAR Holo PSA 10 101645531", "series": "JP PSA 10 · 201/165", "search_key": "201/165", "ebay_url": "https://www.ebay.com/itm/257906289288?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/128117", "snkr_price_type": "SOLD", "listing_type": "BIN", "image_url": "https://i.ebayimg.com/images/g/PDAAAeSw-3JrJyu2/s-l225.jpg", "ebay_item_id": "257906289288", "ebay_current_hkd": 4066.0, "ebay_shipping_hkd": 55.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 0, "hours_left": null, "item_end_time": null, "estimated_quantity": null, "seller_feedback_pct": 100.0, "seller_feedback_score": 47, "snkr_ref_hkd": 4700.0, "snkr_ref_jpy": 97000, "snkr_last_sold_hkd": 4700.0, "snkr_last_sold_jpy": 97000, "spread_hkd": 579.0, "spread_pct": 12.3}, {"card_name": "2013 POKEMON JAPANESE XY-P PROMO CLASSROOM PARTICIPATION PRIZE #1 PIKACHU P", "series": "JP PSA 10 · 001/XY-P", "search_key": "001/XY-P", "ebay_url": "https://www.ebay.com/itm/117565654712?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/91428", "snkr_price_type": "SOLD", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/60oAAeSwIwxrHCMJ/s-l225.jpg", "ebay_item_id": "117565654712", "ebay_current_hkd": 7835.0, "ebay_shipping_hkd": 47.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 0, "hours_left": 0.7, "item_end_time": "2026-12-20T02:13:00+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.9, "seller_feedback_score": 944537, "snkr_ref_hkd": 8963.0, "snkr_ref_jpy": 185000, "snkr_last_sold_hkd": 8963.0, "snkr_last_sold_jpy": 185000, "spread_hkd": 1081.0, "spread_pct": 12.1}, {"card_name": "2015 POKEMON JAPANESE XY-P PROMO HOLO #150 PRETEND MAGIKARP PIKACHU PSA 10", "series": "JP PSA 10 · 150/XY-P", "search_key": "150/XY-P", "ebay_url": "https://www.ebay.com/itm/117566044286?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/91395", "snkr_price_type": "ASK", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/6kIAAeSwj6FrHKDM/s-l225.jpg", "ebay_item_id": "117566044286", "ebay_current_hkd": 81484.0, "ebay_shipping_hkd": 47.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 5, "hours_left": 0.6, "item_end_time": "2026-12-20T02:04:00+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.9, "seller_feedback_score": 944537, "snkr_ref_hkd": 92055.0, "snkr_ref_jpy": 1900000, "snkr_last_sold_hkd": null, "snkr_last_sold_jpy": null, "spread_hkd": 10524.0, "spread_pct": 11.4}, {"card_name": "1999 POKEMON JAPANESE CD PROMO #009 BLASTOISE PSA 10", "series": "JP PSA 10 · NO.009 · PMCG-P", "search_key": "NO.009", "ebay_url": "https://www.ebay.com/itm/307330526722?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/91104", "snkr_price_type": "ASK", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/uVgAAeSwWmhrHEID/s-l225.jpg", "ebay_item_id": "307330526722", "ebay_current_hkd": 11165.0, "ebay_shipping_hkd": 47.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 5, "hours_left": 0.9, "item_end_time": "2026-12-20T02:22:00+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.9, "seller_feedback_score": 944537, "snkr_ref_hkd": 12597.0, "snkr_ref_jpy": 260000, "snkr_last_sold_hkd": null, "snkr_last_sold_jpy": null, "spread_hkd": 1385.0, "spread_pct": 11.0}, {"card_name": "Pokemon XY Promos JP - XY-P Mega Tokyo's Pikachu #098/XY-P PSA 10 GEM MINT", "series": "JP PSA 10 · 098/XY-P", "search_key": "098/XY-P", "ebay_url": "https://www.ebay.com/itm/128250897670?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/91422", "snkr_price_type": "SOLD", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/FlEAAeSw2PNrH~k-/s-l225.jpg", "ebay_item_id": "128250897670", "ebay_current_hkd": 14691.0, "ebay_shipping_hkd": 45.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 22, "hours_left": 0.1, "item_end_time": "2026-12-20T01:39:38+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.8, "seller_feedback_score": 1953866, "snkr_ref_hkd": 16473.0, "snkr_ref_jpy": 340000, "snkr_last_sold_hkd": 16473.0, "snkr_last_sold_jpy": 340000, "spread_hkd": 1737.0, "spread_pct": 10.5}, {"card_name": "2021 POKEMON JAPANESE S-P PROMO POKEMON STAMP BOX #227 FULL ART/PIKACHU PSA", "series": "JP PSA 10 · 227/S-P", "search_key": "227/S-P", "ebay_url": "https://www.ebay.com/itm/307331135676?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/91118", "snkr_price_type": "SOLD", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/neUAAeSwyQZrHNIL/s-l225.jpg", "ebay_item_id": "307331135676", "ebay_current_hkd": 19049.0, "ebay_shipping_hkd": 47.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 23, "hours_left": 0.5, "item_end_time": "2026-12-20T02:00:00+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.9, "seller_feedback_score": 944537, "snkr_ref_hkd": 21318.0, "snkr_ref_jpy": 440000, "snkr_last_sold_hkd": 21318.0, "snkr_last_sold_jpy": 440000, "spread_hkd": 2222.0, "spread_pct": 10.4}, {"card_name": "2021 POKEMON JAPANESE S-P PROMO POKEMON STAMP BOX #227 FULL ART/PIKACHU PSA", "series": "JP PSA 10 · 227/S-P", "search_key": "227/S-P", "ebay_url": "https://www.ebay.com/itm/307328198828?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/91118", "snkr_price_type": "SOLD", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/zZ4AAeSwazdrGpzJ/s-l225.jpg", "ebay_item_id": "307328198828", "ebay_current_hkd": 19057.0, "ebay_shipping_hkd": 47.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 29, "hours_left": 0.9, "item_end_time": "2026-12-20T02:23:00+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.9, "seller_feedback_score": 944537, "snkr_ref_hkd": 21318.0, "snkr_ref_jpy": 440000, "snkr_last_sold_hkd": 21318.0, "snkr_last_sold_jpy": 440000, "spread_hkd": 2214.0, "spread_pct": 10.4}, {"card_name": "2010 Pokemon Japanese Steelix Scizor Holo 1st Edition #008/019 PSA 10 GEM M", "series": "JP PSA 10 · 008/019 · 1ED", "search_key": "008/019", "ebay_url": "https://www.ebay.com/itm/128250898719?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/562665", "snkr_price_type": "SOLD", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/y-YAAeSwg7ZrH~mt/s-l225.jpg", "ebay_item_id": "128250898719", "ebay_current_hkd": 6755.0, "ebay_shipping_hkd": 45.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 14, "hours_left": 1.3, "item_end_time": "2026-12-20T02:46:38+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.8, "seller_feedback_score": 1953866, "snkr_ref_hkd": 7510.0, "snkr_ref_jpy": 155000, "snkr_last_sold_hkd": 7510.0, "snkr_last_sold_jpy": 155000, "spread_hkd": 710.0, "spread_pct": 9.5}, {"card_name": "2002 POKEMON JAPANESE SPLIT EARTH #035 RAICHU-HOLO PSA 10", "series": "JP PSA 10 · 035/088", "search_key": "035/088", "ebay_url": "https://www.ebay.com/itm/117566054158?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1", "snkr_url": "https://snkrdunk.com/apparels/91910", "snkr_price_type": "SOLD", "listing_type": "AUCTION", "image_url": "https://i.ebayimg.com/images/g/2iQAAeSwl~RrHKVD/s-l225.jpg", "ebay_item_id": "117566054158", "ebay_current_hkd": 8109.0, "ebay_shipping_hkd": 47.0, "shipping_estimated": false, "shipping_unknown": false, "bids_count": 31, "hours_left": 0.9, "item_end_time": "2026-12-20T02:25:00+00:00", "estimated_quantity": null, "seller_feedback_pct": 99.9, "seller_feedback_score": 944537, "snkr_ref_hkd": 8915.0, "snkr_ref_jpy": 183999, "snkr_last_sold_hkd": 8915.0, "snkr_last_sold_jpy": 183999, "spread_hkd": 759.0, "spread_pct": 8.5}]};
+    let LIVE_DEALS = [];
+    let CARD_DB = [];
+    let DATA_META = { last_updated: '', generated_at: '', source: 'snapshot' };
+    let USD_HKD = 7.835;
+
+    function cleanCardName(d) {
+      let n = String(d.card_name || '').replace(/\s+/g, ' ').trim();
+      n = n.replace(/\s+PSA\s*10.*$/i, '').replace(/\s+PSA\s*$/i, '').trim();
+      return n || d.series || d.search_key || 'Japanese PSA 10';
+    }
+    function dealTotalHkd(d) { return Number(d.ebay_current_hkd || 0) + Number(d.ebay_shipping_hkd || 0); }
+    function timeLeftText(endIso) {
+      const ms = new Date(endIso).getTime() - Date.now();
+      if (!isFinite(ms)) return state.lang === 'zh' ? '時間待更新' : 'Time TBC';
+      if (ms <= 0) return state.lang === 'zh' ? '已截標' : 'Ended';
+      const mins = Math.floor(ms / 60000);
+      if (mins < 60) return state.lang === 'zh' ? `剩 ${mins} 分鐘` : `${mins}m left`;
+      const h = Math.floor(mins / 60), mm = mins % 60;
+      if (h < 24) return state.lang === 'zh' ? `剩 ${h}h ${String(mm).padStart(2,'0')}m` : `${h}h ${String(mm).padStart(2,'0')}m left`;
+      return state.lang === 'zh' ? `剩 ${Math.floor(h/24)} 日 ${h%24} 小時` : `${Math.floor(h/24)}d ${h%24}h left`;
+    }
+    function toDisplayDeal(d) {
+      const endMs = new Date(d.item_end_time).getTime();
+      return {
+        card_key: `${d.search_key || d.series}|${d.ebay_item_id}`,
+        raw: d,
+        name_en: cleanCardName(d), name_zh: cleanCardName(d),
+        set: d.series || '', number: d.search_key || '',
+        ebay_hkd: Math.round(dealTotalHkd(d)),
+        jp_hkd: Math.round(Number(d.snkr_ref_hkd || 0)),
+        jp_type: d.snkr_price_type || 'SOLD',
+        discount_pct: Math.round(Number(d.spread_pct || 0)),
+        spread_hkd: Math.round(Number(d.spread_hkd || 0)),
+        bids: d.bids_count,
+        image_url: d.image_url || '', ebay_url: d.ebay_url || '', snkr_url: d.snkr_url || '',
+        item_end_time: d.item_end_time,
+        urgent: isFinite(endMs) && endMs - Date.now() <= 2 * 3600 * 1000,
+        shipping_estimated: !!d.shipping_estimated
+      };
+    }
+    function applyDealsData(data, source) {
+      DATA_META = { last_updated: data.last_updated || '', generated_at: data.generated_at || '', source };
+      if (data.rates && data.rates.usd_to_hkd) USD_HKD = Number(data.rates.usd_to_hkd);
+      const now = Date.now();
+      const auctions = (data.auction_deals || [])
+        .filter(d => d.listing_type === 'AUCTION' && new Date(d.item_end_time).getTime() > now + 10*60000)
+        .sort((a,b) => Number(b.spread_pct||0) - Number(a.spread_pct||0));
+      LIVE_DEALS = auctions.slice(0, 12).map(toDisplayDeal);
+      const seen = new Map();
+      for (const d of (data.auction_deals || [])) {
+        const key = `${d.search_key || d.series}|${cleanCardName(d).toLowerCase()}`;
+        if (!seen.has(key)) {
+          seen.set(key, {
+            card_key: key,
+            name_en: cleanCardName(d), name_zh: cleanCardName(d),
+            number: d.search_key || d.series || '',
+            jp_sold_usd: Math.max(1, Math.round(Number(d.snkr_ref_hkd || 0) / USD_HKD)),
+            jp_hkd: Math.round(Number(d.snkr_ref_hkd || 0)),
+            jp_type: d.snkr_price_type || 'SOLD'
+          });
+        }
+      }
+      // live grid cards must be selectable from modal too
+      for (const deal of LIVE_DEALS) {
+        if (![...seen.values()].some(c => c.card_key === deal.card_key)) {
+          seen.set(deal.card_key, {
+            card_key: deal.card_key, name_en: deal.name_en, name_zh: deal.name_zh,
+            number: deal.number, jp_sold_usd: Math.max(1, Math.round(deal.jp_hkd / USD_HKD)),
+            jp_hkd: deal.jp_hkd, jp_type: deal.jp_type
+          });
+        }
+      }
+      CARD_DB = [...seen.values()];
+      const meta = document.getElementById('stagingDataMeta');
+      if (meta) meta.textContent = `數據更新：${DATA_META.last_updated || DATA_META.generated_at} · 現行拍賣 ${auctions.length} 張 · 來源 deals_data.json（${source === 'live' ? '即時載入' : '內置快照，載入失敗時用'}）· eBay 價連運費`;
+      renderEmailPreview();
+    }
+    async function loadLiveDeals() {
+      try {
+        const r = await fetch(DEALS_URL + '?t=' + Date.now(), { cache: 'no-store' });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        applyDealsData(await r.json(), 'live');
+      } catch (e) {
+        applyDealsData(FALLBACK_SNAPSHOT, 'snapshot');
+      }
+      renderDealsGrid();
+      renderEmailPreview();
+      if (state.step === 'search') renderSearchResults(cardSearchInput.value);
+    }
+    function renderEmailPreview() {
+      const deal = LIVE_DEALS.find(d => d.urgent) || LIVE_DEALS[0];
+      if (!deal) return;
+      const title = document.getElementById('emailCardTitle');
+      if (title) title.textContent = `${deal.name_en} · ${deal.number} (PSA 10)`;
+      const subj = document.getElementById('emailSubjectLine');
+      if (subj) subj.textContent = state.lang === 'zh'
+        ? `⚡ ${timeLeftText(deal.item_end_time)}截標！${deal.name_en} PSA 10 低過日本${deal.jp_type === 'ASK' ? '掛盤' : '成交'}價 ${deal.discount_pct}%`
+        : `⚡ ${timeLeftText(deal.item_end_time)}! ${deal.name_en} PSA 10 is ${deal.discount_pct}% below Japan ${deal.jp_type}`;
+      const pill = document.querySelector('[data-i18n="emailUrgentPill"]');
+      if (pill) pill.textContent = `⚡ ${timeLeftText(deal.item_end_time)}`;
+      const vals = document.querySelectorAll('#tabPanelEmail .grid .text-lg');
+      if (vals.length >= 4) {
+        vals[0].textContent = 'HK$' + deal.ebay_hkd.toLocaleString();
+        vals[1].textContent = 'HK$' + deal.jp_hkd.toLocaleString() + (deal.jp_type === 'ASK' ? ' (ASK)' : '');
+        vals[2].textContent = `-${deal.discount_pct}% (-HK$${deal.spread_hkd.toLocaleString()})`;
+        vals[3].textContent = timeLeftText(deal.item_end_time).replace(/^剩 /, '');
+      }
+      const code = document.querySelector('#tabPanelEmail code');
+      if (code && deal.ebay_url) code.textContent = deal.ebay_url;
+      const cta = document.getElementById('emailCtaBtn');
+      if (cta && deal.ebay_url) cta.onclick = () => window.open(deal.ebay_url, '_blank', 'noopener');
+    }
+
+    // ---------- 2. I18N ----------
+    const I18N = {
+      zh: {
+        langBtn: 'EN',
+        navAlertBtn: '設截標提醒',
+        tabWeb: '網站互動預覽 (Website & Modal)',
+        tabEmail: '通知 Email 預覽 (Resend)',
+        heroBadge: '每 30 分鐘自動掃描 eBay · 截標前 2 小時即時出信',
+        heroTitle: '低水截標提醒',
+        heroSubtitle: '幫你喺截標前捉到低水卡，唔使自己日日 mon。',
+        heroCta: '搜尋卡款 / 提交許願',
+        gridHeading: '進行中嘅低水拍賣（真實數據）',
+        gridHint: '撳卡片「🔔 設截標提醒」可直接預選',
+        ebayBid: 'eBay 拍賣價',
+        jpSold: 'JP Sold',
+        cardAlertCta: '設截標提醒',
+        modalTitle: '設定低水截標提醒',
+        searchLabel: '搜尋現有卡池（搵唔到可直接提交許願卡名）',
+        searchPlaceholder: '例如 Pikachu, 325/SM-P, Umbreon, Poncho...',
+        noMatch: '卡池暫時未收錄呢張卡',
+        fallbackPrefix: '搵唔到',
+        fallbackSuffix: '？點此提交許願卡名，由我哋加入追蹤',
+        fallbackEmpty: '搵唔到想要嘅卡？輸入卡名提交許願追蹤',
+        fallbackSub: '人手配對入掃描卡池後，有低水盤即刻自動通知',
+        badgeDb: '現有卡池 · 自動掃描',
+        badgeWish: '許願卡名 · 人手配對',
+        changeBtn: '更改',
+        fixedRuleText: '<strong class="text-sr-emeraldBright">觸發條件：</strong>BIN 低水，或拍賣截標前 2 小時仍低過日本市價（每 30 分鐘自動掃描，同一盤源只通知一次）',
+        maxPriceLabel: '目標價上限 (USD)',
+        maxPricePlaceholder: '選填：留空＝低過日本價即通知',
+        maxPriceHintDb: (p) => `參考：現時日本成交價 $${p.toLocaleString()}，留空即低於市價就提你`,
+        maxPriceHintWish: '選填：留空代表只要有低水盤即通知',
+        emailLabel: '接收通知 Email *',
+        ctaDb: '開啟截標提醒',
+        ctaWish: '提交許願追蹤',
+        errEmail: '請輸入有效嘅 Email 地址。',
+        errPrice: '目標價必須大於 0，或者直接留空。',
+        successDbTitle: '已開啟低水截標提醒！',
+        successDbDesc: (name, email) => `系統每 30 分鐘掃描「${name}」，一有 BIN 低水或截標前 2 小時仍低過日本價，即刻寄信去 ${email}。`,
+        successWishTitle: '已收到你嘅許願追蹤！',
+        successWishDesc: (name, email) => `我哋會盡快將「${name}」配對入掃描卡池，之後一掃到低水盤就會自動寄信去 ${email}。`,
+        copyJson: '複製 JSON',
+        copied: '已複製！',
+        previewEmailBtn: '睇下通知 Email 樣式',
+        testAnother: '再測試另一張卡',
+        // Email Tab
+        emailTimestamp: '剛剛 · 截標前 2 小時自動觸發',
+        emailSubject: '⚡ 仲有 1h 45m 截標！Tea Party Pikachu PSA 10 低過日本價 24%',
+        emailUrgentPill: '⚡ 仲有 1h 45m 截標',
+        emailKicker: 'SNIPE ALERT · 截標前低水通知',
+        emailIntro: '你追蹤嘅卡即將截標，目前 eBay 競投價仍然大幅低於日本成交價：',
+        emailCurrentBid: '現時 eBay 價',
+        emailJpSold: '日本成交價',
+        emailSavings: '低水幅度',
+        emailTimeLeft: '剩餘時間',
+        emailCta: '立即前往 eBay 落 Bid →',
+        emailFooterNote: '同一件拍賣只會發送一次提醒，絕不轟炸。',
+        emailUnsub: '一鍵取消追蹤 (/api/alerts?action=delete&id=9f8a7b6c)',
+        toastEpn: '預覽模式：將開啟帶 campid=5339265301 嘅 eBay 拍賣頁',
+        toastUnsub: '預覽模式：將呼叫 GET /api/alerts?action=delete 刪除該訂閱'
+      },
+      en: {
+        langBtn: '繁中',
+        navAlertBtn: 'Set Deal Alert',
+        tabWeb: 'Website & Alert Modal',
+        tabEmail: 'Resend Email Preview',
+        heroBadge: 'Scanned every 30m · Instant alert 2h before auction close',
+        heroTitle: 'Auction Deal Alert',
+        heroSubtitle: 'Catch undervalued slabs before auctions close — no daily monitoring needed.',
+        heroCta: 'Search Cards / Request Wishlist',
+        gridHeading: 'Live Undervalued Auctions (Real Data)',
+        gridHint: 'Click "🔔 Snipe Alert" on any card to pre-select',
+        ebayBid: 'eBay Auction',
+        jpSold: 'JP Sold',
+        cardAlertCta: 'Snipe Alert',
+        modalTitle: 'Set Auction Deal Alert',
+        searchLabel: 'Search tracked database (or request any unlisted card)',
+        searchPlaceholder: 'e.g. Pikachu, 325/SM-P, Umbreon, Poncho...',
+        noMatch: 'Not in our tracked database yet',
+        fallbackPrefix: "Can't find",
+        fallbackSuffix: '? Submit as Wishlist card for us to track',
+        fallbackEmpty: "Can't find your card? Type a name to submit a Wishlist request",
+        fallbackSub: "We'll map it to our scanner and email you automatically when a deal drops",
+        badgeDb: 'Tracked DB · Auto Scan',
+        badgeWish: 'Wishlist · Manual Mapping',
+        changeBtn: 'Change',
+        fixedRuleText: '<strong class="text-sr-emeraldBright">Trigger Rule:</strong> Undervalued BIN, or Auction still below Japan Sold 2h before close (scanned every 30m, 1 alert per listing)',
+        maxPriceLabel: 'Target Max Price (USD)',
+        maxPricePlaceholder: 'Optional: Leave blank = notify on any deal below JP Sold',
+        maxPriceHintDb: (p) => `Ref: JP Sold is $${p.toLocaleString()}. Leave blank to alert on any under-market deal.`,
+        maxPriceHintWish: 'Optional: Leave blank to notify on any undervalued listing',
+        emailLabel: 'Email for alerts *',
+        ctaDb: 'Activate Snipe Alert',
+        ctaWish: 'Submit Wishlist Request',
+        errEmail: 'Please enter a valid email address.',
+        errPrice: 'Max price must be greater than 0, or leave blank.',
+        successDbTitle: 'Auction Deal Alert Activated!',
+        successDbDesc: (name, email) => `We scan eBay every 30m for "${name}" and will email ${email} for undervalued BINs or auctions 2h before close.`,
+        successWishTitle: 'Wishlist Request Received!',
+        successWishDesc: (name, email) => `We'll map "${name}" to our scanner shortly and automatically email ${email} whenever a low-priced deal drops.`,
+        copyJson: 'Copy JSON',
+        copied: 'Copied!',
+        previewEmailBtn: 'Preview Alert Email',
+        testAnother: 'Test Another Card',
+        // Email Tab
+        emailTimestamp: 'Just now · Auto-triggered 2h before close',
+        emailSubject: '⚡ 1h 45m Left! Tea Party Pikachu PSA 10 is 24% below Japan Sold',
+        emailUrgentPill: '⚡ 1h 45m left',
+        emailKicker: 'SNIPE ALERT · ENDING SOON DEAL',
+        emailIntro: 'A slab on your watchlist is closing soon and is still priced well below Japan sold comps:',
+        emailCurrentBid: 'Current eBay Bid',
+        emailJpSold: 'Japan Sold',
+        emailSavings: 'Savings',
+        emailTimeLeft: 'Time Left',
+        emailCta: 'Bid on eBay Now →',
+        emailFooterNote: 'One alert per listing. Zero spam.',
+        emailUnsub: '1-Click Unsubscribe (/api/alerts?action=delete&id=9f8a7b6c)',
+        toastEpn: 'Preview mode: Opens eBay auction with campid=5339265301',
+        toastUnsub: 'Preview mode: Calls GET /api/alerts?action=delete to remove alert'
+      }
+    };
+
+    // ---------- 3. STATE ----------
+    const state = {
+      lang: 'zh',
+      activeTab: 'web', // 'web' | 'email'
+      isOpen: false,
+      step: 'search', // 'search' | 'config' | 'success'
+      selectionType: null, // 'db_auto' | 'wishlist_freetext'
+      selectedCard: null,
+      lastPayload: null,
+      lastKvKey: null
+    };
+
+    // ---------- 4. DOM ----------
+    const langToggleBtn = document.getElementById('langToggleBtn');
+    const navAlertBtn = document.getElementById('navAlertBtn');
+    const heroAlertBtn = document.getElementById('heroAlertBtn');
+    const tabBtnWeb = document.getElementById('tabBtnWeb');
+    const tabBtnEmail = document.getElementById('tabBtnEmail');
+    const tabPanelWeb = document.getElementById('tabPanelWeb');
+    const tabPanelEmail = document.getElementById('tabPanelEmail');
+    const dealsGrid = document.getElementById('dealsGrid');
+
+    const alertModalRoot = document.getElementById('alertModalRoot');
+    const alertBackdrop = document.getElementById('alertBackdrop');
+    const alertPanel = document.getElementById('alertPanel');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+
+    const stepSearch = document.getElementById('stepSearch');
+    const stepConfig = document.getElementById('stepConfig');
+    const stepSuccess = document.getElementById('stepSuccess');
+
+    const cardSearchInput = document.getElementById('cardSearchInput');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    const searchResultsBox = document.getElementById('searchResultsBox');
+
+    const selectedCardPill = document.getElementById('selectedCardPill');
+    const maxPriceInput = document.getElementById('maxPriceInput');
+    const maxPriceHint = document.getElementById('maxPriceHint');
+    const alertEmailInput = document.getElementById('alertEmailInput');
+    const formErrorMsg = document.getElementById('formErrorMsg');
+    const submitAlertBtn = document.getElementById('submitAlertBtn');
+
+    const successIconWrap = document.getElementById('successIconWrap');
+    const successTitle = document.getElementById('successTitle');
+    const successDesc = document.getElementById('successDesc');
+    const kvKeyLabel = document.getElementById('kvKeyLabel');
+    const kvPayloadCode = document.getElementById('kvPayloadCode');
+    const copyPayloadBtn = document.getElementById('copyPayloadBtn');
+    const viewEmailFromSuccessBtn = document.getElementById('viewEmailFromSuccessBtn');
+    const testAnotherBtn = document.getElementById('testAnotherBtn');
+
+    const emailSubjectLine = document.getElementById('emailSubjectLine');
+    const emailCtaBtn = document.getElementById('emailCtaBtn');
+    const emailUnsubBtn = document.getElementById('emailUnsubBtn');
+    const toastEl = document.getElementById('toastEl');
+
+    // ---------- 5. HELPERS ----------
+    function t(key) {
+      return I18N[state.lang][key];
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function generateUUID() {
+      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+        const r = (Math.random() * 16) | 0;
+        const v = c === 'x' ? r : (r & 0x3) | 0x8;
+        return v.toString(16);
+      });
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove('opacity-0', 'translate-y-2');
+      toastEl.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.add('opacity-0', 'translate-y-2');
+        toastEl.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    // ---------- 6. TABS ----------
+    function setActiveTab(tab) {
+      state.activeTab = tab;
+      const isWeb = tab === 'web';
+      tabPanelWeb.classList.toggle('hidden', !isWeb);
+      tabPanelEmail.classList.toggle('hidden', isWeb);
+
+      tabBtnWeb.className = isWeb
+        ? 'tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap cursor-pointer bg-sr-emerald/15 text-sr-emeraldBright border border-sr-emerald/35'
+        : 'tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap cursor-pointer text-sr-muted hover:text-white border border-transparent';
+
+      tabBtnEmail.className = !isWeb
+        ? 'tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap cursor-pointer bg-sr-emerald/15 text-sr-emeraldBright border border-sr-emerald/35'
+        : 'tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap cursor-pointer text-sr-muted hover:text-white border border-transparent';
+    }
+
+    // ---------- 7. RENDER LIVE AUCTION CARDS ----------
+    function renderDealsGrid() {
+      if (!LIVE_DEALS.length) {
+        dealsGrid.innerHTML = '<p class="text-sm text-sr-muted">暫時載入唔到進行中拍賣，請稍後重新整理。</p>';
+        return;
+      }
+      dealsGrid.innerHTML = LIVE_DEALS.map((deal) => {
+        const name = state.lang === 'zh' ? deal.name_zh : deal.name_en;
+        const countdown = timeLeftText(deal.item_end_time);
+        const badgeStyle = deal.urgent
+          ? 'bg-sr-amber/15 text-sr-amber border-sr-amber/30'
+          : 'bg-sr-surface2 text-sr-muted border-sr-border';
+        const jpLabel = deal.jp_type === 'ASK' ? 'JP Ask（掛盤）' : 'JP Sold（成交）';
+        return `
+          <article class="bg-sr-surface border border-sr-border rounded-2xl p-4 flex flex-col justify-between hover:border-sr-emerald/45 transition-colors">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-sr-emerald/15 text-sr-emeraldBright border border-sr-emerald/30">-${deal.discount_pct}% vs JP</span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${badgeStyle}">${countdown}</span>
+              </div>
+              ${deal.image_url ? `<a href="${escapeHtml(deal.ebay_url)}" target="_blank" rel="noopener"><img src="${escapeHtml(deal.image_url)}" alt="${escapeHtml(name)}" loading="lazy" class="w-full h-44 object-contain rounded-xl bg-sr-bg border border-sr-border mb-3" /></a>` : ''}
+              <h3 class="font-extrabold text-base text-white leading-snug">${escapeHtml(name)}</h3>
+              <p class="text-xs text-sr-muted mt-0.5">${escapeHtml(deal.number)} · ${escapeHtml(deal.set)} · PSA 10${deal.bids != null ? ` · ${deal.bids} bids` : ''}</p>
+              <div class="mt-3.5 grid grid-cols-2 rounded-xl bg-sr-bg border border-sr-border divide-x divide-sr-border p-2.5">
+                <div class="pr-2">
+                  <div class="text-[10px] text-sr-muted">${t('ebayBid')}（連運費${deal.shipping_estimated ? '·估算' : ''}）</div>
+                  <div class="text-base font-extrabold text-white mt-0.5">HK$${deal.ebay_hkd.toLocaleString()}</div>
+                </div>
+                <div class="pl-2.5">
+                  <div class="text-[10px] text-sr-muted">${jpLabel}</div>
+                  <div class="text-base font-bold text-slate-300 mt-0.5">HK$${deal.jp_hkd.toLocaleString()}</div>
+                </div>
+              </div>
+              <a href="${escapeHtml(deal.ebay_url)}" target="_blank" rel="noopener" class="mt-2 inline-block text-[11px] font-semibold text-sr-emeraldBright underline">睇 eBay 真實拍賣 →</a>
+            </div>
+            <button type="button" onclick="openModalForCard('${escapeHtml(deal.card_key)}')"
+              class="mt-4 w-full py-2.5 px-3 rounded-xl bg-sr-surface2 hover:bg-sr-emerald/15 text-slate-100 hover:text-sr-emeraldBright border border-sr-border hover:border-sr-emerald/40 font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer">
+              <span>🔔 ${t('cardAlertCta')}</span>
+            </button>
+          </article>`;
+      }).join('');
+    }
+
+    // ---------- 8. MODAL CONTROLS ----------
+    function openModal() {
+      state.isOpen = true;
+      document.body.classList.add('modal-open');
+      alertModalRoot.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        alertBackdrop.classList.remove('opacity-0');
+        alertBackdrop.classList.add('opacity-100');
+        alertPanel.classList.remove('translate-y-full', 'sm:translate-y-4', 'sm:opacity-0');
+        alertPanel.classList.add('translate-y-0', 'sm:opacity-100');
+      });
+      if (state.step === 'search') {
+        setTimeout(() => cardSearchInput.focus(), 180);
+      }
+    }
+
+    function closeModal() {
+      state.isOpen = false;
+      document.body.classList.remove('modal-open');
+      alertBackdrop.classList.add('opacity-0');
+      alertBackdrop.classList.remove('opacity-100');
+      alertPanel.classList.add('translate-y-full', 'sm:translate-y-4', 'sm:opacity-0');
+      alertPanel.classList.remove('translate-y-0', 'sm:opacity-100');
+      setTimeout(() => {
+        if (!state.isOpen) alertModalRoot.classList.add('hidden');
+      }, 240);
+    }
+
+    function setStep(stepName) {
+      state.step = stepName;
+      stepSearch.classList.toggle('hidden', stepName !== 'search');
+      stepConfig.classList.toggle('hidden', stepName !== 'config');
+      stepSuccess.classList.toggle('hidden', stepName !== 'success');
+      formErrorMsg.classList.add('hidden');
+    }
+
+    function openSearchModal() {
+      cardSearchInput.value = '';
+      clearSearchBtn.classList.add('hidden');
+      setStep('search');
+      renderSearchResults('');
+      openModal();
+    }
+
+    window.openModalForCard = function (cardKey) {
+      const card = CARD_DB.find((c) => c.card_key === cardKey);
+      if (card) {
+        selectDbCard(card);
+        openModal();
+      }
+    };
+
+    // ---------- 9. STEP 1: HYBRID SEARCH ----------
+    function renderSearchResults(rawQuery) {
+      const q = rawQuery.trim();
+      const qLower = q.toLowerCase();
+
+      const matches = CARD_DB.filter((c) => {
+        if (!qLower) return true;
+        return (
+          c.name_en.toLowerCase().includes(qLower) ||
+          c.name_zh.toLowerCase().includes(qLower) ||
+          c.number.toLowerCase().includes(qLower) ||
+          c.card_key.toLowerCase().includes(qLower)
+        );
+      }).slice(0, 5);
+
+      let html = '';
+
+      if (matches.length > 0) {
+        html += matches
+          .map((card) => {
+            const label = state.lang === 'zh' ? card.name_zh : card.name_en;
+            return `
+              <button
+                type="button"
+                onclick="selectDbCardByKey('${card.card_key}')"
+                class="w-full px-3.5 py-2.5 text-left hover:bg-sr-surface2 transition-colors flex items-center justify-between gap-3 cursor-pointer"
+              >
+                <div class="min-w-0">
+                  <div class="text-xs sm:text-sm font-bold text-white truncate">${label}</div>
+                  <div class="text-[11px] text-sr-muted mt-0.5">${card.number} · PSA 10</div>
+                </div>
+                <div class="text-right shrink-0">
+                  <div class="text-[10px] text-sr-muted">${t('jpSold')}</div>
+                  <div class="text-xs font-extrabold text-sr-emeraldBright">HK$${(card.jp_hkd||0).toLocaleString()}</div>
+                </div>
+              </button>
+            `;
+          })
+          .join('');
+      } else {
+        html += `
+          <div class="px-3.5 py-3 text-center">
+            <p class="text-xs font-medium text-sr-muted">${t('noMatch')}</p>
+          </div>
+        `;
+      }
+
+      // Always-visible Wishlist Fallback
+      const isZero = matches.length === 0 && q.length > 0;
+      const fallbackBg = isZero
+        ? 'bg-sr-amber/15 hover:bg-sr-amber/20 border-t border-sr-amber/30'
+        : 'bg-sr-surface2/40 hover:bg-sr-surface2';
+      const fallbackTitle = q
+        ? `${t('fallbackPrefix')}「${escapeHtml(q)}」${t('fallbackSuffix')}`
+        : t('fallbackEmpty');
+
+      html += `
+        <button
+          type="button"
+          id="wishlistFallbackBtn"
+          class="w-full px-3.5 py-3 text-left transition-colors flex items-start gap-2.5 cursor-pointer ${fallbackBg}"
+        >
+          <span class="mt-0.5 w-5 h-5 rounded-md bg-sr-amber/20 text-sr-amber flex items-center justify-center text-sm font-bold shrink-0">+</span>
+          <div class="min-w-0">
+            <div class="text-xs font-bold ${isZero ? 'text-sr-amber' : 'text-slate-200'} leading-snug">${fallbackTitle}</div>
+            <div class="text-[11px] text-sr-muted mt-0.5">${t('fallbackSub')}</div>
+          </div>
+        </button>
+      `;
+
+      searchResultsBox.innerHTML = html;
+
+      document.getElementById('wishlistFallbackBtn').addEventListener('click', () => {
+        const queryToUse = cardSearchInput.value.trim();
+        if (!queryToUse) {
+          cardSearchInput.focus();
+          showToast(state.lang === 'zh' ? '請先輸入你想追蹤嘅卡名' : 'Please type a card name first');
+          return;
+        }
+        selectWishlistCard(queryToUse);
+      });
+    }
+
+    window.selectDbCardByKey = function (key) {
+      const card = CARD_DB.find((c) => c.card_key === key);
+      if (card) selectDbCard(card);
+    };
+
+    function selectDbCard(card) {
+      state.selectionType = 'db_auto';
+      state.selectedCard = card;
+      maxPriceInput.value = '';
+      renderConfigForm();
+      setStep('config');
+    }
+
+    function selectWishlistCard(rawQuery) {
+      state.selectionType = 'wishlist_freetext';
+      state.selectedCard = { raw_query: rawQuery };
+      maxPriceInput.value = '';
+      renderConfigForm();
+      setStep('config');
+    }
+
+    // ---------- 10. STEP 2: CONFIG FORM ----------
+    function renderConfigForm() {
+      const isDb = state.selectionType === 'db_auto';
+
+      if (isDb) {
+        const card = state.selectedCard;
+        const name = state.lang === 'zh' ? card.name_zh : card.name_en;
+        selectedCardPill.innerHTML = `
+          <div class="min-w-0">
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-sr-emerald/15 text-sr-emeraldBright border border-sr-emerald/30 mb-1">
+              ${t('badgeDb')}
+            </span>
+            <div class="text-sm font-extrabold text-white leading-snug">${name}</div>
+            <div class="text-[11px] text-sr-muted mt-0.5">${card.number} · JP ${card.jp_type||'SOLD'} <span class="text-slate-200 font-bold">HK$${(card.jp_hkd||0).toLocaleString()}</span></div>
+          </div>
+          <button type="button" id="changeCardBtn" class="shrink-0 px-2.5 py-1 rounded-lg text-xs font-semibold text-sr-muted hover:text-white bg-sr-surface2 border border-sr-border cursor-pointer">
+            × ${t('changeBtn')}
+          </button>
+        `;
+        maxPriceHint.textContent = t('maxPriceHintDb')(card.jp_sold_usd);
+        submitAlertBtn.textContent = t('ctaDb');
+        submitAlertBtn.className =
+          'w-full py-3 rounded-xl font-extrabold text-sm transition-all active:scale-[0.98] cursor-pointer shadow-lg bg-sr-emerald hover:bg-sr-emeraldBright text-sr-emeraldDark shadow-sr-emerald/20';
+      } else {
+        const raw = state.selectedCard.raw_query;
+        selectedCardPill.innerHTML = `
+          <div class="min-w-0">
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-sr-amber/15 text-sr-amber border border-sr-amber/30 mb-1">
+              ${t('badgeWish')}
+            </span>
+            <div class="text-sm font-extrabold text-white leading-snug break-words">${escapeHtml(raw)}</div>
+          </div>
+          <button type="button" id="changeCardBtn" class="shrink-0 px-2.5 py-1 rounded-lg text-xs font-semibold text-sr-muted hover:text-white bg-sr-surface2 border border-sr-border cursor-pointer">
+            × ${t('changeBtn')}
+          </button>
+        `;
+        maxPriceHint.textContent = t('maxPriceHintWish');
+        submitAlertBtn.textContent = t('ctaWish');
+        submitAlertBtn.className =
+          'w-full py-3 rounded-xl font-extrabold text-sm transition-all active:scale-[0.98] cursor-pointer shadow-lg bg-sr-amber hover:brightness-105 text-sr-emeraldDark shadow-sr-amber/20';
+      }
+
+      maxPriceInput.placeholder = t('maxPricePlaceholder');
+
+      document.getElementById('changeCardBtn').addEventListener('click', () => {
+        setStep('search');
+        renderSearchResults(cardSearchInput.value);
+        setTimeout(() => cardSearchInput.focus(), 50);
+      });
+    }
+
+    // ---------- 11. SUBMIT & STEP 3 ----------
+    stepConfig.addEventListener('submit', (e) => {
+      e.preventDefault();
+      formErrorMsg.classList.add('hidden');
+
+      const email = alertEmailInput.value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        formErrorMsg.textContent = t('errEmail');
+        formErrorMsg.classList.remove('hidden');
+        alertEmailInput.focus();
+        return;
+      }
+
+      let maxPrice = null;
+      const rawPrice = maxPriceInput.value.trim();
+      if (rawPrice !== '') {
+        const parsed = Number(rawPrice);
+        if (!parsed || parsed <= 0) {
+          formErrorMsg.textContent = t('errPrice');
+          formErrorMsg.classList.remove('hidden');
+          maxPriceInput.focus();
+          return;
+        }
+        maxPrice = parsed;
+      }
+
+      const id = generateUUID();
+      const isDb = state.selectionType === 'db_auto';
+      const payload = {
+        id: id,
+        type: state.selectionType,
+        card_key: isDb ? state.selectedCard.card_key : null,
+        raw_query: isDb ? null : state.selectedCard.raw_query,
+        max_price_usd: maxPrice,
+        mode: 'ending_2h_or_bin',
+        email: email,
+        locale: state.lang,
+        created_at: new Date().toISOString()
+      };
+
+      state.lastKvKey = `alert:${id}`;
+      state.lastPayload = payload;
+      renderSuccessState();
+      setStep('success');
+    });
+
+    function renderSuccessState() {
+      if (!state.lastPayload) return;
+      const p = state.lastPayload;
+      const isDb = p.type === 'db_auto';
+      const displayName = isDb
+        ? (state.lang === 'zh' ? state.selectedCard.name_zh : state.selectedCard.name_en)
+        : p.raw_query;
+
+      if (isDb) {
+        successIconWrap.className = 'w-12 h-12 rounded-2xl mx-auto flex items-center justify-center mb-3 bg-sr-emerald/15 text-sr-emeraldBright border border-sr-emerald/30';
+        successTitle.textContent = t('successDbTitle');
+        successDesc.textContent = t('successDbDesc')(displayName, p.email);
+      } else {
+        successIconWrap.className = 'w-12 h-12 rounded-2xl mx-auto flex items-center justify-center mb-3 bg-sr-amber/15 text-sr-amber border border-sr-amber/30';
+        successTitle.textContent = t('successWishTitle');
+        successDesc.textContent = t('successWishDesc')(displayName, p.email);
+      }
+
+      kvKeyLabel.textContent = state.lastKvKey;
+      kvPayloadCode.textContent = JSON.stringify(p, null, 2);
+    }
+
+    // ---------- 12. LANGUAGE SWITCH ----------
+    function applyLanguage() {
+      document.documentElement.lang = state.lang === 'zh' ? 'zh-Hant' : 'en';
+      langToggleBtn.textContent = t('langBtn');
+      cardSearchInput.placeholder = t('searchPlaceholder');
+      emailSubjectLine.textContent = t('emailSubject');
+
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (key === 'fixedRuleText') {
+          el.innerHTML = t(key);
+        } else {
+          el.textContent = t(key);
+        }
+      });
+
+      renderDealsGrid();
+      renderEmailPreview();
+      if (state.step === 'search') renderSearchResults(cardSearchInput.value);
+      if (state.step === 'config') renderConfigForm();
+      if (state.step === 'success') renderSuccessState();
+    }
+
+    // ---------- 13. EVENT LISTENERS ----------
+    langToggleBtn.addEventListener('click', () => {
+      state.lang = state.lang === 'zh' ? 'en' : 'zh';
+      applyLanguage();
+    });
+
+    tabBtnWeb.addEventListener('click', () => setActiveTab('web'));
+    tabBtnEmail.addEventListener('click', () => setActiveTab('email'));
+
+    navAlertBtn.addEventListener('click', openSearchModal);
+    heroAlertBtn.addEventListener('click', openSearchModal);
+    closeModalBtn.addEventListener('click', closeModal);
+    alertBackdrop.addEventListener('click', closeModal);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && state.isOpen) closeModal();
+    });
+
+    cardSearchInput.addEventListener('input', (e) => {
+      const val = e.target.value;
+      clearSearchBtn.classList.toggle('hidden', !val);
+      renderSearchResults(val);
+    });
+
+    clearSearchBtn.addEventListener('click', () => {
+      cardSearchInput.value = '';
+      clearSearchBtn.classList.add('hidden');
+      renderSearchResults('');
+      cardSearchInput.focus();
+    });
+
+    copyPayloadBtn.addEventListener('click', () => {
+      if (!state.lastPayload) return;
+      const text = JSON.stringify(state.lastPayload, null, 2);
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        copyPayloadBtn.textContent = t('copied');
+        setTimeout(() => {
+          copyPayloadBtn.textContent = t('copyJson');
+        }, 1600);
+      } catch (err) {
+        showToast('Copy failed');
+      }
+      document.body.removeChild(ta);
+    });
+
+    viewEmailFromSuccessBtn.addEventListener('click', () => {
+      closeModal();
+      setActiveTab('email');
+    });
+
+    testAnotherBtn.addEventListener('click', () => {
+      cardSearchInput.value = '';
+      clearSearchBtn.classList.add('hidden');
+      setStep('search');
+      renderSearchResults('');
+      setTimeout(() => cardSearchInput.focus(), 50);
+    });
+
+    emailUnsubBtn.addEventListener('click', () => showToast(t('toastUnsub')));
+
+    // ---------- 14. INIT ----------
+    setActiveTab('web');
+    applyDealsData(FALLBACK_SNAPSHOT, 'snapshot');
+    applyLanguage();
+    loadLiveDeals();
+    setInterval(loadLiveDeals, 5 * 60 * 1000);
+    setInterval(() => { renderDealsGrid(); renderEmailPreview(); }, 60 * 1000);
+  </script>
+</body>
+</html>
