@@ -17,7 +17,7 @@ export async function onRequestGet({ request, env }) {
   const wishlist = subs
     .filter((s) => s.selection_type === "wishlist_freetext" && s.status === "active")
     .map((s) => ({
-      ...s, confirm_token: undefined,
+      ...s, confirm_token: undefined, unsubscribe_token: undefined,
       suggestions: deals
         .map((d) => ({ score: wishlistScore(s.card_name, d), deal: dealView(d) }))
         .filter((x) => x.score >= 0.5 && !alreadyNotified(s, x.deal.item_id) && !(s.dismissed || []).includes(x.deal.item_id))
@@ -32,7 +32,7 @@ export async function onRequestGet({ request, env }) {
       wishlist_pending_review: wishlist.length,
     },
     wishlist,
-    subs: subs.map((s) => ({ ...s, confirm_token: undefined })),
+    subs: subs.map((s) => ({ ...s, confirm_token: undefined, unsubscribe_token: undefined })),
   });
 }
 
@@ -64,7 +64,7 @@ export async function onRequestPost({ request, env }) {
     const deal = deals.find((x) => dealItemId(x) === String(d.item_id));
     if (!deal) return json({ error: "deal no longer live" }, 410);
     if (alreadyNotified(sub, String(d.item_id))) return json({ error: "already notified" }, 409);
-    const sent = await sendAlertEmail(env, sub, deal);
+    const sent = await sendAlertEmail(env, sub, deal, Date.now(), d.key);
     if (!sent) return json({ error: "send failed (Resend)" }, 502);
     sub.notified = [...(sub.notified || []), { id: String(d.item_id), at: new Date().toISOString(), manual: true }].slice(-50);
   } else return json({ error: "unknown action" }, 400);

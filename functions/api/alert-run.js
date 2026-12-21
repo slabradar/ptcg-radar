@@ -29,7 +29,7 @@ export async function onRequestPost({ request, env }) {
       if (!itemId || alreadyNotified(sub, itemId)) continue;
       if (notifiedToday(sub, now) >= 5) { results.push({ email: sub.email, item: itemId, skipped: "daily_cap_5" }); continue; }
       if (dry) { results.push({ email: sub.email, card: sub.card_name, item: itemId, dry: true }); continue; }
-      const sent = await sendAlertEmail(env, sub, d, now);
+      const sent = await sendAlertEmail(env, sub, d, now, sub.key);
       if (sent) {
         sub.notified = [...(sub.notified || []), { id: itemId, at: new Date(now).toISOString() }].slice(-50);
         const { key, ...stored } = sub;

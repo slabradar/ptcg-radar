@@ -1811,7 +1811,7 @@
       if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){err.textContent="請填正確 Email";err.hidden=false;return;}err.hidden=true;
       const payload={selection_type:alertSelectionType,card_key:alertSelected.card_key||null,card_name:alertSelected.name,series:alertSelected.series,number:alertSelected.number,trigger:"ending_2h_or_bin",max_price_hkd:maxPrice,max_price_usd:maxPrice==null?null:Math.round(maxPrice/USD_HKD),email,locale:"zh"};
       trackEvent("alert_submit",{selection_type:alertSelectionType,trigger:payload.trigger,source:trafficSource});
-      try{const res=await fetch("/api/alert",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});if(!res.ok)throw new Error("HTTP "+res.status);}catch(_){/* 後端未接通時唔扮成功 */err.textContent="提醒服務暫未接通，請稍後再試。";err.hidden=false;return;}
+      try{const res=await fetch("/api/alert",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});const j=await res.json().catch(()=>({}));if(!res.ok){/* 直接顯示後端訊息（429 限流／上限 3 個等），唔扮成功 */err.textContent=j.message||(j.error==="rate_limited"?"提交太頻密，請一小時後再試。":"提醒服務暫未接通，請稍後再試。");err.hidden=false;return;}}catch(_){err.textContent="提醒服務暫未接通，請稍後再試。";err.hidden=false;return;}
       document.getElementById("alert-success-text").textContent=`${alertSelected.name} 有低水會寄去 ${email}`;alertShow("success");});
 
     loadData();
