@@ -1575,9 +1575,22 @@
         if (window.__SR_PREVIEW_DATA__) {
           data = window.__SR_PREVIEW_DATA__;
         } else {
-          const res = await fetch(`./deals_data.json?t=${Date.now()}`, { cache: "no-store" });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          data = await res.json();
+          // Retry transient failures (e.g. deploy cutover) before showing 0 cards.
+          // 3 retries after the first attempt: wait 1s / 2s / 4s between tries.
+          let lastErr;
+          for (let attempt = 0; attempt < 4; attempt++) {
+            try {
+              const res = await fetch(`./deals_data.json?t=${Date.now()}`, { cache: "no-store" });
+              if (!res.ok) throw new Error(`HTTP ${res.status}`);
+              data = await res.json();
+              lastErr = null;
+              break;
+            } catch (err) {
+              lastErr = err;
+              if (attempt < 3) await new Promise(r => setTimeout(r, 1000 * (2 ** attempt)));
+            }
+          }
+          if (lastErr) throw lastErr;
         }
 
         dataGeneratedAtMs = parseDataTimestampMs(data);
