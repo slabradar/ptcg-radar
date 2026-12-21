@@ -121,9 +121,9 @@ h1.cardtitle{font-size:clamp(28px,5vw,42px);line-height:1.12}
 table{width:100%;border-collapse:collapse;margin:16px 0}td,th{border-bottom:1px solid var(--border);padding:10px 6px;text-align:left;vertical-align:top}
 th{color:var(--muted);font-weight:600;width:42%}
 .disclosure,.note{color:var(--muted);font-size:13px;margin-top:12px}
-form.waitlist{display:grid;gap:10px;margin-top:12px}
-form.waitlist input[type=email]{width:100%;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font:inherit}
-form.waitlist label{display:block;color:var(--muted)}
+form.alert-form{display:grid;gap:10px;margin-top:12px}
+form.alert-form input[type=email],form.alert-form input[type=number]{width:100%;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font:inherit}
+form.alert-form label{display:block;color:var(--muted)}
 .pay-options{display:flex;gap:8px}
 .pay-options label{flex:1;cursor:pointer}
 .pay-options input{position:absolute;opacity:0;pointer-events:none}
@@ -220,7 +220,7 @@ document.addEventListener('error',function(ev){
 document.querySelectorAll('[data-track]').forEach(function(el){
  el.addEventListener('click',function(){
   if(window.umami&&window.umami.track){
-   window.umami.track(el.dataset.track,{locale:'en',card_slug:el.dataset.slug||'',listing_type:el.dataset.listing||'',benchmark_type:el.dataset.benchmark||''});
+   window.umami.track(el.dataset.track,{page_type:el.dataset.pageType||(location.pathname.indexOf('/en/cards/')===0?'card':'home'),locale:'en',card_slug:el.dataset.slug||'',listing_type:el.dataset.listing||'',benchmark_type:el.dataset.benchmark||''});
   }
  });
 });
@@ -345,20 +345,25 @@ document.querySelectorAll('[data-tab]').forEach(function(btn){
   document.getElementById('recent-panel').style.display=btn.dataset.tab==='recent'?'':'none';
  });
 });
-document.querySelectorAll('form.waitlist').forEach(function(form){
+document.querySelectorAll('form.alert-form').forEach(function(form){
  form.addEventListener('submit',function(ev){
   ev.preventDefault();
   var status=form.querySelector('.form-status');
   var data=Object.fromEntries(new FormData(form).entries());
+  if(data.max_price_usd){data.max_price_usd=Number(data.max_price_usd);data.max_price_hkd=Math.round(data.max_price_usd*Number(form.dataset.usdHkd||7.8));}else{delete data.max_price_usd;}
   var btn=form.querySelector('button[type=submit]');if(btn)btn.disabled=true;
   status.textContent='Sending…';
-  fetch('/api/waitlist',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)})
+  if(window.umami&&window.umami.track)window.umami.track('alert_submit',{page_type:'card',card_slug:form.dataset.slug||'',locale:'en',selection_type:data.selection_type||''});
+  fetch('/api/alert',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)})
    .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
    .then(function(res){
-     if(res.ok){status.textContent='You are on the list. We will email you when instant alerts launch.';form.reset();}
-     else{status.textContent=res.j.error||'Signup is not available yet. Please try again later.';}
+     if(res.ok&&res.j.confirmation_sent){status.textContent='Check your email and tap the confirmation link to activate this alert.';form.reset();}
+     else if(res.ok){status.textContent='Alert saved. If it is not active yet, check your email for a confirmation link.';form.reset();}
+     else if(res.j.message){status.textContent=res.j.message;}
+     else if(res.j.error==='rate_limited'){status.textContent='Too many alert signups. Please try again in an hour.';}
+     else{status.textContent='Alert signup is not available right now. Please try again later.';}
    })
-   .catch(function(){status.textContent='Signup is not available yet. Please try again later.';})
+   .catch(function(){status.textContent='Alert signup is not available right now. Please try again later.';})
    .finally(function(){if(btn)btn.disabled=false;});
  });
 });
@@ -418,19 +423,57 @@ def footer():
 </html>"""
 
 
-def benchmark(card, deal, rate):
-    """Return (type, usd, jpy, asof) preferring live deal, else registry snapshot."""
+def freshest_jp_by_url(data):
+    """Freshest scanner JP reference per SNKR URL across all deal collections.
+
+    Live deals are as of generated_at; historical/closed records are as of
+    their closed_date. This keeps the 20 curated pages on scanner data even
+    when a card has no live below-market deal this scan, instead of falling
+    back to the hand-registered en_cards.json snapshot. Cards with no scanner
+    record at all still fall back to that snapshot (labelled by its as-of).
+    """
+    generated = data.get("generated_at") or ""
+    best = {}
+    collections = [
+        ("auction_deals", lambda r: generated),
+        ("historical_deals", lambda r: r.get("closed_date") or ""),
+        ("closed_outcomes", lambda r: r.get("closed_date") or ""),
+    ]
+    for name, asof_of in collections:
+        for r in data.get(name, []) or []:
+            url = r.get("snkr_url")
+            if not url or not r.get("snkr_ref_hkd"):
+                continue
+            asof = str(asof_of(r) or "")
+            if url not in best or asof > best[url]["asof"]:
+                best[url] = {
+                    "type": r.get("snkr_price_type") or "SOLD",
+                    "hkd": float(r["snkr_ref_hkd"]),
+                    "jpy": r.get("snkr_ref_jpy"),
+                    "asof": asof,
+                    "series": r.get("series") or "",
+                    "search_key": r.get("search_key") or "",
+                }
+    return best
+
+
+def benchmark(card, deal, rate, jp_by_url=None):
+    """Return (type, usd, jpy, asof): live deal, else freshest scanner
+    record for this SNKR URL, else the registry snapshot (stale, labelled)."""
     if deal:
         return (deal.get("snkr_price_type") or "SOLD",
                 usd(float(deal.get("snkr_ref_hkd") or 0), rate),
                 deal.get("snkr_ref_jpy"), None)
+    fresh = (jp_by_url or {}).get(card["snkr_url"])
+    if fresh:
+        return (fresh["type"], usd(fresh["hkd"], rate), fresh["jpy"], fresh["asof"])
     return (card["benchmark_type"], usd(float(card["benchmark_hkd"]), rate),
             card["benchmark_jpy"], card["benchmark_asof"])
 
 
 def badge(btype):
     if btype == "ASK":
-        return '<span class="badge ask">JP Ask — not a sold price</span>'
+        return '<span class="badge ask">JP Ask (unverified listing) — not a sold price</span>'
     return '<span class="badge sold">JP Sold</span>'
 
 
@@ -455,31 +498,43 @@ def price_grid(ebay_label, total, btype, bench):
             f'<strong>{money(bench)}</strong></div></div>')
 
 
-def waitlist_form(card):
-    slug = card['slug'] if isinstance(card, dict) else card
-    code = card.get('card_number','') if isinstance(card, dict) else ''
-    cname = card.get('english_name','') if isinstance(card, dict) else ''
-    return f"""<form class="waitlist" method="post" action="/api/waitlist">
-<input type="hidden" name="card_slug" value="{esc(slug)}" />
-<input type="hidden" name="card_code" value="{esc(code)}" />
-<input type="hidden" name="card_name" value="{esc(cname)}" />
-<label>Email for instant price alerts
+def alert_form(card, jp_by_url=None, rate=7.8):
+    """Real /api/alert signup (replaces the old waitlist).
+
+    If the scanner has a record for this card we can derive the exact
+    card_key (series|search_key) and subscribe as db_auto (auto-match).
+    Otherwise subscribe as wishlist_freetext, which Lau reviews manually —
+    never pretend an unmapped card auto-matches.
+    """
+    fresh = (jp_by_url or {}).get(card["snkr_url"]) or {}
+    series = str(fresh.get("series") or "").strip().upper()
+    search_key = str(fresh.get("search_key") or "").strip().upper()
+    if series and search_key:
+        selection = "db_auto"
+        card_key = f"{series}|{search_key}"
+    else:
+        selection = "wishlist_freetext"
+        card_key = ""
+    return f"""<form class="alert-form" method="post" action="/api/alert" data-usd-hkd="{rate}" data-slug="{esc(card['slug'])}">
+<input type="hidden" name="selection_type" value="{selection}" />
+<input type="hidden" name="card_key" value="{esc(card_key)}" />
+<input type="hidden" name="card_name" value="{esc(card['english_name'])} {esc(card['card_number'])}" />
+<input type="hidden" name="series" value="{esc(fresh.get('series') or card['set_name_en'])}" />
+<input type="hidden" name="number" value="{esc(fresh.get('search_key') or card['card_number'])}" />
+<input type="hidden" name="trigger" value="ending_2h_or_bin" />
+<input type="hidden" name="locale" value="en" />
+<label>Email for deal alerts
 <input type="email" name="email" required autocomplete="email" placeholder="you@example.com" /></label>
-<fieldset style="border:0"><legend style="color:var(--muted);margin-bottom:6px">Would you pay US$9/month for instant Buy It Now alerts?</legend>
-<div class="pay-options">
-<label><input type="radio" name="pay_intent" value="yes" required /><span>Yes</span></label>
-<label><input type="radio" name="pay_intent" value="maybe" /><span>Maybe</span></label>
-<label><input type="radio" name="pay_intent" value="no" /><span>No</span></label>
-</div></fieldset>
-<button class="btn" type="submit" data-track="alert_signup_click" data-slug="{esc(slug)}">Join waitlist</button>
+<label>Max price incl. shipping (US$, optional)
+<input type="number" name="max_price_usd" min="1" step="1" inputmode="numeric" placeholder="Leave blank = any below-market price" /></label>
+<button class="btn" type="submit" data-selection="{selection}">Set deal alert</button>
 <p class="form-status note" role="status"></p>
 </form>"""
 
-
-def card_view(card, deals_by_url, rate):
+def card_view(card, deals_by_url, rate, jp_by_url=None):
     matches = deals_by_url.get(card["snkr_url"], [])
     deal = min(matches, key=lambda z: float(z.get("ebay_current_hkd") or 0) + float(z.get("ebay_shipping_hkd") or 0)) if matches else None
-    btype, bench_usd, bench_jpy, asof = benchmark(card, deal, rate)
+    btype, bench_usd, bench_jpy, asof = benchmark(card, deal, rate, jp_by_url)
     total_usd = None
     if deal:
         total_usd = usd(float(deal.get("ebay_current_hkd") or 0) + float(deal.get("ebay_shipping_hkd") or 0), rate)
@@ -501,8 +556,8 @@ def ends_line(deal):
     return ""
 
 
-def card_tile(card, deals_by_url, rate, order=0, heading="h2", internal_cta=False):
-    deal, btype, bench, _jpy, _asof, total = card_view(card, deals_by_url, rate)
+def card_tile(card, deals_by_url, rate, order=0, heading="h2", internal_cta=False, jp_by_url=None):
+    deal, btype, bench, _jpy, _asof, total = card_view(card, deals_by_url, rate, jp_by_url)
     listing = (deal.get("listing_type") or "").lower() if deal else "none"
     listing_label = {"auction": "Auction", "bin": "Buy It Now"}.get(listing, "Price page")
     if deal and bench:
@@ -872,10 +927,10 @@ def recent_sales(closed, rate, limit=24, curated_by_url=None):
     return "".join(tiles), stats
 
 
-def home_page(cards, deals_by_url, rate, generated, all_deals=None, closed=None):
+def home_page(cards, deals_by_url, rate, generated, all_deals=None, closed=None, jp_by_url=None):
     def sort_key(pair):
         idx, card = pair
-        deal, _b, bench, _j, _a, total = card_view(card, deals_by_url, rate)
+        deal, _b, bench, _j, _a, total = card_view(card, deals_by_url, rate, jp_by_url)
         if deal and bench and total:
             return (0, total / bench, idx)
         return (1, 0, idx)
@@ -968,8 +1023,8 @@ def home_page(cards, deals_by_url, rate, generated, all_deals=None, closed=None)
 """ + footer()
 
 
-def card_page(card, deals_by_url, history_by_url, rate, generated, all_cards=None, jpy_to_hkd=None):
-    deal, btype, bench, bench_jpy, asof, total = card_view(card, deals_by_url, rate)
+def card_page(card, deals_by_url, history_by_url, rate, generated, all_cards=None, jpy_to_hkd=None, jp_by_url=None):
+    deal, btype, bench, bench_jpy, asof, total = card_view(card, deals_by_url, rate, jp_by_url)
     name = card["english_name"]
     setname = card["set_name_en"]
     title = f"{name} ({setname} JP) PSA 10 Price — Japan Market Price vs eBay | SlabRadar"
@@ -1007,9 +1062,9 @@ def card_page(card, deals_by_url, history_by_url, rate, generated, all_cards=Non
                 f"({'SNKRDUNK ASK, not a sold price' if btype=='ASK' else 'SNKRDUNK sold'}), "
                 f"price history and eBay deal alerts from SlabRadar.")
         listing = "none"
-        banner = '<div class="banner">No live below-market eBay listing right now. This page stays live as a price page.</div>'
+        banner = '<div class="banner">No live below-market listing in the latest scan. This page stays live as a price page.</div>'
         ebay = ebay_search_url(card)
-        deal_panel = '<div class="price"><small>eBay</small><strong>—</strong><br /><span class="meta">No live deal in the latest scan</span></div>'
+        deal_panel = '<div class="price"><small>eBay</small><strong>—</strong><br /><span class="meta">No live below-market listing in the latest scan</span></div>'
         rows = ""
         image = card["image_url"]
     history = history_by_url.get(card["snkr_url"], [])[:5]
@@ -1034,12 +1089,12 @@ def card_page(card, deals_by_url, history_by_url, rate, generated, all_cards=Non
         for other in all_cards:
             if other["slug"] == card["slug"]:
                 continue
-            odeal, _ob, obench, _oj, _oa, ototal = card_view(other, deals_by_url, rate)
+            odeal, _ob, obench, _oj, _oa, ototal = card_view(other, deals_by_url, rate, jp_by_url)
             if odeal and obench and ototal:
                 cands.append((ototal / obench, other))
         cands.sort(key=lambda z: z[0])
         tiles = "".join(card_tile(o, deals_by_url, rate, order=i, heading="h3",
-                                  internal_cta=True)
+                                  internal_cta=True, jp_by_url=jp_by_url)
                         for i, (_r, o) in enumerate(cands[:4]))
         if tiles:
             related_html = ('<section class="block related"><h2>More below-market deals</h2>'
@@ -1068,11 +1123,11 @@ def card_page(card, deals_by_url, history_by_url, rate, generated, all_cards=Non
 </div>
 {banner}
 <div class="cta">
-<a class="btn" href="{esc(ebay)}" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="{card['slug']}" data-listing="{listing}" data-benchmark="{btype.lower()}">View on eBay ↗</a>
+<a class="btn" href="{esc(ebay)}" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-page-type="card" data-slug="{card['slug']}" data-listing="{listing}" data-benchmark="{btype.lower()}">View on eBay ↗</a>
 <a class="btn secondary" href="#alerts">Get price alerts</a>
 </div>
 <table>
-<tr><th>JP price source</th><td><a href="{esc(card['snkr_url'])}" target="_blank" rel="noopener" data-track="snkr_click" data-slug="{card['slug']}" data-benchmark="{btype.lower()}">SNKRDUNK</a> — {'lowest ASK listing (not a sold price)' if btype=='ASK' else 'latest sold price'}</td></tr>
+<tr><th>JP price source</th><td><a href="{esc(card['snkr_url'])}" target="_blank" rel="noopener" data-track="snkr_click" data-slug="{card['slug']}" data-benchmark="{btype.lower()}">SNKRDUNK</a> — {'lowest ASK listing (unverified listing, not a sold price)' if btype=='ASK' else 'latest sold price'}</td></tr>
 <tr><th>JP price in JPY</th><td>¥{int(bench_jpy):,}</td></tr>
 <tr><th>JP price as of</th><td>{esc((asof or generated or "")[:10])}</td></tr>
 {rows}
@@ -1081,9 +1136,9 @@ def card_page(card, deals_by_url, history_by_url, rate, generated, all_cards=Non
 </table>
 <p class="disclosure">Affiliate disclosure: the eBay link above is an affiliate link. SlabRadar may earn a commission if you buy, at no extra cost to you. Always verify the slab, edition and seller on eBay before bidding.</p>
 <div class="panel" id="alerts" style="margin-top:22px">
-<h2>Instant deal alerts</h2>
-<p class="note">Premium alerts are not live yet. Join the waitlist and tell us whether instant Buy It Now alerts would be worth US$9/month.</p>
-{waitlist_form(card)}
+<h2>Deal alerts</h2>
+<p class="note">Alerts are live. We scan eBay about every 30 minutes and email you when this card is below the Japan Market Price as a Buy It Now listing, or an auction still below it within 2 hours of closing. Confirm by email to activate; every alert email has an unsubscribe link.</p>
+{alert_form(card, jp_by_url, rate)}
 </div>
 </div>
 </div>
@@ -1108,25 +1163,57 @@ def main():
     for v in history_by_url.values():
         v.sort(key=lambda z: z.get("closed_date") or "", reverse=True)
 
+    jp_by_url = freshest_jp_by_url(data)
     en_dir = ROOT / "en"
     (en_dir / "cards").mkdir(parents=True, exist_ok=True)
-    (en_dir / "index.html").write_text(home_page(cards, deals_by_url, rate, generated, all_deals=data.get("auction_deals", []), closed=data.get("closed_outcomes", [])))
+    (en_dir / "index.html").write_text(home_page(cards, deals_by_url, rate, generated, all_deals=data.get("auction_deals", []), closed=data.get("closed_outcomes", []), jp_by_url=jp_by_url))
     urls = [(f"{SITE}/", generated), (f"{SITE}/en/", generated)]
     for card in cards:
         page_dir = en_dir / "cards" / card["slug"]
         page_dir.mkdir(parents=True, exist_ok=True)
         (page_dir / "index.html").write_text(
             card_page(card, deals_by_url, history_by_url, rate, generated, all_cards=cards,
-                      jpy_to_hkd=float(data.get("rates", {}).get("jpy_to_hkd") or 0) or None))
-        urls.append((f"{SITE}/en/cards/{card['slug']}/", generated))
-    lastmod = (generated or datetime.now(timezone.utc).isoformat())[:10]
-    sitemap = ['<?xml version="1.0" encoding="UTF-8"?>',
-               '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-    for url, _g in urls:
-        sitemap.append(f"  <url><loc>{url}</loc><lastmod>{lastmod}</lastmod></url>")
-    sitemap.append("</urlset>")
-    (ROOT / "sitemap.xml").write_text("\n".join(sitemap) + "\n")
-    print(f"Generated /en/ home + {len(cards)} card pages + sitemap ({len(urls)} URLs)")
+                      jpy_to_hkd=float(data.get("rates", {}).get("jpy_to_hkd") or 0) or None,
+                      jp_by_url=jp_by_url))
+        # Truthful per-page lastmod: a live deal changes the page every scan;
+        # otherwise the page last changed when its JP reference or closing
+        # history last changed. Never stamp every URL with today's date.
+        dates = [str(card.get("benchmark_asof") or "")[:10]]
+        fresh = jp_by_url.get(card["snkr_url"])
+        if fresh:
+            dates.append(str(fresh["asof"])[:10])
+        hist = history_by_url.get(card["snkr_url"], [])
+        if hist:
+            dates.append(str(hist[0].get("closed_date") or "")[:10])
+        if deals_by_url.get(card["snkr_url"]):
+            dates.append(str(generated)[:10])
+        urls.append((f"{SITE}/en/cards/{card['slug']}/", max(d for d in dates if d)))
+    fallback = (generated or datetime.now(timezone.utc).isoformat())[:10]
+    # Sitemap index: sitemap.xml -> sitemap-core.xml (home pages) +
+    # sitemap-en-cards.xml (the 20 curated card pages). Only canonical,
+    # indexable URLs; lastmod is the truthful per-page change date above.
+    def urlset(entries):
+        lines = ['<?xml version="1.0" encoding="UTF-8"?>',
+                 '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+        for url, changed in entries:
+            lines.append(f"  <url><loc>{url}</loc><lastmod>{str(changed or fallback)[:10]}</lastmod></url>")
+        lines.append("</urlset>")
+        return "\n".join(lines) + "\n"
+    core, en_cards = urls[:2], urls[2:]
+    (ROOT / "sitemap-core.xml").write_text(urlset(core))
+    (ROOT / "sitemap-en-cards.xml").write_text(urlset(en_cards))
+    def child_lastmod(entries):
+        return max(str(c or fallback)[:10] for _u, c in entries)
+    index = ['<?xml version="1.0" encoding="UTF-8"?>',
+             '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+             f"  <sitemap><loc>{SITE}/sitemap-core.xml</loc><lastmod>{child_lastmod(core)}</lastmod></sitemap>",
+             f"  <sitemap><loc>{SITE}/sitemap-en-cards.xml</loc><lastmod>{child_lastmod(en_cards)}</lastmod></sitemap>",
+             "</sitemapindex>"]
+    (ROOT / "sitemap.xml").write_text("\n".join(index) + "\n")
+    (ROOT / "robots.txt").write_text(
+        f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")
+    print(f"Generated /en/ home + {len(cards)} card pages + sitemap index "
+          f"({len(core)} core + {len(en_cards)} card URLs)")
 
 
 if __name__ == "__main__":
