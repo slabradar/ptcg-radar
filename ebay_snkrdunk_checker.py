@@ -22,6 +22,13 @@ BANNED_EBAY_ITEM_IDS = {
                                   # 9 張存貨、賣家 feedback 約 85。Mapping 無錯，
                                   # 係 listing 本身可疑（釣魚/盜相/假 slab/唔出貨）。
                                   # BANNED 同時擋 candidate、watchlist、history。
+    "377724940761",               # 疑似假 slab 人手拎走（2026-12-21 Lau 拍板）：
+                                  # Charizard CD Promo No.006 PSA 10，
+                                  # cert 88633078 label 數字字型同 PSA 官方
+                                  # 掃描唔同（賣家相數字闊圓、官方窄直）；
+                                  # 標題 *Read Description*、condition
+                                  # Ungraded。拍賣 US$2,275、24 bids，
+                                  # 2026-12-22 04:12 HKT 截標。
 }
 MIN_SNKR_VALUE_HKD = 3000         # 最低 SNKRDUNK 市值門檻 (HK$)
 MIN_EBAY_BID_HKD = 2500           # 提高 eBay 最低門檻，過濾低佣金平卡
