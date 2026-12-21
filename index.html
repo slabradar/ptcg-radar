@@ -94,9 +94,11 @@
     .stale-data-banner strong { color: var(--amber); }
     .stale-data-banner[hidden] { display: none; }
 
-    /* 篩選 chips：全裝置自動換行，唔遮字、唔漸隱、唔使橫滑 */
-    .filter-scroll { display: flex; flex-wrap: wrap; gap: var(--sp-2);
+    /* 篩選 chips：單行橫向滑動，唔食首屏高度 */
+    .filter-scroll { display: flex; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; gap: var(--sp-2);
       margin-bottom: var(--sp-3); padding: 2px; }
+    .filter-scroll::-webkit-scrollbar { display: none; }
+    .filter-scroll .tab-btn, .filter-scroll .tier-btn { flex-shrink: 0; white-space: nowrap; }
     .tab-btn, .tier-btn, .ref-btn { flex: 0 0 auto; white-space: nowrap; min-height: 38px;
       background: var(--surface); color: var(--muted); border: 1px solid var(--border);
       padding: 7px 13px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer;
@@ -121,8 +123,8 @@
       font-size: 12.5px; font-weight: 800; }
     .clear-all-btn:hover { border-color: var(--red); color: var(--red); }
     @media (max-width: 1100px) { .search-sort-row { grid-template-columns: minmax(0,1.08fr) minmax(0,0.92fr) auto; }
-      .search-sort-row .search-input { grid-column: 1 / -1; } }
-    @media (max-width: 720px) { .search-sort-row { grid-template-columns: minmax(0,1.08fr) minmax(0,0.92fr); } .search-sort-row .search-input { grid-column: 1 / -1; } }
+      .search-sort-row .search-alert-row { grid-column: 1 / -1; } }
+    @media (max-width: 720px) { .search-sort-row { grid-template-columns: minmax(0,1.08fr) minmax(0,0.92fr); } .search-sort-row .search-alert-row { grid-column: 1 / -1; } }
 
     /* 搜尋＋排序等高等寬對齊 */
     .search-sort-row { display: grid; grid-template-columns: minmax(0,1fr) minmax(150px, 220px) minmax(132px, 220px) auto;
@@ -131,6 +133,10 @@
       color: var(--text); border: 1px solid var(--border); border-radius: var(--r-md);
       padding: 0 12px; font-size: 13.5px; outline: none; }
     .search-input::placeholder { color: var(--faint); }
+    .search-alert-row { display: flex; gap: 8px; align-items: stretch; min-width: 0; }
+    .search-alert-row .search-input { flex: 1; min-width: 0; }
+    .toolbar-alert-btn { flex-shrink: 0; white-space: nowrap; height: 44px; padding: 0 16px; border-radius: var(--r-md); background: var(--green); color: #052e1e; border: 1px solid var(--green); font-size: 13.5px; font-weight: 800; cursor: pointer; font-family: inherit; }
+    .toolbar-alert-btn:hover { opacity: .9; }
     .reset-btn { height: 44px; padding: 0 14px; background: var(--surface); color: var(--muted);
       border: 1px solid var(--border); border-radius: var(--r-md); font-size: 13px; font-weight: 700;
       cursor: pointer; white-space: nowrap; }
@@ -148,6 +154,8 @@
     body.non-live-section .search-sort-row { grid-template-columns: minmax(0,1fr); }
 
     .section-head { margin-bottom: var(--sp-3); }
+    .live-section-head { margin: -8px 0 var(--sp-2); }
+    .live-section-head .section-note { margin-top: 0; line-height: 1.4; }
     .section-title { font-size: 16px; font-weight: 700; line-height: 1.35;
       display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
     .section-note { font-size: 12px; color: var(--muted); line-height: 1.55; margin-top: 2px; }
@@ -211,6 +219,12 @@
     .btn-outline, .share-btn { background: var(--surface-inner); color: var(--text); border: 1px solid var(--border); }
     .btn-outline:hover, .share-btn:hover { border-color: var(--border-hover); }
     .btn-primary { background: var(--green); color: #052e1e; border: 1px solid var(--green); }
+    .actions-main { grid-template-columns: 1fr 1fr; }
+    .seller-row { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+    .seller-row .seller { min-width: 0; }
+    .card-sub-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .btn-small { min-height: 0; padding: 2px 0; border: 0; background: transparent; color: var(--muted); font-size: 11.5px; font-weight: 600; }
+    .btn-small:hover { color: var(--green); opacity: 1; }
 
     .leaderboard { display: flex; flex-direction: column; gap: var(--sp-2); }
     .leader-row { display: grid; grid-template-columns: 64px minmax(0,1fr); gap: var(--sp-3);
@@ -326,10 +340,8 @@
 
     /* Alert graft (hand-written, no Tailwind) */
     .header-actions{display:flex;gap:var(--sp-2);align-items:center;flex-wrap:wrap;justify-content:flex-end}
-    .alert-cta{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;color:var(--text);background:var(--surface);border:1px solid var(--border-hover);font-weight:700;cursor:pointer;white-space:nowrap}
-    .alert-cta:hover{border-color:var(--green);color:var(--green)}
     .card{height:100%} .card-name{min-height:2.8em}
-    .alert-btn{width:100%;background:transparent;color:var(--text);border:1px solid var(--border-hover)}
+    .alert-btn{width:auto;background:transparent;color:var(--text);border:1px solid var(--border-hover)}
     .alert-btn:hover{border-color:var(--green);color:var(--green)}
     .empty-alert{margin-top:14px}
     .alert-modal{position:fixed;inset:0;z-index:10000;display:none;align-items:flex-start;justify-content:center;padding:16px;background:rgba(5,8,12,.88)}
@@ -358,7 +370,7 @@
           <div class="brand-sub">日版 PSA10 低水雷達</div>
         </div>
       </div>
-      <div class="header-actions"><button type="button" class="alert-cta" id="header-alert-btn">🔔 設截標提醒</button><a class="lang-cta" href="/en/" aria-label="English version" title="English">🌐 EN</a></div>
+      <div class="header-actions"><a class="lang-cta" href="/en/" aria-label="English version" title="English">🌐 EN</a></div>
     </header>
     <p class="brand-tagline">幫你喺 <strong>eBay</strong> 搵<strong>平過日本市價</strong>嘅日版 PSA 10</p>
 
@@ -384,8 +396,11 @@
     <div class="active-filters" id="active-filters" hidden></div>
 
     <div class="search-sort-row">
-      <label class="visually-hidden" for="search-input">搜尋卡名或編號</label>
-      <input type="search" class="search-input" id="search-input" aria-label="搜尋卡名或編號" placeholder="搜尋卡名／編號" />
+      <div class="search-alert-row">
+        <label class="visually-hidden" for="search-input">搜尋卡名或編號</label>
+        <input type="search" class="search-input" id="search-input" aria-label="搜尋卡名或編號" placeholder="搜尋卡名／編號" />
+        <button type="button" class="toolbar-alert-btn" id="toolbar-alert-btn">🔔 設截標提醒</button>
+      </div>
       <label class="visually-hidden" for="price-select">價位篩選（以日本市價計）</label>
       <select class="select-input" id="price-select" aria-label="價位篩選（以日本市價計）">
         <option value="ALL" selected>全部價位</option>
@@ -404,8 +419,7 @@
     </div>
 
     <section id="live-section">
-      <div class="section-head">
-        <h2 class="section-title">⚡ 即時低水訊號</h2>
+      <div class="section-head live-section-head">
         <div class="section-note">平過日本市價 8%+ · 拍賣為現價未截標 · 撳圖放大</div>
       </div>
       <div id="active-container"><div class="loading-state" role="status">⏳ 正在載入即時低水訊號…</div></div>
@@ -595,6 +609,7 @@
     }
     function cleanCardName(title) {
       let text = String(title || "").replace(/\s+/g, " ").trim();
+      text = text.replace(/\b(?:the\s+)?pok[eé]mon\s+company\b/gi, " ");
       text = text.replace(/\*[^*]{0,60}\*/g, " ").replace(/\*?\s*(?:please\s+)?(?:read|see|check)\s+(?:the\s+)?descripti\w*\s*\*?/gi, " ").replace(/\bBx\.?\b/gi, "Box").replace(/\bHG\s*&\s*SS\b/gi, "HeartGold & SoulSilver").replace(/\bPremoim\b/gi, "Premium");
       text = text.replace(/\bspecial art rare\b/gi, "SAR");
       text = text.replace(/\bhigh[- ]?cls\.?\s*dk\.?\b/gi, " ");
@@ -1211,18 +1226,22 @@
               <div class="price-note">${escapeHtml(shippingNote(d))}${bidGuidanceHtml}</div>
             </div>
             <div class="card-footer">
-              <div class="seller">${escapeHtml(sellerText)}</div>
-              <div class="actions">
-                <button type="button" class="btn share-btn" data-share-id="${escapeHtml(cleanItemId)}" data-share-section="live" data-card-code="${escapeHtml(cardCode)}" data-card-name="${escapeHtml(shortName)}" aria-label="複製呢張卡嘅分享連結">分享</button>
-                <a class="btn btn-outline"
-                   href="${escapeHtml(getSnkrUrl(d))}"
-                   target="_blank" rel="noopener noreferrer"
-                   data-track-event="snkr_click"
-                   data-card-code="${escapeHtml(cardCode)}"
-                   data-card-name="${escapeHtml(shortName)}"
-                   data-item-id="${escapeHtml(cleanItemId)}"
-                   data-listing-type="${escapeHtml(d.listing_type || 'AUCTION')}"
-                   data-spread-pct="${escapeHtml(offPct)}">SNKRDUNK ↗</a>
+              <div class="seller-row">
+                <div class="seller">${escapeHtml(sellerText)}</div>
+                <div class="card-sub-actions">
+                  <a class="btn btn-small"
+                     href="${escapeHtml(getSnkrUrl(d))}"
+                     target="_blank" rel="noopener noreferrer"
+                     data-track-event="snkr_click"
+                     data-card-code="${escapeHtml(cardCode)}"
+                     data-card-name="${escapeHtml(shortName)}"
+                     data-item-id="${escapeHtml(cleanItemId)}"
+                     data-listing-type="${escapeHtml(d.listing_type || 'AUCTION')}"
+                     data-spread-pct="${escapeHtml(offPct)}">SNKRDUNK ↗</a>
+                  <button type="button" class="btn btn-small share-btn" data-share-id="${escapeHtml(cleanItemId)}" data-share-section="live" data-card-code="${escapeHtml(cardCode)}" data-card-name="${escapeHtml(shortName)}" aria-label="複製呢張卡嘅分享連結">分享</button>
+                </div>
+              </div>
+              <div class="actions actions-main">
                 <a class="btn btn-primary"
                    href="${escapeHtml(safeEbayHref)}"
                    target="_blank" rel="noopener noreferrer"
@@ -1232,8 +1251,8 @@
                    data-item-id="${escapeHtml(cleanItemId)}"
                    data-listing-type="${escapeHtml(d.listing_type || 'AUCTION')}"
                    data-spread-pct="${escapeHtml(offPct)}">前往 eBay ↗</a>
+                <button type="button" class="btn alert-btn" data-card-key="${escapeHtml(alertPoolKey(d))}">${isUrgent ? "🔔 追蹤同款下次拍賣" : "🔔 設截標提醒"}</button>
               </div>
-              <button type="button" class="btn alert-btn" data-card-key="${escapeHtml(alertPoolKey(d))}">${isUrgent ? "🔔 追蹤同款下次拍賣" : "🔔 設截標提醒"}</button>
             </div>
           </article>
         `;
@@ -1783,7 +1802,7 @@
       document.getElementById("alert-wishlist-btn").addEventListener("click",()=>selectAlertWishlist(raw.trim()));}
     function selectAlertCard(key){const c=alertPool().find(x=>x.card_key===key);if(!c)return;alertSelected=c;alertSelectionType="db_auto";document.getElementById("alert-selected").textContent=`${c.name} · ${c.number} · 日本 ${c.jp_type==="ASK"?"ASK 掛盤價":"SOLD 成交價"} HK$${fmtNum(c.jp_hkd)}`;document.getElementById("alert-price-hint").textContent=`參考：日本${c.jp_type==="ASK"?" ASK 掛盤價":" SOLD 成交價"} HK$${fmtNum(c.jp_hkd)}`;document.querySelector(".quick-row").hidden = !(c.jp_hkd > 0);document.getElementById("alert-max-price").value = "";const err = document.getElementById("alert-error"); err.hidden = true; err.textContent = "";alertShow("config");}
     function selectAlertWishlist(text){alertSelected={name:text||"許願卡",number:"",series:"",jp_hkd:0,jp_type:"SOLD"};alertSelectionType="wishlist_freetext";document.getElementById("alert-selected").textContent=`許願追蹤：${alertSelected.name}`;document.getElementById("alert-price-hint").textContent="我哋會人手 mapping，搵到低水先通知。";document.querySelector(".quick-row").hidden = true;document.getElementById("alert-max-price").value = "";const err = document.getElementById("alert-error"); err.hidden = true; err.textContent = "";alertShow("config");}
-    document.getElementById("header-alert-btn").addEventListener("click",()=>openAlert("header"));
+    document.getElementById("toolbar-alert-btn").addEventListener("click",()=>openAlert("toolbar",document.getElementById("search-input").value.trim()));
     document.getElementById("alert-close").addEventListener("click",closeAlert);
     document.getElementById("alert-change-btn").addEventListener("click",()=>{alertShow("search");const input=document.getElementById("alert-search-input");renderAlertResults(input.value);input.focus();});
     document.addEventListener("keydown", e => { if (e.key === "Escape" && alertModal.classList.contains("open")) closeAlert(); });
