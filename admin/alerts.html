@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>SlabRadar Alert Review</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#0B161C;color:#e6edf3;margin:0;padding:20px;max-width:1100px;margin:auto}
+h1{font-size:20px} h2{font-size:16px;margin-top:28px;color:#10C48C}
+input,button{font:inherit;border-radius:8px;border:1px solid #2a3a44;background:#131C26;color:#e6edf3;padding:8px 12px}
+button{cursor:pointer} button.primary{background:#10C48C;color:#06281c;border:0;font-weight:700}
+.card{background:#131C26;border:1px solid #22313c;border-radius:12px;padding:14px;margin:10px 0}
+.small{color:#93a5b1;font-size:13px} .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sug{border-top:1px solid #22313c;padding:10px 0} code{color:#10C48C}
+</style></head><body>
+<h1>🔔 SlabRadar Alert Review</h1>
+<p class="small">現有卡（db_auto）配對到自動寄，唔使 review。呢度只處理許願 free text：批准寄某個盤、dismiss、或者 mapping 去現有卡（之後自動）。</p>
+<div class="row">
+  <input type="password" id="token" placeholder="ADMIN_TOKEN" autocomplete="off" style="flex:1;min-width:200px">
+  <button class="primary" id="load">載入</button>
+  <button id="dry">Auto-match 預覽 (dry)</button>
+  <button id="run">Auto-match 即刻寄</button>
+</div>
+<p id="msg" class="small"></p>
+<h2>許願 Review Queue</h2><div id="wishlist"></div>
+<h2>全部訂閱</h2><div id="subs"></div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+$("token").value=sessionStorage.getItem("sr_admin_token")||"";
+const auth=()=>({Authorization:"Bearer "+$("token").value.trim(),"Content-Type":"application/json"});
+async function api(path,opts={}){const r=await fetch(path,{...opts,headers:{...auth(),...(opts.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||("HTTP "+r.status));return d;}
+async function act(body){await api("/api/admin/alerts",{method:"POST",body:JSON.stringify(body)});load();}
+window.act=act;
+const btn=(label,body,cls="")=>`<button class="${cls}" data-act="${encodeURIComponent(JSON.stringify(body))}">${label}</button>`;
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const body=JSON.parse(decodeURIComponent(b.dataset.act));if(body.action==="delete"&&!confirm("刪除呢個訂閱？"))return;act(body);});
+async function load(){
+  sessionStorage.setItem("sr_admin_token",$("token").value.trim());
+  $("msg").textContent="載入中…";
+  try{
+    const d=await api("/api/admin/alerts");
+    $("msg").textContent=`訂閱 ${d.counts.total}（active ${d.counts.active}／db_auto ${d.counts.db_auto}／許願待 review ${d.counts.wishlist_pending_review}）· live deals ${d.deals_live}`;
+    $("wishlist").innerHTML=d.wishlist.length?d.wishlist.map(s=>`<div class="card">
+      <strong>${esc(s.card_name)}</strong> <span class="small">${esc(s.email)} · ${esc(s.trigger||"")} · 上限 ${s.max_price_hkd?"HK$"+s.max_price_hkd:"無"}</span>
+      ${s.suggestions.length?s.suggestions.map(x=>`<div class="sug row">
+        <span style="flex:1;min-width:240px">${esc(x.deal.card_name)} <span class="small">${esc(x.deal.number)} · ${esc(x.deal.listing_type)} · 連運 HK$${x.deal.total_hkd.toLocaleString()} / 日本 ${esc(x.deal.jp_type)} HK$${x.deal.jp_hkd.toLocaleString()} · 相似度 ${Math.round(x.score*100)}%</span></span>
+        ${btn("批准寄呢個盤",{action:"approve_send",key:s.key,item_id:x.deal.item_id},"primary")}
+        ${btn("Mapping 去呢張卡",{action:"map",key:s.key,card_key:x.deal.card_key,card_name:x.deal.card_name,series:x.deal.series,number:x.deal.number})}
+        ${btn("Dismiss",{action:"dismiss",key:s.key,item_id:x.deal.item_id})}
+      </div>`).join(""):'<p class="small">暫時冇相似 live 盤。</p>'}
+    </div>`).join(""):'<p class="small">冇待 review 許願。</p>';
+    $("subs").innerHTML=d.subs.map(s=>`<div class="card row">
+      <span style="flex:1;min-width:260px"><strong>${esc(s.card_name||s.card_key)}</strong>
+      <span class="small">${esc(s.email)} · ${esc(s.selection_type)} · ${esc(s.status)} · ${esc(s.trigger||"")} · 已通知 ${(s.notified||[]).length} 次</span></span>
+      ${s.status==="active"?btn("Pause",{action:"pause",key:s.key}):btn("Resume",{action:"resume",key:s.key})}
+      ${btn("Delete",{action:"delete",key:s.key})}
+    </div>`).join("")||'<p class="small">冇訂閱。</p>';
+  }catch(e){$("msg").textContent="錯誤："+e.message;}
+}
+$("load").onclick=load;
+$("dry").onclick=async()=>{try{const d=await api("/api/alert-run?dry=1",{method:"POST",body:"{}"});$("msg").textContent=`Dry run：db_auto active ${d.db_auto_active}，會寄 ${d.matches.length} 封。`;}catch(e){$("msg").textContent="錯誤："+e.message;}};
+$("run").onclick=async()=>{if(!confirm("即刻跑 auto-match 寄 db_auto 提醒？"))return;try{const d=await api("/api/alert-run",{method:"POST",body:"{}"});$("msg").textContent=`寄出 ${d.matches.filter(m=>m.sent).length}／配對 ${d.matches.length}。`;load();}catch(e){$("msg").textContent="錯誤："+e.message;}};
+if($("token").value)load();
+</script></body></html>

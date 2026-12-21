@@ -1,5 +1,5 @@
 // POST /api/alert — store subscription in ALERT_KV, double opt-in via Resend if configured.
-// Manual-review mode: matches are NOT auto-sent; Lau reviews before any alert email.
+// db_auto (existing pool card) auto-sends via /api/alert-run; wishlist_freetext waits for admin review.
 // Sender is alert@slab-radar.com (Resend-verified domain), never Gmail.
 export async function onRequestPost({ request, env }) {
   const json = (b, s = 200) =>
@@ -47,10 +47,10 @@ export async function onRequestPost({ request, env }) {
         reply_to: "slabradar.hk@gmail.com",
         to: email,
         subject: "確認 SlabRadar 截標提醒",
-        html: `<p>你設定咗 SlabRadar 低水截標提醒${sub.card_name ? `：${sub.card_name}` : ""}。</p><p><a href="https://slab-radar.com/api/alert-confirm?t=${encodeURIComponent(sub.confirm_token)}">撳呢度確認提醒</a>（7 日內有效）</p><p>唔係你設定嘅話，唔使理呢封信。</p>`,
+        html: `<p>你設定咗 SlabRadar 低水截標提醒${sub.card_name ? `：${String(sub.card_name).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}` : ""}。</p><p><a href="https://slab-radar.com/api/alert-confirm?t=${encodeURIComponent(sub.confirm_token)}">撳呢度確認提醒</a>（7 日內有效）</p><p>唔係你設定嘅話，唔使理呢封信。</p>`,
       }),
     });
     confirmation_sent = res.ok;
   }
-  return json({ ok: true, status: sub.status, confirmation_sent, manual_review: true });
+  return json({ ok: true, status: sub.status, confirmation_sent, manual_review: sub.selection_type !== "db_auto" });
 }
