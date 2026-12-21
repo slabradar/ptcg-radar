@@ -132,7 +132,7 @@ HOT_CARD_RULES = [
 # 只擋 sequential/pair 同明確多卡 set 講法。
 MULTI_CARD_RE = re.compile(
     r"\b(?:sequential|pair|\d+\s*-?\s*card\s+(?:promo\s+)?set|"
-    r"(?:card|promo|complete|full)\s+set|set\s+\d{2,3}\b|set\b[^0-9]*\d{2,3}\s+\d{2,3}|\d+set)\b",
+    r"(?:card|promo|complete|full)\s+set|(?<!base )set\s+\d{2,3}(?!/)\b|set\b[^0-9]*\d{2,3}\s+\d{2,3}|\d+set)\b",
     re.IGNORECASE,
 )
 
@@ -268,7 +268,25 @@ EN_TO_JP_NAME = {
     "sudowoodo": "ウソッキー", "politoed": "ニョロトノ", "quagsire": "ヌオー",
     "murkrow": "ヤミカラス", "misdreavus": "ムウマ", "wobbuffet": "ソーナンス",
     "steelix": "ハガネール", "heracross": "ヘラクロス", "ursaring": "リングマ",
-    "houndoom": "ヘルガー", "kingdra ex": "キングドラ", "porygon-z gx": "ポリゴンZ",
+    "houndoom": "ヘルガー",     "kingdra ex": "キングドラ", "porygon-z gx": "ポリゴンZ",
+    # 2026-12-21 P1b NO_JP_NAME：支援者/物品卡無物種名，補日文卡名 alias。
+    # 只補名表，配對仍要卡號+日文名核對，配唔到照 fail-closed。
+    "switch": "ポケモンいれかえ", "moomoo milk": "モーモーミルク",
+    "teammates": "なかまたち", "team mates": "なかまたち",
+    "gym badge": "ジムバッジ", "rescue stretcher": "レスキューストレッチャー",
+    "vs seeker": "バトルサーチャー", "judge": "ジャッジ",
+    "professor's research": "博士の研究", "boss's orders": "ボスの指令",
+    "marnie's pride": "マリィのプライド", "quick ball": "クイックボール",
+    "ultra ball": "ハイパーボール", "rare candy": "ふしぎなアメ",
+    "choice belt": "こだわりベルト", "air balloon": "ふうせん",
+    "cape of toughness": "タフネスマント", "training court": "トレーニングコート",
+    "faba": "ザオボー",
+    "pokegear": "ポケギア", "pokégear": "ポケギア",
+    "energy switch": "エネルギーつけかえ", "energy retrieval": "エネルギー回収",
+    "super rod": "すごいつりざお", "ordinary rod": "ふつうのつりざお",
+    "escape rope": "あなぬけのヒモ", "crushing hammer": "クラッシュハンマー",
+    "enhanced hammer": "改造ハンマー", "field blower": "フィールドブロアー",
+    "guzma": "グズマ", "acerola's premonition": "アセロラの予感",
 }
 
 # 2026-12-16 名表補齊：jp_names.json = PokéAPI 物種英日名全表（1,025 隻）
@@ -1862,10 +1880,12 @@ def load_card_mapping() -> dict:
         with open(CARD_MAPPING_PATH, "r", encoding="utf-8") as f:
             data = json.load(f)
         if isinstance(data, dict) and isinstance(data.get("cards"), dict):
+            if not isinstance(data.get("negative_cache"), dict):
+                data["negative_cache"] = {}
             return data
     except Exception:
         pass
-    return {"version": 1, "cards": {}}
+    return {"version": 1, "cards": {}, "negative_cache": {}}
 
 
 def save_card_mapping(mapping: dict) -> None:
@@ -1902,6 +1922,48 @@ def record_card_mapping(mapping: dict, key: str, jp_hint: str, variant_tag: str,
     entry["last_seen"] = seen_at
     entry["hit_count"] = int(entry.get("hit_count") or 0) + 1
     return False
+
+
+# ================= SNKR negative cache（2026-12-21 P2b） =================
+# NO_SNKR_LISTING（搜尋確認無同號 listing）嘅 card_key 記入 card_mapping.json
+# 嘅 negative_cache，TTL 4 日內跳過 lookup，慳 cap 額度同減 429 風險。
+# 只記「確認冇」：HTTP 錯誤/429 嗰輪唔記（可能係暫時故障）；過期自動重查，
+# SNKR 之後上架都唔會永久漏。唔硬配近似款，護欄不變。
+NEGATIVE_CACHE_TTL_DAYS = 4
+
+
+def negative_cache_key(key, jp_hint, variant_tag, edition_tag, ob_cache, promo_v_tag) -> str:
+    return "|".join([key or "", jp_hint or "", variant_tag or "",
+                     edition_tag or "", str(ob_cache or ""), promo_v_tag or ""])
+
+
+def _parse_iso_dt(value):
+    try:
+        dt = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+        return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+    except Exception:
+        return None
+
+
+def is_negative_cached(mapping: dict, neg_key: str, now_dt) -> bool:
+    entry = (mapping.get("negative_cache") or {}).get(neg_key)
+    if not entry:
+        return False
+    expires = _parse_iso_dt(entry.get("expires_at") if isinstance(entry, dict) else entry)
+    return bool(expires and expires > now_dt)
+
+
+def record_negative_cache(mapping: dict, neg_key: str, now_dt,
+                          ttl_days: int = NEGATIVE_CACHE_TTL_DAYS) -> None:
+    cache = mapping.setdefault("negative_cache", {})
+    # 順手清過期，檔案唔好無限大
+    for k in [k for k, v in cache.items()
+              if not is_negative_cached(mapping, k, now_dt)]:
+        del cache[k]
+    cache[neg_key] = {
+        "recorded_at": now_dt.isoformat(),
+        "expires_at": (now_dt + timedelta(days=ttl_days)).isoformat(),
+    }
 
 
 def _notify_safely(label: str, notify_fn):
@@ -2364,6 +2426,8 @@ def scan_and_export():
     snkr_http_stats = {}
     snkr_miss_reasons = {}
     snkr_skipped_over_cap = 0
+    snkr_negative_skipped = 0
+    snkr_real_lookups = 0
     card_mapping = load_card_mapping()
     card_mapping_new = 0
 
@@ -2481,26 +2545,42 @@ def scan_and_export():
         cache_key = (key, jp_hint, v_tag, eff_ed_tag, ob_cache, promo_v_tag)
 
         if cache_key not in snkr_cache:
-            if len(snkr_cache) >= MAX_SNKR_LOOKUPS:
+            neg_key = negative_cache_key(key, jp_hint, v_tag, eff_ed_tag, ob_cache, promo_v_tag)
+            if is_negative_cached(card_mapping, neg_key, now_utc):
+                # TTL 內確認過 SNKR 冇呢款：跳過 lookup，唔食 cap 額度
+                snkr_cache[cache_key] = (0.0, 0, "", "")
+                snkr_negative_skipped += 1
+            elif snkr_real_lookups >= MAX_SNKR_LOOKUPS:
                 snkr_skipped_over_cap += 1
                 continue
-            _diag = {}
-            snkr_cache[cache_key] = get_snkrdunk_price(
-                session, key, jp_hint, v_tag, eff_ed_tag, jpy_to_hkd,
-                old_back_spec=ob_spec, http_stats=snkr_http_stats, diag=_diag,
-                promo_variant_tag=promo_v_tag
-            )
-            if snkr_cache[cache_key][0] <= 0:
-                _r = _diag.get("miss_reason", "UNKNOWN")
-                snkr_miss_reasons[_r] = snkr_miss_reasons.get(_r, 0) + 1
-                print(f"SNKR_MISS\treason={_r}\tkey={key}\thint={jp_hint or '-'}\tvariant={v_tag or '-'}\tedition={eff_ed_tag or 'unknown'}\ttitle={c['raw_title']}")
-            elif record_card_mapping(card_mapping, key, jp_hint,
-                                     "+".join(t for t in (v_tag, promo_v_tag) if t),
-                                     eff_ed_tag,
-                                     ob_cache, snkr_cache[cache_key][2],
-                                     snkr_cache[cache_key][3], generated_at):
-                card_mapping_new += 1
-            time.sleep(0.35)
+            else:
+                snkr_real_lookups += 1
+                _diag = {}
+                _http_before = dict(snkr_http_stats)
+                snkr_cache[cache_key] = get_snkrdunk_price(
+                    session, key, jp_hint, v_tag, eff_ed_tag, jpy_to_hkd,
+                    old_back_spec=ob_spec, http_stats=snkr_http_stats, diag=_diag,
+                    promo_variant_tag=promo_v_tag
+                )
+                if snkr_cache[cache_key][0] <= 0:
+                    _r = _diag.get("miss_reason", "UNKNOWN")
+                    snkr_miss_reasons[_r] = snkr_miss_reasons.get(_r, 0) + 1
+                    print(f"SNKR_MISS\treason={_r}\tkey={key}\thint={jp_hint or '-'}\tvariant={v_tag or '-'}\tedition={eff_ed_tag or 'unknown'}\ttitle={c['raw_title']}")
+                    if _r == "NO_SNKR_LISTING":
+                        # HTTP 錯誤/429 嗰輪唔記 negative（可能暫時故障）
+                        _http_bad = any(
+                            snkr_http_stats.get(k, 0) > _http_before.get(k, 0)
+                            for k in snkr_http_stats
+                            if k.startswith("ERR_") or (k.startswith("HTTP_") and k != "HTTP_200"))
+                        if not _http_bad:
+                            record_negative_cache(card_mapping, neg_key, now_utc)
+                elif record_card_mapping(card_mapping, key, jp_hint,
+                                         "+".join(t for t in (v_tag, promo_v_tag) if t),
+                                         eff_ed_tag,
+                                         ob_cache, snkr_cache[cache_key][2],
+                                         snkr_cache[cache_key][3], generated_at):
+                    card_mapping_new += 1
+                time.sleep(0.35)
 
         snkr_hkd, snkr_jpy, snkr_url, snkr_price_type = snkr_cache[cache_key]
         total_cost = c["ebay_current_hkd"] + c["ebay_shipping_hkd"]
@@ -2611,12 +2691,12 @@ def scan_and_export():
             })
 
     snkr_hits = sum(1 for v in snkr_cache.values() if v[0] > 0)
-    print(f"Step 3: SNKRDUNK JP matched {snkr_hits}/{len(snkr_cache)} strict queries. HTTP stats: {snkr_http_stats}")
+    print(f"Step 3: SNKRDUNK JP matched {snkr_hits}/{snkr_real_lookups} strict queries ({snkr_negative_skipped} negative-cache skipped). HTTP stats: {snkr_http_stats}")
     # mapping 先存，之後 fail-closed return 都唔會唔見今輪學到嘅配對
     save_card_mapping(card_mapping)
     print(f"Card mapping: {len(card_mapping.get('cards') or {})} cards known (+{card_mapping_new} new this scan).")
 
-    if len(snkr_cache) > 0 and snkr_hits == 0:
+    if snkr_real_lookups > 0 and snkr_hits == 0:
         print("[FAIL-CLOSED] SNKRDUNK returned 0 matches across all queries. Keeping existing deals_data.json unchanged.")
         return
 
@@ -2639,7 +2719,7 @@ def scan_and_export():
             candidates=len(candidates),
             skipped_no_code=skipped_no_code,
             skipped_ambiguous_old_back=skipped_ambiguous_old_back,
-            snkr_candidate_lookups=len(snkr_cache),
+            snkr_candidate_lookups=snkr_real_lookups,
             snkr_lookup_hits=snkr_hits,
             snkr_skipped_over_cap=snkr_skipped_over_cap,
             snkr_http_stats=snkr_http_stats,
