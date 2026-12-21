@@ -1,25 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://slab-radar.com/</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://slab-radar.com/en/</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://slab-radar.com/en/cards/pretend-team-skull-pikachu-jp-psa-10/</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://slab-radar.com/en/cards/expedition-gengar-jp-psa-10/</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://slab-radar.com/en/cards/pokemon-151-charizard-ex-jp-psa-10/</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://slab-radar.com/en/cards/charizard-half-deck-charizard-g-lv-x-jp-psa-10/</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://slab-radar.com/en/cards/mcdonalds-promo-umbreon-jp-psa-10/</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://slab-radar.com/en/cards/expedition-mewtwo-jp-psa-10/</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://slab-radar.com/en/cards/high-class-deck-gengar-vmax-jp-psa-10/</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://slab-radar.com/en/cards/uniqlo-rayquaza-jp-psa-10/</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://slab-radar.com/en/cards/holon-research-tower-rayquaza-jp-psa-10/</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://slab-radar.com/en/cards/poncho-wearing-pikachu-jp-psa-10/</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://slab-radar.com/en/cards/dp-card-exchange-pikachu-jp-psa-10/</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://slab-radar.com/en/cards/pikachu-m-lv-x-jp-psa-10/</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://slab-radar.com/en/cards/shiny-treasure-ex-mew-ex-jp-psa-10/</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://slab-radar.com/en/cards/armored-mewtwo-jp-psa-10/</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://slab-radar.com/en/cards/shibuyas-pikachu-jp-psa-10/</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://slab-radar.com/en/cards/tea-party-pikachu-jp-psa-10/</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://slab-radar.com/en/cards/blue-sky-stream-dragonite-v-jp-psa-10/</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://slab-radar.com/en/cards/vs-clairs-dragonite-jp-psa-10/</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://slab-radar.com/en/cards/eevee-heroes-glaceon-vmax-jp-psa-10/</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://slab-radar.com/en/cards/split-earth-vaporeon-jp-psa-10/</loc><lastmod>2026-12-22</lastmod></url>
-</urlset>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <sitemap><loc>https://slab-radar.com/sitemap-core.xml</loc><lastmod>2026-12-22</lastmod></sitemap>
+  <sitemap><loc>https://slab-radar.com/sitemap-en-cards.xml</loc><lastmod>2026-12-22</lastmod></sitemap>
+</sitemapindex>
