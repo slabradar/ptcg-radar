@@ -765,6 +765,17 @@ KNOWN_EDITION_OVERRIDES = {
     # （label 明寫 1ST ED + 卡面 stamp），標題無寫 edition，
     # 配咗再販 apparels/93202 ¥600,000；真 product apparels/93201。
     "117561546964": "1ED",
+    # 2026-12-19/20 審計：Omastar δ 027/052 BIN，標題無寫 edition，
+    # PSA label 明寫 HOLON PHANTOMS-1ST ED.，配咗再販 apparels/109363
+    # SOLD ¥120,000；真 1ED product 係 apparels/109354（已核實）。
+    "128226311647": "1ED",
+    # 2026-12-21 審計：Machamp 045/080 ミラー，標題無寫 edition，
+    # PSA label 明寫 CLASH/SUMMIT-1ST ED. + 卡面 1ED stamp，配咗
+    # unlimited ミラー apparels/562459 SOLD ¥180,000；真ミラー 1ED
+    # product 係 apparels/108834（已核實，當時無 PSA10 掛盤）。
+    # 拍賣已於 2026-12-21 10:25 HKT 截標，override 主要防歷史
+    # 紀錄升級時再配錯版。
+    "307332176821": "1ED",
 }
 
 # 標題無寫 edition 就分唔清 1ED/unlimited、兩版價差大嘅卡
@@ -773,7 +784,17 @@ KNOWN_EDITION_OVERRIDES = {
 # Charizard G LV.X 002/016 已連續兩張賣家漏寫 1ED（見上），
 # 預設 unlimited 喺呢張卡證明咗唔安全。標題/aspects 寫明
 # 1st Edition 或 Unlimited 嘅 listing 唔受影響。
-AMBIGUOUS_EDITION_KEYS = {("002/016", "リザードン")}
+# Omastar δ 027/052（2026-12-19/20 審計）同病：PCG7 分 1ED
+# （apparels/109354）/再販（apparels/109363）兩個 product，
+# 賣家標題漏寫 edition 就預設再販、用錯版價同 link。
+# Machamp 045/080 ミラー（2026-12-21 審計）同病：L3 分ミラー 1ED
+# （apparels/108834）/ミラー unlimited（apparels/562459）兩個
+# product，賣家標題漏寫 edition 就預設 unlimited、用錯版價同 link。
+AMBIGUOUS_EDITION_KEYS = {
+    ("002/016", "リザードン"),
+    ("027/052", "オムスター"),
+    ("045/080", "カイリキー"),
+}
 
 # 同號多 variant promo（2026-12-16 審計 4 張 FAIL 之二）：
 # 卡號+卡名唔足以分辨，必須標題寫明 variant，先可以配對應
@@ -808,6 +829,21 @@ _XY_P_LOGO_VARIANTS = (
      r"black\s+mega\s+gardevoir|no\s+logo|heated\s+battle|get\s+ready\s+for",
      ("黒いメガサーナイト",), ("ポケモンパン", "マクドナルド", "丸美屋"), "黒いメガサーナイト"),
 )
+# Arceus LV.X 011/017（2026-12-20 審計）：同一卡號+卡名有兩個
+# Pt 構築 deck 版，SNKR 分兩個 product——草&炎 apparels/927950
+# （PSA10 最低 ASK ¥400,000）同雷&超 apparels/927951（SOLD
+# ¥218,000）。之前無 variant 分辨，兩版 tile 混埋同一個價池，
+# Grass & Fire 真卡配咗雷&超價同 link（8.86 折，實際約 4.83 折）。
+# 呢張唔係 promo，所以 key 用 (卡號, 日文名)，唔好誤傷其他
+# 011/017 卡；標題無寫 deck 名一律 fail-closed，唔估。
+_ARCEUS_DECK_VARIANTS = (
+    ("GRASS_FIRE",
+     r"grass\s*(?:&|and)\s*fire|草\s*&\s*炎",
+     ("草&炎",), ("雷&超",), "草&炎"),
+    ("LIGHTNING_PSYCHIC",
+     r"lightning\s*(?:&|and)\s*psychic|雷\s*&\s*超",
+     ("雷&超",), ("草&炎",), "雷&超"),
+)
 AMBIGUOUS_PROMO_VARIANTS = {
     "001/T": _T_PROMO_VARIANTS,
     "002/T": _T_PROMO_VARIANTS,
@@ -815,7 +851,16 @@ AMBIGUOUS_PROMO_VARIANTS = {
     "064/XY-P": _XY_P_LOGO_VARIANTS,
     # 065/XY-P Hawlucha 得 McDonald's / Daiichi Pan 兩版
     "065/XY-P": _XY_P_LOGO_VARIANTS[:2],
+    ("011/017", "アルセウス"): _ARCEUS_DECK_VARIANTS,
 }
+
+
+def _ambiguous_variants(search_key: str, jp_name_hint: str = ""):
+    """同號多 variant 表查詢：promo 用卡號做 key，非 promo 同號
+    多版卡（Arceus deck）用 (卡號, 日文名)，避免誤傷同號其他卡。"""
+    key_up = (search_key or "").upper()
+    return (AMBIGUOUS_PROMO_VARIANTS.get((key_up, jp_name_hint or ""))
+            or AMBIGUOUS_PROMO_VARIANTS.get(key_up))
 
 # SNKR 外語版 product：SlabRadar 只做日版，SNKR tile 寫明外語版
 # 一律唔收。Mew ex 003/SV-P 係簡體中文限定（1,510 張、無日版），
@@ -826,13 +871,14 @@ SNKR_NON_JP_RE = re.compile(
 )
 
 
-def extract_promo_variant_tag(title: str, search_key: str) -> str:
-    """同號多 variant promo：由 eBay 標題抽 variant tag，抽唔到回 ""。
+def extract_promo_variant_tag(title: str, search_key: str,
+                              jp_name_hint: str = "") -> str:
+    """同號多 variant：由 eBay 標題抽 variant tag，抽唔到回 ""。
 
-    唔喺 AMBIGUOUS_PROMO_VARIANTS 嘅卡號回 ""（唔需要分辨）。
+    唔喺 AMBIGUOUS_PROMO_VARIANTS 嘅卡回 ""（唔需要分辨）。
     喺表入面但標題無寫 variant 都回 ""，caller 會 fail-closed。
     """
-    variants = AMBIGUOUS_PROMO_VARIANTS.get((search_key or "").upper())
+    variants = _ambiguous_variants(search_key, jp_name_hint)
     if not variants:
         return ""
     t = (title or "").lower()
@@ -842,10 +888,11 @@ def extract_promo_variant_tag(title: str, search_key: str) -> str:
     return ""
 
 
-def _promo_variant_compatible(search_key: str, promo_variant_tag: str, text: str) -> bool:
+def _promo_variant_compatible(search_key: str, promo_variant_tag: str,
+                              text: str, jp_name_hint: str = "") -> bool:
     """SNKR tile 必須係標題寫明嗰個 variant：必須字串出現、
     其他 variant 嘅標記唔可以出現。"""
-    variants = AMBIGUOUS_PROMO_VARIANTS.get((search_key or "").upper())
+    variants = _ambiguous_variants(search_key, jp_name_hint)
     if not variants:
         return True
     for tag, _title_re, required, forbidden, _q in variants:
@@ -855,9 +902,10 @@ def _promo_variant_compatible(search_key: str, promo_variant_tag: str, text: str
     return False
 
 
-def _promo_variant_query_word(search_key: str, promo_variant_tag: str) -> str:
+def _promo_variant_query_word(search_key: str, promo_variant_tag: str,
+                              jp_name_hint: str = "") -> str:
     for tag, _title_re, _req, _forbid, query_word in \
-            AMBIGUOUS_PROMO_VARIANTS.get((search_key or "").upper(), ()):
+            (_ambiguous_variants(search_key, jp_name_hint) or ()):
         if tag == promo_variant_tag:
             return query_word
     return ""
@@ -919,7 +967,7 @@ def watchlist_snapshot_is_trusted(snap: dict) -> bool:
         return False
     key_up = (snap.get("search_key") or "").upper()
     title = snap.get("card_name") or ""
-    variants = AMBIGUOUS_PROMO_VARIANTS.get(key_up)
+    variants = _ambiguous_variants(key_up, extract_jp_name_hint(title))
     if variants:
         valid_tags = {tag for tag, *_rest in variants}
         if (snap.get("promo_variant_tag") or "") not in valid_tags:
@@ -1412,6 +1460,15 @@ def _select_robust_active_floor(prices: list[int]) -> int:
     if not prices:
         return 0
     s = sorted(prices)
+    # 最低兩個掛盤互相印證（相差 <=10%）就信最低嗰個，唔好俾
+    # median 掉走：Mewtwo EX SR 055/052 1ED（2026-12-20 審計）
+    # ASK 有 ¥496,800/¥498,000 兩個真低盤，但其餘掛盤去到
+    # ¥777,777–¥1,500,000，median ¥777,777 x 0.65 = ¥505,555，
+    # 舊邏輯將兩個最低真盤當 outlier 掉走，floor 變 ¥528,000，
+    # 折數誇大約 0.45 折，而且每輪 scan 都重現、唔會自然修正。
+    # 單一孤低盤（第二低貴好多）仍然行下面 median 守衛。
+    if len(s) >= 2 and s[1] <= s[0] * 1.10:
+        return s[0]
     if len(s) >= 3:
         median = s[len(s) // 2]
         valid = [p for p in s if p >= median * 0.65]
@@ -1502,7 +1559,7 @@ def _parse_snkr_jp_search_html(
             # 外語版 product（例 Mew ex 003/SV-P【中国語版】）唔係日版，唔收
             _bump("non_jp_reject")
             continue
-        if not _promo_variant_compatible(search_key, promo_variant_tag, clean):
+        if not _promo_variant_compatible(search_key, promo_variant_tag, clean, jp_name_hint):
             _bump("promo_variant_reject")
             continue
         if is_no_code and not _old_back_compatible(old_back_spec, clean):
@@ -1609,10 +1666,11 @@ def get_snkrdunk_price(
         return 0.0, 0, "", ""
     if is_no_code and old_back_spec is None:
         return 0.0, 0, "", ""
-    if key_up in AMBIGUOUS_PROMO_VARIANTS and not promo_variant_tag:
+    if _ambiguous_variants(key_up, jp_name_hint) and not promo_variant_tag:
         # 同號多 variant、標題無寫邊版：配邊個 SNKR product 都係估，
         # fail-closed 等審計，唔好用錯 variant 價（Flareon 001/T、
-        # Pikachu 064/XY-P，2026-12-16 審計）。
+        # Pikachu 064/XY-P，2026-12-16 審計；Arceus LV.X 011/017
+        # 草&炎/雷&超 deck 版，2026-12-20 審計）。
         _reason("AMBIGUOUS_PROMO_VARIANT")
         return 0.0, 0, "", ""
     if (key_up, jp_name_hint) in AMBIGUOUS_EDITION_KEYS and not edition_tag:
@@ -1651,7 +1709,7 @@ def get_snkrdunk_price(
         left, right = search_key.split("/", 1)
         norm_key = f"{left.zfill(3)}/{right.zfill(3)}" if (left.isdigit() and right.isdigit()) else search_key
         if jp_name_hint:
-            promo_q = _promo_variant_query_word(search_key, promo_variant_tag)
+            promo_q = _promo_variant_query_word(search_key, promo_variant_tag, jp_name_hint)
             if promo_q:
                 # 同號多 variant：加 variant 日文字先搵得返真 product
                 # （例 Daiichi Pan -> ポケモンパン、Trainers Mag -> トレーナーズマガジン）
@@ -2195,7 +2253,8 @@ def scan_and_export():
                 "old_back_spec": ob_spec,
                 "jp_name_hint": extract_jp_name_hint(title),
                 "variant_tag": extract_variant_tag(title),
-                "promo_variant_tag": extract_promo_variant_tag(title, s_key),
+                "promo_variant_tag": extract_promo_variant_tag(
+                    title, s_key, extract_jp_name_hint(title)),
                 "edition_tag": KNOWN_EDITION_OVERRIDES.get(clean_id) or extract_edition_tag(title, item),
                 "listing_type": listing_type,
                 "marketplace_id": item.get("_marketplace_id", "EBAY_US"),
@@ -2259,12 +2318,15 @@ def scan_and_export():
             h_jp = extract_jp_name_hint(h_title)
             h_v = extract_variant_tag(h_title)
             h_is_promo_or_no = ("-P" in h_key_up) or h_key_up.endswith("/PLAY") or h_key_up.endswith("/T") or h_key_up.endswith("/P") or h_key_up.startswith("NO.")
-            h_ed = "" if h_is_promo_or_no else (extract_edition_tag(h_title) or ("1ED" if "1ED" in (h.get("series") or "").upper() else ""))
+            h_ed = "" if h_is_promo_or_no else (
+                KNOWN_EDITION_OVERRIDES.get(str(h.get("ebay_item_id") or ""))
+                or extract_edition_tag(h_title)
+                or ("1ED" if "1ED" in (h.get("series") or "").upper() else ""))
 
             new_hkd, new_jpy, new_url, new_type = get_snkrdunk_price(
                 session, h_key, h_jp, h_v, h_ed, jpy_to_hkd,
                 old_back_spec=h_ob_spec, http_stats=snkr_http_stats,
-                promo_variant_tag=extract_promo_variant_tag(h_title, h_key or "")
+                promo_variant_tag=extract_promo_variant_tag(h_title, h_key or "", h_jp)
             )
             time.sleep(0.35)
 
