@@ -244,7 +244,7 @@
               </div>
               <div>
                 <div class="text-[11px] text-sr-muted" data-i18n="emailSavings">低水幅度</div>
-                <div class="text-lg font-extrabold text-sr-emeraldBright mt-0.5">-24% (-$265)</div>
+                <div class="text-lg font-extrabold text-sr-emeraldBright mt-0.5"><span class="block">-24%</span><span class="block text-xs font-semibold text-sr-muted mt-0.5">平 HK$2,065</span></div>
               </div>
               <div>
                 <div class="text-[11px] text-sr-muted" data-i18n="emailTimeLeft">剩餘時間</div>
@@ -262,7 +262,7 @@
                 <span data-i18n="emailCta">立即前往 eBay 落 Bid →</span>
               </button>
 
-              <!-- EPN URL Inspection Box -->
+              <!-- EPN URL Inspection Box: STAGING ONLY for tracking verification. Remove this raw EPN link box from the production email sent to users. -->
               <div class="p-2.5 rounded-lg bg-sr-bg/80 border border-sr-border/80 flex items-center justify-between gap-2">
                 <code class="text-[10px] sm:text-[11px] font-mono text-sr-muted truncate">
                   https://www.ebay.com/itm/387492019283?mkcid=1&amp;mkrid=711-53200-19255-0&amp;campid=5339265301&amp;customid=slabradar
@@ -698,7 +698,7 @@
       if (title) title.textContent = `${deal.name_en} · ${deal.number} (PSA 10)`;
       const subj = document.getElementById('emailSubjectLine');
       if (subj) subj.textContent = state.lang === 'zh'
-        ? `⚡ ${timeLeftText(deal.item_end_time)}截標！${deal.name_en} PSA 10 低過日本${deal.jp_type === 'ASK' ? '掛盤' : '成交'}價 ${deal.discount_pct}%`
+        ? `⚡ ${timeLeftText(deal.item_end_time)} 截標！${deal.name_en} PSA 10 低過日本${deal.jp_type === 'ASK' ? '掛盤' : '成交'}價 ${deal.discount_pct}%`
         : `⚡ ${timeLeftText(deal.item_end_time)}! ${deal.name_en} PSA 10 is ${deal.discount_pct}% below Japan ${deal.jp_type}`;
       const jpRefLabel = document.querySelector('[data-i18n="emailJpSold"]');
       if (jpRefLabel) jpRefLabel.textContent = state.lang === 'zh'
@@ -710,7 +710,7 @@
       if (vals.length >= 4) {
         vals[0].textContent = 'HK$' + deal.ebay_hkd.toLocaleString();
         vals[1].textContent = 'HK$' + deal.jp_hkd.toLocaleString() + (deal.jp_type === 'ASK' ? ' (ASK)' : '');
-        vals[2].textContent = `-${deal.discount_pct}% (-HK$${deal.spread_hkd.toLocaleString()})`;
+        vals[2].innerHTML = `<span class="block">-${deal.discount_pct}%</span><span class="block text-xs font-semibold text-sr-muted mt-0.5">平 HK$${deal.spread_hkd.toLocaleString()}</span>`;
         vals[3].textContent = timeLeftText(deal.item_end_time).replace(/^剩 /, '');
       }
       const code = document.querySelector('#tabPanelEmail code');
@@ -981,7 +981,7 @@
                 </div>
               </div>
               <div class="mt-3 grid grid-cols-2 gap-2">
-                <a href="${escapeHtml(deal.ebay_url)}" target="_blank" rel="noopener" class="py-2.5 px-2 rounded-xl bg-sr-emerald hover:bg-sr-emeraldBright text-sr-emeraldDark font-extrabold text-xs leading-tight text-center flex items-center justify-center transition-colors">${state.lang === 'zh' ? '睇 eBay 真實拍賣 →' : 'View on eBay →'}</a>
+                <a href="${escapeHtml(deal.ebay_url)}" target="_blank" rel="noopener" class="py-2.5 px-2 rounded-xl bg-sr-emerald hover:bg-sr-emeraldBright text-sr-emeraldDark font-extrabold text-xs leading-tight text-center flex items-center justify-center whitespace-nowrap transition-colors">${state.lang === 'zh' ? '去 eBay →' : 'View on eBay →'}</a>
                 <button type="button" onclick="openModalForCard('${escapeHtml(deal.card_key)}')" class="py-2.5 px-2 rounded-xl bg-transparent hover:bg-sr-emerald/10 text-slate-100 hover:text-sr-emeraldBright border border-sr-border hover:border-sr-emerald/40 font-bold text-xs leading-tight flex items-center justify-center transition-all cursor-pointer">${alertLabel}</button>
               </div>
             </div>
