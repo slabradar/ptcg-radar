@@ -76,6 +76,51 @@ jobs:
               git push
             fi
           fi
+      - name: Trigger SlabRadar alert matching
+        continue-on-error: true
+        env:
+          ALERT_RUN_TOKEN: ${{ secrets.ALERT_RUN_TOKEN }}
+        run: |
+          if [ -z "$ALERT_RUN_TOKEN" ]; then
+            echo "::warning::ALERT_RUN_TOKEN GitHub secret not configured; skipping alert matching."
+            exit 0
+          fi
+          if [ ! -f deals_data.json ]; then
+            echo "::warning::deals_data.json not found; skipping alert matching."
+            exit 0
+          fi
+          python3 - <<'PYEOF' > /tmp/alert_payload.json
+          import json
+          with open("deals_data.json", encoding="utf-8") as f:
+              data = json.load(f)
+          print(json.dumps({"deals": data.get("auction_deals", [])}))
+          PYEOF
+          for attempt in 1 2 3; do
+            http_code=$(curl -sS --max-time 30 -o /tmp/alert_response.json -w "%{http_code}" \
+              -X POST "https://slab-radar.com/api/alert-run" \
+              -H "Authorization: Bearer $ALERT_RUN_TOKEN" \
+              -H "Content-Type: application/json" \
+              --data-binary @/tmp/alert_payload.json) || http_code="000"
+            echo "alert-run attempt $attempt: HTTP $http_code"
+            python3 - <<'PYEOF'
+          import json
+          try:
+              with open("/tmp/alert_response.json", encoding="utf-8") as f:
+                  r = json.load(f)
+              matches = r.get("matches", [])
+              sent = sum(1 for m in matches if m.get("sent"))
+              print("alert-run ok=%s deals=%s db_auto_active=%s matches=%s sent=%s" % (
+                  r.get("ok"), r.get("deals"), r.get("db_auto_active"), len(matches), sent))
+          except Exception as e:
+              print("alert-run response not JSON:", type(e).__name__)
+          PYEOF
+            if [ "$http_code" = "200" ]; then
+              exit 0
+            fi
+            sleep $((attempt * 10))
+          done
+          echo "::warning::alert-run failed after 3 attempts (last HTTP $http_code); scanner data already pushed, alerts retry next scan."
+          exit 1
       - name: Notify Discord on failure
         if: failure()
         env:
