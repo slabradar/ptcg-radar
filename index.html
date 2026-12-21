@@ -323,6 +323,29 @@
     @media (prefers-reduced-motion: reduce) {
       * { transition: none !important; }
     }
+
+    /* Alert graft (hand-written, no Tailwind) */
+    .header-actions{display:flex;gap:var(--sp-2);align-items:center;flex-wrap:wrap;justify-content:flex-end}
+    .alert-cta{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;color:var(--text);background:var(--surface);border:1px solid var(--border-hover);font-weight:700;cursor:pointer;white-space:nowrap}
+    .alert-cta:hover{border-color:var(--green);color:var(--green)}
+    .card{height:100%} .card-name{min-height:2.8em}
+    .alert-btn{width:100%;background:transparent;color:var(--text);border:1px solid var(--border-hover)}
+    .alert-btn:hover{border-color:var(--green);color:var(--green)}
+    .empty-alert{margin-top:14px}
+    .alert-modal{position:fixed;inset:0;z-index:10000;display:none;align-items:flex-start;justify-content:center;padding:16px;background:rgba(5,8,12,.88)}
+    .alert-modal.open{display:flex}
+    .alert-panel{width:min(560px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:var(--surface);border:1px solid var(--border-hover);border-radius:var(--r-lg);padding:20px}
+    .alert-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+    .alert-title{font-size:18px;font-weight:800}.alert-close{background:var(--surface-inner);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:6px 14px;cursor:pointer}
+    .alert-input{width:100%;height:44px;background:var(--surface-inner);color:var(--text);border:1px solid var(--border);border-radius:var(--r-md);padding:0 12px;margin:6px 0 12px}
+    .alert-results{border:1px solid var(--border);border-radius:var(--r-md);overflow:auto;max-height:46dvh}
+    .alert-result{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;background:transparent;color:var(--text);border:0;border-bottom:1px solid var(--border);padding:12px;cursor:pointer}
+    .alert-result:hover{background:var(--green-bg)} .alert-result small{color:var(--muted);display:block}
+    .wishlist-btn{position:sticky;bottom:0;width:100%;padding:13px;background:#3a2f05;color:#fbbf24;border:0;border-top:1px solid var(--amber);font-weight:800;cursor:pointer}
+    .quick-row{display:flex;gap:8px;margin:-4px 0 12px}.quick-row[hidden]{display:none}.alert-selected-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}#alert-change-btn{flex-shrink:0;white-space:nowrap}.quick-btn{flex:1;padding:8px;border-radius:999px;background:var(--surface-inner);color:var(--text);border:1px solid var(--border);cursor:pointer;font-weight:700}
+    .alert-label{font-size:13px;font-weight:700;color:var(--muted)} .alert-hint{font-size:12px;color:var(--muted);margin-bottom:12px}
+    .alert-submit{width:100%} .alert-error{color:var(--red);font-size:13px;margin:8px 0}
+    @media(max-width:640px){.alert-modal{padding:8px}.alert-panel{max-height:calc(100dvh - 16px)}}
   </style>
 </head>
 <body>
@@ -335,7 +358,7 @@
           <div class="brand-sub">日版 PSA10 低水雷達</div>
         </div>
       </div>
-      <a class="lang-cta" href="/en/" aria-label="English version" title="English">🌐 EN</a>
+      <div class="header-actions"><button type="button" class="alert-cta" id="header-alert-btn">🔔 設截標提醒</button><a class="lang-cta" href="/en/" aria-label="English version" title="English">🌐 EN</a></div>
     </header>
     <p class="brand-tagline">幫你喺 <strong>eBay</strong> 搵<strong>平過日本市價</strong>嘅日版 PSA 10</p>
 
@@ -426,6 +449,32 @@
     </footer>
   </div>
 
+
+  <div class="alert-modal" id="alert-modal" role="dialog" aria-modal="true" aria-label="低水截標提醒" hidden>
+    <div class="alert-panel" id="alert-panel">
+      <div class="alert-head"><div class="alert-title">🔔 低水截標提醒</div><button type="button" class="alert-close" id="alert-close">關閉</button></div>
+      <div id="alert-step-search">
+        <label class="alert-label" for="alert-search-input">搜尋現有卡池</label>
+        <input class="alert-input" id="alert-search-input" type="search" placeholder="卡名／系列／編號" />
+        <div class="alert-results" id="alert-search-results"></div>
+      </div>
+      <form id="alert-step-config" hidden novalidate>
+        <div class="alert-selected-row"><div class="alert-hint" id="alert-selected"></div><button type="button" class="alert-close" id="alert-change-btn">× 更改</button></div>
+        <label class="alert-label" for="alert-max-price">目標價上限 (HKD)</label>
+        <input class="alert-input" id="alert-max-price" type="number" min="1" inputmode="numeric" placeholder="HK$ 例如 8500" />
+        <div class="quick-row"><button type="button" class="quick-btn" data-fold="0.9">9 折</button><button type="button" class="quick-btn" data-fold="0.85">8.5 折</button><button type="button" class="quick-btn" data-fold="0.8">8 折</button></div>
+        <div class="alert-hint" id="alert-price-hint"></div>
+        <label class="alert-label" for="alert-trigger">觸發條件</label>
+        <select class="alert-input" id="alert-trigger"><option value="ending_2h">截標前 2 小時低水</option><option value="bin_low">一口價（BIN）低水</option></select>
+        <label class="alert-label" for="alert-email">Email</label>
+        <input class="alert-input" id="alert-email" type="email" autocomplete="email" placeholder="you@example.com" />
+        <div class="alert-error" id="alert-error" hidden></div>
+        <button class="btn btn-primary alert-submit" type="submit">設定提醒</button>
+      </form>
+      <div id="alert-step-success" hidden><strong>✅ 設定完成</strong><p class="alert-hint" id="alert-success-text"></p></div>
+    </div>
+  </div>
+
   <!-- 高清大圖預覽 Lightbox -->
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="卡圖放大預覽" tabindex="-1" hidden>
     <div class="lightbox-inner">
@@ -459,6 +508,7 @@
     let dataLoadFailed = false;
     let dataLoaded = false;
     let sharedCardHighlighted = false;
+    let USD_HKD = 7.835;
 
     function safeSessionGet(key) {
       try { return sessionStorage.getItem(key); } catch (_) { return null; }
@@ -545,6 +595,7 @@
     }
     function cleanCardName(title) {
       let text = String(title || "").replace(/\s+/g, " ").trim();
+      text = text.replace(/\*[^*]{0,60}\*/g, " ").replace(/\*?\s*(?:please\s+)?(?:read|see|check)\s+(?:the\s+)?descripti\w*\s*\*?/gi, " ").replace(/\bBx\.?\b/gi, "Box").replace(/\bHG\s*&\s*SS\b/gi, "HeartGold & SoulSilver").replace(/\bPremoim\b/gi, "Premium");
       text = text.replace(/\bspecial art rare\b/gi, "SAR");
       text = text.replace(/\bhigh[- ]?cls\.?\s*dk\.?\b/gi, " ");
       text = text.replace(/\brsc\.tm\.dx's\b/gi, "Rescue Team DX's");
@@ -1093,7 +1144,7 @@
         const msg = q
           ? `找不到符合「${escapeHtml(currentQuery)}」的即時盤源。`
           : "目前暫無符合此篩選條件的即時盤源，可切換價位或取消「2 小時內截標」查看。";
-        container.innerHTML = `<div class="empty-state"><strong>暫無符合條件的訊號</strong>${msg}</div>`;
+        container.innerHTML = `<div class="empty-state"><strong>暫無符合條件的訊號</strong>${msg}${q ? `<div class="empty-alert"><button type="button" class="btn btn-outline" id="search-empty-alert">暫時未有呢張卡嘅現行低水盤？撳呢度設定截標提醒／許願追蹤</button></div>` : ""}</div>`;
         return;
       }
 
@@ -1182,6 +1233,7 @@
                    data-listing-type="${escapeHtml(d.listing_type || 'AUCTION')}"
                    data-spread-pct="${escapeHtml(offPct)}">前往 eBay ↗</a>
               </div>
+              <button type="button" class="btn alert-btn" data-card-key="${escapeHtml(alertPoolKey(d))}">${isUrgent ? "🔔 追蹤同款下次拍賣" : "🔔 設截標提醒"}</button>
             </div>
           </article>
         `;
@@ -1517,7 +1569,8 @@
         updatedEl.textContent = timeMatch ? timeMatch[1] : (data.last_updated || "剛剛");
         updatedEl.title = data.last_updated || "";
         if (data.rates) {
-          const usd = Number(data.rates.usd_to_hkd || 7.83).toFixed(2);
+          USD_HKD = Number(data.rates.usd_to_hkd || USD_HKD);
+          const usd = USD_HKD.toFixed(2);
           const jpy100 = ((data.rates.jpy_to_hkd || 0.049) * 100).toFixed(2);
           document.getElementById("fx-rates").textContent = `USD ${usd} · JPY ${jpy100}`;
         }
@@ -1714,6 +1767,40 @@
       const initial = location.hash.slice(1);
       if (byId.has(initial)) window.switchTab(initial);
     })();
+
+
+    // === Alert graft: pool dedupe by series+number, data-card-key delegation ===
+    function alertPoolKey(d){const n=v=>String(v||"").trim().toUpperCase().replace(/\s+/g," ");const num=n(d.search_key);return num?`${n(d.series)}|${num}`:`${n(d.series)}|${cleanCardName(d.card_name).toLowerCase()}`;}
+    function alertPool(){const seen=new Map();for(const d of [...activeDeals,...historicalDeals]){const key=alertPoolKey(d);const e={card_key:key,name:cleanCardName(d.card_name),series:d.series||"",number:d.search_key||"",jp_hkd:Math.round(snkrRefHkd(d)),jp_type:d.snkr_price_type||"SOLD"};const ex=seen.get(key);if(!ex||(ex.jp_type==="ASK"&&e.jp_type==="SOLD"))seen.set(key,e);}return [...seen.values()];}
+    let alertSelected=null, alertSelectionType=null;
+    const alertModal=document.getElementById("alert-modal");
+    function alertShow(step){document.getElementById("alert-step-search").hidden=step!=="search";document.getElementById("alert-step-config").hidden=step!=="config";document.getElementById("alert-step-success").hidden=step!=="success";}
+    function openAlert(source,preset=""){trackEvent("alert_modal_open",{source,source_traffic:trafficSource});alertModal.hidden=false;alertModal.classList.add("open");alertShow("search");const input=document.getElementById("alert-search-input");input.value=preset;renderAlertResults(preset);setTimeout(()=>input.focus(),50);}
+    function closeAlert(){alertModal.classList.remove("open");alertModal.hidden=true;}
+    function renderAlertResults(raw){const q=String(raw||"").trim().toLowerCase();const box=document.getElementById("alert-search-results");const matches=alertPool().filter(c=>!q||`${c.name} ${c.series} ${c.number}`.toLowerCase().includes(q)).slice(0,30);
+      box.innerHTML=matches.map(c=>`<button type="button" class="alert-result" data-card-key="${escapeHtml(c.card_key)}"><span>${escapeHtml(c.name)}<small>${escapeHtml(c.number)} · ${escapeHtml(c.series)} · JP PSA 10</small></span><span>HK$${fmtNum(c.jp_hkd)}<small>日本 ${c.jp_type==="ASK"?"ASK 掛盤價":"SOLD 成交價"}</small></span></button>`).join("")+
+      `<button type="button" class="wishlist-btn" id="alert-wishlist-btn">✨ 搵唔到？許願追蹤「${escapeHtml(raw.trim()||"我想搵嘅卡")}」</button>`;
+      document.getElementById("alert-wishlist-btn").addEventListener("click",()=>selectAlertWishlist(raw.trim()));}
+    function selectAlertCard(key){const c=alertPool().find(x=>x.card_key===key);if(!c)return;alertSelected=c;alertSelectionType="db_auto";document.getElementById("alert-selected").textContent=`${c.name} · ${c.number} · 日本 ${c.jp_type==="ASK"?"ASK 掛盤價":"SOLD 成交價"} HK$${fmtNum(c.jp_hkd)}`;document.getElementById("alert-price-hint").textContent=`參考：日本${c.jp_type==="ASK"?" ASK 掛盤價":" SOLD 成交價"} HK$${fmtNum(c.jp_hkd)}`;document.querySelector(".quick-row").hidden = !(c.jp_hkd > 0);document.getElementById("alert-max-price").value = "";const err = document.getElementById("alert-error"); err.hidden = true; err.textContent = "";alertShow("config");}
+    function selectAlertWishlist(text){alertSelected={name:text||"許願卡",number:"",series:"",jp_hkd:0,jp_type:"SOLD"};alertSelectionType="wishlist_freetext";document.getElementById("alert-selected").textContent=`許願追蹤：${alertSelected.name}`;document.getElementById("alert-price-hint").textContent="我哋會人手 mapping，搵到低水先通知。";document.querySelector(".quick-row").hidden = true;document.getElementById("alert-max-price").value = "";const err = document.getElementById("alert-error"); err.hidden = true; err.textContent = "";alertShow("config");}
+    document.getElementById("header-alert-btn").addEventListener("click",()=>openAlert("header"));
+    document.getElementById("alert-close").addEventListener("click",closeAlert);
+    document.getElementById("alert-change-btn").addEventListener("click",()=>{alertShow("search");const input=document.getElementById("alert-search-input");renderAlertResults(input.value);input.focus();});
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && alertModal.classList.contains("open")) closeAlert(); });
+    alertModal.addEventListener("click",e=>{if(e.target===alertModal)closeAlert();});
+    document.getElementById("alert-search-input").addEventListener("input",e=>renderAlertResults(e.target.value));
+    document.getElementById("alert-search-results").addEventListener("click",e=>{const btn=e.target.closest("[data-card-key]");if(btn)selectAlertCard(btn.dataset.cardKey);});
+    document.getElementById("active-container").addEventListener("click",e=>{
+      if(e.target.id==="search-empty-alert"){openAlert("search_empty",currentQuery.trim());return;}
+      const btn=e.target.closest("button[data-card-key]");if(!btn)return;
+      trackEvent("alert_modal_open",{source:"card",source_traffic:trafficSource});alertModal.hidden=false;alertModal.classList.add("open");selectAlertCard(btn.dataset.cardKey);});
+    document.querySelectorAll(".quick-btn").forEach(b=>b.addEventListener("click",()=>{if(alertSelected&&alertSelected.jp_hkd)document.getElementById("alert-max-price").value=Math.round(alertSelected.jp_hkd*Number(b.dataset.fold));}));
+    document.getElementById("alert-step-config").addEventListener("submit",async e=>{e.preventDefault();const email=document.getElementById("alert-email").value.trim();const maxPrice=Number(document.getElementById("alert-max-price").value)||null;const err=document.getElementById("alert-error");
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){err.textContent="請填正確 Email";err.hidden=false;return;}err.hidden=true;
+      const payload={selection_type:alertSelectionType,card_key:alertSelected.card_key||null,card_name:alertSelected.name,series:alertSelected.series,number:alertSelected.number,trigger:document.getElementById("alert-trigger").value,max_price_hkd:maxPrice,max_price_usd:maxPrice==null?null:Math.round(maxPrice/USD_HKD),email,locale:"zh"};
+      trackEvent("alert_submit",{selection_type:alertSelectionType,trigger:payload.trigger,source:trafficSource});
+      try{const res=await fetch("/api/alert",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});if(!res.ok)throw new Error("HTTP "+res.status);}catch(_){/* 後端未接通時唔扮成功 */err.textContent="提醒服務暫未接通，請稍後再試。";err.hidden=false;return;}
+      document.getElementById("alert-success-text").textContent=`${alertSelected.name} 有低水會寄去 ${email}`;alertShow("success");});
 
     loadData();
     setInterval(loadData, 5 * 60 * 1000);
