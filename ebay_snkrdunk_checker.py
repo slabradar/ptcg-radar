@@ -102,6 +102,40 @@ KEYWORD_TO_CODE = {
     "ana pikachu 2001": "004/P",
 }
 
+# 2026-12-21 NO_CODE 熱門大卡（Lau 拍板第 1 批）：標題無卡號，
+# 靠「卡名＋稀有度（＋系列）」鎖定單一款先 map，逐張已核 SNKR。
+# - Mega Charizard X ex SAR：M2 110/080（apparels/704401）；
+#   M2a 223/193 係 MA 唔係 SAR，SAR 字眼已可分辨。
+# - Mega Gengar ex SAR：M2a 240/193（apparels/724996）；
+#   M2a 230/193 係 MA，SAR 字眼已可分辨。
+# - Lillie's Determination SAR：M1L 091/063（apparels/663637）；
+#   M2a 175/193 係普通版無 SAR，SAR＋Mega Brave 鎖死。
+# - Team Rocket's Mewtwo ex SAR 有兩版同係 SAR，唔可以裸名 map：
+#   SV10 125/098（apparels/568902，PSA10 約 ¥92,000）同
+#   M2a 237/193 重印（apparels/730958，PSA10 約 ¥19,000），
+#   必須標題寫明系列先分版，冇寫 fail-closed。Destined Rivals 係
+#   美版系列名，唔可以當日版 SV10 證據，唔放入規則。
+# - Celebi & Venusaur GX Special Art：SM9 097/095 SR:SA
+#   （apparels/127727）；普通 SR 係 096/095，所以必須寫明
+#   Special Art／SA 先 map，裸 SR fail-closed。
+HOT_CARD_RULES = [
+    (re.compile(r"mega\s+charizard\s+x\s+ex\b.*\b(?:sar|special\s+art\s+rare)\b|\b(?:sar|special\s+art\s+rare)\b.*mega\s+charizard\s+x\s+ex\b", re.IGNORECASE), "110/080"),
+    (re.compile(r"mega\s+gengar\s+ex\b.*\b(?:sar|special\s+art\s+rare)\b|\b(?:sar|special\s+art\s+rare)\b.*mega\s+gengar\s+ex\b", re.IGNORECASE), "240/193"),
+    (re.compile(r"lillie(?:'s|’s)?\s+determination\b.*\bsar\b.*\bmega\s+brave\b|\bmega\s+brave\b.*lillie(?:'s|’s)?\s+determination\b.*\bsar\b", re.IGNORECASE), "091/063"),
+    (re.compile(r"(?:team\s+)?rocket(?:'s|’s)?\s+mewtwo\s+ex\b.*\bsar\b.*\b(?:sv10|glory\s+of\s+team\s+rocket)\b|\b(?:sv10|glory\s+of\s+team\s+rocket)\b.*(?:team\s+)?rocket(?:'s|’s)?\s+mewtwo\s+ex\b.*\bsar\b", re.IGNORECASE), "125/098"),
+    (re.compile(r"(?:team\s+)?rocket(?:'s|’s)?\s+mewtwo\s+ex\b.*\bsar\b.*\b(?:m2a|mega\s+dream)\b|\b(?:m2a|mega\s+dream)\b.*(?:team\s+)?rocket(?:'s|’s)?\s+mewtwo\s+ex\b.*\bsar\b", re.IGNORECASE), "237/193"),
+    (re.compile(r"celebi\s*&\s*venusaur\s+gx\b.*\b(?:special\s+art|sa)\b|\b(?:special\s+art|sa)\b.*celebi\s*&\s*venusaur\s+gx\b", re.IGNORECASE), "097/095"),
+]
+
+# 多卡組合 reject（2026-12-21 NO_CODE 第 5 類）：一 listing 賣多張，
+# SNKR 單卡價唔適用。唔好用裸 \bset\b（Base Set 等系列名會誤殺），
+# 只擋 sequential/pair 同明確多卡 set 講法。
+MULTI_CARD_RE = re.compile(
+    r"\b(?:sequential|pair|\d+\s*-?\s*card\s+(?:promo\s+)?set|"
+    r"(?:card|promo|complete|full)\s+set|set\s+\d{2,3}\b|set\b[^0-9]*\d{2,3}\s+\d{2,3}|\d+set)\b",
+    re.IGNORECASE,
+)
+
 PLAY_PROMO_NAME_TO_CODE = {
     "articuno ex": "010/PLAY",
     "zapdos ex": "011/PLAY",
@@ -1183,11 +1217,13 @@ def is_japanese_psa10(title: str) -> bool:
         return False
     if BANNED_TITLE_RE.search(t):
         return False
+    if MULTI_CARD_RE.search(t):
+        return False
 
     has_jp_promo = bool(re.search(rf"\b\d{{1,4}}/(?:{PROMO_SUFFIX_RE_STR})\b", t))
     has_promo_series = bool(re.search(r"\b(?:sm-p|s-p|sv-p|xy-p|bw-p|m-p|dp-p|adv-p|pcg-p|l-p)\b", t))
     has_play_match = bool(_match_play_promo_code(title))
-    has_keyword_match = any(re.search(rf"\b{re.escape(kw)}\b", t) for kw in KEYWORD_TO_CODE)
+    has_keyword_match = any(re.search(rf"\b{re.escape(kw)}\b", t) for kw in KEYWORD_TO_CODE) or any(pat.search(title or "") for pat, _ in HOT_CARD_RULES)
     has_explicit_jp_word = bool(re.search(r"\b(?:japanese|japan|jpn|jp)\b", t))
     has_jp_set_name = any(marker in t for marker in JP_SET_NAME_MARKERS)
     has_japanese_script = bool(re.search(r"[぀-ヿ一-鿿]", title or ""))
@@ -1203,7 +1239,7 @@ def is_japanese_psa10(title: str) -> bool:
 
     return (
         "pokemon" in t or "p.m." in t or "pocket monsters" in t
-        or has_jp_promo or has_play_match
+        or has_jp_promo or has_promo_series or has_play_match
         or bool(extract_jp_name_hint(title))
         or has_keyword_match
     )
@@ -1213,6 +1249,25 @@ def extract_strict_card_code(title: str) -> str:
     code_match = re.search(rf"\b(\d{{1,4}}/(?:{PROMO_SUFFIX_RE_STR}|\d{{2,3}}))\b", title, re.IGNORECASE)
     if code_match:
         return code_match.group(1).upper()
+
+    for pat, mapped_code in HOT_CARD_RULES:
+        if pat.search(title or ""):
+            return mapped_code
+
+    # Promo 空格正規化（2026-12-21 NO_CODE 第 4 類）：賣家寫
+    # 「393 SM-P」「S-P 189」「DP-P 068」而唔係斜線格式，
+    # 號碼齊全只係格式唔啱，正規化做 393/SM-P 先查 SNKR；
+    # 之後卡名核對照舊（promo 同號唔同卡要靠名擋）。
+    promo_space_m = re.search(
+        r"\b(\d{1,4})\s+(SM-P|S-P|SV-P|XY-P|BW-P|M-P|DPT-P|DP-P|ADV-P|PCG-P|L-P)\b",
+        title, re.IGNORECASE)
+    if promo_space_m:
+        return f"{promo_space_m.group(1).zfill(3)}/{promo_space_m.group(2).upper()}"
+    promo_rev_m = re.search(
+        r"\b(SM-P|S-P|SV-P|XY-P|BW-P|M-P|DPT-P|DP-P|ADV-P|PCG-P|L-P)(?:\s+PROMO)?\s+#?(\d{1,4})\b",
+        title, re.IGNORECASE)
+    if promo_rev_m:
+        return f"{promo_rev_m.group(2).zfill(3)}/{promo_rev_m.group(1).upper()}"
 
     t_lower = title.lower()
     for kw, mapped_code in KEYWORD_TO_CODE.items():
@@ -1248,7 +1303,7 @@ def extract_strict_card_code(title: str) -> str:
 
 
 TIER1_REJECT_RE = re.compile(
-    r"\b(?:sequential\s+set|slab\s+damage|sealed|2-card\s+set|set\s+of\s+\d+)\b",
+    r"\b(?:sequential|pair|slab\s+damage|sealed|2-card\s+set|set\s+of\s+\d+|\d+\s*-?\s*card\s+(?:promo\s+)?set|(?:card|promo|complete|full)\s+set|\d+set)\b",
     re.IGNORECASE,
 )
 
