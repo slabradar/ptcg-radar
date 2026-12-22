@@ -370,14 +370,16 @@ document.querySelectorAll('form.alert-form').forEach(function(form){
 """
 
 
-def head(title, desc, canonical, og_image, hreflang=False, extra=""):
+def head(title, desc, canonical, og_image, hreflang=False, extra="", alternates=None, lang="en"):
     alt = ""
     if hreflang:
         alt = (f'<link rel="alternate" hreflang="zh-Hant" href="{SITE}/" />'
                f'<link rel="alternate" hreflang="en" href="{SITE}/en/" />'
                f'<link rel="alternate" hreflang="x-default" href="{SITE}/" />')
+    if alternates:
+        alt = "".join(f'<link rel="alternate" hreflang="{k}" href="{v}" />' for k, v in alternates)
     return f"""<!DOCTYPE html>
-<html lang="en">
+<html lang="{lang}">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -388,7 +390,7 @@ def head(title, desc, canonical, og_image, hreflang=False, extra=""):
 {alt}
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="SlabRadar" />
-<meta property="og:locale" content="en_US" />
+<meta property="og:locale" content="{"zh_HK" if lang.startswith("zh") else "en_US"}" />
 <meta property="og:title" content="{esc(title)}" />
 <meta property="og:description" content="{esc(desc)}" />
 <meta property="og:url" content="{esc(canonical)}" />
@@ -498,7 +500,7 @@ def price_grid(ebay_label, total, btype, bench):
             f'<strong>{money(bench)}</strong></div></div>')
 
 
-def alert_form(card, jp_by_url=None, rate=7.8):
+def alert_form(card, jp_by_url=None, rate=7.8, locale="en"):
     """Real /api/alert signup (replaces the old waitlist).
 
     If the scanner has a record for this card we can derive the exact
@@ -522,7 +524,7 @@ def alert_form(card, jp_by_url=None, rate=7.8):
 <input type="hidden" name="series" value="{esc(fresh.get('series') or card['set_name_en'])}" />
 <input type="hidden" name="number" value="{esc(fresh.get('search_key') or card['card_number'])}" />
 <input type="hidden" name="trigger" value="ending_2h_or_bin" />
-<input type="hidden" name="locale" value="en" />
+<input type="hidden" name="locale" value="{locale}" />
 <label>Email for deal alerts
 <input type="email" name="email" required autocomplete="email" placeholder="you@example.com" /></label>
 <label>Max price incl. shipping (US$, optional)
@@ -915,7 +917,7 @@ def recent_sales(closed, rate, limit=24, curated_by_url=None):
                     f"&customid={custom_id(slug)}&toolid=10001&mkevt=1")
         tiles.append(f"""<article class="card">
 <a class="thumb" href="{esc(url)}" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="{esc(slug)}" data-listing="sold" data-benchmark="{btype.lower()}">{off_badge(total, bench)}<img src="{esc(h.get('image_url') or '')}" alt="{esc(name)} Japanese PSA 10 slab" data-fallback-name="{esc(name)}" loading="lazy" referrerpolicy="no-referrer" /></a>
-<h3>{esc(name)}</h3>
+<h3>{f'<a href="/en/cards/{curated["slug"]}/">{esc(name)}</a>' if curated else esc(name)}</h3>
 <p class="meta">{esc(h.get('search_key') or '')} · <span class="soldtag">{esc(sold_date_label(h.get('closed_date')))}</span></p>
 {price_grid("eBay sold", total, btype, bench)}
 {vs_line(btype, bench, total)}
@@ -926,6 +928,44 @@ def recent_sales(closed, rate, limit=24, curated_by_url=None):
              "shown": min(limit, len(below))}
     return "".join(tiles), stats
 
+
+
+HUBS = [
+    ("pikachu", "Pikachu", "比卡超／皮卡丘", ["pikachu"]),
+    ("charizard", "Charizard", "噴火龍", ["charizard"]),
+    ("umbreon", "Umbreon", "月亮伊布／月伊", ["umbreon"]),
+    ("gengar", "Gengar", "耿鬼", ["gengar"]),
+    ("mew", "Mew", "夢幻", ["mew ex", "'s mew", " mew "]),
+    ("promo", "Promo", "特典卡", ["promo", "-p ", "/sm-p", "/xy-p", "/s-p", "/bw-p", "/dp-p"]),
+]
+def hubs_for(card):
+    hay = (card.get("english_name","") + " " + card.get("set_name_en","") + " " + card.get("card_number","")).lower() + " "
+    return [h for h in HUBS if any(k in hay for k in h[3])]
+def hub_links(card, locale="en"):
+    hs = hubs_for(card)
+    if not hs: return ""
+    label = "相關專題" if locale=="zh" else "Price-guide hubs"
+    links = "".join(f'<a class="chip" href="/en/hubs/{h[0]}/">{esc(h[2] if locale=="zh" else h[1])}</a>' for h in hs)
+    return f'<p class="meta">{label}: {links}</p>'
+def hub_page(hub, cards, zh_cards, deals_by_url, rate, generated, jp_by_url=None):
+    slug, en_name, zh_name, _ = hub
+    members = [c for c in cards if hub in hubs_for(c)]
+    zh_slugs = {c["slug"] for c in zh_cards}
+    tiles = "".join(card_tile(c, deals_by_url, rate, order=i, heading="h2", internal_cta=True, jp_by_url=jp_by_url) for i, c in enumerate(members))
+    zh_links = "".join(f'<a href="/zh/cards/{c["slug"]}/">{esc(c.get("chinese_name") or c["english_name"])} · {esc(c["card_number"])}</a>' for c in zh_cards if hub in hubs_for(c))
+    title = f"{en_name} Japanese PSA 10 Price Guides | SlabRadar"
+    desc = f"{len(members)} {en_name} Japanese PSA 10 price pages: eBay vs Japan Market Price (SNKRDUNK sold, JP Ask labelled), closing history and alerts."
+    canonical = f"{SITE}/en/hubs/{slug}/"
+    ld = json.dumps({"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":f"{SITE}/en/"},{"@type":"ListItem","position":2,"name":f"{en_name} price guides","item":canonical}]})
+    return head(title, desc, canonical, f"{SITE}/og-image-en.png?v=1", extra=f'<script type="application/ld+json">{ld}</script>') + header() + f"""
+<main>
+<p class="crumb"><a href="/en/">Home</a> / {esc(en_name)} price guides</p>
+<h1>{esc(en_name)} Japanese PSA 10 price guides</h1>
+<p class="note">{len(members)} verified card pages · {esc(zh_name)} · JP Sold primary, JP Ask (unverified listing) always labelled · last scan {esc((generated or "")[:10])}</p>
+<div class="grid">{tiles}</div>
+{('<section class="block"><h2>繁體中文卡頁</h2><div class="featuredlinks">' + zh_links + '</div></section>') if zh_links else ''}
+</main>
+""" + footer()
 
 def home_page(cards, deals_by_url, rate, generated, all_deals=None, closed=None, jp_by_url=None):
     def sort_key(pair):
@@ -958,6 +998,7 @@ def home_page(cards, deals_by_url, rate, generated, all_deals=None, closed=None,
     featured_links = "".join(
         f'<a href="/en/cards/{c["slug"]}/">{esc(c["english_name"])} · {esc(c["card_number"])}</a>'
         for c in featured)
+    hub_links_home = "".join(f'<a href="/en/hubs/{h[0]}/">{h[1]} price guides</a>' for h in HUBS)
     title = "Snipe Japanese PSA 10s Below Japan Prices | SlabRadar"
     desc = ("Live eBay deals on Japanese Pokémon PSA 10 slabs vs JP Sold prices on SNKRDUNK. "
             "USD, shipping included, updated every 30 minutes. JP Ask always labelled.")
@@ -1003,7 +1044,7 @@ def home_page(cards, deals_by_url, rate, generated, all_deals=None, closed=None,
 <div class="grid" style="margin-top:14px">{recent_tiles}</div>
 </div>
 </section>
-<section class="block"><h2>Featured card price pages</h2><p class="note">Verified English price pages for 20 popular Japanese PSA 10 cards.</p><div class="featuredlinks">{featured_links}</div></section>
+<section class="block"><h2>Popular Japanese PSA 10 price guides</h2><div class="featuredlinks">{hub_links_home}</div><p class="note">Verified English price pages for {len(cards)} popular Japanese PSA 10 cards.</p><div class="featuredlinks">{featured_links}</div></section>
 <section class="block" id="how">
 <h2>How it works</h2>
 <div class="trust">
@@ -1023,11 +1064,13 @@ def home_page(cards, deals_by_url, rate, generated, all_deals=None, closed=None,
 """ + footer()
 
 
-def card_page(card, deals_by_url, history_by_url, rate, generated, all_cards=None, jpy_to_hkd=None, jp_by_url=None):
+def card_page(card, deals_by_url, history_by_url, rate, generated, all_cards=None, jpy_to_hkd=None, jp_by_url=None, locale="en", paired=False):
     deal, btype, bench, bench_jpy, asof, total = card_view(card, deals_by_url, rate, jp_by_url)
-    name = card["english_name"]
+    zh = locale == "zh"
+    name = card.get("chinese_name") if zh and card.get("chinese_name") else card["english_name"]
     setname = card["set_name_en"]
-    title = f"{name} ({setname} JP) PSA 10 Price — Japan Market Price vs eBay | SlabRadar"
+    title = (f"{name} 日版 PSA 10 價錢 — 日本市價 vs eBay | SlabRadar" if zh else
+             f"{name} ({setname} JP) PSA 10 Price — Japan Market Price vs eBay | SlabRadar")
     date_label = (generated or "")[:10]
     if deal:
         pct = total / bench * 100 if bench else 0
@@ -1062,7 +1105,7 @@ def card_page(card, deals_by_url, history_by_url, rate, generated, all_cards=Non
                 f"({'SNKRDUNK ASK, not a sold price' if btype=='ASK' else 'SNKRDUNK sold'}), "
                 f"price history and eBay deal alerts from SlabRadar.")
         listing = "none"
-        banner = '<div class="banner">No live below-market listing in the latest scan. This page stays live as a price page.</div>'
+        banner = '<div class="banner">' + ('最新掃描暫無低過日本市價嘅現行盤。此頁保留作價錢頁。' if zh else 'No live below-market listing in the latest scan. This page stays live as a price page.') + '</div>'
         ebay = ebay_search_url(card)
         deal_panel = '<div class="price"><small>eBay</small><strong>—</strong><br /><span class="meta">No live below-market listing in the latest scan</span></div>'
         rows = ""
@@ -1099,7 +1142,8 @@ def card_page(card, deals_by_url, history_by_url, rate, generated, all_cards=Non
         if tiles:
             related_html = ('<section class="block related"><h2>More below-market deals</h2>'
                             f'<div class="grid">{tiles}</div></section>')
-    canonical = f"{SITE}/en/cards/{card['slug']}/"
+    canonical = f"{SITE}/{'zh' if zh else 'en'}/cards/{card['slug']}/"
+    alternates = ([("en", f"{SITE}/en/cards/{card['slug']}/"), ("zh-Hant", f"{SITE}/zh/cards/{card['slug']}/"), ("x-default", f"{SITE}/en/cards/{card['slug']}/")] if paired else None)
     breadcrumb_ld = {
         "@context": "https://schema.org", "@type": "BreadcrumbList",
         "itemListElement": [
@@ -1109,13 +1153,13 @@ def card_page(card, deals_by_url, history_by_url, rate, generated, all_cards=Non
         ],
     }
     ld = f'<script type="application/ld+json">{json.dumps(breadcrumb_ld)}</script>'
-    return head(title, desc, canonical, image, extra=ld) + header() + f"""
+    return head(title, desc, canonical, image, extra=ld, alternates=alternates, lang="zh-Hant" if zh else "en") + header() + f"""
 <main>
 <p class="crumb"><a href="/en/">Home</a> / <a href="/en/#deals">Cards</a> / {esc(name)} ({esc(setname)} JP) PSA 10</p>
 <div class="cardpage">
 <div class="bigslab"><img src="{esc(image)}" alt="{esc(name)} Japanese PSA 10 slab, {esc(setname)} {esc(card["card_number"])}" data-fallback-name="{esc(name)}" referrerpolicy="no-referrer" /></div>
 <div>
-<h1 class="cardtitle">{esc(name)} ({esc(setname)} JP) PSA 10</h1>
+<h1 class="cardtitle">{esc(name)} ({"日版" if zh else esc(setname) + " JP"}) PSA 10</h1>{f'<p class="meta">{esc(card.get("chinese_alias",""))} · {esc(card["english_name"])} · {esc(card["card_number"])}</p>' if zh else ""}{hub_links(card, locale)}
 <div class="chips"><span class="chip">Japanese</span><span class="chip">{esc(setname)}</span><span class="chip">{esc(card['card_number'])}</span><span class="chip">PSA 10</span></div>
 <div class="prices">
 {deal_panel}
@@ -1138,7 +1182,7 @@ def card_page(card, deals_by_url, history_by_url, rate, generated, all_cards=Non
 <div class="panel" id="alerts" style="margin-top:22px">
 <h2>Deal alerts</h2>
 <p class="note">Alerts are live. We scan eBay about every 30 minutes and email you when this card is below the Japan Market Price as a Buy It Now listing, or an auction still below it within 2 hours of closing. Confirm by email to activate; every alert email has an unsubscribe link.</p>
-{alert_form(card, jp_by_url, rate)}
+{alert_form(card, jp_by_url, rate, locale)}
 </div>
 </div>
 </div>
@@ -1151,6 +1195,10 @@ def card_page(card, deals_by_url, history_by_url, rate, generated, all_cards=Non
 def main():
     data = json.loads((ROOT / "deals_data.json").read_text())
     cards = json.loads((ROOT / "en_cards.json").read_text())
+    zh_path = ROOT / "zh_cards.json"
+    zh_cards = json.loads(zh_path.read_text()) if zh_path.exists() else []
+    zh_slugs = {c["slug"] for c in zh_cards}
+    en_slugs = {c["slug"] for c in cards}
     rate = float(data.get("rates", {}).get("usd_to_hkd") or 7.8)
     generated = data.get("generated_at") or ""
     deals_by_url = {}
@@ -1172,7 +1220,7 @@ def main():
         page_dir = en_dir / "cards" / card["slug"]
         page_dir.mkdir(parents=True, exist_ok=True)
         (page_dir / "index.html").write_text(
-            card_page(card, deals_by_url, history_by_url, rate, generated, all_cards=cards,
+            card_page(card, deals_by_url, history_by_url, rate, generated, all_cards=cards, paired=card["slug"] in zh_slugs,
                       jpy_to_hkd=float(data.get("rates", {}).get("jpy_to_hkd") or 0) or None,
                       jp_by_url=jp_by_url))
         # Truthful per-page lastmod: a live deal changes the page every scan;
@@ -1188,6 +1236,21 @@ def main():
         if deals_by_url.get(card["snkr_url"]):
             dates.append(str(generated)[:10])
         urls.append((f"{SITE}/en/cards/{card['slug']}/", max(d for d in dates if d)))
+    zh_urls = []
+    for card in zh_cards:
+        page_dir = ROOT / "zh" / "cards" / card["slug"]
+        page_dir.mkdir(parents=True, exist_ok=True)
+        (page_dir / "index.html").write_text(
+            card_page(card, deals_by_url, history_by_url, rate, generated, all_cards=cards,
+                      jpy_to_hkd=float(data.get("rates", {}).get("jpy_to_hkd") or 0) or None,
+                      jp_by_url=jp_by_url, locale="zh", paired=card["slug"] in en_slugs))
+        zh_urls.append((f"{SITE}/zh/cards/{card['slug']}/", str(generated)[:10]))
+    hub_urls = []
+    for hub in HUBS:
+        page_dir = ROOT / "en" / "hubs" / hub[0]
+        page_dir.mkdir(parents=True, exist_ok=True)
+        (page_dir / "index.html").write_text(hub_page(hub, cards, zh_cards, deals_by_url, rate, generated, jp_by_url))
+        hub_urls.append((f"{SITE}/en/hubs/{hub[0]}/", str(generated)[:10]))
     fallback = (generated or datetime.now(timezone.utc).isoformat())[:10]
     # Sitemap index: sitemap.xml -> sitemap-core.xml (home pages) +
     # sitemap-en-cards.xml (the 20 curated card pages). Only canonical,
@@ -1202,18 +1265,22 @@ def main():
     core, en_cards = urls[:2], urls[2:]
     (ROOT / "sitemap-core.xml").write_text(urlset(core))
     (ROOT / "sitemap-en-cards.xml").write_text(urlset(en_cards))
+    (ROOT / "sitemap-zh-cards.xml").write_text(urlset(zh_urls))
+    (ROOT / "sitemap-hubs.xml").write_text(urlset(hub_urls))
     def child_lastmod(entries):
         return max(str(c or fallback)[:10] for _u, c in entries)
     index = ['<?xml version="1.0" encoding="UTF-8"?>',
              '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
              f"  <sitemap><loc>{SITE}/sitemap-core.xml</loc><lastmod>{child_lastmod(core)}</lastmod></sitemap>",
              f"  <sitemap><loc>{SITE}/sitemap-en-cards.xml</loc><lastmod>{child_lastmod(en_cards)}</lastmod></sitemap>",
+             f"  <sitemap><loc>{SITE}/sitemap-zh-cards.xml</loc><lastmod>{child_lastmod(zh_urls)}</lastmod></sitemap>",
+             f"  <sitemap><loc>{SITE}/sitemap-hubs.xml</loc><lastmod>{child_lastmod(hub_urls)}</lastmod></sitemap>",
              "</sitemapindex>"]
     (ROOT / "sitemap.xml").write_text("\n".join(index) + "\n")
     (ROOT / "robots.txt").write_text(
         f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")
-    print(f"Generated /en/ home + {len(cards)} card pages + sitemap index "
-          f"({len(core)} core + {len(en_cards)} card URLs)")
+    print(f"Generated /en/ home + {len(cards)} EN + {len(zh_cards)} ZH card pages + {len(HUBS)} hubs + sitemap index "
+          f"({len(core)} core + {len(en_cards)} EN + {len(zh_urls)} ZH + {len(hub_urls)} hub URLs)")
 
 
 if __name__ == "__main__":
