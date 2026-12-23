@@ -18,7 +18,13 @@ UMAMI_ID = "e7a5bc49-6507-45b6-a2d9-d127030d81a0"
 
 
 def esc(v):
-    return html.escape(str(v), quote=True)
+    # Unescape first so already-escaped registry text (e.g. McDonald&#x27;s)
+    # is not double-escaped into &amp;#x27; on the page.
+    return html.escape(html.unescape(str(v)), quote=True)
+
+
+def money_hkd(v):
+    return f"HK${v:,.0f}"
 
 
 def usd(hkd, rate):
@@ -220,7 +226,7 @@ document.addEventListener('error',function(ev){
 document.querySelectorAll('[data-track]').forEach(function(el){
  el.addEventListener('click',function(){
   if(window.umami&&window.umami.track){
-   window.umami.track(el.dataset.track,{page_type:el.dataset.pageType||(location.pathname.indexOf('/en/cards/')===0?'card':'home'),locale:'en',card_slug:el.dataset.slug||'',listing_type:el.dataset.listing||'',benchmark_type:el.dataset.benchmark||''});
+   window.umami.track(el.dataset.track,{page_type:el.dataset.pageType||(location.pathname.indexOf('/en/cards/')===0?'card':'home'),locale:location.pathname.indexOf('/zh/')===0?'zh':'en',card_slug:el.dataset.slug||'',listing_type:el.dataset.listing||'',benchmark_type:el.dataset.benchmark||''});
   }
  });
 });
@@ -350,20 +356,23 @@ document.querySelectorAll('form.alert-form').forEach(function(form){
   ev.preventDefault();
   var status=form.querySelector('.form-status');
   var data=Object.fromEntries(new FormData(form).entries());
-  if(data.max_price_usd){data.max_price_usd=Number(data.max_price_usd);data.max_price_hkd=Math.round(data.max_price_usd*Number(form.dataset.usdHkd||7.8));}else{delete data.max_price_usd;}
+  if(data.max_price_hkd){data.max_price_hkd=Number(data.max_price_hkd);delete data.max_price_usd;}
+  else if(data.max_price_usd){data.max_price_usd=Number(data.max_price_usd);data.max_price_hkd=Math.round(data.max_price_usd*Number(form.dataset.usdHkd||7.8));}
+  else{delete data.max_price_usd;delete data.max_price_hkd;}
   var btn=form.querySelector('button[type=submit]');if(btn)btn.disabled=true;
-  status.textContent='Sending…';
-  if(window.umami&&window.umami.track)window.umami.track('alert_submit',{page_type:'card',card_slug:form.dataset.slug||'',locale:'en',selection_type:data.selection_type||''});
+  status.textContent=form.dataset.locale==='zh'?'傳送中…':'Sending…';
+  if(window.umami&&window.umami.track)window.umami.track('alert_submit',{page_type:'card',card_slug:form.dataset.slug||'',locale:form.dataset.locale||'en',selection_type:data.selection_type||''});
   fetch('/api/alert',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)})
    .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
    .then(function(res){
-     if(res.ok&&res.j.confirmation_sent){status.textContent='Check your email and tap the confirmation link to activate this alert.';form.reset();}
-     else if(res.ok){status.textContent='Alert saved. If it is not active yet, check your email for a confirmation link.';form.reset();}
+     var zh=form.dataset.locale==='zh';
+     if(res.ok&&res.j.confirmation_sent){status.textContent=zh?'請查看電郵，撳確認連結啟動提醒。':'Check your email and tap the confirmation link to activate this alert.';form.reset();}
+     else if(res.ok){status.textContent=zh?'提醒已儲存。如未啟動，請查看電郵確認連結。':'Alert saved. If it is not active yet, check your email for a confirmation link.';form.reset();}
      else if(res.j.message){status.textContent=res.j.message;}
-     else if(res.j.error==='rate_limited'){status.textContent='Too many alert signups. Please try again in an hour.';}
-     else{status.textContent='Alert signup is not available right now. Please try again later.';}
+     else if(res.j.error==='rate_limited'){status.textContent=zh?'提醒登記太頻密，請一小時後再試。':'Too many alert signups. Please try again in an hour.';}
+     else{status.textContent=zh?'提醒登記暫時未能使用，請稍後再試。':'Alert signup is not available right now. Please try again later.';}
    })
-   .catch(function(){status.textContent='Alert signup is not available right now. Please try again later.';})
+   .catch(function(){status.textContent=form.dataset.locale==='zh'?'提醒登記暫時未能使用，請稍後再試。':'Alert signup is not available right now. Please try again later.';})
    .finally(function(){if(btn)btn.disabled=false;});
  });
 });
@@ -406,15 +415,32 @@ def head(title, desc, canonical, og_image, hreflang=False, extra="", alternates=
 </head>"""
 
 
-def header():
-    return """<body>
+def header(locale="en", paired_slug=None):
+    if locale == "zh":
+        switch = (f"/en/cards/{paired_slug}/" if paired_slug else "/en/")
+        return f"""<body>
+<header><div class="nav">
+<a class="brand" href="/"><img class="sr-logo" src="/logo-icon.png?v=4" alt="" width="36" height="36">SlabRadar</a>
+<nav><a href="/">即時低水</a><a href="/#methodology">運作原理</a><a class="lang-cta" href="{switch}" aria-label="English version" title="English">🌐 English</a></nav>
+</div></header>"""
+    switch = (f"/zh/cards/{paired_slug}/" if paired_slug else "/")
+    return f"""<body>
 <header><div class="nav">
 <a class="brand" href="/en/"><img class="sr-logo" src="/logo-icon.png?v=4" alt="" width="36" height="36">SlabRadar</a>
-<nav><a href="/en/#deals">Live deals</a><a href="/en/#how">How it works</a><a href="/en/#faq">FAQ</a><a class="lang-cta" href="/" aria-label="中文版" title="中文">🌐 中文</a></nav>
+<nav><a href="/en/#deals">Live deals</a><a href="/en/#how">How it works</a><a href="/en/#faq">FAQ</a><a class="lang-cta" href="{switch}" aria-label="中文版" title="中文">🌐 中文</a></nav>
 </div></header>"""
 
 
-def footer():
+def footer(locale="en"):
+    if locale == "zh":
+        return """<footer>
+<p>SlabRadar 追蹤 eBay 日版 Pokémon PSA 10 盤源，對照日本市價（以 SNKRDUNK 成交價為主）。掛盤價（ASK）會分開標明，唔係成交價。</p>
+<p class="note">聯盟披露：本站 eBay 連結係聯盟連結，你經連結購買，SlabRadar 可能收到佣金，你唔使俾多啲。拍賣價係現價、未截標，落標前請自行核對。</p>
+<p class="note"><a href="/en/">English version</a></p>
+</footer>
+<script>""" + JS + """</script>
+</body>
+</html>"""
     return """<footer>
 <p>SlabRadar tracks Japanese Pokémon PSA 10 slabs on eBay against the Japan Market Price, anchored in SNKRDUNK sold prices. ASK listings are labelled separately and are not sold prices.</p>
 <p class="note">Affiliate disclosure: eBay links on this site are affiliate links. If you buy through them, SlabRadar may earn a commission at no extra cost to you. Auction prices are current bids, not final prices — always verify the listing before bidding.</p>
@@ -485,14 +511,23 @@ def off_badge(total, bench):
     return f'<span class="offbadge">{round((1-total/bench)*100)}% OFF</span>'
 
 
-def vs_line(btype, bench, total=None):
+def vs_line(btype, bench, total=None, locale="en", rate=7.8):
     if total is None or bench <= total:
         return ""
+    if locale == "zh":
+        ask = " · 掛盤價，唔係成交價" if btype == "ASK" else ""
+        return f'<p class="saveline">平 <b>{money_hkd((bench-total)*rate)}</b>{ask}</p>'
     ask = " · asking price, not sold" if btype == "ASK" else ""
     return f'<p class="saveline">Save <b>${bench-total:,.0f}</b>{ask}</p>'
 
 
-def price_grid(ebay_label, total, btype, bench):
+def price_grid(ebay_label, total, btype, bench, locale="en", rate=7.8):
+    if locale == "zh":
+        jp_label = "日本掛盤價" if btype == "ASK" else "日本成交價"
+        return (f'<div class="prices"><div class="price price-ebay"><small>{ebay_label}</small>'
+                f'<strong>{money_hkd(total * rate)}</strong></div>'
+                f'<div class="price price-jp"><small>{jp_label}</small>'
+                f'<strong>{money_hkd(bench * rate)}</strong></div></div>')
     jp_label = "JP Ask" if btype == "ASK" else "JP Sold"
     return (f'<div class="prices"><div class="price price-ebay"><small>{ebay_label}</small>'
             f'<strong>{money(total)}</strong></div>'
@@ -517,7 +552,18 @@ def alert_form(card, jp_by_url=None, rate=7.8, locale="en"):
     else:
         selection = "wishlist_freetext"
         card_key = ""
-    return f"""<form class="alert-form" method="post" action="/api/alert" data-usd-hkd="{rate}" data-slug="{esc(card['slug'])}">
+    zh = locale == "zh"
+    email_label = "接收提醒嘅電郵" if zh else "Email for deal alerts"
+    if zh:
+        # Backend matching reads max_price_hkd; submit HKD directly.
+        price_field = """<label>目標價上限（連運費，HK$，選填）
+<input type="number" name="max_price_hkd" min="1" step="1" inputmode="numeric" placeholder="留空＝低過日本市價即通知" /></label>"""
+        submit_label = "設定提醒"
+    else:
+        price_field = """<label>Max price incl. shipping (US$, optional)
+<input type="number" name="max_price_usd" min="1" step="1" inputmode="numeric" placeholder="Leave blank = any below-market price" /></label>"""
+        submit_label = "Set deal alert"
+    return f"""<form class="alert-form" method="post" action="/api/alert" data-usd-hkd="{rate}" data-locale="{locale}" data-slug="{esc(card['slug'])}">
 <input type="hidden" name="selection_type" value="{selection}" />
 <input type="hidden" name="card_key" value="{esc(card_key)}" />
 <input type="hidden" name="card_name" value="{esc(card['english_name'])} {esc(card['card_number'])}" />
@@ -525,11 +571,10 @@ def alert_form(card, jp_by_url=None, rate=7.8, locale="en"):
 <input type="hidden" name="number" value="{esc(fresh.get('search_key') or card['card_number'])}" />
 <input type="hidden" name="trigger" value="ending_2h_or_bin" />
 <input type="hidden" name="locale" value="{locale}" />
-<label>Email for deal alerts
+<label>{email_label}
 <input type="email" name="email" required autocomplete="email" placeholder="you@example.com" /></label>
-<label>Max price incl. shipping (US$, optional)
-<input type="number" name="max_price_usd" min="1" step="1" inputmode="numeric" placeholder="Leave blank = any below-market price" /></label>
-<button class="btn" type="submit" data-selection="{selection}">Set deal alert</button>
+{price_field}
+<button class="btn" type="submit" data-selection="{selection}">{submit_label}</button>
 <p class="form-status note" role="status"></p>
 </form>"""
 
@@ -558,30 +603,31 @@ def ends_line(deal):
     return ""
 
 
-def card_tile(card, deals_by_url, rate, order=0, heading="h2", internal_cta=False, jp_by_url=None):
+def card_tile(card, deals_by_url, rate, order=0, heading="h2", internal_cta=False, jp_by_url=None, locale="en"):
     deal, btype, bench, _jpy, _asof, total = card_view(card, deals_by_url, rate, jp_by_url)
     listing = (deal.get("listing_type") or "").lower() if deal else "none"
     listing_label = {"auction": "Auction", "bin": "Buy It Now"}.get(listing, "Price page")
     if deal and bench:
         pct = total / bench * 100
-        deal_line = vs_line(btype, bench, total)
+        deal_line = vs_line(btype, bench, total, locale, rate)
         ebay = ebay_url(deal, card["slug"])
-        price_box = price_grid('eBay + ship', total, btype, bench)
+        price_box = price_grid('eBay 連運費' if locale=='zh' else 'eBay + ship', total, btype, bench, locale, rate)
         discount = f"{pct:.2f}"
     else:
-        deal_line = vs_line(btype, bench)
+        deal_line = vs_line(btype, bench, locale=locale, rate=rate)
         ebay = ebay_search_url(card)
         price_box = '<div class="prices"><div class="price price-ebay"><small>eBay</small><strong>—</strong></div></div>'
         discount = "999"
+    prefix = "/zh" if locale == "zh" else "/en"
     if internal_cta:
-        cta = f'<div class="cta"><a class="btn" href="/en/cards/{card["slug"]}/">View deal</a></div>'
+        cta = f'<div class="cta"><a class="btn" href="{prefix}/cards/{card["slug"]}/">{"查看價錢" if locale=="zh" else "View deal"}</a></div>'
     else:
         cta = (f'<div class="cta"><a class="btn" href="{esc(ebay)}" target="_blank" rel="sponsored noopener" '
                f'data-track="ebay_click" data-slug="{card["slug"]}" data-listing="{listing}" '
                f'data-benchmark="{btype.lower()}">View on eBay ↗</a></div>')
     return f"""<article class="card" data-listing-card="{listing}" data-order="{order}" data-discount="{discount}" data-ends-ts="{ends_ts(deal)}">
-<a class="thumb" href="/en/cards/{card['slug']}/">{off_badge(total, bench) if deal else ''}<img src="{esc(deal['image_url'] if deal else card['image_url'])}" alt="{esc(card['english_name'])} Japanese PSA 10 slab" data-fallback-name="{esc(card['english_name'])}" loading="lazy" referrerpolicy="no-referrer" /></a>
-<{heading}><a href="/en/cards/{card['slug']}/">{esc(short_curated_name(card))}</a></{heading}>
+<a class="thumb" href="{prefix}/cards/{card['slug']}/">{off_badge(total, bench) if deal else ''}<img src="{esc(deal['image_url'] if deal else card['image_url'])}" alt="{esc(card['english_name'])} Japanese PSA 10 slab" data-fallback-name="{esc(card['english_name'])}" loading="lazy" referrerpolicy="no-referrer" /></a>
+<{heading}><a href="{prefix}/cards/{card['slug']}/">{esc(card.get('chinese_name') if locale=='zh' and card.get('chinese_name') else short_curated_name(card))}</a></{heading}>
 <p class="meta">{esc(card['card_number'])} · PSA 10 · {listing_label}</p>
 {price_box}
 {deal_line}
@@ -1064,17 +1110,89 @@ def home_page(cards, deals_by_url, rate, generated, all_deals=None, closed=None,
 """ + footer()
 
 
-def card_page(card, deals_by_url, history_by_url, rate, generated, all_cards=None, jpy_to_hkd=None, jp_by_url=None, locale="en", paired=False):
+
+def fmt_money(locale, usd_value, rate):
+    return money_hkd(usd_value * rate) if locale == "zh" else money(usd_value)
+
+
+def price_ladder(locale, bench_usd, total_usd, btype, rate, pop=None):
+    """Raw/PSA8/9/10 ladder; only rows with reliable data are shown."""
+    zh = locale == "zh"
+    rows = []
+    psa10 = fmt_money(locale, bench_usd, rate)
+    kind = ("日本最低掛盤價（ASK，未核實，唔係成交價）" if zh and btype == "ASK" else
+            "日本最新成交價（SNKRDUNK）" if zh else
+            "Japan lowest ASK listing (unverified, not a sold price)" if btype == "ASK" else
+            "Japan latest sold price (SNKRDUNK)")
+    if total_usd:
+        kind += (f"；eBay 連運費現價 {fmt_money(locale, total_usd, rate)}" if zh
+                 else f"; eBay incl. shipping now {fmt_money(locale, total_usd, rate)}")
+    if pop and pop.get("psa10_pop"):
+        kind += (f"；PSA 10 數量 {pop['psa10_pop']:,}" if zh else f"; PSA 10 population {pop['psa10_pop']:,}")
+        if pop.get("gem_rate") is not None:
+            kind += (f"（10 分率 {pop['gem_rate']:.0%}）" if zh else f" (gem rate {pop['gem_rate']:.0%})")
+        if pop.get("as_of"):
+            kind += f" · {pop['as_of']}"
+    rows.append(f"<tr><th>PSA 10</th><td>{psa10} — {esc(kind)}</td></tr>")
+    title = "價格梯" if zh else "Price ladder"
+    note = ("裸卡、PSA 8、PSA 9 價格未有可靠數據來源之前唔顯示，唔作數。"
+            if zh else
+            "Raw, PSA 8 and PSA 9 rows appear only when SlabRadar has a reliable price source for them.")
+    return (f'<section class="block"><h2>{title}</h2><table>{"".join(rows)}</table>'
+            f'<p class="note">{note}</p></section>')
+
+
+def content_sections(content, locale, pop=None):
+    """About + identity table + FAQ for cards with a content pack."""
+    if not content:
+        return "", []
+    zh = locale == "zh"
+    about = content.get("about_zh" if zh else "about_en") or ""
+    note = content.get("variant_note_zh" if zh else "variant_note_en") or ""
+    faqs = content.get("faq_zh" if zh else "faq_en") or []
+    fields = [
+        ("系列" if zh else "Set",
+         f"{content.get('set_name_zh') if zh else content.get('set_name_en')} ({content.get('set_code','')})"),
+        ("編號" if zh else "Number", content.get("card_number", "")),
+        ("稀有度" if zh else "Rarity", content.get("rarity", "")),
+        ("發售日期" if zh else "Released", content.get("release_date", "")),
+        ("插畫" if zh else "Illustrator", content.get("illustrator", "")),
+    ]
+    if pop and pop.get("psa10_pop"):
+        fields.append(("PSA 10 數量" if zh else "PSA 10 population",
+                       f"{pop['psa10_pop']:,}" + (f" · {pop['as_of']}" if pop.get("as_of") else "")))
+    rows = "".join(f"<tr><th>{esc(k)}</th><td>{esc(v)}</td></tr>" for k, v in fields if v)
+    faq_html = ""
+    if faqs:
+        items = "".join(f"<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>"
+                        for q, a in faqs)
+        faq_html = (f'<section class="block faq"><h2>{"常見問題" if zh else "FAQ"}</h2>{items}</section>')
+    html_out = (f'<section class="block"><h2>{"呢張卡係咩" if zh else "About this card"}</h2>'
+                f'<p>{esc(about)}</p><p class="note">{esc(note)}</p>'
+                f'<table>{rows}</table></section>' + faq_html)
+    return html_out, faqs
+
+
+def card_page(card, deals_by_url, history_by_url, rate, generated, all_cards=None, jpy_to_hkd=None, jp_by_url=None, locale="en", paired=False, content=None, pop=None):
     deal, btype, bench, bench_jpy, asof, total = card_view(card, deals_by_url, rate, jp_by_url)
     zh = locale == "zh"
     name = card.get("chinese_name") if zh and card.get("chinese_name") else card["english_name"]
     setname = card["set_name_en"]
-    title = (f"{name} 日版 PSA 10 價錢 — 日本市價 vs eBay | SlabRadar" if zh else
-             f"{name} ({setname} JP) PSA 10 Price — Japan Market Price vs eBay | SlabRadar")
+    fmt = lambda v: fmt_money(locale, v, rate)
+    if content:
+        title = (f"{content['name_zh_hk']} {content['card_number']} 日版 PSA 10 價錢 | SlabRadar" if zh else
+                 f"{content['name_en']} {content['card_number']} Japanese PSA 10 Price | SlabRadar")
+    else:
+        title = (f"{name} {card['card_number']} 日版 PSA 10 價錢 | SlabRadar" if zh else
+                 f"{name} {card['card_number']} Japanese PSA 10 Price | SlabRadar")
     date_label = (generated or "")[:10]
     if deal:
         pct = total / bench * 100 if bench else 0
-        if btype == "ASK":
+        if zh:
+            desc = (f"{name} 日版 PSA 10 即時價：eBay 連運費 {fmt(total)} 對日本市價 {fmt(bench)}"
+                    f"（SNKRDUNK {'最低掛盤價，未成交' if btype=='ASK' else '最新成交價'}），"
+                    f"成交同掛盤分清，約每 30 分鐘更新，可設定低水提醒。")
+        elif btype == "ASK":
             desc = (f"{name} Japanese PSA 10: Japan Market Price {money(bench)} based on the lowest "
                     f"SNKRDUNK ASK listing (not a sold price) vs eBay {money(total)} incl. shipping — "
                     f"{round(100-pct)}% off.")
@@ -1083,113 +1201,153 @@ def card_page(card, deals_by_url, history_by_url, rate, generated, all_cards=Non
                     f"{date_label}) vs eBay {money(total)} incl. shipping — {pct:.0f}% of Japan market. "
                     f"JP Ask labelled separately.")
         listing = (deal.get("listing_type") or "").lower()
-        listing_label = "Buy It Now" if listing == "bin" else "Auction · current bid"
+        listing_label = (("一口價" if listing == "bin" else "拍賣 · 現價") if zh else
+                         ("Buy It Now" if listing == "bin" else "Auction · current bid"))
         ends = deal.get("item_end_time") or ""
-        banner = f'<div class="banner{" ask-banner" if btype=="ASK" else ""}">{round(100-pct)}% OFF — Save {money(bench-total)} vs. {"JP Ask" if btype=="ASK" else "JP Sold"} {money(bench)}</div>'
+        banner = (f'<div class="banner{" ask-banner" if btype=="ASK" else ""}">平 {round(100-pct)}% — eBay 連運費 {fmt(total)}，日本{"掛盤價" if btype=="ASK" else "成交價"} {fmt(bench)}，兩邊口徑唔同，唔好當成交折數</div>' if zh else
+                  f'<div class="banner{" ask-banner" if btype=="ASK" else ""}">{round(100-pct)}% OFF — Save {money(bench-total)} vs. {"JP Ask" if btype=="ASK" else "JP Sold"} {money(bench)}</div>')
         ebay = ebay_url(deal, card["slug"])
-        deal_panel = f"""<div class="price"><small>eBay + ship</small><strong>{money(total)}</strong><br /><span class="meta">{listing_label}</span></div>"""
+        deal_panel = f"""<div class="price"><small>{"eBay 連運費" if zh else "eBay + ship"}</small><strong>{fmt(total)}</strong><br /><span class="meta">{listing_label}</span></div>"""
         if listing == "bin" or btype == "ASK":
             bid_row = ""
         elif total > bench * 0.9:
-            bid_row = '<tr><th>Suggested max bid (90%)</th><td>Current bid already above 90% of JP Sold</td></tr>'
+            bid_row = ('<tr><th>建議最高出價（9 折）</th><td>現價已高過日本成交價 9 折</td></tr>' if zh else '<tr><th>Suggested max bid (90%)</th><td>Current bid already above 90% of JP Sold</td></tr>')
         else:
-            bid_row = f'<tr><th>Suggested max bid (90%)</th><td>{money(bench*0.9)} (incl. shipping)</td></tr>'
+            bid_row = (f'<tr><th>建議最高出價（9 折）</th><td>{fmt(bench*0.9)}（連運費）</td></tr>' if zh else f'<tr><th>Suggested max bid (90%)</th><td>{money(bench*0.9)} (incl. shipping)</td></tr>')
         rows = "" if listing == "bin" else f"""
 {bid_row}
-<tr><th>eBay listing ends</th><td><span class="ends" data-ends="{esc(ends)}">Ending soon</span></td></tr>
-<tr><th>Bids</th><td>{esc(deal.get('bids_count','—'))}</td></tr>"""
+<tr><th>{"eBay 截標" if zh else "eBay listing ends"}</th><td><span class="ends" data-ends="{esc(ends)}">{"即將截標" if zh else "Ending soon"}</span></td></tr>
+<tr><th>{"出價次數" if zh else "Bids"}</th><td>{esc(deal.get('bids_count','—'))}</td></tr>"""
         image = deal.get("image_url") or card["image_url"]
     else:
         pct = None
-        desc = (f"{name} Japanese PSA 10 Japan Market Price: {money(bench)} "
+        desc = (f"{name} 日版 PSA 10 日本市價 {fmt(bench)}"
+                f"（SNKRDUNK {'最低掛盤價，未成交' if btype=='ASK' else '最新成交價'}），"
+                f"成交紀錄同低水提醒，約每 30 分鐘更新。" if zh else
+                f"{name} Japanese PSA 10 Japan Market Price: {money(bench)} "
                 f"({'SNKRDUNK ASK, not a sold price' if btype=='ASK' else 'SNKRDUNK sold'}), "
                 f"price history and eBay deal alerts from SlabRadar.")
         listing = "none"
         banner = '<div class="banner">' + ('最新掃描暫無低過日本市價嘅現行盤。此頁保留作價錢頁。' if zh else 'No live below-market listing in the latest scan. This page stays live as a price page.') + '</div>'
         ebay = ebay_search_url(card)
-        deal_panel = '<div class="price"><small>eBay</small><strong>—</strong><br /><span class="meta">No live below-market listing in the latest scan</span></div>'
+        deal_panel = ('<div class="price"><small>eBay</small><strong>—</strong><br /><span class="meta">最新掃描暫無低過日本市價嘅現行盤</span></div>' if zh else '<div class="price"><small>eBay</small><strong>—</strong><br /><span class="meta">No live below-market listing in the latest scan</span></div>')
         rows = ""
         image = card["image_url"]
-    history = history_by_url.get(card["snkr_url"], [])[:5]
+    all_history = history_by_url.get(card["snkr_url"], [])
+    history = all_history[:5]
     if history:
         def hamount(h):
             amt = float(h.get('ebay_last_sold_hkd') or 0)
             if str(h.get('outcome', '')).lower() == 'unsold' or amt <= 0:
                 return '—'
-            return money(usd(amt, rate))
+            return fmt(usd(amt, rate))
+        sold_amounts = sorted(float(h['ebay_last_sold_hkd']) for h in all_history
+                               if h.get('verified_sold')
+                               and str(h.get('outcome', '')).lower() == 'sold'
+                               and float(h.get('ebay_last_sold_hkd') or 0) > 0)
+        summary = ""
+        if sold_amounts:
+            n = len(sold_amounts)
+            median_hkd = (sold_amounts[n//2] if n % 2 else
+                          (sold_amounts[n//2 - 1] + sold_amounts[n//2]) / 2)
+            dates = sorted(str(h.get('closed_date') or '') for h in all_history if h.get('closed_date'))
+            small = ("樣本少，只作初步參考。" if zh else "Small sample — treat as preliminary.") if n < 3 else ""
+            summary = (f'<p class="note">已核實成交 {n} 宗（{dates[0]} 至 {dates[-1]}），中位成交價 {fmt(usd(median_hkd, rate))}。{small}早期紀錄只保存低過日本市價嘅成交，比例會偏高，唔代表之後必然低水。</p>' if zh else
+                       f'<p class="note">{n} verified sales ({dates[0]} to {dates[-1]}), median {fmt(usd(median_hkd, rate))}. {small}Early records only kept sales below the Japan reference, so early ratios run high — not a hit-rate guarantee.</p>')
         hrows = "".join(
             f"<tr><td>{esc(h.get('closed_date',''))}</td><td>{hamount(h)}</td>"
             f"<td>{esc(h.get('outcome',''))}</td></tr>" for h in history)
-        history_html = f"""<section class="block"><h2>Recent verified eBay outcomes</h2>
-<p class="note">Recorded by SlabRadar when auctions closed. These are eBay outcomes, not JP Sold prices.</p>
-<table><tr><th>Date</th><th>eBay total</th><th>Outcome</th></tr>{hrows}</table></section>"""
+        history_html = f"""<section class="block"><h2>{"近期成交紀錄" if zh else "Recent verified eBay outcomes"}</h2>
+{summary}
+<p class="note">{"SlabRadar 喺拍賣結標時記錄，係 eBay 結果，唔係日本成交價。" if zh else "Recorded by SlabRadar when auctions closed. These are eBay outcomes, not JP Sold prices."}</p>
+<table><tr><th>{"日期" if zh else "Date"}</th><th>{"eBay 連運費" if zh else "eBay total"}</th><th>{"結果" if zh else "Outcome"}</th></tr>{hrows}</table></section>"""
     else:
-        history_html = '<p class="note history-note">Price history: SlabRadar is still accumulating verified eBay closing records for this card. Records appear here only when they exist — no invented history.</p>'
+        history_html = ('<p class="note history-note">成交紀錄：SlabRadar 仲累積緊呢張卡嘅已核實結標紀錄，有紀錄先顯示，唔作假歷史。</p>' if zh else '<p class="note history-note">Price history: SlabRadar is still accumulating verified eBay closing records for this card. Records appear here only when they exist — no invented history.</p>')
 
     related_html = ""
     if all_cards:
-        cands = []
-        for other in all_cards:
-            if other["slug"] == card["slug"]:
-                continue
-            odeal, _ob, obench, _oj, _oa, ototal = card_view(other, deals_by_url, rate, jp_by_url)
-            if odeal and obench and ototal:
-                cands.append((ototal / obench, other))
-        cands.sort(key=lambda z: z[0])
-        tiles = "".join(card_tile(o, deals_by_url, rate, order=i, heading="h3",
-                                  internal_cta=True, jp_by_url=jp_by_url)
-                        for i, (_r, o) in enumerate(cands[:4]))
-        if tiles:
-            related_html = ('<section class="block related"><h2>More below-market deals</h2>'
+        by_slug = {o["slug"]: o for o in all_cards}
+        wanted = (content or {}).get("related_zh" if zh else "related_en") or []
+        thematic = [by_slug[s] for s in wanted if s in by_slug and s != card["slug"]]
+        if thematic:
+            tiles = "".join(card_tile(o, deals_by_url, rate, order=i, heading="h3",
+                                      internal_cta=True, jp_by_url=jp_by_url, locale=locale)
+                            for i, o in enumerate(thematic[:4]))
+            related_html = (f'<section class="block related"><h2>{"相關卡" if zh else "Related cards"}</h2>'
                             f'<div class="grid">{tiles}</div></section>')
+        else:
+            cands = []
+            for other in all_cards:
+                if other["slug"] == card["slug"]:
+                    continue
+                odeal, _ob, obench, _oj, _oa, ototal = card_view(other, deals_by_url, rate, jp_by_url)
+                if odeal and obench and ototal:
+                    cands.append((ototal / obench, other))
+            cands.sort(key=lambda z: z[0])
+            tiles = "".join(card_tile(o, deals_by_url, rate, order=i, heading="h3",
+                                      internal_cta=True, jp_by_url=jp_by_url, locale=locale)
+                            for i, (_r, o) in enumerate(cands[:4]))
+            if tiles:
+                related_html = (f'<section class="block related"><h2>{"更多低水盤" if zh else "More below-market deals"}</h2>'
+                                f'<div class="grid">{tiles}</div></section>')
     canonical = f"{SITE}/{'zh' if zh else 'en'}/cards/{card['slug']}/"
     alternates = ([("en", f"{SITE}/en/cards/{card['slug']}/"), ("zh-Hant", f"{SITE}/zh/cards/{card['slug']}/"), ("x-default", f"{SITE}/en/cards/{card['slug']}/")] if paired else None)
+    home_url = f"{SITE}/" if zh else f"{SITE}/en/"
     breadcrumb_ld = {
         "@context": "https://schema.org", "@type": "BreadcrumbList",
         "itemListElement": [
-            {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{SITE}/en/"},
-            {"@type": "ListItem", "position": 2, "name": "Cards", "item": f"{SITE}/en/#deals"},
-            {"@type": "ListItem", "position": 3, "name": f"{name} ({setname} JP) PSA 10", "item": canonical},
+            {"@type": "ListItem", "position": 1, "name": "首頁" if zh else "Home", "item": home_url},
+            {"@type": "ListItem", "position": 2, "name": f"{name} PSA 10", "item": canonical},
         ],
     }
-    ld = f'<script type="application/ld+json">{json.dumps(breadcrumb_ld)}</script>'
-    return head(title, desc, canonical, image, extra=ld, alternates=alternates, lang="zh-Hant" if zh else "en") + header() + f"""
+    content_html, faqs = content_sections(content, locale, pop)
+    ladder_html = price_ladder(locale, bench, total, btype, rate, pop)
+    ld = f'<script type="application/ld+json">{json.dumps(breadcrumb_ld, ensure_ascii=False)}</script>'
+    if faqs:
+        faq_ld = {"@context": "https://schema.org", "@type": "FAQPage",
+                  "mainEntity": [{"@type": "Question", "name": q,
+                                  "acceptedAnswer": {"@type": "Answer", "text": a}}
+                                 for q, a in faqs]}
+        ld += f'<script type="application/ld+json">{json.dumps(faq_ld, ensure_ascii=False)}</script>'
+    return head(title, desc, canonical, image, extra=ld, alternates=alternates, lang="zh-Hant" if zh else "en") + header(locale, paired_slug=card["slug"] if paired else None) + f"""
 <main>
-<p class="crumb"><a href="/en/">Home</a> / <a href="/en/#deals">Cards</a> / {esc(name)} ({esc(setname)} JP) PSA 10</p>
+<p class="crumb"><a href="{"／" if False else ("/" if zh else "/en/")}">{"首頁" if zh else "Home"}</a> / {esc(name)} PSA 10</p>
 <div class="cardpage">
 <div class="bigslab"><img src="{esc(image)}" alt="{esc(name)} Japanese PSA 10 slab, {esc(setname)} {esc(card["card_number"])}" data-fallback-name="{esc(name)}" referrerpolicy="no-referrer" /></div>
 <div>
 <h1 class="cardtitle">{esc(name)} ({"日版" if zh else esc(setname) + " JP"}) PSA 10</h1>{f'<p class="meta">{esc(card.get("chinese_alias",""))} · {esc(card["english_name"])} · {esc(card["card_number"])}</p>' if zh else ""}{hub_links(card, locale)}
-<div class="chips"><span class="chip">Japanese</span><span class="chip">{esc(setname)}</span><span class="chip">{esc(card['card_number'])}</span><span class="chip">PSA 10</span></div>
+<div class="chips"><span class="chip">{"日版" if zh else "Japanese"}</span><span class="chip">{esc(setname)}</span><span class="chip">{esc(card['card_number'])}</span><span class="chip">PSA 10</span></div>
 <div class="prices">
 {deal_panel}
-<div class="price price-jp"><small>{'JP Ask' if btype=='ASK' else 'JP Sold'}</small><strong>{money(bench)}</strong>{'<br />' + badge(btype) if btype=='ASK' else ''}</div>
+<div class="price price-jp"><small>{'日本掛盤價' if zh and btype=='ASK' else '日本成交價' if zh else 'JP Ask' if btype=='ASK' else 'JP Sold'}</small><strong>{fmt(bench)}</strong>{'<br />' + badge(btype) if btype=='ASK' and not zh else ''}</div>
 </div>
 {banner}
 <div class="cta">
-<a class="btn" href="{esc(ebay)}" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-page-type="card" data-slug="{card['slug']}" data-listing="{listing}" data-benchmark="{btype.lower()}">View on eBay ↗</a>
-<a class="btn secondary" href="#alerts">Get price alerts</a>
+<a class="btn" href="{esc(ebay)}" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-page-type="card" data-slug="{card['slug']}" data-listing="{listing}" data-benchmark="{btype.lower()}">{"去 eBay 睇 ↗" if zh else "View on eBay ↗"}</a>
+<a class="btn secondary" href="#alerts">{"設定低水提醒" if zh else "Get price alerts"}</a>
 </div>
 <table>
-<tr><th>JP price source</th><td><a href="{esc(card['snkr_url'])}" target="_blank" rel="noopener" data-track="snkr_click" data-slug="{card['slug']}" data-benchmark="{btype.lower()}">SNKRDUNK</a> — {'lowest ASK listing (unverified listing, not a sold price)' if btype=='ASK' else 'latest sold price'}</td></tr>
-<tr><th>JP price in JPY</th><td>¥{int(bench_jpy):,}</td></tr>
-<tr><th>JP price as of</th><td>{esc((asof or generated or "")[:10])}</td></tr>
+<tr><th>{"日本市價來源" if zh else "JP price source"}</th><td><a href="{esc(card['snkr_url'])}" target="_blank" rel="noopener" data-track="snkr_click" data-slug="{card['slug']}" data-benchmark="{btype.lower()}">SNKRDUNK</a> — {('最低掛盤價（未核實，唔係成交價）' if btype=='ASK' else '最新成交價') if zh else ('lowest ASK listing (unverified listing, not a sold price)' if btype=='ASK' else 'latest sold price')}</td></tr>
+<tr><th>{"日本市價（日圓）" if zh else "JP price in JPY"}</th><td>¥{int(bench_jpy):,}</td></tr>
+<tr><th>{"日本市價日期" if zh else "JP price as of"}</th><td>{esc((asof or generated or "")[:10])}</td></tr>
 {rows}
-<tr><th>FX</th><td>JPY → USD at scan time{f' (~{rate/jpy_to_hkd:,.1f})' if jpy_to_hkd else ''}</td></tr>
-<tr><th>Last scan</th><td><span data-rel-time="{esc(generated)}">recently</span></td></tr>
+<tr><th>{"匯率" if zh else "FX"}</th><td>{'以掃描時匯率換算港幣' if zh else 'JPY → USD at scan time' + (f' (~{rate/jpy_to_hkd:,.1f})' if jpy_to_hkd else '')}</td></tr>
+<tr><th>{"最後掃描" if zh else "Last scan"}</th><td><span data-rel-time="{esc(generated)}">{"最近" if zh else "recently"}</span></td></tr>
 </table>
-<p class="disclosure">Affiliate disclosure: the eBay link above is an affiliate link. SlabRadar may earn a commission if you buy, at no extra cost to you. Always verify the slab, edition and seller on eBay before bidding.</p>
+<p class="disclosure">{"聯盟披露：上面 eBay 連結係聯盟連結，你經連結購買，SlabRadar 可能收到佣金，你唔使俾多啲。落標前請自行核對 slab、版本同賣家。" if zh else "Affiliate disclosure: the eBay link above is an affiliate link. SlabRadar may earn a commission if you buy, at no extra cost to you. Always verify the slab, edition and seller on eBay before bidding."}</p>
 <div class="panel" id="alerts" style="margin-top:22px">
-<h2>Deal alerts</h2>
-<p class="note">Alerts are live. We scan eBay about every 30 minutes and email you when this card is below the Japan Market Price as a Buy It Now listing, or an auction still below it within 2 hours of closing. Confirm by email to activate; every alert email has an unsubscribe link.</p>
+<h2>{"低水提醒" if zh else "Deal alerts"}</h2>
+<p class="note">{"呢張卡出現平過日本市價嘅盤嗰陣 email 通知你：一口價盤，或者截標前 2 小時仍然低水嘅拍賣。免費追蹤最多 3 張卡，撳確認信先啟動，隨時一撳退訂。" if zh else "Alerts are live. We scan eBay about every 30 minutes and email you when this card is below the Japan Market Price as a Buy It Now listing, or an auction still below it within 2 hours of closing. Confirm by email to activate; every alert email has an unsubscribe link."}</p>
 {alert_form(card, jp_by_url, rate, locale)}
 </div>
 </div>
 </div>
+{content_html}
+{ladder_html}
 {history_html}
 {related_html}
 </main>
-""" + footer()
+""" + footer(locale)
 
 
 def main():
@@ -1197,6 +1355,10 @@ def main():
     cards = json.loads((ROOT / "en_cards.json").read_text())
     zh_path = ROOT / "zh_cards.json"
     zh_cards = json.loads(zh_path.read_text()) if zh_path.exists() else []
+    content_path = ROOT / "card_content.json"
+    card_content = json.loads(content_path.read_text()) if content_path.exists() else {}
+    pop_path = ROOT / "pop_registry.json"
+    pop_registry = json.loads(pop_path.read_text()) if pop_path.exists() else {}
     zh_slugs = {c["slug"] for c in zh_cards}
     en_slugs = {c["slug"] for c in cards}
     rate = float(data.get("rates", {}).get("usd_to_hkd") or 7.8)
@@ -1222,7 +1384,8 @@ def main():
         (page_dir / "index.html").write_text(
             card_page(card, deals_by_url, history_by_url, rate, generated, all_cards=cards, paired=card["slug"] in zh_slugs,
                       jpy_to_hkd=float(data.get("rates", {}).get("jpy_to_hkd") or 0) or None,
-                      jp_by_url=jp_by_url))
+                      jp_by_url=jp_by_url, content=card_content.get(card["slug"]),
+                      pop=pop_registry.get(card["slug"])))
         # Truthful per-page lastmod: a live deal changes the page every scan;
         # otherwise the page last changed when its JP reference or closing
         # history last changed. Never stamp every URL with today's date.
@@ -1241,10 +1404,21 @@ def main():
         page_dir = ROOT / "zh" / "cards" / card["slug"]
         page_dir.mkdir(parents=True, exist_ok=True)
         (page_dir / "index.html").write_text(
-            card_page(card, deals_by_url, history_by_url, rate, generated, all_cards=cards,
+            card_page(card, deals_by_url, history_by_url, rate, generated, all_cards=zh_cards,
                       jpy_to_hkd=float(data.get("rates", {}).get("jpy_to_hkd") or 0) or None,
-                      jp_by_url=jp_by_url, locale="zh", paired=card["slug"] in en_slugs))
-        zh_urls.append((f"{SITE}/zh/cards/{card['slug']}/", str(generated)[:10]))
+                      jp_by_url=jp_by_url, locale="zh", paired=card["slug"] in en_slugs,
+                      content=card_content.get(card["slug"]),
+                      pop=pop_registry.get(card["slug"])))
+        dates = [str(card.get("benchmark_asof") or "")[:10]]
+        fresh = jp_by_url.get(card["snkr_url"])
+        if fresh:
+            dates.append(str(fresh["asof"])[:10])
+        hist = history_by_url.get(card["snkr_url"], [])
+        if hist:
+            dates.append(str(hist[0].get("closed_date") or "")[:10])
+        if deals_by_url.get(card["snkr_url"]):
+            dates.append(str(generated)[:10])
+        zh_urls.append((f"{SITE}/zh/cards/{card['slug']}/", max(d for d in dates if d)))
     hub_urls = []
     for hub in HUBS:
         page_dir = ROOT / "en" / "hubs" / hub[0]

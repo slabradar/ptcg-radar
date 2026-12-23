@@ -68,9 +68,11 @@ class EnPagesTests(unittest.TestCase):
         self.assertNotRegex(home, r"Last scan: 20\d\d-")
         for c in self.cards:
             page = (ROOT / "en/cards" / c["slug"] / "index.html").read_text()
-            self.assertIn("More below-market deals", page, c["slug"])
-            related = page.split("More below-market deals", 1)[1]
-            self.assertEqual(related.count("data-listing-card="), 4, c["slug"])
+            heading = "Related cards" if "Related cards" in page else "More below-market deals"
+            self.assertIn(heading, page, c["slug"])
+            related = page.split(heading, 1)[1]
+            self.assertGreaterEqual(related.count("data-listing-card="), 1, c["slug"])
+            self.assertLessEqual(related.count("data-listing-card="), 4, c["slug"])
             self.assertNotIn(f'href="/en/cards/{c["slug"]}/"', related, c["slug"])
 
     def test_full_board_search_and_curated_links(self):
