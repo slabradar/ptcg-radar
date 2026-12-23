@@ -279,6 +279,14 @@
     .methodology summary { cursor: pointer; font-size: 15px; font-weight: 700; color: var(--text); }
     .methodology ul { max-width: 78ch; margin: var(--sp-3) auto 4px; padding-left: 18px; display: flex; flex-direction: column; gap: var(--sp-2); }
     .methodology strong { color: var(--text); }
+    .section-note a { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+    .section-note a:hover { color: var(--green); }
+    .about { margin-top: 24px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--r-lg); padding: var(--sp-4); font-size: 13.5px; color: var(--muted);
+      line-height: 1.7; }
+    .about h2 { margin: 0 0 var(--sp-2); font-size: 15px; font-weight: 700; color: var(--text); }
+    .about p { margin: 0; }
+    .about ul { margin: var(--sp-3) 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: var(--sp-2); }
     .loading-state, .empty-state { background: var(--surface); border: 1px dashed var(--border-hover);
       border-radius: var(--r-lg); padding: 28px 20px; text-align: center; color: var(--muted); font-size: 13.5px; }
     .empty-state strong { display: block; color: var(--text); font-size: 15px; margin-bottom: 6px; }
@@ -408,7 +416,7 @@
     <section id="live-section">
       <div class="section-head live-section-head">
         <h2 class="section-title visually-hidden">⚡ 即時低水訊號</h2>
-        <div class="section-note">平過日本市價 8%+ · 拍賣中未截標 · 撳圖放大</div>
+        <div class="section-note">平過日本市價 8%+ · 拍賣中未截標 · 撳圖放大 · <a href="#about">運作原理</a></div>
       </div>
       <div id="active-container"><div class="loading-state" role="status">⏳ 正在載入即時低水訊號…</div></div>
     </section>
@@ -445,9 +453,19 @@
       </ul>
     </details>
 
+    <section class="about" id="about">
+      <h2>關於 SlabRadar</h2>
+      <p>由日版 PTCG 收藏玩家自用的自動化低水雷達，並非賣卡網，亦不接受付費置頂或人手推銷。</p>
+      <ul>
+        <li>大約每 30 分鐘自動掃描美、澳、英 eBay 日版 PTCG PSA 10 拍賣及一口價。</li>
+        <li>以「eBay 價格連估算運費」對比日本 SNKRDUNK 市價（最新成交或最低掛盤），低於日本市價 8% 或以上才列出來。</li>
+        <li>支援免費設定心儀卡款及目標價，符合條件並接近結標時以 Email 通知。</li>
+      </ul>
+    </section>
+
     <footer class="footer-note">
       SLABRADAR · <a href="https://www.threads.com/@slab.radar?utm_source=website" target="_blank" rel="noopener noreferrer" data-cta-platform="threads" data-cta-location="footer">Threads</a> · <a href="https://www.instagram.com/slab.radar?utm_source=website" target="_blank" rel="noopener noreferrer" data-cta-platform="instagram" data-cta-location="footer">Instagram</a> · <a href="https://www.facebook.com/profile.php?id=61597131376751&amp;utm_source=website" target="_blank" rel="noopener noreferrer" data-cta-platform="facebook" data-cta-location="footer">Facebook</a><br />
-      本站透過 eBay Partner Network (EPN) 提供外部連結；日本市價來自 SNKRDUNK（最新成交或最低掛盤，見每張卡細字；掛盤價未成交），拍賣價為現價、未截標。*運費估算：攞唔到確實運費時以估算金額計算，總成本同建議最高出價都係估算。實際落標前請自行核對平台最新成交、掛盤同運費。<span id="twd-note" hidden><br />台幣金額以約 HK$1 = NT$4.23 換算，匯率僅供參考；運費以香港估算，未計台灣關稅及當地運費。</span>
+      本站透過 eBay Partner Network (EPN) 提供外部連結；日本市價來自 SNKRDUNK（最新成交或最低掛盤，見每張卡細字；掛盤價未成交），拍賣中、未截標。*運費估算：攞唔到確實運費時以估算金額計算，總成本同建議最高出價都係估算。實際落標前請自行核對平台最新成交、掛盤同運費。<span id="twd-note" hidden><br />台幣金額以約 HK$1 = NT$4.23 換算，匯率僅供參考；運費以香港估算，未計台灣關稅及當地運費。</span>
     </footer>
   </div>
 
