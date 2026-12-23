@@ -118,6 +118,7 @@ main{max-width:1120px;margin:auto;padding:26px 18px 70px}
 .card .thumb{text-decoration:none;position:relative;display:block;text-align:center;background:radial-gradient(ellipse at 50% 35%,#17453c 0,#0d1a22 68%);border-radius:12px;padding:36px 10px 32px;overflow:hidden}
 .card .thumb img{height:205px;width:auto;object-fit:contain;display:block;margin:auto}
 .offbadge{position:absolute;left:8px;top:8px;background:rgba(4,20,16,.82);color:#34d399;border:1px solid rgba(52,211,153,.45);font-weight:800;font-size:11.5px;border-radius:999px;padding:2px 8px;z-index:2}
+.offbadge.muted{background:rgba(20,28,34,.88);color:#9fb0bc;border-color:rgba(159,176,188,.4);font-weight:700}
 .endschip{position:absolute;right:8px;bottom:8px;top:auto;background:rgba(4,20,16,.82);color:#ffd27a;font-weight:800;font-size:12px;border-radius:999px;padding:3px 8px;z-index:2}
 .vsline{color:var(--muted);font-size:13px;line-height:1.4;min-height:2.8em}.vsline .vs{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vsline .dot{color:var(--green)}.vsline.askline .dot{color:var(--amber)}
 .save{color:var(--green);font-weight:800}
@@ -128,7 +129,7 @@ main{max-width:1120px;margin:auto;padding:26px 18px 70px}
 .card h2,.card h3{font-size:18px;line-height:1.25;min-height:2.5em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.card h2 a,.card h3 a{color:var(--text);text-decoration:none}
 .meta{color:var(--muted);font-size:13px;line-height:1.4;min-height:1.4em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .prices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.card .prices{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:8px 10px;line-height:1.25}.card .price{background:none;border:0;padding:0;min-width:0}.card .price-jp{border-left:1px solid var(--border);padding-left:10px}.card .price small{display:block;color:var(--muted);font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.card .price strong{font-size:19px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}.card .price-jp strong{color:#cbd5e1}.saveline{font-size:11.5px;color:var(--muted);margin-top:2px}.saveline b{color:#34d399;font-weight:800}
+.card .prices{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:8px 10px;line-height:1.25}.card .price{background:none;border:0;padding:0;min-width:0}.card .price-jp{border-left:1px solid var(--border);padding-left:10px}.card .price small{display:block;color:var(--muted);font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.card .price strong{font-size:19px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}.card .price-jp strong{color:#cbd5e1}.saveline{font-size:11.5px;color:var(--muted);margin-top:2px}.saveline b{color:#34d399;font-weight:800}.saveline.muted{color:var(--muted);font-weight:400}.saveline.muted b{color:var(--muted);font-weight:400}
 .price{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:10px}
 .price small{display:block;color:var(--muted);font-size:12px}.price strong{font-size:20px;font-variant-numeric:tabular-nums}
 .badge{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800}
@@ -551,31 +552,94 @@ def badge(btype):
     return '<span class="badge sold">JP Sold</span>'
 
 
+def label_tier(btype, listing="bin"):
+    """Task 4A four-tier label strength = price certainty.
+
+    L1 BIN+JP Sold (and verified sold history): Save + green %.
+    L2 Bid+JP Sold / L3 BIN+JP Ask: no Save, muted grey %.
+    L4 Bid+JP Ask: no Save, no % at all (both sides unsettled).
+    """
+    if listing == "sold":
+        return 1
+    ask = btype == "ASK"
+    auction = listing == "auction"
+    if auction and ask:
+        return 4
+    if ask:
+        return 3
+    if auction:
+        return 2
+    return 1
+
+
 def vs_label(total, bench, btype, listing="bin", locale="en"):
-    """Unified honest gap label: basis (JP Ask/Sold) always named."""
+    """Tiered honest gap label; basis (JP Ask/Sold) always named."""
     if not bench or total is None or total >= bench:
         return ""
     pct = round((1 - total / bench) * 100)
     if pct <= 0:
         return ""
+    tier = label_tier(btype, listing)
     if locale == "zh":
-        basis = "低於日本掛盤" if btype == "ASK" else "低於日本成交價"
-        tag = {"auction": "出價", "bin": "一口價", "sold": "成交"}.get(listing, "一口價")
-        return f"{basis} {pct}% · {tag}"
-    basis = "vs JP Ask" if btype == "ASK" else "vs JP Sold"
-    tag = {"auction": "Bid", "bin": "BIN", "sold": "Sold"}.get(listing, "BIN")
-    return f"{basis}: -{pct}% · {tag}"
+        if tier == 1:
+            # Verified sold history keeps full strength; basis still named
+            # (a sold-vs-Ask record must not claim JP Sold).
+            tag = "成交" if listing == "sold" else "一口價"
+            basis = "低於日本掛盤" if btype == "ASK" else "低於日本成交價"
+            return f"{basis} {pct}% · {tag}"
+        if tier == 2:
+            return f"現價低於日本成交價 {pct}% · 未截標"
+        if tier == 3:
+            return f"低於日本掛盤 {pct}%（掛盤價，未成交）· 一口價"
+        return "現價對日本掛盤（未成交）· 未截標"
+    if tier == 1:
+        tag = "Sold" if listing == "sold" else "BIN"
+        basis = "vs JP Ask" if btype == "ASK" else "vs JP Sold"
+        return f"{basis}: -{pct}% · {tag}"
+    if tier == 2:
+        return f"Current bid {pct}% below JP Sold · not final"
+    if tier == 3:
+        return f"{pct}% below JP Ask (asking price, not sold) · BIN"
+    return "Current bid vs JP Ask (not sold) · not final"
 
 
-def off_badge(total, bench, btype="SOLD", listing="bin", locale="en"):
+def off_badge(total, bench, btype="SOLD", listing="bin", locale="en",
+              ends_soon=False):
+    """Image pill: L1 keeps the green % pill; L2-L4 are muted status
+    pills with no %. EN pills never say "ending soon" (the tile already
+    shows a yellow Ending soon marker bottom-right); zh keeps
+    即將截標 only when the auction ends within 24h (ends_soon,
+    computed by the caller)."""
     label = vs_label(total, bench, btype, listing, locale)
-    return f'<span class="offbadge">{label}</span>' if label else ""
+    if not label:
+        return ""
+    tier = label_tier(btype, listing)
+    if tier == 1:
+        return f'<span class="offbadge">{label}</span>'
+    if locale == "zh":
+        if tier == 2:
+            text = "出價 · 即將截標" if ends_soon else "拍賣現價"
+        elif tier == 3:
+            text = "日本掛盤 · 未成交"
+        else:
+            text = "出價 · 日本掛盤 · 即將截標" if ends_soon else "出價 · 日本掛盤"
+    else:
+        if tier == 2:
+            text = "Current bid"
+        elif tier == 3:
+            text = "JP Ask · not sold"
+        else:
+            text = "Bid · JP Ask"
+    return f'<span class="offbadge muted">{text}</span>'
 
 
 def vs_line(btype, bench, total=None, locale="en", rate=7.8, listing="bin"):
     label = vs_label(total, bench, btype, listing, locale)
     if not label:
         return ""
+    if label_tier(btype, listing) != 1:
+        # Bid and/or JP Ask: no Save amount, muted grey small text.
+        return f'<p class="saveline muted">{label}</p>'
     if locale == "zh":
         return f'<p class="saveline"><b>{label}</b> · 平 {money_hkd((bench-total)*rate)}</p>'
     return f'<p class="saveline"><b>{label}</b> · Save ${bench-total:,.0f}</p>'
@@ -1002,7 +1066,7 @@ def deal_tile(group, curated_by_url, rate, order=0):
                  f'data-ends-group="{esc(ends_group)}">Ending soon</span>'
                  if auctions else "")
     return f"""<article class="card" data-listing-card="{esc(' '.join(types))}" data-order="{order}" data-discount="{pct:.2f}" data-save="{bench-total:.2f}" data-ends-ts="{max(ends_ts(d) for d in group)}" data-ends-list="{ends_list}" data-listings="{len(group)}" data-search="{esc(search_text)}">
-<a class="thumb" href="{esc(thumb_link)}"{external}>{off_badge(total, bench, btype, listing)}{ends_chip}<img src="{esc(deal.get('image_url') or '')}" alt="{esc(name)} Japanese PSA 10 slab" data-fallback-name="{esc(name)}" loading="lazy" referrerpolicy="no-referrer" /></a>
+<a class="thumb" href="{esc(thumb_link)}"{external}>{off_badge(total, bench, btype, listing, ends_soon=bool(auctions) and 0 < ends_ts(soonest) - now_ts <= 24 * 3600)}{ends_chip}<img src="{esc(deal.get('image_url') or '')}" alt="{esc(name)} Japanese PSA 10 slab" data-fallback-name="{esc(name)}" loading="lazy" referrerpolicy="no-referrer" /></a>
 <h2><a href="{esc(title_link)}"{external}>{esc(name)}</a></h2>
 <p class="meta">{esc(number)} · PSA 10 · {listing_label}</p>
 {price_grid("eBay + ship", total, btype, bench)}
@@ -1097,7 +1161,8 @@ def hub_matrix_rows(members, content, deals_by_url, rate, jp_by_url=None):
         if deal and bench and total and total <= bench * 0.92:
             listing = (deal.get("listing_type") or "").lower()
             tag = "Bid" if listing == "auction" else "BIN"
-            status = f"Live deal ≥8% below {'JP Ask' if btype == 'ASK' else 'JP Sold'} · {tag}"
+            status = (f"Live listing vs JP Ask · {tag}" if btype == "ASK"
+                      else f"Live deal ≥8% below JP Sold · {tag}")
         elif deal:
             status = "Live listing, not ≥8% below JP reference"
         else:
