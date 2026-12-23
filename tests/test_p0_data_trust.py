@@ -84,8 +84,9 @@ class SnkrReferenceTests(unittest.TestCase):
     def test_ask_fallback_is_labelled_ask(self):
         self.assertEqual(checker._select_snkr_reference([], 90000), (90000, "ASK"))
 
-    def test_sold_above_ask_uses_conservative_ask_label(self):
-        self.assertEqual(checker._select_snkr_reference([120000], 90000), (90000, "ASK"))
+    def test_sold_above_ask_still_uses_sold(self):
+        # Lau 2026-12-23 拍板：SOLD 優先，冇成交先用 ASK，唔邊個平揀邊個。
+        self.assertEqual(checker._select_snkr_reference([120000], 90000), (120000, "SOLD"))
 
     def test_sold_slightly_above_ask_still_uses_sold(self):
         # Charizard 001/025 實例：成交 ¥84,000 vs 最低掛盤 ¥82,980（差 1.2%）應顯示 SOLD。
