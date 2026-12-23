@@ -517,7 +517,7 @@ def benchmark(card, deal, rate, jp_by_url=None):
 
 def badge(btype):
     if btype == "ASK":
-        return '<span class="badge ask">JP Ask (unverified listing) — not a sold price</span>'
+        return '<span class="badge ask">JP Ask · not sold</span>'
     return '<span class="badge sold">JP Sold</span>'
 
 
@@ -1023,7 +1023,7 @@ def hub_page(hub, cards, zh_cards, deals_by_url, rate, generated, jp_by_url=None
 <main>
 <p class="crumb"><a href="/en/">Home</a> / {esc(en_name)} price guides</p>
 <h1>{esc(en_name)} Japanese PSA 10 price guides</h1>
-<p class="note">{len(members)} verified card pages · {esc(zh_name)} · JP Sold primary, JP Ask (unverified listing) always labelled · last scan {esc((generated or "")[:10])}</p>
+<p class="note">{len(members)} verified card pages · {esc(zh_name)} · JP Sold primary, JP Ask (unverified) always labelled · last scan {esc((generated or "")[:10])}</p>
 <div class="grid">{tiles}</div>
 {('<section class="block"><h2>繁體中文卡頁</h2><div class="featuredlinks">' + zh_links + '</div></section>') if zh_links else ''}
 </main>
@@ -1136,9 +1136,9 @@ def price_ladder(locale, bench_usd, total_usd, btype, rate, pop=None):
     zh = locale == "zh"
     rows = []
     psa10 = fmt_money(locale, bench_usd, rate)
-    kind = ("日本最低掛盤價（ASK，未核實，唔係成交價）" if zh and btype == "ASK" else
+    kind = ("日本最低掛盤價（未核實）· 非成交價" if zh and btype == "ASK" else
             "日本最新成交價（SNKRDUNK）" if zh else
-            "Japan lowest ASK listing (unverified, not a sold price)" if btype == "ASK" else
+            "Japan lowest ask (unverified) · not sold" if btype == "ASK" else
             "Japan latest sold price (SNKRDUNK)")
     if total_usd:
         kind += (f"；eBay 連運費現價 {fmt_money(locale, total_usd, rate)}" if zh
@@ -1210,7 +1210,7 @@ def card_page(card, deals_by_url, history_by_url, rate, generated, all_cards=Non
                     f"成交同掛盤分清，約每 30 分鐘更新，可設定低水提醒。")
         elif btype == "ASK":
             desc = (f"{name} Japanese PSA 10: Japan Market Price {money(bench)} based on the lowest "
-                    f"SNKRDUNK ASK listing (not a sold price) vs eBay {money(total)} incl. shipping — "
+                    f"SNKRDUNK ask (not sold) vs eBay {money(total)} incl. shipping — "
                     f"{round(100-pct)}% off.")
         else:
             desc = (f"{name} Japanese PSA 10: Japan Market Price {money(bench)} (SNKRDUNK sold, "
@@ -1241,7 +1241,7 @@ def card_page(card, deals_by_url, history_by_url, rate, generated, all_cards=Non
                 f"（SNKRDUNK {'最低掛盤價，未成交' if btype=='ASK' else '最新成交價'}），"
                 f"成交紀錄同低水提醒，約每 30 分鐘更新。" if zh else
                 f"{name} Japanese PSA 10 Japan Market Price: {money(bench)} "
-                f"({'SNKRDUNK ASK, not a sold price' if btype=='ASK' else 'SNKRDUNK sold'}), "
+                f"({'SNKRDUNK ask, not sold' if btype=='ASK' else 'SNKRDUNK sold'}), "
                 f"price history and eBay deal alerts from SlabRadar.")
         listing = "none"
         banner = '<div class="banner">' + ('最新掃描暫無低過日本市價嘅現行盤。此頁保留作價錢頁。' if zh else 'No live below-market listing in the latest scan. This page stays live as a price page.') + '</div>'
@@ -1346,7 +1346,7 @@ def card_page(card, deals_by_url, history_by_url, rate, generated, all_cards=Non
 <div class="chips"><span class="chip">{"日版" if zh else "Japanese"}</span><span class="chip">{esc(setname)}</span><span class="chip">{esc(card['card_number'])}</span><span class="chip">PSA 10</span></div>
 <div class="prices">
 {deal_panel}
-<div class="price price-jp"><small>{'日本掛盤價' if zh and btype=='ASK' else '日本成交價' if zh else 'JP Ask' if btype=='ASK' else 'JP Sold'}</small><strong>{fmt(bench)}</strong>{'<br />' + badge(btype) if btype=='ASK' and not zh else ''}</div>
+<div class="price price-jp"><small>{'日本掛盤價 · 非成交價' if zh and btype=='ASK' else '日本成交價' if zh else 'JP Ask' if btype=='ASK' else 'JP Sold'}</small><strong>{fmt(bench)}</strong>{'<br />' + badge(btype) if btype=='ASK' and not zh else ''}</div>
 </div>
 {banner}
 <div class="cta">
@@ -1354,7 +1354,7 @@ def card_page(card, deals_by_url, history_by_url, rate, generated, all_cards=Non
 <a class="btn secondary" href="#alerts">{"設定低水提醒" if zh else "Get price alerts"}</a>
 </div>
 <table>
-<tr><th>{"日本市價來源" if zh else "JP price source"}</th><td><a href="{esc(card['snkr_url'])}" target="_blank" rel="noopener" data-track="snkr_click" data-slug="{card['slug']}" data-benchmark="{btype.lower()}">SNKRDUNK</a> — {('最低掛盤價（未核實，唔係成交價）' if btype=='ASK' else '最新成交價') if zh else ('lowest ASK listing (unverified listing, not a sold price)' if btype=='ASK' else 'latest sold price')}</td></tr>
+<tr><th>{"日本市價來源" if zh else "JP price source"}</th><td><a href="{esc(card['snkr_url'])}" target="_blank" rel="noopener" data-track="snkr_click" data-slug="{card['slug']}" data-benchmark="{btype.lower()}">SNKRDUNK</a> — {('最低掛盤價（未核實）' if btype=='ASK' else '最新成交價') if zh else ('lowest ask (unverified)' if btype=='ASK' else 'latest sold price')}</td></tr>
 <tr><th>{"日本市價（日圓）" if zh else "JP price in JPY"}</th><td>¥{int(bench_jpy):,}</td></tr>
 <tr><th>{"日本市價日期" if zh else "JP price as of"}</th><td>{esc((asof or generated or "")[:10])}</td></tr>
 {rows}

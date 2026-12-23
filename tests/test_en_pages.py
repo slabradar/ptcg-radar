@@ -47,7 +47,7 @@ class EnPagesTests(unittest.TestCase):
             m = re.search(r"customid=([A-Za-z0-9]+)", page)
             self.assertTrue(m and len(m.group(1)) <= 64)
             if c["benchmark_type"] == "ASK":
-                self.assertIn("not a sold price", page)
+                self.assertIn("not sold", page)
 
     def test_no_sample_data_and_root_hreflang(self):
         for path in (ROOT / "en").rglob("index.html"):
@@ -215,7 +215,7 @@ class EnPagesTests(unittest.TestCase):
             self.assertLess(prices.index("eBay"), max(prices.index("JP Sold") if "JP Sold" in prices else 0,
                                                        prices.index("JP Ask") if "JP Ask" in prices else 0), c["slug"])
             self.assertNotIn('class="badge sold"', page, c["slug"])
-            if 'JP Ask (not a sold price)' in page:
+            if 'JP Ask · not sold' in page:
                 self.assertIn('class="badge ask"', page, c["slug"])
             # Waitlist pills + Join waitlist, form fields unchanged.
             self.assertIn('class="pay-options"', page, c["slug"])
