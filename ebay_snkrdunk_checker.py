@@ -29,6 +29,11 @@ BANNED_EBAY_ITEM_IDS = {
                                   # 標題 *Read Description*、condition
                                   # Ungraded。拍賣 US$2,275、24 bids，
                                   # 2026-12-22 04:12 HKT 截標。
+    "206773723609",               # 低 feedback 賣家人手拎走（2026-12-23 Lau 拍板）：
+                                  # Umbreon VMAX 095/069 PSA 10，賣家
+                                  # feedback 7／81.8%、0 出價、深折，
+                                  # 同賣家另有 Poncho 同 cert 重複盤。
+                                  # 2026-12-24 02:56 HKT 截標。
 }
 MIN_SNKR_VALUE_HKD = 3000         # 最低 SNKRDUNK 市值門檻 (HK$)
 MIN_EBAY_BID_HKD = 2500           # 提高 eBay 最低門檻，過濾低佣金平卡
