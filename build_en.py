@@ -1272,16 +1272,59 @@ def fmt_money(locale, usd_value, rate):
     return money_hkd(usd_value * rate) if locale == "zh" else money(usd_value)
 
 
+def _pop_as_of(pop):
+    """Registry date: as_of_date is canonical, as_of is legacy fallback."""
+    if not pop:
+        return ""
+    return pop.get("as_of_date") or pop.get("as_of") or ""
+
+
+def _psa10_pop(pop):
+    value = (pop or {}).get("psa10_pop")
+    if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+        return None
+    return value
+
+
+def _gem_rate(pop):
+    """Gem rate as a 0-1 decimal, shown only with a real denominator.
+
+    Requires total_graded > 0. Uses the stored gem_rate when present
+    (and in range); otherwise derives psa10_pop / total_graded. An
+    out-of-range stored value is never displayed.
+    """
+    if not pop:
+        return None
+    total = pop.get("total_graded")
+    if isinstance(total, bool) or not isinstance(total, (int, float)) or total <= 0:
+        return None
+    gem = pop.get("gem_rate")
+    if gem is not None:
+        if isinstance(gem, bool) or not isinstance(gem, (int, float)):
+            return None
+        return gem if 0 <= gem <= 1 else None
+    psa10 = _psa10_pop(pop)
+    if psa10 is not None and psa10 <= total:
+        return psa10 / total
+    return None
+
+
 def price_ladder(locale, bench_usd, total_usd, btype, rate, pop=None):
-    """Raw/PSA8/9/10 ladder; hidden until a second tier has data.
+    """Raw/PSA8/9/10 ladder; hidden until a second tier has price data.
 
     PSA 10 comparison already sits in the price grid above; pop lives
-    in the identity table. An empty shell only costs trust.
+    in the identity table. A psa10_pop on its own must not revive the
+    ladder: it appears only with a real, sourced PSA 9 price in the
+    registry entry (psa9_price_usd > 0 plus a non-empty psa9_source).
     """
-    if not (pop and pop.get("psa10_pop")):
+    psa9_usd = (pop or {}).get("psa9_price_usd")
+    psa9_source = str((pop or {}).get("psa9_source") or "").strip()
+    if (isinstance(psa9_usd, bool) or not isinstance(psa9_usd, (int, float))
+            or psa9_usd <= 0 or not psa9_source):
         return ""
     zh = locale == "zh"
-    rows = []
+    rows = [f"<tr><th>PSA 9</th><td>{fmt_money(locale, psa9_usd, rate)}"
+            f" — {esc(psa9_source)}</td></tr>"]
     psa10 = fmt_money(locale, bench_usd, rate)
     kind = ("日本最低掛盤價（未核實）· 非成交價" if zh and btype == "ASK" else
             "日本最新成交價（SNKRDUNK）" if zh else
@@ -1290,17 +1333,19 @@ def price_ladder(locale, bench_usd, total_usd, btype, rate, pop=None):
     if total_usd:
         kind += (f"；eBay 連運費現價 {fmt_money(locale, total_usd, rate)}" if zh
                  else f"; eBay incl. shipping now {fmt_money(locale, total_usd, rate)}")
-    if pop and pop.get("psa10_pop"):
-        kind += (f"；PSA 10 數量 {pop['psa10_pop']:,}" if zh else f"; PSA 10 population {pop['psa10_pop']:,}")
-        if pop.get("gem_rate") is not None:
-            kind += (f"（10 分率 {pop['gem_rate']:.0%}）" if zh else f" (gem rate {pop['gem_rate']:.0%})")
-        if pop.get("as_of"):
-            kind += f" · {pop['as_of']}"
+    psa10_pop = _psa10_pop(pop)
+    if psa10_pop:
+        kind += (f"；PSA 10 數量 {psa10_pop:,}" if zh else f"; PSA 10 population {psa10_pop:,}")
+        gem = _gem_rate(pop)
+        if gem is not None:
+            kind += (f"（10 分率 {gem:.0%}）" if zh else f" (gem rate {gem:.0%})")
+        if _pop_as_of(pop):
+            kind += f" · {_pop_as_of(pop)}"
     rows.append(f"<tr><th>PSA 10</th><td>{psa10} — {esc(kind)}</td></tr>")
     title = "價格梯" if zh else "Price ladder"
-    note = ("裸卡、PSA 8、PSA 9 價格未有可靠數據來源之前唔顯示，唔作數。"
+    note = ("裸卡、PSA 8 價格未有可靠數據來源之前唔顯示，唔作數。"
             if zh else
-            "Raw, PSA 8 and PSA 9 rows appear only when SlabRadar has a reliable price source for them.")
+            "Raw and PSA 8 rows appear only when SlabRadar has a reliable price source for them.")
     return (f'<section class="block"><h2>{title}</h2><table>{"".join(rows)}</table>'
             f'<p class="note">{note}</p></section>')
 
@@ -1321,9 +1366,15 @@ def content_sections(content, locale, pop=None):
         ("發售日期" if zh else "Released", content.get("release_date", "")),
         ("插畫" if zh else "Illustrator", content.get("illustrator", "")),
     ]
-    if pop and pop.get("psa10_pop"):
-        fields.append(("PSA 10 數量" if zh else "PSA 10 population",
-                       f"{pop['psa10_pop']:,}" + (f" · {pop['as_of']}" if pop.get("as_of") else "")))
+    psa10_pop = _psa10_pop(pop)
+    if psa10_pop:
+        value = f"{psa10_pop:,}"
+        gem = _gem_rate(pop)
+        if gem is not None:
+            value += (f"（10 分率 {gem:.0%}）" if zh else f" (gem rate {gem:.0%})")
+        if _pop_as_of(pop):
+            value += f" · {_pop_as_of(pop)}"
+        fields.append(("PSA 10 數量" if zh else "PSA 10 population", value))
     rows = "".join(f"<tr><th>{esc(k)}</th><td>{esc(v)}</td></tr>" for k, v in fields if v)
     faq_html = ""
     if faqs:
