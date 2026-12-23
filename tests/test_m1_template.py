@@ -96,6 +96,19 @@ class M1TemplateTests(unittest.TestCase):
         en_home = (ROOT / "en/index.html").read_text()
         self.assertIn('id="how"', en_home)
 
+    def test_no_discount_headline_without_sold_vs_sold(self):
+        # Live eBay price vs JP reference is never sold-vs-sold, so card
+        # pages and hubs must not headline a discount % or saving claim.
+        for base in ("en/cards", "zh/cards", "en/hubs"):
+            for path in (ROOT / base).rglob("index.html"):
+                page = path.read_text()
+                self.assertNotIn("唔好當成交折數", page, str(path))
+                self.assertNotIn("% OFF — Save", page, str(path))
+                self.assertNotIn('class="offbadge"', page, str(path))
+                self.assertNotRegex(page, r"平 \d+%", str(path))
+        if "非成交價比較" in self.zh:
+            self.assertIn("Not a sold-price comparison", self.en)
+
 
 if __name__ == "__main__":
     unittest.main()

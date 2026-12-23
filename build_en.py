@@ -169,6 +169,7 @@ form.alert-form label{display:block;color:var(--muted)}
 .cardpage .price-jp strong{color:#cbd5e1}
 .banner{border-color:rgba(52,211,153,.45);background:rgba(16,196,140,.08);font-size:15px}
 .banner.ask-banner{border-color:rgba(245,166,35,.5);background:rgba(245,166,35,.09)}
+.banner small{display:block;font-weight:600;font-size:12.5px;opacity:.75;margin-top:2px}
 .related .grid{grid-template-columns:repeat(2,1fr)}
 @media(min-width:861px){.related .grid{grid-template-columns:repeat(4,1fr)}}
 .stale-banner{margin:12px 0 4px;padding:10px 14px;border-radius:12px;background:rgba(245,166,35,.12);border:1px solid rgba(245,166,35,.4);font-size:12.5px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.stale-banner[hidden]{display:none}.stale-toggle{background:rgba(245,166,35,.18);color:#ffd27a;border:1px solid rgba(245,166,35,.45);border-radius:999px;padding:4px 10px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
@@ -625,7 +626,9 @@ def card_tile(card, deals_by_url, rate, order=0, heading="h2", internal_cta=Fals
     listing_label = {"auction": "Auction", "bin": "Buy It Now"}.get(listing, "Price page")
     if deal and bench:
         pct = total / bench * 100
-        deal_line = vs_line(btype, bench, total, locale, rate)
+        # Live listing vs JP reference is not sold-vs-sold: no discount
+        # badge or saving line on hub/related tiles, prices side by side.
+        deal_line = ""
         ebay = ebay_url(deal, card["slug"])
         price_box = price_grid('eBay 連運費' if locale=='zh' else 'eBay + ship', total, btype, bench, locale, rate)
         discount = f"{pct:.2f}"
@@ -642,7 +645,7 @@ def card_tile(card, deals_by_url, rate, order=0, heading="h2", internal_cta=Fals
                f'data-track="ebay_click" data-slug="{card["slug"]}" data-listing="{listing}" '
                f'data-benchmark="{btype.lower()}">View on eBay ↗</a></div>')
     return f"""<article class="card" data-listing-card="{listing}" data-order="{order}" data-discount="{discount}" data-ends-ts="{ends_ts(deal)}">
-<a class="thumb" href="{prefix}/cards/{card['slug']}/">{off_badge(total, bench) if deal else ''}<img src="{esc(official_image_for(card['slug']) or (deal['image_url'] if deal else card['image_url']))}" alt="{esc(card['english_name'])} Japanese PSA 10 slab" data-fallback-name="{esc(card['english_name'])}" loading="lazy" referrerpolicy="no-referrer" /></a>
+<a class="thumb" href="{prefix}/cards/{card['slug']}/"><img src="{esc(official_image_for(card['slug']) or (deal['image_url'] if deal else card['image_url']))}" alt="{esc(card['english_name'])} Japanese PSA 10 slab" data-fallback-name="{esc(card['english_name'])}" loading="lazy" referrerpolicy="no-referrer" /></a>
 <{heading}><a href="{prefix}/cards/{card['slug']}/">{esc(card.get('chinese_name') if locale=='zh' and card.get('chinese_name') else short_curated_name(card))}</a></{heading}>
 <p class="meta">{esc(card['card_number'])} · PSA 10 · {listing_label}</p>
 {price_box}
@@ -1209,19 +1212,22 @@ def card_page(card, deals_by_url, history_by_url, rate, generated, all_cards=Non
                     f"（SNKRDUNK {'最低掛盤價，未成交' if btype=='ASK' else '最新成交價'}），"
                     f"成交同掛盤分清，約每 30 分鐘更新，可設定低水提醒。")
         elif btype == "ASK":
-            desc = (f"{name} Japanese PSA 10: Japan Market Price {money(bench)} based on the lowest "
-                    f"SNKRDUNK ask (not sold) vs eBay {money(total)} incl. shipping — "
-                    f"{round(100-pct)}% off.")
+            desc = (f"{name} Japanese PSA 10: eBay {money(total)} incl. shipping vs Japan Market "
+                    f"Price {money(bench)} based on the lowest SNKRDUNK ask (not sold). "
+                    f"Not a sold-price comparison.")
         else:
-            desc = (f"{name} Japanese PSA 10: Japan Market Price {money(bench)} (SNKRDUNK sold, "
-                    f"{date_label}) vs eBay {money(total)} incl. shipping — {pct:.0f}% of Japan market. "
+            desc = (f"{name} Japanese PSA 10: eBay {money(total)} incl. shipping vs Japan Market "
+                    f"Price {money(bench)} (SNKRDUNK sold, {date_label}). "
                     f"JP Ask labelled separately.")
         listing = (deal.get("listing_type") or "").lower()
         listing_label = (("一口價" if listing == "bin" else "拍賣 · 現價") if zh else
                          ("Buy It Now" if listing == "bin" else "Auction · current bid"))
         ends = deal.get("item_end_time") or ""
-        banner = (f'<div class="banner{" ask-banner" if btype=="ASK" else ""}">平 {round(100-pct)}% — eBay 連運費 {fmt(total)}，日本{"掛盤價" if btype=="ASK" else "成交價"} {fmt(bench)}，兩邊口徑唔同，唔好當成交折數</div>' if zh else
-                  f'<div class="banner{" ask-banner" if btype=="ASK" else ""}">{round(100-pct)}% OFF — Save {money(bench-total)} vs. {"JP Ask" if btype=="ASK" else "JP Sold"} {money(bench)}</div>')
+        # A live eBay price (auction bid or BIN ask) is never a sold price,
+        # so no discount % headline here: side-by-side prices only. A %
+        # claim is reserved for sold-vs-sold comparisons.
+        banner = (f'<div class="banner{" ask-banner" if btype=="ASK" else ""}">eBay 連運費 {fmt(total)} · 日本{"掛盤價" if btype=="ASK" else "成交價"} {fmt(bench)}<small>非成交價比較</small></div>' if zh else
+                  f'<div class="banner{" ask-banner" if btype=="ASK" else ""}">eBay incl. shipping {money(total)} · {"JP Ask" if btype=="ASK" else "JP Sold"} {money(bench)}<small>Not a sold-price comparison</small></div>')
         ebay = ebay_url(deal, card["slug"])
         deal_panel = f"""<div class="price"><small>{"eBay 連運費" if zh else "eBay + ship"}</small><strong>{fmt(total)}</strong><br /><span class="meta">{listing_label}</span></div>"""
         if listing == "bin" or btype == "ASK":
