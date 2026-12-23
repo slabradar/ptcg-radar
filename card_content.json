@@ -208,6 +208,138 @@
   "variant_note_en": "Do not confuse 211/SM-P with the companion Tokyo DX opening promo, Gentlemanly Pikachu 210/SM-P, or with other costumed Pikachu promos. This page tracks Japanese 211/SM-P PSA 10 only.",
   "variant_note_zh": "請勿將 211/SM-P 與同屬 Tokyo DX 開幕特典的紳士風比卡超 210/SM-P，或其他造型比卡超特典卡混淆。本頁只追蹤日版 211/SM-P PSA 10。"
  },
+ "dragonite-expedition-126-128-1ed-jp-psa-10": {
+  "about_en": "Dragonite 126/128 is the holographic rare from Japan's Base Expansion Pack (e1), the first main expansion of the e-Card era, released on 1 December 2001 and known in English as Expedition. Illustrated by Kagemaru Himeno, this Stage 2 Colorless Dragonite has 100 HP and the Poké-POWER Tailwind, in the wide e-Card frame with Dot Code data for the Card e-Reader. This page covers the Japanese 1st Edition printing. The Japanese non-holographic rare is 094/128, and the English Expedition printings are 9/165 (holo) and 43/165 (non-holo).",
+  "about_zh": "快龍 126/128 是日版「基本擴充包」（e1）的閃卡稀有卡，為 e 卡時代首個主要擴充包，2001 年 12 月 1 日發售，英文版稱 Expedition。插畫由 Kagemaru Himeno 繪畫，HP 100，寬邊版式載有 e-Reader Dot Code。本頁涵蓋日版 1st Edition 初版；日版非閃稀有版是 094/128，英文版 Expedition 則是 9/165（閃卡）與 43/165（非閃卡）。",
+  "card_number": "126/128",
+  "era": "e-Card",
+  "faq_en": [
+   [
+    "What is the Japanese set name for Expedition Dragonite?",
+    "Base Expansion Pack (基本拡張パック), set code e1, released on 1 December 2001. Expedition is the English set name."
+   ],
+   [
+    "How do I identify the 1st Edition printing?",
+    "Look for the 1st Edition stamp on the card and confirm the PSA label states 1st Edition with number 126/128."
+   ],
+   [
+    "Is 094/128 the same card?",
+    "No. 094/128 is the non-holographic rare printing in the same Japanese set; this page is for the holographic 126/128."
+   ],
+   [
+    "What are the English counterparts?",
+    "Expedition 9/165 (holographic) and 43/165 (non-holographic). They share the artwork but are different printings from the Japanese 126/128."
+   ]
+  ],
+  "faq_zh": [
+   [
+    "Expedition 快龍的日版系列名稱是甚麼？",
+    "「基本擴充包」，系列代號 e1，2001 年 12 月 1 日發售；Expedition 是英文版系列名稱。"
+   ],
+   [
+    "如何辨認 1st Edition 初版？",
+    "查看卡面上的 1st Edition 標記，並確認 PSA 標籤列明 1st Edition 及編號 126/128。"
+   ],
+   [
+    "094/128 是否同一張卡？",
+    "不是。094/128 是同一日版系列的非閃稀有版，本頁涵蓋閃卡版 126/128。"
+   ],
+   [
+    "英文版對應編號是甚麼？",
+    "Expedition 9/165（閃卡）及 43/165（非閃卡），卡圖相同但屬不同印刷。"
+   ]
+  ],
+  "hubs": [],
+  "illustrator": "Kagemaru Himeno",
+  "name_en": "Dragonite",
+  "name_zh_hk": "快龍",
+  "name_zh_tw": "快龍",
+  "pokemon": "Dragonite",
+  "rarity": "Holo Rare",
+  "related_en": [
+   "expedition-gengar-jp-psa-10",
+   "expedition-mewtwo-jp-psa-10",
+   "dragonite-trainers-018-t-jp-psa-10"
+  ],
+  "related_zh": [
+   "expedition-gengar-jp-psa-10",
+   "umbreon-reviving-legends-037-080-1ed-jp-psa-10",
+   "tea-party-pikachu-jp-psa-10"
+  ],
+  "release_date": "2001-12-01",
+  "set_code": "e1",
+  "set_name_en": "Base Expansion Pack (Expedition)",
+  "set_name_zh": "第1彈 基本擴充包",
+  "variant_note_en": "Check Japanese language, number 126/128, the holographic finish and the 1st Edition stamp/label. The Japanese non-holographic 094/128 and English Expedition 9/165 and 43/165 are separate printings.",
+  "variant_note_zh": "請核對日文版、編號 126/128、閃卡版及 1st Edition 標記或標籤。日版非閃卡 094/128 與英文版 Expedition 9/165、43/165 均屬不同印刷。"
+ },
+ "dragonite-trainers-018-t-jp-psa-10": {
+  "about_en": "Dragonite 018/T is a Japanese T Promotional card illustrated by Kouki Saitou. It was one of three inserts in Volume 19 of Pokémon Card Trainers magazine, released in November 2002, completing a Dratini 016/T and Dragonair 017/T trio whose illustrations join into one scene. Like other T promos it carries a book-and-card symbol instead of a black-star promo mark, and cards 001/T to 018/T carry e-Reader Dot Code data along the bottom edge. Bulbapedia lists no official English release.",
+  "about_zh": "快龍 018/T 是日版 T 特典卡，插畫由 Kouki Saitou 繪畫。它是 2002 年 11 月《Pokémon Card Trainers》雜誌第 19 期的三張附錄卡之一，與迷你龍 016/T、哈克龍 017/T 組成連續插畫。與其他 T 特典卡一樣，它以書本與卡片符號代替黑星特典標記，001/T 至 018/T 卡底載有 e-Reader Dot Code。此卡未曾正式推出英文版。",
+  "card_number": "018/T",
+  "era": "e-Card",
+  "faq_en": [
+   [
+    "How was Dragonite 018/T distributed?",
+    "As a magazine insert in Volume 19 of Pokémon Card Trainers, released in November 2002, together with Dratini 016/T and Dragonair 017/T."
+   ],
+   [
+    "What does the /T numbering mean?",
+    "T Promotional cards were released only through Pokémon Card Trainers magazine, three inserts per issue from Volume 14 to Volume 21, with a book-and-card symbol instead of a black-star promo mark."
+   ],
+   [
+    "Is it the same as Expedition Dragonite 126/128?",
+    "No. That is the Base Expansion Pack holographic rare with different artwork by Kagemaru Himeno; 018/T is Kouki Saitou's magazine promo artwork."
+   ],
+   [
+    "What should I check before buying a PSA 10?",
+    "Confirm Japanese text, the 018/T number and the T promo symbol on the PSA label and slab photos, then compare completed Japanese 018/T PSA 10 sales including shipping, not asking prices alone."
+   ]
+  ],
+  "faq_zh": [
+   [
+    "快龍 018/T 如何派發？",
+    "作為 2002 年 11 月《Pokémon Card Trainers》第 19 期的雜誌附錄卡，同冊另有迷你龍 016/T 與哈克龍 017/T。"
+   ],
+   [
+    "/T 編號是甚麼意思？",
+    "T 特典卡只經《Pokémon Card Trainers》雜誌推出，第 14 至 21 期每期三張，以書本與卡片符號代替黑星特典標記。"
+   ],
+   [
+    "與 Expedition 快龍 126/128 相同嗎？",
+    "不同。那張是基本擴充包閃卡稀有卡，插畫由 Kagemaru Himeno 繪畫；018/T 是 Kouki Saitou 的雜誌特典插畫。"
+   ],
+   [
+    "購買 PSA 10 前應檢查甚麼？",
+    "確認 PSA 標籤及封套照片上的日文文字、018/T 編號與 T 特典符號，並以連運費的日版 018/T PSA 10 已成交價比較，不要只看掛牌價。"
+   ]
+  ],
+  "hubs": [
+   "promo"
+  ],
+  "illustrator": "Kouki Saitou",
+  "name_en": "Dragonite",
+  "name_zh_hk": "快龍",
+  "name_zh_tw": "快龍",
+  "pokemon": "Dragonite",
+  "rarity": "Promo",
+  "related_en": [
+   "dragonite-expedition-126-128-1ed-jp-psa-10",
+   "expedition-gengar-jp-psa-10",
+   "mcdonalds-promo-umbreon-jp-psa-10"
+  ],
+  "related_zh": [
+   "expedition-gengar-jp-psa-10",
+   "tea-party-pikachu-jp-psa-10",
+   "umbreon-reviving-legends-037-080-1ed-jp-psa-10"
+  ],
+  "release_date": "2002-11",
+  "set_code": "T",
+  "set_name_en": "T Promotional cards",
+  "set_name_zh": "T 特典卡",
+  "variant_note_en": "Check the number 018/T and Kouki Saitou's magazine-promo artwork. Do not confuse it with Expedition Dragonite 126/128 or 094/128, or with its trio companions Dratini 016/T and Dragonair 017/T.",
+  "variant_note_zh": "請核對編號 018/T 及 Kouki Saitou 的雜誌特典插畫。勿與 Expedition 快龍 126/128、094/128，或同組的迷你龍 016/T、哈克龍 017/T 混淆。"
+ },
  "expedition-gengar-jp-psa-10": {
   "about_en": "Gengar 117/128 is the holographic rare from Japan's Base Expansion Pack, the first main expansion of the e-Card era, released on 1 December 2001 and known in English as Expedition. Illustrated by Yukiko Baba, this Stage 2 Psychic-type Gengar has 90 HP, the Poké-POWER Chaos Move and the attack Hide in Shadows. The wide e-Card frame carried Dot Code data for the Card e-Reader. This page covers the Japanese 1st Edition printing, identified by the 1st Edition stamp; the same artwork later appeared in the English Expedition set with different numbering.",
   "about_zh": "耿鬼 117/128 是日版「基本擴充包」閃卡稀有卡，為 e 卡時代首個主要擴充包，2001 年 12 月 1 日發售，英文版稱 Expedition。插畫由 Yukiko Baba 繪畫，HP 90，寬邊版式載有 e-Reader Dot Code。本頁只涵蓋印有 1st Edition 標記的日版初版。",
@@ -744,6 +876,207 @@
   "variant_note_en": "Do not confuse 098/XY-P with the later 204/XY-P Mega Tokyo's Pikachu from January 2016 events. The 098 print is the 2014 Mega Tokyo opening purchase gift and carries the Mega Tokyo logo at the lower right of the artwork; prices here are for Japanese 098/XY-P PSA 10 only.",
   "variant_note_zh": "切勿混淆 098/XY-P 與 2016 年 1 月活動派發的 204/XY-P。098 是 2014 年 Mega Tokyo 開業購物贈品，卡圖右下角印有 Mega Tokyo 標誌；本頁價格只適用於日版 098/XY-P PSA 10。"
  },
+ "mewtwo-delta-holon-019-086-1ed-jp-psa-10": {
+  "about_en": "Mewtwo δ 019/086 is the holographic rare from Holon Research Tower, the sixth Japanese PCG expansion (PCG6), released on 28 October 2005 and illustrated by Ryo Ueda. As a Delta Species Pokémon it is both Fire and Metal type instead of Psychic, with the Poké-POWER Delta Switch and the attack Energy Burst. This page covers the Japanese 1st Edition printing. The same card reached English three days later in EX Delta Species as 12/113, where a reverse-holo version with a set stamp also exists — a different printing from the Japanese 019/086.",
+  "about_zh": "超夢夢 δ 019/086 是日版 PCG 第 6 彈「荷隆的研究塔」（Holon Research Tower）的閃卡稀有卡，2005 年 10 月 28 日發售，插畫由 Ryo Ueda 繪畫。作為 Delta Species，它是火與鋼雙屬性而非超能力屬性。本頁涵蓋日版 1st Edition 初版；英文版三日後在 EX Delta Species 以 12/113 推出，並有帶系列標記的反閃版，屬不同印刷。",
+  "card_number": "019/086",
+  "era": "PCG (EX)",
+  "faq_en": [
+   [
+    "What does the δ on Mewtwo 019/086 mean?",
+    "It marks a Delta Species Pokémon: this Mewtwo is Fire and Metal type rather than its usual Psychic type, a mechanic introduced in Holon Research Tower / EX Delta Species."
+   ],
+   [
+    "How do I identify the 1st Edition printing?",
+    "Look for the 1st Edition stamp on the card and confirm the PSA label states 1st Edition with number 019/086. The unlimited Japanese printing shares the number and artwork."
+   ],
+   [
+    "What is the English counterpart?",
+    "EX Delta Species 12/113, released 31 October 2005. English copies also come in a reverse-holo version with a set stamp; neither is the Japanese 019/086."
+   ],
+   [
+    "Why can two PSA 10 prices for 'Mewtwo delta' differ so much?",
+    "Listings mix Japanese 1st Edition, Japanese unlimited, English holo and English reverse holo. Match language, number, edition and finish on the PSA label before treating any price as comparable."
+   ]
+  ],
+  "faq_zh": [
+   [
+    "超夢夢 019/086 的 δ 是甚麼意思？",
+    "代表 Delta Species：這張超夢夢是火與鋼雙屬性，而非平常的超能力屬性，是該系列引入的機制。"
+   ],
+   [
+    "如何辨認 1st Edition 初版？",
+    "查看卡面上的 1st Edition 標記，並確認 PSA 標籤列明 1st Edition 及編號 019/086；無標記版編號與卡圖相同。"
+   ],
+   [
+    "英文版對應編號是甚麼？",
+    "EX Delta Species 12/113，2005 年 10 月 31 日發售。英文版另有帶系列標記的反閃版，兩者都不是日版 019/086。"
+   ],
+   [
+    "為甚麼「超夢夢 δ」PSA 10 價格可以差很遠？",
+    "刊登混雜日版初版、日版無標記版、英文閃卡與英文反閃版。比較前須核對 PSA 標籤上的語言、編號、版本與加工。"
+   ]
+  ],
+  "hubs": [],
+  "illustrator": "Ryo Ueda",
+  "name_en": "Mewtwo δ",
+  "name_zh_hk": "超夢夢 δ",
+  "name_zh_tw": "超夢 δ",
+  "pokemon": "Mewtwo",
+  "rarity": "Holo Rare",
+  "related_en": [
+   "holon-research-tower-rayquaza-jp-psa-10",
+   "expedition-mewtwo-jp-psa-10",
+   "armored-mewtwo-jp-psa-10"
+  ],
+  "related_zh": [
+   "armored-mewtwo-jp-psa-10",
+   "shiny-treasure-ex-mew-ex-jp-psa-10",
+   "expedition-gengar-jp-psa-10"
+  ],
+  "release_date": "2005-10-28",
+  "set_code": "PCG6",
+  "set_name_en": "Holon Research Tower",
+  "set_name_zh": "荷隆的研究塔",
+  "variant_note_en": "Check Japanese language, number 019/086, the δ marking and the 1st Edition stamp/label. Japanese unlimited, English EX Delta Species 12/113 holo and its stamped reverse holo are separate printings.",
+  "variant_note_zh": "請核對日文版、編號 019/086、δ 標記及 1st Edition 標記或標籤。日版無標記版、英文版 EX Delta Species 12/113 閃卡及其帶標記反閃版均屬不同印刷。"
+ },
+ "pikachu-068-sm-p-jp-psa-10": {
+  "about_en": "Pikachu 068/SM-P is a Japanese SM-P Promotional card illustrated by Naoki Saito, a full-art holofoil Pikachu with Solgaleo and Lunala behind it. It was given to participants of the 2017 Okayama Champion's League on 14 May 2017 and again at the 2017 Champion's League Final in Tokyo on 24 June 2017, and carries the Champion's League logo in the lower right of the illustration. The same artwork was used days earlier for Pokémon Card Festa 2017 as 061/SM-P with a different logo — the logo and number are the whole difference.",
+  "about_zh": "比卡超 068/SM-P 是日版 SM-P 特典卡，插畫由 Naoki Saito 繪畫，為全圖閃卡，比卡超背後有索爾迦雷歐與露奈雅拉。它於 2017 年 5 月 14 日岡山 Champion's League 及同年 6 月 24 日東京 Champion's League Final 派發予參加者，插畫右下角印有 Champion's League 標誌。相同卡圖早幾日亦用於 Pokémon Card Festa 2017 的 061/SM-P，只是標誌不同；標誌與編號正是兩者分別所在。",
+  "card_number": "068/SM-P",
+  "era": "Sun & Moon",
+  "faq_en": [
+   [
+    "How was Pikachu 068/SM-P distributed?",
+    "To participants of the 2017 Okayama Champion's League (14 May 2017) and the 2017 Champion's League Final in Tokyo (24 June 2017)."
+   ],
+   [
+    "How is 068/SM-P different from 061/SM-P?",
+    "Same Naoki Saito artwork and attack, different event logo and number: 061/SM-P carries the Pokémon Card Festa 2017 logo, 068/SM-P the Champion's League logo. Check the lower right of the illustration."
+   ],
+   [
+    "Are there earlier prints of this Pikachu?",
+    "The same game text appeared as Battle Festa promos 090/XY-P (2014, Hitoshi Ariga artwork) and 175/XY-P (2015, 5ban Graphics), with different artwork from the 2017 Saito prints."
+   ],
+   [
+    "What does a JP Ask reference mean here?",
+    "JP Ask is an unsold asking price in Japan, not a completed sale — and asking prices for 061/SM-P are not evidence for 068/SM-P. Compare completed Japanese 068/SM-P PSA 10 sales including shipping."
+   ]
+  ],
+  "faq_zh": [
+   [
+    "比卡超 068/SM-P 如何派發？",
+    "派發予 2017 年 5 月 14 日岡山 Champion's League 及同年 6 月 24 日東京 Champion's League Final 的參加者。"
+   ],
+   [
+    "068/SM-P 與 061/SM-P 有何分別？",
+    "卡圖與招式相同，活動標誌與編號不同：061/SM-P 印有 Pokémon Card Festa 2017 標誌，068/SM-P 印有 Champion's League 標誌。請查看插畫右下角。"
+   ],
+   [
+    "這張比卡超有更早版本嗎？",
+    "相同遊戲文字曾以 Battle Festa 特典卡 090/XY-P（2014 年，Hitoshi Ariga 插畫）及 175/XY-P（2015 年，5ban Graphics）推出，插畫與 2017 年版本不同。"
+   ],
+   [
+    "日本掛盤價（JP Ask）代表甚麼？",
+    "JP Ask 是日本未成交的掛牌價，不是成交價；061/SM-P 的掛牌價亦不能作 068/SM-P 的證據。應比較連運費的日版 068/SM-P PSA 10 已成交價。"
+   ]
+  ],
+  "hubs": [
+   "pikachu",
+   "promo"
+  ],
+  "illustrator": "Naoki Saito",
+  "name_en": "Pikachu",
+  "name_zh_hk": "比卡超",
+  "name_zh_tw": "皮卡丘",
+  "pokemon": "Pikachu",
+  "rarity": "Promo",
+  "related_en": [
+   "yokohama-pikachu-280-sm-p-jp-psa-10",
+   "cherry-blossom-afro-pikachu-211-sm-p-jp-psa-10",
+   "pikachu-400-sm-p-jp-psa-10"
+  ],
+  "related_zh": [
+   "yokohama-pikachu-280-sm-p-jp-psa-10",
+   "cherry-blossom-afro-pikachu-211-sm-p-jp-psa-10",
+   "kanazawa-pikachu-147-s-p-jp-psa-10"
+  ],
+  "release_date": "2017-05-14",
+  "set_code": "SM-P",
+  "set_name_en": "SM-P Promotional cards",
+  "set_name_zh": "太陽＆月亮特典卡",
+  "variant_note_en": "Check the number 068/SM-P and the Champion's League logo in the lower right of the illustration. The Pokémon Card Festa 2017 print 061/SM-P shares the artwork with a different logo and is a separate card.",
+  "variant_note_zh": "請核對編號 068/SM-P 及插畫右下角的 Champion's League 標誌。Pokémon Card Festa 2017 版 061/SM-P 卡圖相同但標誌不同，屬另一張卡。"
+ },
+ "pikachu-400-sm-p-jp-psa-10": {
+  "about_en": "Pikachu 400/SM-P is a Japanese SM-P Promotional card illustrated by Kouki Saitou, a full-art holofoil showing Pikachu amid lightning with Alola's guardian deities and other Sun & Moon Pokémon behind it. It was included in the Limited Collection Master Battle Set, a made-to-order Pokémon Center product that could be reserved from 16 August 2019 and shipped from early December 2019, together with Friends in Alola 401/SM-P. The same artwork and attack also appear on the non-full-art prints 276/SM-P and English SM206, which are different cards at very different prices.",
+  "about_zh": "比卡超 400/SM-P 是日版 SM-P 特典卡，插畫由 Kouki Saitou 繪畫，為全圖閃卡，比卡超在雷電中，背景有阿羅拉守護神及其他太陽＆月亮寶可夢。它收錄於 Limited Collection Master Battle Set，該產品 2019 年 8 月 16 日起接受 Pokémon Center 預訂，同年 12 月初起出貨，同套另有阿羅拉的朋友們 401/SM-P。相同卡圖與招式亦見於非全圖的 276/SM-P 及英文版 SM206，屬不同卡、價格相差甚遠。",
+  "card_number": "400/SM-P",
+  "era": "Sun & Moon",
+  "faq_en": [
+   [
+    "How was Pikachu 400/SM-P released?",
+    "In the Japanese Limited Collection Master Battle Set, reservable from Pokémon Centers and Pokémon Center Online from 16 August 2019, with orders shipping from early December 2019. Friends in Alola 401/SM-P was the other promo in the set."
+   ],
+   [
+    "Is 400/SM-P the same as Pikachu 276/SM-P or SM206?",
+    "No. They share Kouki Saitou's artwork and the Thunder Shock attack, but 400/SM-P is the full-art holofoil print; 276/SM-P and English SM206 are standard-frame prints."
+   ],
+   [
+    "Why do listings mention the Master Battle Set?",
+    "Because the set name appears in PSA labels and seller titles. Check whether a price is for the single 400/SM-P card, the 400+401 pair, or the sealed set."
+   ],
+   [
+    "What does a JP Ask reference mean here?",
+    "JP Ask is an unsold asking price in Japan, not a completed sale. Treat any gap to an eBay price as a prompt to check completed Japanese 400/SM-P PSA 10 sales including shipping, not as a sold-price discount."
+   ]
+  ],
+  "faq_zh": [
+   [
+    "比卡超 400/SM-P 如何推出？",
+    "收錄於日版 Limited Collection Master Battle Set，2019 年 8 月 16 日起可於 Pokémon Center 預訂，同年 12 月初起出貨；同套另一張特典卡是阿羅拉的朋友們 401/SM-P。"
+   ],
+   [
+    "400/SM-P 與 276/SM-P 或 SM206 相同嗎？",
+    "不同。三者卡圖與招式相同，但 400/SM-P 是全圖閃卡版，276/SM-P 與英文版 SM206 是標準框版。"
+   ],
+   [
+    "為甚麼刊登常提 Master Battle Set？",
+    "因為 PSA 標籤與賣家標題會寫套裝名稱。查看價格時須分清是單張 400/SM-P、400+401 一對，還是未拆套裝。"
+   ],
+   [
+    "日本掛盤價（JP Ask）代表甚麼？",
+    "JP Ask 是日本未成交的掛牌價，不是成交價。與 eBay 價的差距不應當作成交折數，應核對連運費的日版 400/SM-P PSA 10 已成交價。"
+   ]
+  ],
+  "hubs": [
+   "pikachu",
+   "promo"
+  ],
+  "illustrator": "Kouki Saitou",
+  "name_en": "Pikachu",
+  "name_zh_hk": "比卡超",
+  "name_zh_tw": "皮卡丘",
+  "pokemon": "Pikachu",
+  "rarity": "Promo",
+  "related_en": [
+   "pretend-team-skull-pikachu-jp-psa-10",
+   "cherry-blossom-afro-pikachu-211-sm-p-jp-psa-10",
+   "yokohama-pikachu-280-sm-p-jp-psa-10"
+  ],
+  "related_zh": [
+   "cherry-blossom-afro-pikachu-211-sm-p-jp-psa-10",
+   "yokohama-pikachu-280-sm-p-jp-psa-10",
+   "kanazawa-pikachu-147-s-p-jp-psa-10"
+  ],
+  "release_date": "2019-12",
+  "set_code": "SM-P",
+  "set_name_en": "SM-P Promotional cards",
+  "set_name_zh": "太陽＆月亮特典卡",
+  "variant_note_en": "Check the number 400/SM-P and the full-art holofoil frame. The standard-frame 276/SM-P and English SM206 share the artwork but are different printings, and Friends in Alola 401/SM-P is the companion card, not this one.",
+  "variant_note_zh": "請核對編號 400/SM-P 及全圖閃卡版式。標準框的 276/SM-P 與英文版 SM206 卡圖相同但屬不同印刷；阿羅拉的朋友們 401/SM-P 是同套另一張卡。"
+ },
  "pikachu-ex-001-030-jp-psa-10": {
   "about_en": "Pikachu ex 001/030 leads the Pokémon World Championships 2023 Yokohama Deck: Pikachu (WCS23), a 60-card commemorative deck released in Japan on 28 July 2023, shortly before the first World Championships held in Japan. Illustrated by kantaro, this 190 HP Basic Lightning-type Pokémon ex shows Pikachu with Koraidon and Miraidon and carries a special World Championships logo at the lower right. It is new artwork for the Pikachu ex first seen in the ex Starter Set Pikachu ex & Pawmot, keeping Pika Punch and Dynamic Bolt. One copy was included in each deck.",
   "about_zh": "比卡超ex 001/030 是 WCS23 橫濱紀念牌組首卡，該 60 張牌組於 2023 年 7 月 28 日在日本發售，迎接首次在日本舉行的世界錦標賽。kantaro 的卡圖包括比卡超、故勒頓與密勒頓，右下角印有賽事標誌。此為起始組合比卡超ex 的新卡圖版本，招式相同，每副牌組收錄一張。",
@@ -811,6 +1144,210 @@
   "set_name_zh": "寶可夢世界錦標賽2023橫濱紀念牌組「皮卡丘」",
   "variant_note_en": "Confirm WCS23 and 001/030, the kantaro artwork with Koraidon and Miraidon, and the World Championships logo at the lower right. The Japanese Starter Set 001/021 and English Paldea Evolved 063/193 share the attacks but are different printings.",
   "variant_note_zh": "須確認 WCS23 代碼、編號 001/030、kantaro 繪畫且包含故勒頓與密勒頓的卡圖，以及右下角的世界錦標賽標誌。日版起始組合 001/021 與英文版 Paldea Evolved 063/193 招式相同，但屬不同印刷。"
+ },
+ "pikachu-m-lv-x-jp-psa-10": {
+  "about_en": "Pikachu M LV.X 043/DPt-P is a Japanese DPt-P Promotional card credited to 2009 Pikachu Project rather than an individual illustrator. The 'M' stands for Movie: it was sold at cinemas screening Arceus and the Jewel of Life in the Movie Commemoration Special Pack 2009, released on 18 July 2009 together with Michina Temple 044/DPt-P. A small portrait of Ash in the frame marks whose Pikachu it is, and as a LV.X it levels up from Pikachu M. Bulbapedia lists no official English release.",
+  "about_zh": "比卡超 M LV.X 043/DPt-P 是日版 DPt-P 特典卡，插畫署名 2009 Pikachu Project 而非個別畫師。「M」代表電影：它於 2009 年 7 月 18 日在上映《阿爾宙斯 超克的時空》戲院售賣的電影紀念特別包中推出，同包另有米季納神殿 044/DPt-P。卡框內有小智的小肖像，標示這是誰的比卡超。此卡未曾正式推出英文版。",
+  "card_number": "043/DPt-P",
+  "era": "DPt (Platinum)",
+  "faq_en": [
+   [
+    "What does the M in Pikachu M LV.X stand for?",
+    "Movie. The card was part of the Movie Commemoration Special Pack 2009 sold at cinemas screening Arceus and the Jewel of Life from 18 July 2009."
+   ],
+   [
+    "What else was in the pack?",
+    "Michina Temple 044/DPt-P. The two cards are often listed together, so check whether a price is for the single Pikachu or the pair."
+   ],
+   [
+    "Who illustrated it?",
+    "The credit line reads 2009 Pikachu Project instead of an individual illustrator, which is itself an identification point on the card."
+   ],
+   [
+    "Is there an English version?",
+    "Bulbapedia lists Pikachu M LV.X as not officially released in English. Check for Japanese text, the 043/DPt-P number and Ash's portrait in the frame."
+   ]
+  ],
+  "faq_zh": [
+   [
+    "比卡超 M LV.X 的 M 代表甚麼？",
+    "代表電影。此卡收錄於 2009 年 7 月 18 日起在上映《阿爾宙斯 超克的時空》戲院售賣的電影紀念特別包。"
+   ],
+   [
+    "包內還有甚麼？",
+    "米季納神殿 044/DPt-P。兩張常一同刊登，查看價格時須分清是單張比卡超還是一對。"
+   ],
+   [
+    "插畫由誰繪畫？",
+    "署名是 2009 Pikachu Project 而非個別畫師，這本身也是辨認要點。"
+   ],
+   [
+    "此卡有英文版嗎？",
+    "比卡超 M LV.X 未曾正式推出英文版。請確認日文文字、043/DPt-P 編號及卡框內小智肖像。"
+   ]
+  ],
+  "hubs": [
+   "pikachu",
+   "promo"
+  ],
+  "illustrator": "2009 Pikachu Project",
+  "name_en": "Pikachu M LV.X",
+  "name_zh_hk": "比卡超 M LV.X",
+  "name_zh_tw": "皮卡丘 M LV.X",
+  "pokemon": "Pikachu",
+  "rarity": "Promo",
+  "related_en": [
+   "charizard-half-deck-charizard-g-lv-x-jp-psa-10",
+   "armored-mewtwo-jp-psa-10",
+   "pretend-team-skull-pikachu-jp-psa-10"
+  ],
+  "related_zh": [
+   "armored-mewtwo-jp-psa-10",
+   "poncho-wearing-pikachu-jp-psa-10",
+   "mega-tokyo-pikachu-098-xy-p-jp-psa-10"
+  ],
+  "release_date": "2009-07-18",
+  "set_code": "DPt-P",
+  "set_name_en": "DPt-P Promotional cards",
+  "set_name_zh": "DPt-P 特典卡",
+  "variant_note_en": "Check the number 043/DPt-P, the LV.X frame with Ash's portrait and the 2009 Pikachu Project credit. Do not confuse it with the non-LV.X Pikachu M promos or with Michina Temple 044/DPt-P from the same pack.",
+  "variant_note_zh": "請核對編號 043/DPt-P、附小智肖像的 LV.X 卡框及 2009 Pikachu Project 署名。勿與非 LV.X 的比卡超 M 特典卡或同包的米季納神殿 044/DPt-P 混淆。"
+ },
+ "pikachu-mcdonalds-010-018-jp-psa-10": {
+  "about_en": "Pikachu 010/018 is the holographic Pikachu from the McDonald's Pokémon-e Minimum Pack, distributed by McDonald's Japan from 26 January to 24 February 2002 and illustrated by Satoshi Ohta. The Minimum Pack was an e-Card era promotion: 18 Pokémon cards numbered /018 plus Energy cards, in the wide e-Card frame with Dot Code data. It is a different card from the McDonald's P Promotional cards of the same campaign, such as Umbreon 025/P, and Bulbapedia lists no English print of 010/018.",
+  "about_zh": "比卡超 010/018 是麥當勞 Pokémon-e Minimum Pack 的閃卡比卡超，2002 年 1 月 26 日至 2 月 24 日由日本麥當勞派發，插畫由 Satoshi Ohta 繪畫。Minimum Pack 是 e 卡時代推廣：18 張編號 /018 的寶可夢卡加能量卡，寬邊版式載有 Dot Code。它與同活動的麥當勞 P 特典卡（如月亮伊布 025/P）是不同卡，010/018 未曾推出英文版。",
+  "card_number": "010/018",
+  "era": "e-Card",
+  "faq_en": [
+   [
+    "What was the McDonald's Minimum Pack?",
+    "An e-Card era McDonald's Japan promotion running 26 January to 24 February 2002. Pikachu is number 010 of the 18 Pokémon cards, printed as a holofoil."
+   ],
+   [
+    "Is 010/018 part of the P Promotional cards?",
+    "No. The same McDonald's campaign also had P Promotional cards such as Umbreon 025/P, but 010/018 belongs to the Minimum Pack with /018 numbering."
+   ],
+   [
+    "Who illustrated it?",
+    "Satoshi Ohta. The illustrator credit and the 010/018 number are the quickest checks against other McDonald's Pikachu promos from later years."
+   ],
+   [
+    "What should I check before buying a PSA 10?",
+    "Confirm Japanese text, the 010/018 number and holographic finish on the PSA label and slab photos, then compare completed Japanese 010/018 PSA 10 sales including shipping."
+   ]
+  ],
+  "faq_zh": [
+   [
+    "麥當勞 Minimum Pack 是甚麼？",
+    "2002 年 1 月 26 日至 2 月 24 日日本麥當勞的 e 卡時代推廣。比卡超是 18 張寶可夢卡中的 010 號，為閃卡版。"
+   ],
+   [
+    "010/018 屬於 P 特典卡嗎？",
+    "不屬於。同一麥當勞活動另有 P 特典卡如月亮伊布 025/P，但 010/018 屬 Minimum Pack，編號為 /018。"
+   ],
+   [
+    "插畫由誰繪畫？",
+    "Satoshi Ohta。插畫署名與 010/018 編號是與其他年份麥當勞比卡超特典卡區分的最快方法。"
+   ],
+   [
+    "購買 PSA 10 前應檢查甚麼？",
+    "確認 PSA 標籤及封套照片上的日文文字、010/018 編號與閃卡加工，並比較連運費的日版 010/018 PSA 10 已成交價。"
+   ]
+  ],
+  "hubs": [
+   "pikachu",
+   "promo"
+  ],
+  "illustrator": "Satoshi Ohta",
+  "name_en": "Pikachu",
+  "name_zh_hk": "比卡超",
+  "name_zh_tw": "皮卡丘",
+  "pokemon": "Pikachu",
+  "rarity": "Promo (holo)",
+  "related_en": [
+   "mcdonalds-promo-umbreon-jp-psa-10",
+   "umbreon-town-no-map-068-092-1ed-jp-psa-10",
+   "dragonite-trainers-018-t-jp-psa-10"
+  ],
+  "related_zh": [
+   "umbreon-reviving-legends-037-080-1ed-jp-psa-10",
+   "tea-party-pikachu-jp-psa-10",
+   "poncho-wearing-pikachu-jp-psa-10"
+  ],
+  "release_date": "2002-01-26",
+  "set_code": "eM",
+  "set_name_en": "McDonald's Pokémon-e Minimum Pack",
+  "set_name_zh": "麥當勞 Pokémon-e Minimum Pack",
+  "variant_note_en": "Check the number 010/018, Satoshi Ohta's artwork and the holographic e-Card frame. Do not confuse it with the McDonald's P Promotional cards (such as Umbreon 025/P) or with later McDonald's Pikachu promos.",
+  "variant_note_zh": "請核對編號 010/018、Satoshi Ohta 的插畫及閃卡 e 卡版式。勿與麥當勞 P 特典卡（如月亮伊布 025/P）或其他年份的麥當勞比卡超特典卡混淆。"
+ },
+ "play-promo-mew-013-jp-psa-10": {
+  "about_en": "_____'s Mew 013/PLAY is a Japanese PLAY Promotional card illustrated by Atsuko Nishida. The blank before the name is part of the printed design: owners were meant to write their own name in the space, making it 'your' Mew. It was included in Player's Club Continuation Kits given to members who subscribed to the Pokémon Players Club for a second straight season in 2004, alongside _____'s Celebi 012/PLAY and _____'s Jirachi 014/PLAY. Bulbapedia lists no official English release. A copy with a name written in is a different condition story from a blank one, even inside a PSA 10 slab.",
+  "about_zh": "_____的夢幻 013/PLAY 是日版 PLAY 特典卡，插畫由 Atsuko Nishida 繪畫。卡名前的空白是原設計的一部分，讓持有人填上自己的名字。它收錄於 2004 年 Pokémon Players Club 連續第二季續會會員的延續套裝，同套另有 _____的時拉比 012/PLAY 與 _____的基拉祈 014/PLAY。此卡未曾正式推出英文版；已填寫名字的副本與空白副本在品相上應分開看待。",
+  "card_number": "013/PLAY",
+  "era": "EX",
+  "faq_en": [
+   [
+    "Why is there a blank in the card name?",
+    "The blank is printed on the card so the owner could write their name, turning it into '[your name]'s Mew'. The same treatment was used for Celebi 012/PLAY and Jirachi 014/PLAY in the same kit."
+   ],
+   [
+    "How was _____'s Mew 013/PLAY distributed?",
+    "In Player's Club Continuation Kits for members who subscribed to the Japanese Pokémon Players Club for a second straight season in 2004. It was not sold in booster packs."
+   ],
+   [
+    "Does writing in the blank affect value?",
+    "It changes what you are buying: check slab photos for handwriting in the name blank (and in the attack text blank) before comparing with blank copies, even at the same PSA grade."
+   ],
+   [
+    "Is there an English version?",
+    "Bulbapedia lists _____'s Mew as not officially released in English. Check for Japanese text, the 013/PLAY number and the blank name line."
+   ]
+  ],
+  "faq_zh": [
+   [
+    "為甚麼卡名有空白？",
+    "空白是卡面原設計，讓持有人填上名字，成為「某人的夢幻」。同套的時拉比 012/PLAY 與基拉祈 014/PLAY 亦有相同設計。"
+   ],
+   [
+    "_____的夢幻 013/PLAY 如何派發？",
+    "收錄於 2004 年日本 Pokémon Players Club 連續第二季續會會員的延續套裝，並非抽包卡。"
+   ],
+   [
+    "填了名字會影響價值嗎？",
+    "會改變所買的東西：即使 PSA 評級相同，比較前應查看封套照片，確認名字空白（及招式文字空白）有否手寫字跡。"
+   ],
+   [
+    "此卡有英文版嗎？",
+    "_____的夢幻未曾正式推出英文版。查看刊登時請確認日文文字、013/PLAY 編號及名字空白線。"
+   ]
+  ],
+  "hubs": [
+   "mew",
+   "promo"
+  ],
+  "illustrator": "Atsuko Nishida",
+  "name_en": "_____'s Mew",
+  "name_zh_hk": "_____的夢幻",
+  "name_zh_tw": "_____的夢幻",
+  "pokemon": "Mew",
+  "rarity": "Promo",
+  "related_en": [
+   "shiny-treasure-ex-mew-ex-jp-psa-10",
+   "armored-mewtwo-jp-psa-10",
+   "expedition-mewtwo-jp-psa-10"
+  ],
+  "related_zh": [
+   "shiny-treasure-ex-mew-ex-jp-psa-10",
+   "armored-mewtwo-jp-psa-10",
+   "tea-party-pikachu-jp-psa-10"
+  ],
+  "release_date": "2004",
+  "set_code": "PLAY",
+  "set_name_en": "PLAY Promotional cards",
+  "set_name_zh": "PLAY 特典卡",
+  "variant_note_en": "Check the blank name line, Japanese text and number 013/PLAY, and look for handwriting in the blanks on slab photos. Do not confuse it with Celebi 012/PLAY or Jirachi 014/PLAY from the same kit. This page tracks Japanese 013/PLAY PSA 10 only.",
+  "variant_note_zh": "請核對名字空白線、日文文字及編號 013/PLAY，並查看封套照片的空白處有否手寫字跡。勿與同套的時拉比 012/PLAY 或基拉祈 014/PLAY 混淆。本頁只追蹤日版 013/PLAY PSA 10。"
  },
  "pokemon-151-charizard-ex-jp-psa-10": {
   "about_en": "Charizard ex 201/165 is the Special Art Rare from Pokémon Card 151 (SV2a), the Japanese set released on 16 June 2023 covering the original 151 Pokémon. Illustrated by miki kudo, it shows Charizard flying from a volcanic crater under a full moon. It is a Fire-type Stage 2 Pokémon ex with 330 HP.",
@@ -951,6 +1488,77 @@
   "set_name_zh": "XY-P 推廣卡",
   "variant_note_en": "Not the Mega Charizard poncho: 203/XY-P features Mega Audino, Mega Lucario and Mega Slowbro. Mega Charizard X is 207/XY-P, Mega Charizard Y is 208/XY-P, and 275/XY-P uses a different trio of Mega Lopunny, Mega Diancie and Mega Gardevoir.",
   "variant_note_zh": "此卡並非超級噴火龍斗篷版本：203/XY-P 為超級差不多娃娃、超級路卡利歐及超級呆殼獸造型。超級噴火龍 X 為 207/XY-P，Y 為 208/XY-P；275/XY-P 則是另一組三款造型。"
+ },
+ "pretend-magikarp-pikachu-150-xy-p-jp-psa-10": {
+  "about_en": "Pretend Magikarp Pikachu 150/XY-P is a Japanese XY-era promotional card illustrated by Kouki Saitou. It was one of two premium holofoil cards in the Special Box Pretend Magikarp & Pretend Gyarados Pikachu, released on 26 June 2015 to commemorate the opening of Pokémon Center Hiroshima. Pikachu wears a Magikarp costume — collectors often search it as a 'poncho' Pikachu, but the printed name is Pretend Magikarp Pikachu and it is not part of the later poncho-wearing Pikachu series. Bulbapedia lists no official English release, so the Japanese 150/XY-P printing is the version tracked here.",
+  "about_zh": "鯉魚王造型比卡超 150/XY-P 是日版 XY 時代特典卡，插畫由 Kouki Saitou 繪製。它是 2015 年 6 月 26 日為紀念 Pokémon Center 廣島開幕而推出的「特別盒 鯉魚王造型＆暴鯉龍造型比卡超」內兩張高級閃卡之一。比卡超穿上鯉魚王造型，收藏界常以「斗篷比卡超」搜尋，但卡名是鯉魚王造型比卡超，並非其後的斗篷系列。此卡未曾正式推出英文版。",
+  "card_number": "150/XY-P",
+  "era": "XY",
+  "faq_en": [
+   [
+    "How was Pretend Magikarp Pikachu 150/XY-P released?",
+    "It came in the Japanese Special Box Pretend Magikarp & Pretend Gyarados Pikachu, released on 26 June 2015 for the opening of Pokémon Center Hiroshima, alongside Pretend Gyarados Pikachu 151/XY-P."
+   ],
+   [
+    "Is 150/XY-P a poncho-wearing Pikachu?",
+    "Not by its printed name. It shows Pikachu in a Magikarp costume and predates the poncho-wearing Pikachu promos; sellers often group it with them in search terms, so check the number 150/XY-P rather than the nickname."
+   ],
+   [
+    "How is it different from Pretend Gyarados Pikachu 151/XY-P?",
+    "They were the two cards in the same box: 150/XY-P is the Magikarp costume artwork tracked here, while 151/XY-P is the Gyarados costume companion."
+   ],
+   [
+    "What does a JP Ask reference mean for this card?",
+    "JP Ask is an unsold asking price in Japan, not a completed sale. A gap between an eBay price and a JP Ask is not a sold-price discount, so compare completed Japanese 150/XY-P PSA 10 sales including shipping before deciding."
+   ]
+  ],
+  "faq_zh": [
+   [
+    "鯉魚王造型比卡超 150/XY-P 如何推出？",
+    "它收錄於 2015 年 6 月 26 日為 Pokémon Center 廣島開幕推出的日版特別盒，盒內另一張是暴鯉龍造型比卡超 151/XY-P。"
+   ],
+   [
+    "150/XY-P 是斗篷比卡超嗎？",
+    "按卡名不是。它是穿鯉魚王造型的比卡超，早於斗篷系列；賣家常用斗篷作搜尋字眼，應以編號 150/XY-P 核對。"
+   ],
+   [
+    "與暴鯉龍造型比卡超 151/XY-P 有何分別？",
+    "兩張同屬同一特別盒：150/XY-P 是本頁的鯉魚王造型，151/XY-P 是暴鯉龍造型。"
+   ],
+   [
+    "日本掛盤價（JP Ask）代表甚麼？",
+    "JP Ask 是日本未成交的掛牌價，不是成交價。eBay 價與 JP Ask 的差距不應當作成交折數，決定前應比較連運費的日版 150/XY-P PSA 10 已成交價。"
+   ]
+  ],
+  "hubs": [
+   "pikachu",
+   "promo"
+  ],
+  "illustrator": "Kouki Saitou",
+  "name_en": "Pretend Magikarp Pikachu",
+  "name_zh_hk": "鯉魚王造型比卡超",
+  "name_zh_tw": "鯉魚王造型皮卡丘",
+  "official_image_source_label": "Pokémon Card Game official card search (Japan)",
+  "official_image_source_url": "https://www.pokemon-card.com/card-search/details.php/card/31162",
+  "official_image_url": "https://www.pokemon-card.com/assets/images/card_images/large/XYP/031162_P_KOIKINGUGOKKOPIKACHUU.jpg",
+  "pokemon": "Pikachu",
+  "rarity": "Promo",
+  "related_en": [
+   "poncho-wearing-pikachu-jp-psa-10",
+   "pretend-team-skull-pikachu-jp-psa-10",
+   "mega-tokyo-pikachu-098-xy-p-jp-psa-10"
+  ],
+  "related_zh": [
+   "poncho-wearing-pikachu-jp-psa-10",
+   "mega-tokyo-pikachu-098-xy-p-jp-psa-10",
+   "kanazawa-pikachu-147-s-p-jp-psa-10"
+  ],
+  "release_date": "2015-06-26",
+  "set_code": "XY-P",
+  "set_name_en": "XY-P Promotional cards",
+  "set_name_zh": "XY 特典卡",
+  "variant_note_en": "Check the number 150/XY-P and the Magikarp costume artwork. Do not confuse it with Pretend Gyarados Pikachu 151/XY-P or with the poncho-wearing Pikachu promos (such as 203/XY-P). This page tracks Japanese 150/XY-P PSA 10 only.",
+  "variant_note_zh": "請核對編號 150/XY-P 及鯉魚王造型插畫，勿與暴鯉龍造型比卡超 151/XY-P 或斗篷比卡超特典卡（如 203/XY-P）混淆。本頁只追蹤日版 150/XY-P PSA 10。"
  },
  "pretend-team-skull-pikachu-jp-psa-10": {
   "about_en": "Pretend Team Skull Pikachu 013/SM-P is a Japanese Sun & Moon promotional card released on 17 December 2016 in the Sun & Moon Special Box Pretend Grunt Pikachu. Illustrated by Kouki Saitou, the full-art holofoil shows Pikachu dressed in the black-and-white outfit of Team Skull, the delinquent gang from Pokémon Sun and Moon. It was one of two promotional cards included in that special box, rather than a card pulled from booster packs. Bulbapedia lists it as not officially released in English, making the Japanese 013/SM-P printing the version tracked here.",
@@ -1561,6 +2169,73 @@
   "set_name_zh": "蘇醒傳說（よみがえる伝説）",
   "variant_note_en": "Japanese L2 037/080 holo rare, 1st Edition printing with the 1st Edition stamp. Unlimited and reverse holo versions share the number and artwork but are separate printings; the English counterpart is Undaunted 10/90, not Umbreon Prime 86/90.",
   "variant_note_zh": "此為日版 L2 037/080 閃卡稀有卡的初版，卡面帶初版標誌。再版及鏡面閃版本雖同編號、同插畫，但屬不同印刷版本；英文對應版本為 Undaunted 10/90，並非月亮伊布 Prime 86/90。"
+ },
+ "umbreon-town-no-map-068-092-1ed-jp-psa-10": {
+  "about_en": "Umbreon 068/092 is the holographic rare from The Town on No Map, the second Japanese e-Card expansion (e2), released on 8 March 2002 and illustrated by Mitsuhiro Arita. The wide e-Card frame carries Dot Code data for the Card e-Reader, and Umbreon sits on a rooftop before a huge orange moon with the Poké-POWER Dark Moon. This page covers the Japanese 1st Edition printing. The same artwork reached English as Aquapolis H29/H32, while the Japanese non-holographic rare is 067/092 — three printings that must not be priced as one.",
+  "about_zh": "月亮伊布 068/092 是日版 e 卡第 2 彈「地圖上沒有的城鎮」（e2）的閃卡稀有卡，2002 年 3 月 8 日發售，插畫由 Mitsuhiro Arita 繪畫。寬邊版式載有 e-Reader Dot Code，月亮伊布在巨型橙月前的屋頂上。本頁涵蓋日版 1st Edition 初版；相同卡圖英文版為 Aquapolis H29/H32，日版非閃稀有版則是 067/092，三者不可混為一談。",
+  "card_number": "068/092",
+  "era": "e-Card",
+  "faq_en": [
+   [
+    "What is the Japanese set for Umbreon 068/092?",
+    "The Town on No Map (地図にない町), the second Japanese e-Card expansion, set code e2, released on 8 March 2002."
+   ],
+   [
+    "How do I identify the 1st Edition printing?",
+    "Look for the 1st Edition stamp on the card and confirm the PSA label states 1st Edition with number 068/092. The unlimited Japanese printing shares the number and artwork."
+   ],
+   [
+    "Is 067/092 the same card?",
+    "No. 067/092 is the non-holographic rare in the same set; this page is for the holographic 068/092. The McDonald's promo Umbreon 025/P reuses the game text with different artwork."
+   ],
+   [
+    "What is the English counterpart?",
+    "Aquapolis H29/H32 (holo) and 41/147 (non-holo). Those are English printings with different numbering, not substitutes for the Japanese 068/092."
+   ]
+  ],
+  "faq_zh": [
+   [
+    "月亮伊布 068/092 的日版系列是甚麼？",
+    "「地圖上沒有的城鎮」，日版 e 卡第 2 彈，系列代號 e2，2002 年 3 月 8 日發售。"
+   ],
+   [
+    "如何辨認 1st Edition 初版？",
+    "查看卡面上的 1st Edition 標記，並確認 PSA 標籤列明 1st Edition 及編號 068/092；無標記版編號與卡圖相同。"
+   ],
+   [
+    "067/092 是否同一張卡？",
+    "不是。067/092 是同一系列的非閃稀有版，本頁涵蓋閃卡版 068/092。麥當勞特典月亮伊布 025/P 則是另一幅卡圖。"
+   ],
+   [
+    "英文版對應編號是甚麼？",
+    "Aquapolis H29/H32（閃卡）及 41/147（非閃卡），屬不同印刷，不能代替日版 068/092。"
+   ]
+  ],
+  "hubs": [
+   "umbreon"
+  ],
+  "illustrator": "Mitsuhiro Arita",
+  "name_en": "Umbreon",
+  "name_zh_hk": "月亮伊布",
+  "name_zh_tw": "月亮伊布",
+  "pokemon": "Umbreon",
+  "rarity": "Holo Rare",
+  "related_en": [
+   "mcdonalds-promo-umbreon-jp-psa-10",
+   "umbreon-reviving-legends-037-080-1ed-jp-psa-10",
+   "umbreon-vmax-alt-095-069-jp-psa-10"
+  ],
+  "related_zh": [
+   "umbreon-reviving-legends-037-080-1ed-jp-psa-10",
+   "umbreon-vmax-alt-095-069-jp-psa-10",
+   "umbreon-ex-sar-217-187-jp-psa-10"
+  ],
+  "release_date": "2002-03-08",
+  "set_code": "e2",
+  "set_name_en": "The Town on No Map",
+  "set_name_zh": "第2彈 地圖上沒有的城鎮",
+  "variant_note_en": "Before comparing prices, check Japanese language, number 068/092, the holographic finish and the 1st Edition stamp/label. The non-holographic 067/092, the unlimited 068/092, McDonald's 025/P and English Aquapolis H29/H32 are separate printings.",
+  "variant_note_zh": "比較價格前須核對日文版、編號 068/092、閃卡版及 1st Edition 標記或標籤。非閃卡 067/092、無標記版 068/092、麥當勞 025/P 與英文版 Aquapolis H29/H32 均屬不同印刷。"
  },
  "umbreon-vmax-alt-095-069-jp-psa-10": {
   "about_en": "Umbreon VMAX 095/069 is the Hyper Rare Special Art print from Eevee Heroes (S6a), the Japanese Sword & Shield enhanced expansion released on 28 May 2021. Illustrated by KEIICHIRO ITO, it shows Umbreon beneath a full moon, the scene behind the collector nickname “Moonbreon”. This 310 HP Darkness-type Pokémon VMAX has the Ability Dark Signal and the attack Max Darkness. Eevee Heroes centred on Eevee and its evolutions, with alternate-art V and VMAX cards beyond the 69-card main set. The same illustration later appeared in English Evolving Skies under different numbering.",
