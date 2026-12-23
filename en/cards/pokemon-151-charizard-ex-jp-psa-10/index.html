@@ -333,7 +333,7 @@ if(searchBox)searchBox.addEventListener('input',function(){
   if(q.length<2)return;
   var shown=0;
   document.querySelectorAll('#deals [data-listing-card]').forEach(function(card){if(card.style.display!=='none')shown++;});
-  if(window.umami&&window.umami.track)window.umami.track('search_used',{query:q.slice(0,50),query_length:q.length,has_results:shown>0,results_count:shown,locale:'en'});
+  if(window.umami&&window.umami.track)window.umami.track('search_used',{query_length:q.length,has_results:shown>0,results_count:shown,locale:'en'});
  },800);
 });
 applyFilters();refreshStats();

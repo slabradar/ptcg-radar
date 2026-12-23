@@ -1229,6 +1229,12 @@ JP_SET_NAME_MARKERS = tuple(
 )
 
 
+# 已知日版專有 promo 名（無英文版同名卡）：淨寫名都係日版證據，
+# 但唔代表分到邊一版——Mario/Luigi 各有兩版，卡號抽取仍然
+# fail-closed，淨寫名唔會估版用錯價（見 KEYWORD_TO_CODE 註釋）。
+JP_ONLY_PROMO_NAMES = ("mario pikachu", "luigi pikachu")
+
+
 def is_japanese_psa10(title: str) -> bool:
     t = (title or "").lower()
     if not re.search(r"\bpsa(?:\s+gem\s+m(?:in)?t)?\s*10\b", t) or NON_PSA_GRADER_PATTERN.search(t):
@@ -1242,6 +1248,7 @@ def is_japanese_psa10(title: str) -> bool:
     has_promo_series = bool(re.search(r"\b(?:sm-p|s-p|sv-p|xy-p|bw-p|m-p|dp-p|adv-p|pcg-p|l-p)\b", t))
     has_play_match = bool(_match_play_promo_code(title))
     has_keyword_match = any(re.search(rf"\b{re.escape(kw)}\b", t) for kw in KEYWORD_TO_CODE) or any(pat.search(title or "") for pat, _ in HOT_CARD_RULES)
+    has_known_jp_promo = any(re.search(rf"\b{re.escape(name)}\b", t) for name in JP_ONLY_PROMO_NAMES)
     has_explicit_jp_word = bool(re.search(r"\b(?:japanese|japan|jpn|jp)\b", t))
     has_jp_set_name = any(marker in t for marker in JP_SET_NAME_MARKERS)
     has_japanese_script = bool(re.search(r"[぀-ヿ一-鿿]", title or ""))
@@ -1250,7 +1257,7 @@ def is_japanese_psa10(title: str) -> bool:
     has_jp_evidence = (
         has_explicit_jp_word or has_jp_promo or has_promo_series
         or has_play_match or has_keyword_match or has_jp_set_name
-        or has_japanese_script
+        or has_japanese_script or has_known_jp_promo
     )
     if not has_jp_evidence:
         return False
@@ -1259,7 +1266,7 @@ def is_japanese_psa10(title: str) -> bool:
         "pokemon" in t or "p.m." in t or "pocket monsters" in t
         or has_jp_promo or has_promo_series or has_play_match
         or bool(extract_jp_name_hint(title))
-        or has_keyword_match
+        or has_keyword_match or has_known_jp_promo
     )
 
 
@@ -1502,12 +1509,24 @@ def _old_back_compatible(old_back_spec: dict | None, text: str) -> bool:
 
 FORM_VARIANT_TAGS = ("VSTAR", "VMAX", "V-UNION", "GX", "EX", "V")
 
+RARITY_VARIANT_TAGS = ("SAR", "AR", "SR", "HR", "UR", "CHR", "CSR", "SSR", "RRR")
+
 def _variant_compatible(variant_tag: str, text: str) -> bool:
-    # 只強制形態 tag（V/VMAX/GX/EX...）：稀有度 tag（SR/SAR/AR/HR/UR/CHR/CSR/SSR/RRR）
-    # 係卡號+卡名本身嘅屬性，SNKR 標題有時唔寫，強制要求會造成 variant miss；
-    # 卡號精確配對+卡名一致性已經守住唔配錯卡。
+    # 形態 tag（V/VMAX/GX/EX...）必須出現；稀有度 tag SNKR 標題有時唔寫，
+    # 唔寫唔擋（避免 variant miss），但寫明另一隻稀有度就係唔同版，
+    # fail-closed 唔相容（Lau 2026-12-23：寧漏唔配錯，
+    # 例 Mewtwo EX UR 065/059 唔可以配 SR 版）。
     text_up = (text or "").upper()
-    tags = [t for t in str(variant_tag or "").split("+") if t in FORM_VARIANT_TAGS]
+    all_tags = [t for t in str(variant_tag or "").split("+") if t]
+    rarity_tags = [t for t in all_tags if t in RARITY_VARIANT_TAGS]
+    if rarity_tags:
+        text_rarity = [
+            tag for tag in RARITY_VARIANT_TAGS
+            if re.search(rf"(?<![A-Z0-9]){re.escape(tag)}(?![A-Z0-9])", text_up)
+        ]
+        if text_rarity and not set(rarity_tags) & set(text_rarity):
+            return False
+    tags = [t for t in all_tags if t in FORM_VARIANT_TAGS]
     if tags:
         return all(
             re.search(rf"(?<![A-Z0-9]){re.escape(tag)}(?![A-Z0-9])", text_up)
@@ -1564,8 +1583,8 @@ def _select_snkr_reference(
     """
     揀 SNKR 參考價並回傳類型：SOLD = 最新已售價，ASK = 最低掛盤。
     sold_prices 同 active_floor_jpy 入到嚟之前已經過 _edition_compatible
-    同一 edition 篩選。同一 edition 入面，最低掛盤低過已售價就用掛盤價
-    並標示 ASK（唔再等差 >10%），唔好用高過現時買得到嘅價計折數。
+    同一 edition 篩選。Lau 2026-12-23 拍板：SOLD 優先，冇成交先用
+    ASK，唔邊個平揀邊個；標籤跟實際來源。
     """
     if not sold_prices:
         if allow_ask_reference and active_floor_jpy > 0:
@@ -1578,9 +1597,6 @@ def _select_snkr_reference(
         median = sample[len(sample) // 2]
         if chosen < median * 0.60 or chosen > median * 1.65:
             chosen = median
-
-    if allow_ask_reference and active_floor_jpy > 0 and active_floor_jpy < chosen:
-        return active_floor_jpy, "ASK"
 
     return chosen, "SOLD"
 
