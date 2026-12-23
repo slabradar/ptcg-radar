@@ -676,7 +676,20 @@ def card_tile(card, deals_by_url, rate, order=0, heading="h2", internal_cta=Fals
         discount = "999"
     prefix = "/zh" if locale == "zh" else "/en"
     if internal_cta:
-        cta = f'<div class="cta"><a class="btn" href="{prefix}/cards/{card["slug"]}/">{"查看價錢" if locale=="zh" else "View deal"}</a></div>'
+        # Only a true live deal (>=8% below the JP reference, same rule as
+        # the hub matrix) earns the filled-green "View deal" CTA. No-deal
+        # tiles (eBay —, or a listing not >=8% below) get a neutral
+        # secondary "View price guide" so the button never implies a deal
+        # that is not there. Applies to every internal tile: all 6 hubs
+        # plus related-card tiles on EN/ZH card pages.
+        live_deal = bool(deal and bench and total is not None
+                         and total <= bench * 0.92)
+        btn_class = "btn" if live_deal else "btn secondary"
+        if locale == "zh":
+            cta_label = "查看價錢"
+        else:
+            cta_label = "View deal" if live_deal else "View price guide"
+        cta = f'<div class="cta"><a class="{btn_class}" href="{prefix}/cards/{card["slug"]}/">{cta_label}</a></div>'
     else:
         cta = (f'<div class="cta"><a class="btn" href="{esc(ebay)}" target="_blank" rel="sponsored noopener" '
                f'data-track="ebay_click" data-slug="{card["slug"]}" data-listing="{listing}" '
@@ -1107,7 +1120,7 @@ def hub_content_sections(hub, members, deals_by_url, rate, jp_by_url=None):
 
 
 def hub_page(hub, cards, zh_cards, deals_by_url, rate, generated, jp_by_url=None):
-    slug, en_name, zh_name, _ = hub
+    slug, en_name, _zh_name, _ = hub
     members = [c for c in cards if hub in hubs_for(c)]
     zh_slugs = {c["slug"] for c in zh_cards}
     tiles = "".join(card_tile(c, deals_by_url, rate, order=i, heading="h2", internal_cta=True, jp_by_url=jp_by_url) for i, c in enumerate(members))
@@ -1133,7 +1146,7 @@ def hub_page(hub, cards, zh_cards, deals_by_url, rate, generated, jp_by_url=None
 <main>
 <p class="crumb"><a href="/en/">Home</a> / {esc(en_name)} price guides</p>
 <h1>{esc(en_name)} Japanese PSA 10 price guides</h1>
-<p class="note">{len(members)} verified card pages · {esc(zh_name)} · JP Sold primary, JP Ask (unverified) always labelled · last scan {esc((generated or "")[:10])}</p>
+<p class="note">{len(members)} verified card pages · JP Sold primary, JP Ask (unsold asking price) always labelled · last scan {esc((generated or "")[:10])}</p>
 {top_block}<div class="grid">{tiles}</div>
 {bottom_block}{('<section class="block"><h2>繁體中文卡頁</h2><div class="featuredlinks">' + zh_links + '</div></section>') if zh_links else ''}
 </main>
