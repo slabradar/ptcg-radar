@@ -606,9 +606,10 @@ def vs_label(total, bench, btype, listing="bin", locale="en"):
 def off_badge(total, bench, btype="SOLD", listing="bin", locale="en",
               ends_soon=False):
     """Image pill: L1 keeps the green % pill; L2-L4 are muted status
-    pills with no %. "ending soon" only when the auction ends within
-    24h (ends_soon, computed by the caller); otherwise the neutral
-    "Current bid" / "Auction" wording is used."""
+    pills with no %. EN pills never say "ending soon" (the tile already
+    shows a yellow Ending soon marker bottom-right); zh keeps
+    即將截標 only when the auction ends within 24h (ends_soon,
+    computed by the caller)."""
     label = vs_label(total, bench, btype, listing, locale)
     if not label:
         return ""
@@ -624,11 +625,11 @@ def off_badge(total, bench, btype="SOLD", listing="bin", locale="en",
             text = "出價 · 日本掛盤 · 即將截標" if ends_soon else "出價 · 日本掛盤"
     else:
         if tier == 2:
-            text = "Bid · ending soon" if ends_soon else "Current bid"
+            text = "Current bid"
         elif tier == 3:
             text = "JP Ask · not sold"
         else:
-            text = "Bid · JP Ask · ending soon" if ends_soon else "Bid · JP Ask"
+            text = "Bid · JP Ask"
     return f'<span class="offbadge muted">{text}</span>'
 
 

@@ -85,15 +85,19 @@ class TierLabelTest(unittest.TestCase):
                 pill = mod.off_badge(TOTAL, BENCH, btype, listing, locale)
                 self.assertIn('class="offbadge muted"', pill)
                 self.assertNotIn("%", pill)
-        # "ending soon" only inside the 24h gate; else neutral wording.
-        self.assertIn("Current bid",
-                      mod.off_badge(TOTAL, BENCH, "SOLD", "auction"))
-        self.assertNotIn("ending soon",
-                         mod.off_badge(TOTAL, BENCH, "SOLD", "auction"))
-        self.assertIn("Bid · ending soon", mod.off_badge(
-            TOTAL, BENCH, "SOLD", "auction", ends_soon=True))
+        # EN pill never says "ending soon" (yellow tile marker already
+        # does), even inside the 24h gate: L2 "Current bid", L4
+        # "Bid · JP Ask" only.
+        self.assertEqual(mod.off_badge(TOTAL, BENCH, "SOLD", "auction"),
+                         '<span class="offbadge muted">Current bid</span>')
+        self.assertEqual(
+            mod.off_badge(TOTAL, BENCH, "SOLD", "auction", ends_soon=True),
+            '<span class="offbadge muted">Current bid</span>')
         self.assertEqual(mod.off_badge(TOTAL, BENCH, "ASK", "auction"),
                          '<span class="offbadge muted">Bid · JP Ask</span>')
+        self.assertEqual(
+            mod.off_badge(TOTAL, BENCH, "ASK", "auction", ends_soon=True),
+            '<span class="offbadge muted">Bid · JP Ask</span>')
         self.assertIn("JP Ask · not sold",
                       mod.off_badge(TOTAL, BENCH, "ASK", "bin"))
 
