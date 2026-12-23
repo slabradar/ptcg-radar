@@ -158,5 +158,177 @@
     "set_names": {
       "play-promo-mew-013-jp-psa-10": "PLAY Promotional cards"
     }
+  },
+  "pikachu": {
+    "intro_en": "This hub tracks {count} Japanese Pikachu PSA 10 price pages on SlabRadar, most of them promotional cards from Pokémon Center openings, campaigns and special boxes, plus a 2002 McDonald's holo and fixed-deck prints. Each page compares live eBay listings, shipping included, against a Japanese market reference drawn mainly from SNKRDUNK. A completed Japanese sale is labelled JP Sold and always preferred; when only an unsold Japanese listing exists, it is labelled JP Ask and never presented as a sale. A card only surfaces as a deal when its eBay total is at least 8% below that reference.",
+    "matrix_note_en": "Every Pikachu page on SlabRadar, with live Japanese reference and deal status, generated from the latest scan.",
+    "set_names": {
+      "stamp-box-pikachu-227-s-p-jp-psa-10": "S-P Promotional cards — Pokémon Stamp Box",
+      "reds-pikachu-270-sm-p-jp-psa-10": "SM-P Promotional cards",
+      "mega-tokyo-pikachu-098-xy-p-jp-psa-10": "XY-P Promotional cards",
+      "kanazawa-pikachu-147-s-p-jp-psa-10": "S-P Promotional cards",
+      "cherry-blossom-afro-pikachu-211-sm-p-jp-psa-10": "SM-P Promotional cards",
+      "rescue-team-dx-pikachu-036-s-p-jp-psa-10": "S-P Promotional cards",
+      "pretend-comedian-pikachu-407-sm-p-jp-psa-10": "SM-P Promotional cards",
+      "pikachu-7eleven-bento-154-xy-p-jp-psa-10": "XY-P Promotional cards",
+      "pretend-magikarp-pikachu-150-xy-p-jp-psa-10": "XY-P Promotional cards",
+      "yokohama-pikachu-280-sm-p-jp-psa-10": "SM-P Promotional cards",
+      "tohoku-pikachu-088-sm-p-jp-psa-10": "SM-P Promotional cards",
+      "cosplay-pikachu-099-xy-p-jp-psa-10": "XY-P Promotional cards",
+      "pikachu-daiichi-pan-259-xy-p-jp-psa-10": "XY-P Promotional cards",
+      "pikachu-400-sm-p-jp-psa-10": "SM-P Promotional cards",
+      "pikachu-068-sm-p-jp-psa-10": "SM-P Promotional cards",
+      "pikachu-start-deck-764-jp-psa-10": "Start Deck 100 Battle Collection"
+    },
+    "release_types": {
+      "pretend-team-skull-pikachu-jp-psa-10": "SM-P promotional card, Sun & Moon Special Box, 2016",
+      "poncho-wearing-pikachu-jp-psa-10": "XY-P promotional card, Pikachu Mega Campaign, 2015",
+      "dp-card-exchange-pikachu-jp-psa-10": "DP-P promotional card, DP Card Exchange, 2007",
+      "pikachu-m-lv-x-jp-psa-10": "DPt-P promotional card, 2009",
+      "shibuyas-pikachu-jp-psa-10": "S-P promotional card, Pokémon Center Shibuya opening, 2019",
+      "tea-party-pikachu-jp-psa-10": "SM-P promotional card, Pokémon Center Kyoto renewal",
+      "stamp-box-pikachu-227-s-p-jp-psa-10": "S-P promotional card, Pokémon Stamp Box, 2021",
+      "reds-pikachu-270-sm-p-jp-psa-10": "SM-P promotional card, 20th anniversary celebrations",
+      "mega-tokyo-pikachu-098-xy-p-jp-psa-10": "XY-P promotional card, Pokémon Center Mega Tokyo opening, 2014",
+      "pikachu-ex-001-030-jp-psa-10": "2023 Pokémon World Championships Yokohama deck card",
+      "pikachu-start-deck-764-jp-psa-10": "Start Deck 100 Battle Collection card, 2025",
+      "kanazawa-pikachu-147-s-p-jp-psa-10": "S-P promotional card, Pokémon Center Kanazawa opening, 2020",
+      "cherry-blossom-afro-pikachu-211-sm-p-jp-psa-10": "SM-P promotional card, Pokémon Center Tokyo DX opening, 2018",
+      "rescue-team-dx-pikachu-036-s-p-jp-psa-10": "S-P promotional card, Pokémon Mystery Dungeon: Rescue Team DX, 2020",
+      "pretend-comedian-pikachu-407-sm-p-jp-psa-10": "SM-P promotional card, 2019",
+      "pikachu-7eleven-bento-154-xy-p-jp-psa-10": "XY-P promotional card, 7-Eleven bento box campaign, 2015",
+      "pretend-magikarp-pikachu-150-xy-p-jp-psa-10": "XY-P promotional card, Hiroshima Special Box, 2015",
+      "yokohama-pikachu-280-sm-p-jp-psa-10": "SM-P promotional card, Pokémon Center Yokohama reopening, 2018",
+      "tohoku-pikachu-088-sm-p-jp-psa-10": "SM-P promotional card, Pokémon Center Tohoku reopening, 2017",
+      "cosplay-pikachu-099-xy-p-jp-psa-10": "XY-P promotional card, 2014",
+      "pikachu-daiichi-pan-259-xy-p-jp-psa-10": "XY-P promotional card, Daiichi Pan campaign, 2016",
+      "pikachu-400-sm-p-jp-psa-10": "SM-P promotional card, Sun & Moon era",
+      "pikachu-mcdonalds-010-018-jp-psa-10": "McDonald's Pokémon-e Minimum Pack holo, 2002",
+      "pikachu-068-sm-p-jp-psa-10": "SM-P promotional card, Champion's League Okayama, 2017"
+    },
+    "traps_en": [
+      [
+        "Poncho Pikachu 203/XY-P vs the same art as 275/XY-P",
+        "Kouki Saitou's Mega Audino, Mega Lucario and Mega Slowbro poncho art was printed twice: 203/XY-P for the 2015 Pikachu Mega Campaign and 275/XY-P as a 2016 Pokémon Center Mega Battle Play Points reward. Same illustration, different number and distribution, so the PSA label number decides which card you are pricing."
+      ],
+      [
+        "Pretend pairs: 150 vs 151, and 013 vs 014",
+        "Pretend Magikarp Pikachu 150/XY-P shipped in the 2015 Hiroshima Special Box beside Pretend Gyarados Pikachu 151/XY-P, while Pretend Team Skull Pikachu 013/SM-P has its own partner print at 014/SM-P. Pair and sealed-box listings are not single-card prices; match the full number before comparing."
+      ],
+      [
+        "City Pikachu lookalikes: check name, number and logo",
+        "Pokémon Center openings and renewals produced a family of similar Pikachu promos — Mega Tokyo 098/XY-P, Tohoku 088/SM-P, Yokohama 280/SM-P, Shibuya 002/S-P and Kanazawa 147/S-P among them. A title saying only Pikachu promo PSA 10 proves nothing: city name, full promo number and the store logo on the card must all agree."
+      ]
+    ],
+    "pricing_en": "Read the references separately: a campaign giveaway, a special-box print and a 2002 McDonald's holo answer to different supply and collectors, so never average them into one Pikachu price. SlabRadar rescans its tracked eBay marketplaces roughly every 30 minutes; auction figures are current bids, not final prices. A gap against JP Sold compares with a completed Japanese sale, while a gap against JP Ask only measures distance from an unsold asking price. Before bidding, verify the full promo number and suffix, PSA label and certificate, seller record, and delivered total including shipping and taxes.",
+    "faq_en": [
+      [
+        "Which Japanese Pikachu PSA 10 cards does SlabRadar track?",
+        "The matrix above links every tracked Pikachu page, from Pretend Magikarp Pikachu 150/XY-P and Poncho-wearing Pikachu 203/XY-P to Shibuya's Pikachu 002/S-P and the McDonald's holo 010/018. A Pikachu printing not listed there has no SlabRadar price page yet."
+      ],
+      [
+        "Why do Pikachu promo references differ so much?",
+        "Distribution differs: some were Pokémon Center purchase gifts, some came only inside special boxes, and a few were event or league rewards. Each reference is for that exact printing in PSA 10, so match an eBay listing to the matrix row with its full number and suffix."
+      ],
+      [
+        "Was Poncho-wearing Pikachu 203/XY-P pulled from a booster pack?",
+        "No. The 203/XY-P print was a Pikachu Mega Campaign gift at participating Pokémon Centers in Japan from 12 December 2015, given with a qualifying TCG purchase, and it was not officially released in English. The same artwork returned as 275/XY-P for players who accumulated Play Points at the 2016 Pokémon Center Mega Battle, so check which number the PSA label shows."
+      ]
+    ]
+  },
+  "promo": {
+    "intro_en": "This hub tracks {count} Japanese promotional-card PSA 10 price pages on SlabRadar, spanning magazine inserts, membership kits, store and film campaigns, and special boxes from the P and T promo eras to S-P. Most were never booster pulls: supply was set by the campaign, not by pack odds. Each page compares live eBay listings, shipping included, against a Japanese market reference drawn mainly from SNKRDUNK. A completed Japanese sale is labelled JP Sold and always preferred; when only an unsold Japanese listing exists, it is labelled JP Ask and never presented as a sale. A card only surfaces as a deal when its eBay total is at least 8% below that reference.",
+    "matrix_note_en": "Every promotional-card page on SlabRadar, with live Japanese reference and deal status, generated from the latest scan.",
+    "set_names": {
+      "stamp-box-pikachu-227-s-p-jp-psa-10": "S-P Promotional cards — Pokémon Stamp Box",
+      "reds-pikachu-270-sm-p-jp-psa-10": "SM-P Promotional cards",
+      "mega-tokyo-pikachu-098-xy-p-jp-psa-10": "XY-P Promotional cards",
+      "kanazawa-pikachu-147-s-p-jp-psa-10": "S-P Promotional cards",
+      "cherry-blossom-afro-pikachu-211-sm-p-jp-psa-10": "SM-P Promotional cards",
+      "rescue-team-dx-pikachu-036-s-p-jp-psa-10": "S-P Promotional cards",
+      "pretend-comedian-pikachu-407-sm-p-jp-psa-10": "SM-P Promotional cards",
+      "pikachu-7eleven-bento-154-xy-p-jp-psa-10": "XY-P Promotional cards",
+      "pretend-magikarp-pikachu-150-xy-p-jp-psa-10": "XY-P Promotional cards",
+      "yokohama-pikachu-280-sm-p-jp-psa-10": "SM-P Promotional cards",
+      "tohoku-pikachu-088-sm-p-jp-psa-10": "SM-P Promotional cards",
+      "cosplay-pikachu-099-xy-p-jp-psa-10": "XY-P Promotional cards",
+      "pikachu-daiichi-pan-259-xy-p-jp-psa-10": "XY-P Promotional cards",
+      "pikachu-400-sm-p-jp-psa-10": "SM-P Promotional cards",
+      "pikachu-068-sm-p-jp-psa-10": "SM-P Promotional cards",
+      "stamp-box-cramorant-226-s-p-jp-psa-10": "S-P Promotional cards — Pokémon Stamp Box",
+      "snorlax-dominos-126-dp-p-jp-psa-10": "DP-P Promotional cards",
+      "eevee-7eleven-235-bw-p-jp-psa-10": "BW-P Promotional cards",
+      "rayquaza-nobunaga-144-bw-p-jp-psa-10": "BW-P Promotional cards",
+      "hoopa-155-xy-p-jp-psa-10": "XY-P Promotional cards",
+      "play-promo-mew-013-jp-psa-10": "PLAY Promotional cards",
+      "lugia-worlds-047-l-p-jp-psa-10": "L-P Promotional cards",
+      "rayquaza-ex-corocoro-123-xy-p-jp-psa-10": "XY-P Promotional cards",
+      "dragonite-trainers-018-t-jp-psa-10": "T Promotional cards"
+    },
+    "release_types": {
+      "pretend-team-skull-pikachu-jp-psa-10": "SM-P promotional card, Sun & Moon Special Box, 2016",
+      "poncho-wearing-pikachu-jp-psa-10": "XY-P promotional card, Pikachu Mega Campaign, 2015",
+      "dp-card-exchange-pikachu-jp-psa-10": "DP-P promotional card, DP Card Exchange, 2007",
+      "pikachu-m-lv-x-jp-psa-10": "DPt-P promotional card, 2009",
+      "shibuyas-pikachu-jp-psa-10": "S-P promotional card, Pokémon Center Shibuya opening, 2019",
+      "tea-party-pikachu-jp-psa-10": "SM-P promotional card, Pokémon Center Kyoto renewal",
+      "stamp-box-pikachu-227-s-p-jp-psa-10": "S-P promotional card, Pokémon Stamp Box, 2021",
+      "reds-pikachu-270-sm-p-jp-psa-10": "SM-P promotional card, 20th anniversary celebrations",
+      "mega-tokyo-pikachu-098-xy-p-jp-psa-10": "XY-P promotional card, Pokémon Center Mega Tokyo opening, 2014",
+      "kanazawa-pikachu-147-s-p-jp-psa-10": "S-P promotional card, Pokémon Center Kanazawa opening, 2020",
+      "cherry-blossom-afro-pikachu-211-sm-p-jp-psa-10": "SM-P promotional card, Pokémon Center Tokyo DX opening, 2018",
+      "rescue-team-dx-pikachu-036-s-p-jp-psa-10": "S-P promotional card, Pokémon Mystery Dungeon: Rescue Team DX, 2020",
+      "pretend-comedian-pikachu-407-sm-p-jp-psa-10": "SM-P promotional card, 2019",
+      "pikachu-7eleven-bento-154-xy-p-jp-psa-10": "XY-P promotional card, 7-Eleven bento box campaign, 2015",
+      "pretend-magikarp-pikachu-150-xy-p-jp-psa-10": "XY-P promotional card, Hiroshima Special Box, 2015",
+      "yokohama-pikachu-280-sm-p-jp-psa-10": "SM-P promotional card, Pokémon Center Yokohama reopening, 2018",
+      "tohoku-pikachu-088-sm-p-jp-psa-10": "SM-P promotional card, Pokémon Center Tohoku reopening, 2017",
+      "cosplay-pikachu-099-xy-p-jp-psa-10": "XY-P promotional card, 2014",
+      "pikachu-daiichi-pan-259-xy-p-jp-psa-10": "XY-P promotional card, Daiichi Pan campaign, 2016",
+      "pikachu-400-sm-p-jp-psa-10": "SM-P promotional card, Sun & Moon era",
+      "pikachu-mcdonalds-010-018-jp-psa-10": "McDonald's Pokémon-e Minimum Pack holo, 2002",
+      "pikachu-068-sm-p-jp-psa-10": "SM-P promotional card, Champion's League Okayama, 2017",
+      "mcdonalds-promo-umbreon-jp-psa-10": "McDonald's P promotional card, 2002",
+      "uniqlo-rayquaza-jp-psa-10": "XY-P promotional card, Uniqlo T-shirt campaign, 2016",
+      "armored-mewtwo-jp-psa-10": "SM-P promotional card, Mewtwo Strikes Back Evolution film gift, 2019",
+      "stamp-box-cramorant-226-s-p-jp-psa-10": "S-P promotional card, Pokémon Stamp Box, 2021",
+      "snorlax-dominos-126-dp-p-jp-psa-10": "DP-P promotional card, Domino's Pizza campaign, 2008",
+      "eevee-7eleven-235-bw-p-jp-psa-10": "BW-P promotional card, Pokémon Fair at 7-Eleven, 2013",
+      "rayquaza-nobunaga-144-bw-p-jp-psa-10": "BW-P promotional card, Pokémon + Nobunaga's Ambition first-print bonus",
+      "hoopa-155-xy-p-jp-psa-10": "XY-P promotional card, Hoopa rings giveaway",
+      "play-promo-mew-013-jp-psa-10": "PLAY promotional card, Pokémon Players Club continuation kit, 2004",
+      "lugia-worlds-047-l-p-jp-psa-10": "L-P promotional card, 2010 World Championships",
+      "rayquaza-ex-corocoro-123-xy-p-jp-psa-10": "XY-P promotional card, CoroCoro magazine, 2015",
+      "dragonite-trainers-018-t-jp-psa-10": "T promotional card, Pokémon Card Trainers magazine Vol. 19, 2002"
+    },
+    "traps_en": [
+      [
+        "Same number, different suffix: 013/SM-P is not 013/PLAY",
+        "Japanese promo numbering restarts with each era's suffix, so the digits alone identify nothing: 013/SM-P is Pretend Team Skull Pikachu, while 013/PLAY is _____'s Mew. XY-P, SM-P, S-P, BW-P, DP-P, PLAY, L-P and T are different runs — always read the full number including its suffix."
+      ],
+      [
+        "Japanese promo vs English print with shared artwork",
+        "Some campaign art later appeared in English with a different number and market, and many Japanese promos were never released in English at all. Shared artwork is not a shared price: check the card language and full promo number on the PSA label, not just the illustration in the listing photo."
+      ],
+      [
+        "Fixed distribution is not a rarity claim",
+        "A magazine insert, a Players Club kit card and a World Championships promo reached collectors through completely different channels, and sealed boxes or companion pairs still trade beside the singles. Verify the distribution channel and number for the exact printing, and never price a single slab from a sealed or pair listing."
+      ]
+    ],
+    "pricing_en": "Read the references separately: a 2002 magazine insert, a membership-kit promo and a Pokémon Center campaign gift answer to different supply and collectors, so never blend them into one promo price. SlabRadar rescans its tracked eBay marketplaces roughly every 30 minutes; auction figures are current bids, not final prices. A gap against JP Sold compares with a completed Japanese sale, while a gap against JP Ask only measures distance from an unsold asking price. Before bidding, verify the full number and suffix, PSA label and certificate, seller record, and delivered total including shipping and taxes.",
+    "faq_en": [
+      [
+        "Which Japanese promotional PSA 10 cards does SlabRadar track?",
+        "The matrix above links every tracked promotional-card page, from Dragonite 018/T and _____'s Mew 013/PLAY to Armored Mewtwo 365/SM-P and the Stamp Box pair 226/S-P and 227/S-P. A promo printing not listed there has no SlabRadar price page yet."
+      ],
+      [
+        "How do I read a Japanese promo number?",
+        "Read the digits and suffix together: the suffix names the promo run and era, such as XY-P, SM-P or S-P, while older runs use PLAY, L-P, T or P. The same digits recur across runs for unrelated cards, so a listing that drops the suffix cannot be matched to a reference safely."
+      ],
+      [
+        "How was Dragonite 018/T distributed?",
+        "It was a magazine insert, not a booster pull: Dragonite 018/T came with Volume 19 of Pokémon Card Trainers magazine in November 2002, alongside Dratini 016/T and Dragonair 017/T, completing that issue's three-card evolution line. T promos carry a book-and-card symbol instead of the usual promo star, and the card was not officially released in English."
+      ]
+    ]
   }
 }

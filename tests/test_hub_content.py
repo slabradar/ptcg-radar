@@ -7,7 +7,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-EXPANDED = ("charizard", "umbreon", "gengar", "mew")
+EXPANDED = ("pikachu", "charizard", "umbreon", "gengar", "mew", "promo")
 ALL_HUBS = ("pikachu", "charizard", "umbreon", "gengar", "mew", "promo")
 
 
@@ -46,19 +46,28 @@ class HubContentTests(unittest.TestCase):
         cls.cards = json.loads((ROOT / "en_cards.json").read_text())
 
     def members(self, hub):
-        keys = {"charizard": ["charizard"], "umbreon": ["umbreon"],
+        keys = {"pikachu": ["pikachu"],
+                "charizard": ["charizard"], "umbreon": ["umbreon"],
                 "gengar": ["gengar"],
-                "mew": ["mew ex", "'s mew", " mew "]}[hub]
+                "mew": ["mew ex", "'s mew", " mew "],
+                "promo": ["promo", "-p ", "/sm-p", "/xy-p", "/s-p",
+                          "/bw-p", "/dp-p"]}[hub]
         return [c for c in self.cards
                 if any(k in (c["english_name"] + " " + c["set_name_en"]
                              + " " + c["card_number"]).lower() + " "
                        for k in keys)]
 
     def test_expanded_hubs_word_count(self):
+        # Small hubs keep the 550-800 band. Pikachu (24 members) and
+        # Promo (34 members) repeat every member in the matrix and the
+        # tile grid, so their bands scale with member count instead of
+        # forcing thinner prose.
+        bands = {"pikachu": (1400, 1900), "promo": (1750, 2300)}
         for hub in EXPANDED:
             words = visible_words(self.pages[hub])
-            self.assertGreaterEqual(words, 550, f"{hub}: {words}")
-            self.assertLessEqual(words, 800, f"{hub}: {words}")
+            low, high = bands.get(hub, (550, 800))
+            self.assertGreaterEqual(words, low, f"{hub}: {words}")
+            self.assertLessEqual(words, high, f"{hub}: {words}")
 
     def test_matrix_links_every_member_no_orphans(self):
         for hub in EXPANDED:
@@ -156,6 +165,28 @@ class HubContentTests(unittest.TestCase):
         self.assertIn("013/PLAY", mew_q3[0])
         self.assertIn("Continuation Kits", mew_q3[1])
         self.assertIn("second straight season", mew_q3[1])
+        pikachu_q3 = content["pikachu"]["faq_en"][2]
+        promo_q3 = content["promo"]["faq_en"][2]
+        for q, _a in (pikachu_q3, promo_q3):
+            self.assertNotIn("No \u22658% deal now", q)
+        self.assertIn("203/XY-P", pikachu_q3[0])
+        self.assertIn("booster", pikachu_q3[0])
+        self.assertIn("Pikachu Mega Campaign", pikachu_q3[1])
+        self.assertIn("275/XY-P", pikachu_q3[1])
+        self.assertIn("018/T", promo_q3[0])
+        self.assertIn("Volume 19", promo_q3[1])
+        self.assertIn("016/T", promo_q3[1])
+        self.assertIn("017/T", promo_q3[1])
+
+    def test_release_types_cover_every_member_no_chinese_leak(self):
+        content = json.loads((ROOT / "hub_content.json").read_text())
+        for hub in EXPANDED:
+            release = content[hub].get("release_types") or {}
+            for card in self.members(hub):
+                self.assertIn(card["slug"], release,
+                              f"{hub}: {card['slug']}")
+            self.assertNotRegex(json.dumps(content[hub], ensure_ascii=False),
+                                r"[\u4e00-\u9fff]", hub)
 
     def test_no_invented_pop_or_price_in_hub_content(self):
         content = (ROOT / "hub_content.json").read_text()
