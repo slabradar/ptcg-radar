@@ -1,1 +1,1771 @@
-{"pokemon-151-charizard-ex-jp-psa-10": {"about_en": "Charizard ex 201/165 is the Special Art Rare from Pokémon Card 151 (SV2a), the Japanese set released on 16 June 2023 covering the original 151 Pokémon. Illustrated by miki kudo, it shows Charizard flying from a volcanic crater under a full moon. It is a Fire-type Stage 2 Pokémon ex with 330 HP.", "about_zh": "噴火龍ex 201/165 係日版「寶可夢卡牌151」（SV2a）嘅 SAR，2023 年 6 月 16 日喺日本發售，插畫由 miki kudo 繪畫，畫面係噴火龍喺火山口上空飛翔。呢個系列收錄最初 151 隻寶可夢，呢張係全系列最受關注嘅追逐卡之一。", "card_number": "201/165", "era": "Scarlet & Violet", "faq_en": [["Is the Japanese 201/165 the same card as English 199/165?", "Same artwork by miki kudo, different printing. The Japanese card is numbered 201/165 with SAR rarity printed on the card; the English print is 199/165. They trade at different prices, so check the number on the PSA label before bidding."], ["Why is eBay sometimes cheaper than Japan for this card?", "Japanese supply is deep and SNKRDUNK asking prices reflect domestic demand. Overseas auctions ending at off-peak hours, or listings with poor titles, can close below the Japanese reference. The gap is not guaranteed — always compare against sold prices, not asking prices."], ["Should I buy the PSA 10 or grade a raw copy?", "Work through the full cost first: raw card price, grading fee, round-trip shipping, and the chance it does not come back a 10. SlabRadar does not publish a grading ROI figure for this card until it has a reliable raw-price basis."], ["How often is this page updated?", "About every 30 minutes. Auction prices are the current bid at scan time and can rise before the listing ends."]], "faq_zh": [["日版 201/165 同英文版 199/165 係咪同一張？", "圖一樣，印刷唔同。日版編號 201/165、卡面印 SAR；英文版 199/165。兩者市價唔同，落標前對清楚 PSA 標籤上面嘅編號同語言，唔好買錯版。"], ["點解 eBay 有時平過日本？", "日本本土供應多，SNKRDUNK 掛盤價反映日本國內需求；海外拍賣如果喺冷門時段截標，或者標題寫得差，成交價可以低過日本參考價。但唔係必然平，比較嗰陣要用成交價，唔好用掛盤價計折數自欺。"], ["喺香港／台灣買 eBay 要留意咩？", "先確認賣家寄唔寄你所在地、運費幾多，本頁價錢已連運費估算，標「運費估算」嘅盤要再核實。再睇賣家評價同 slab 照片，編號、語言、PSA 分數三樣對齊先好出價。"], ["買 PSA 10 定買裸卡自己送評？", "原則上要計齊裸卡價、評級費、來回運費，同埋拎唔到 10 分嘅機會，先同直接買 PSA 10 比較；未計清楚之前，唔好當送評一定平啲。SlabRadar 未有可靠裸卡口徑之前，唔會俾送評回報數字。"]], "hubs": ["charizard"], "illustrator": "miki kudo", "name_en": "Charizard ex", "name_zh_hk": "噴火龍ex", "name_zh_tw": "噴火龍ex", "official_image_source_label": "Pokémon Card Game official card search (Japan)", "official_image_source_url": "https://www.pokemon-card.com/card-search/details.php/card/43986", "official_image_url": "https://www.pokemon-card.com/assets/images/card_images/large/SV2a/043986_P_RIZADONEX.jpg", "pokemon": "Charizard", "rarity": "SAR", "related_en": ["charizard-half-deck-charizard-g-lv-x-jp-psa-10", "umbreon-ex-sar-217-187-jp-psa-10"], "related_zh": ["umbreon-ex-sar-217-187-jp-psa-10", "shiny-treasure-ex-mew-ex-jp-psa-10", "high-class-deck-gengar-vmax-jp-psa-10"], "release_date": "2023-06-16", "set_code": "SV2a", "set_name_en": "Pokémon Card 151", "set_name_zh": "寶可夢卡牌151", "variant_note_en": "Do not confuse it with the English print: same artwork, different printing and number (199/165 in the English 151 set). Prices on this page are for the Japanese 201/165 PSA 10 only.", "variant_note_zh": "買之前先認編號：英文版同圖但編號係 199/165，係另一種印刷，價錢唔同。本頁所有價錢只對日版 201/165 PSA 10。"}}
+{
+ "armored-mewtwo-jp-psa-10": {
+  "about_en": "Armored Mewtwo 365/SM-P is a Japanese Sun & Moon era promotional card credited to 2019 Pikachu Project. It was given, together with a special Mewtwo Ga-Olé disk, to the first three million attendees of the film Mewtwo Strikes Back—Evolution in Japanese cinemas from its opening on 12 July 2019, while stocks lasted. The full-art image shows Mewtwo restrained in black armour and carries the film logo in the lower right. An English version, SM228, was included in the Fall 2019 Collector Chest without that logo, so language and numbering must be checked separately.",
+  "about_zh": "裝甲超夢夢 365/SM-P 為太陽與月亮時期的日版推廣卡，插畫署名 2019 Pikachu Project。配合電影《超夢夢的逆襲 EVOLUTION》於二零一九年七月十二日在日本上映，此卡連同特別版圓盤贈予首三百萬名觀眾，送完即止。全圖展示被黑色拘束裝甲限制的超夢夢，右下角印有電影標誌。英文版 SM228 收錄於秋季收藏箱且沒有該標誌。",
+  "card_number": "365/SM-P",
+  "era": "Sun & Moon",
+  "faq_en": [
+   [
+    "How was Armored Mewtwo 365/SM-P distributed in Japan?",
+    "It was a cinema attendance gift for Mewtwo Strikes Back—Evolution, which opened in Japan on 12 July 2019. The first three million attendees were to receive the card with a special Mewtwo Ga-Olé disk, while stocks lasted."
+   ],
+   [
+    "How does Japanese 365/SM-P differ from English SM228?",
+    "The Japanese print is numbered 365/SM-P and features the film logo in the lower right of the illustration. The English SM228 version came in the Fall 2019 Collector Chest and does not carry that logo."
+   ],
+   [
+    "How does SlabRadar compare prices for this card?",
+    "SlabRadar compares live eBay PSA 10 listings for the Japanese 365/SM-P print, including shipping where shown, against Japanese market references such as SNKRDUNK. Sold and asking prices are kept separate, so check which type of reference a listing is compared with before deciding."
+   ],
+   [
+    "Is a lower eBay price guaranteed to be a bargain?",
+    "No. Prices move, listings end, and shipping, taxes and seller terms differ. Treat any gap as a prompt to verify the exact card number, PSA label and cert, total delivered cost and seller record — not as a guaranteed saving or future return."
+   ]
+  ],
+  "faq_zh": [
+   [
+    "裝甲超夢夢 365/SM-P 在日本如何派發？",
+    "此卡為電影《超夢夢的逆襲 EVOLUTION》的入場禮物，電影於二零一九年七月十二日在日本上映。首三百萬名觀眾可獲贈此卡及特別版超夢夢 Ga-Olé 圓盤，送完即止。"
+   ],
+   [
+    "日版 365/SM-P 與英文版 SM228 有何分別？",
+    "日版編號為 365/SM-P，插畫右下角印有電影標誌；英文版 SM228 收錄於二零一九年秋季收藏箱，並沒有該電影標誌。"
+   ],
+   [
+    "SlabRadar 如何比較這張卡的價格？",
+    "SlabRadar 會將 eBay 上日版 365/SM-P PSA 10 的即時盤價（連所示運費）與 SNKRDUNK 等日本市價參考對照，並分清成交價與放售價。落單前請先確認對照的是哪一種價格。"
+   ],
+   [
+    "eBay 較平就一定抵買嗎？",
+    "不一定。價格會變動，盤口亦會結束，運費、稅項及賣家條款各有不同。價差只應視為核對卡號、PSA 標籤與證書編號、到手總成本及賣家紀錄的提示，並非保證平價或回報。"
+   ]
+  ],
+  "hubs": [
+   "promo"
+  ],
+  "illustrator": "2019 Pikachu Project",
+  "name_en": "Armored Mewtwo",
+  "name_zh_hk": "裝甲超夢夢",
+  "name_zh_tw": "裝甲超夢",
+  "official_image_source_label": "Pokémon Card Game official card search (Japan)",
+  "official_image_source_url": "https://www.pokemon-card.com/card-search/details.php/card/36987",
+  "official_image_url": "https://www.pokemon-card.com/assets/images/card_images/large/SMP/036987_P_AMADOMYUUTSU.jpg",
+  "pokemon": "Mewtwo",
+  "rarity": "Promo",
+  "related_en": [
+   "expedition-mewtwo-jp-psa-10",
+   "shiny-treasure-ex-mew-ex-jp-psa-10"
+  ],
+  "related_zh": [
+   "shiny-treasure-ex-mew-ex-jp-psa-10",
+   "poncho-wearing-pikachu-jp-psa-10"
+  ],
+  "release_date": "2019-07-12",
+  "set_code": "SM-P",
+  "set_name_en": "SM-P Promotional cards",
+  "set_name_zh": "SM-P 推廣卡",
+  "variant_note_en": "Japanese cinema print 365/SM-P with the Mewtwo Strikes Back—Evolution logo. The English counterpart is SM228 from the Fall 2019 Collector Chest and lacks the film logo.",
+  "variant_note_zh": "此為印有《超夢夢的逆襲 EVOLUTION》電影標誌的日版戲院派發卡 365/SM-P。英文版為二零一九年秋季收藏箱內的 SM228，並沒有電影標誌。"
+ },
+ "charizard-half-deck-charizard-g-lv-x-jp-psa-10": {
+  "about_en": "Charizard G LV.X 002/016 is the holo Level-Up card from the Charizard half of Japan's Garchomp vs Charizard SP Deck Kit, released on 6 March 2009 alongside Beat of the Frontier. The G marks it as Team Galactic boss Cyrus's Pokémon, a Platinum-era SP concept, and it levels up from Charizard G in the same deck. Wataru Kawahara's artwork, the Call for Power Poké-Power and the 150-damage Malevolent Fire attack make it the centrepiece of the 16-card half deck. Because it came in a fixed deck rather than booster packs, condition and edition stamps matter more than pull rates when comparing copies.",
+  "about_zh": "噴火龍G LV.X 002/016出自日本《對戰入門包SP「烈咬陸鯊VS噴火龍」》噴火龍牌組，二零零九年三月六日發售。G代表銀河隊首領赤日的寶可夢，屬白金世代SP設計，須由同牌組的噴火龍G升級。繪師為Wataru Kawahara，招式「地獄火焰」造成一百五十點傷害，是十六張半副牌組核心。屬固定牌組而非擴充包，比較副本時品相與版次標記更重要。",
+  "card_number": "002/016",
+  "era": "DPt (Platinum)",
+  "faq_en": [
+   [
+    "Which product is Charizard G LV.X 002/016 from?",
+    "The Charizard half deck of the Japanese Garchomp vs Charizard SP Deck Kit, released 6 March 2009."
+   ],
+   [
+    "Who illustrated it?",
+    "Wataru Kawahara."
+   ],
+   [
+    "What does the G mean?",
+    "It denotes Team Galactic — this is Cyrus's Charizard, an SP Pokémon from the Platinum era."
+   ],
+   [
+    "Is the English version the same card?",
+    "No. English prints are Supreme Victors 143/147 and the DP45 promo with different artwork; this page tracks the Japanese 002/016."
+   ]
+  ],
+  "faq_zh": [
+   [
+    "噴火龍G LV.X 002/016出自哪個產品？",
+    "出自日本《對戰入門包SP「烈咬陸鯊VS噴火龍」》的噴火龍牌組，二零零九年三月六日發售。"
+   ],
+   [
+    "繪師是誰？",
+    "由Wataru Kawahara繪製。"
+   ],
+   [
+    "卡名中的G代表甚麼？",
+    "代表銀河隊，即首領赤日的寶可夢，屬白金世代的SP寶可夢。"
+   ],
+   [
+    "英文版是同一張卡嗎？",
+    "不是。英文版為《Supreme Victors》143/147及插圖不同的DP45特典卡；本頁追蹤日版002/016。"
+   ]
+  ],
+  "hubs": [
+   "charizard"
+  ],
+  "illustrator": "Wataru Kawahara",
+  "name_en": "Charizard G LV.X",
+  "name_zh_hk": "噴火龍G LV.X",
+  "name_zh_tw": "噴火龍G LV.X",
+  "official_image_source_label": "Pokémon Card Game official card search (Japan)",
+  "official_image_source_url": "https://www.pokemon-card.com/card-search/details.php/card/23030",
+  "official_image_url": "https://www.pokemon-card.com/assets/images/card_images/large/DPt3-Sl/023030_P_RIZADONGGINGA.gif",
+  "pokemon": "Charizard",
+  "rarity": "No rarity symbol (holo LV.X)",
+  "related_en": [
+   "pokemon-151-charizard-ex-jp-psa-10",
+   "uniqlo-rayquaza-jp-psa-10",
+   "holon-research-tower-rayquaza-jp-psa-10"
+  ],
+  "related_zh": [
+   "pokemon-151-charizard-ex-jp-psa-10",
+   "rayquaza-nobunaga-144-bw-p-jp-psa-10",
+   "armored-mewtwo-jp-psa-10"
+  ],
+  "release_date": "2009-03-06",
+  "set_code": "Pt-C",
+  "set_name_en": "Garchomp vs Charizard SP Deck Kit — Charizard Half Deck",
+  "set_name_zh": "對戰入門包SP「烈咬陸鯊VS噴火龍」（噴火龍牌組）",
+  "variant_note_en": "Japanese copies exist with and without the 1st Edition stamp; check the stamp and the PSA label wording before comparing prices. Do not confuse it with the English Supreme Victors 143/147 print or the DP45 Black Star Promo, which uses different, English-exclusive artwork by the same artist.",
+  "variant_note_zh": "日版分為有「1st Edition」標記與無標記版本，比較價格前須核對卡面標記及PSA標籤寫法。切勿與英文版《Supreme Victors》143/147或DP45黑色之星特典卡混淆，後者雖由同一繪師繪製，卻是英文版獨有插圖。"
+ },
+ "cherry-blossom-afro-pikachu-211-sm-p-jp-psa-10": {
+  "about_en": "Cherry Blossom Afro Pikachu 211/SM-P is a Japanese Sun & Moon promotional card released from 14 March 2018 to celebrate the opening of Pokémon Center Tokyo DX. Illustrated by Kouki Saitou, it shows Pikachu wearing a pink afro of cherry blossoms, a reference to hanami, the Japanese custom of viewing trees in bloom. Customers received the card when buying at least five booster packs at participating Pokémon Center or Pokémon Store locations, while stocks lasted. It was not pulled from a booster set, and Bulbapedia lists it as not officially released in English.",
+  "about_zh": "櫻花爆炸頭比卡超 211/SM-P 是日版太陽＆月亮特典卡，自 2018 年 3 月 14 日為慶祝 Pokémon Center Tokyo DX 開幕推出。插畫由 Kouki Saitou 繪製，比卡超頂著粉紅櫻花爆炸頭，呼應賞花習俗。顧客在參與店舖購買至少五包補充包可獲贈，送完即止，並非抽包卡。",
+  "card_number": "211/SM-P",
+  "era": "Sun & Moon",
+  "faq_en": [
+   [
+    "How was Cherry Blossom Afro Pikachu distributed?",
+    "From 14 March 2018, customers who bought at least five booster packs at participating Pokémon Center or Pokémon Store locations received it for the Pokémon Center Tokyo DX opening, while stocks lasted."
+   ],
+   [
+    "How is it different from Gentlemanly Pikachu 210/SM-P?",
+    "Both are Kouki Saitou Tokyo DX opening promos from March 2018, but 210/SM-P shows Pikachu in gentlemanly attire, while 211/SM-P is the pink cherry-blossom afro artwork tracked here."
+   ],
+   [
+    "Is there an English version of 211/SM-P?",
+    "Bulbapedia lists this card as not officially released in English. A listing should show Japanese text, the 211/SM-P number and the cherry-blossom afro artwork."
+   ],
+   [
+    "What should I compare before buying a PSA 10?",
+    "Use completed sales for Japanese 211/SM-P PSA 10 and include shipping in the total. Asking prices in Japan or overseas do not by themselves prove a saving."
+   ]
+  ],
+  "faq_zh": [
+   [
+    "櫻花爆炸頭比卡超最初如何派發？",
+    "自 2018 年 3 月 14 日起，顧客在參與活動的 Pokémon Center 或 Pokémon Store 購買至少五包補充包，即可為慶祝 Pokémon Center Tokyo DX 開幕獲贈此卡，送完即止。"
+   ],
+   [
+    "它與紳士風比卡超 210/SM-P 有何分別？",
+    "兩張同為 Kouki Saitou 繪製、2018 年 3 月 Tokyo DX 開幕的特典卡，但 210/SM-P 是紳士造型，211/SM-P 則是本頁追蹤的粉紅櫻花爆炸頭插畫。"
+   ],
+   [
+    "211/SM-P 有英文版嗎？",
+    "Bulbapedia 將此卡列為未曾正式推出英文版。刊登應顯示日文文字、211/SM-P 編號及櫻花爆炸頭插畫。"
+   ],
+   [
+    "購買 PSA 10 前應如何比較？",
+    "應以日版 211/SM-P PSA 10 的已成交價格為準，並把運費計入總額。日本或海外的掛牌價本身並不能證明實際節省。"
+   ]
+  ],
+  "hubs": [
+   "pikachu",
+   "promo"
+  ],
+  "illustrator": "Kouki Saitou",
+  "name_en": "Cherry Blossom Afro Pikachu",
+  "name_zh_hk": "櫻花爆炸頭比卡超",
+  "name_zh_tw": "櫻花爆炸頭皮卡丘",
+  "official_image_source_label": "Pokémon Card Game official card search (Japan)",
+  "official_image_source_url": "https://www.pokemon-card.com/card-search/details.php/card/35292",
+  "official_image_url": "https://www.pokemon-card.com/assets/images/card_images/large/SMP/035292_P_SAKURAAFURONOPIKACHUU.jpg",
+  "pokemon": "Pikachu",
+  "rarity": "Promo",
+  "related_en": [
+   "kanazawa-pikachu-147-s-p-jp-psa-10",
+   "yokohama-pikachu-280-sm-p-jp-psa-10",
+   "pretend-team-skull-pikachu-jp-psa-10"
+  ],
+  "related_zh": [
+   "kanazawa-pikachu-147-s-p-jp-psa-10",
+   "yokohama-pikachu-280-sm-p-jp-psa-10",
+   "tea-party-pikachu-jp-psa-10"
+  ],
+  "release_date": "2018-03-14",
+  "set_code": "SM-P",
+  "set_name_en": "SM-P Promotional cards",
+  "set_name_zh": "太陽＆月亮特典卡",
+  "variant_note_en": "Do not confuse 211/SM-P with the companion Tokyo DX opening promo, Gentlemanly Pikachu 210/SM-P, or with other costumed Pikachu promos. This page tracks Japanese 211/SM-P PSA 10 only.",
+  "variant_note_zh": "請勿將 211/SM-P 與同屬 Tokyo DX 開幕特典的紳士風比卡超 210/SM-P，或其他造型比卡超特典卡混淆。本頁只追蹤日版 211/SM-P PSA 10。"
+ },
+ "expedition-gengar-jp-psa-10": {
+  "about_en": "Gengar 117/128 is the holographic rare from Japan's Base Expansion Pack, the first main expansion of the e-Card era, released on 1 December 2001 and known in English as Expedition. Illustrated by Yukiko Baba, this Stage 2 Psychic-type Gengar has 90 HP, the Poké-POWER Chaos Move and the attack Hide in Shadows. The wide e-Card frame carried Dot Code data for the Card e-Reader. This page covers the Japanese 1st Edition printing, identified by the 1st Edition stamp; the same artwork later appeared in the English Expedition set with different numbering.",
+  "about_zh": "耿鬼 117/128 是日版「基本擴充包」閃卡稀有卡，為 e 卡時代首個主要擴充包，2001 年 12 月 1 日發售，英文版稱 Expedition。插畫由 Yukiko Baba 繪畫，HP 90，寬邊版式載有 e-Reader Dot Code。本頁只涵蓋印有 1st Edition 標記的日版初版。",
+  "card_number": "117/128",
+  "era": "e-Card",
+  "faq_en": [
+   [
+    "What is the Japanese set name for Expedition Gengar?",
+    "The Japanese set is Base Expansion Pack (基本拡張パック), released on 1 December 2001. Expedition is the English set name."
+   ],
+   [
+    "How do I identify the 1st Edition printing?",
+    "Look for the 1st Edition stamp on the card and confirm the PSA label states 1st Edition with number 117/128. Do not rely on the artwork alone."
+   ],
+   [
+    "Is 085/128 the same card?",
+    "No. 085/128 is the non-holographic rare printing in the same Japanese set; this page is for the holographic 117/128."
+   ],
+   [
+    "What are the English counterparts?",
+    "The same artwork appeared in English Expedition as the holographic 13/165 and non-holographic 48/165. Those are different printings from the Japanese 117/128."
+   ]
+  ],
+  "faq_zh": [
+   [
+    "Expedition 耿鬼的日版系列名稱是甚麼？",
+    "日版系列為「基本擴充包」，於 2001 年 12 月 1 日發售；Expedition 是英文版系列名稱。"
+   ],
+   [
+    "如何辨認 1st Edition 初版？",
+    "應查看卡面上的 1st Edition 標記，並確認 PSA 標籤列明 1st Edition 及編號 117/128，不能只憑卡圖判斷。"
+   ],
+   [
+    "085/128 是否同一張卡？",
+    "不是。085/128 是同一日版系列的非閃稀有版；本頁涵蓋的是閃卡版 117/128。"
+   ],
+   [
+    "英文版對應編號是甚麼？",
+    "相同卡圖在英文版 Expedition 分別為閃卡 13/165 及非閃卡 48/165，與日版 117/128 屬不同印刷。"
+   ]
+  ],
+  "hubs": [
+   "gengar"
+  ],
+  "illustrator": "Yukiko Baba",
+  "name_en": "Gengar",
+  "name_zh_hk": "耿鬼",
+  "name_zh_tw": "耿鬼",
+  "pokemon": "Gengar",
+  "rarity": "Holo Rare",
+  "related_en": [
+   "expedition-mewtwo-jp-psa-10",
+   "high-class-deck-gengar-vmax-jp-psa-10"
+  ],
+  "related_zh": [
+   "high-class-deck-gengar-vmax-jp-psa-10",
+   "giratina-v-alt-111-100-jp-psa-10"
+  ],
+  "release_date": "2001-12-01",
+  "set_code": "e1",
+  "set_name_en": "Base Expansion Pack (Expedition)",
+  "set_name_zh": "第1彈 基本擴充包",
+  "variant_note_en": "Check three things before comparing prices: Japanese language, number 117/128, and the 1st Edition stamp/label. The non-holographic Japanese 085/128 and the English Expedition 13/165 and 48/165 are separate printings.",
+  "variant_note_zh": "比較價格前須核對三點：日文版、編號 117/128，以及 1st Edition 標記或標籤。日版非閃卡 085/128 與英文版 Expedition 13/165、48/165 均屬不同印刷。"
+ },
+ "expedition-mewtwo-jp-psa-10": {
+  "about_en": "Mewtwo 118/128 is the holo rare from Japan's Base Expansion Pack, the first e-Card expansion, released on 1 December 2001 — the same day as the Card e-Reader in Japan. English collectors know the set as Expedition, but the Japanese edition has 128 cards and its own numbering, so this Mewtwo is not the English 20/165. Kimiya Masago illustrated the 70 HP Psychic-type Basic Pokémon, whose Hypnosis and Psychic attacks reflect early e-Card design. As a vintage holo from the start of the e-Reader period, edition stamps and surface condition are central when comparing graded copies.",
+  "about_zh": "超夢夢118/128是日本《基本擴充包》閃卡稀有卡，該系列為e-Card首個擴充包，二零零一年十二月一日與Card e-Reader同日發售。英文版稱《Expedition》，但日版共一百二十八張、編號獨立，此卡並非英文20/165。繪師Kimiya Masago，七十HP超能力基礎寶可夢。作為復古閃卡，版次標記與卡面品相在比較鑑定副本時尤為重要。",
+  "card_number": "118/128",
+  "era": "e-Card",
+  "faq_en": [
+   [
+    "When was Mewtwo 118/128 released?",
+    "1 December 2001, in Japan's Base Expansion Pack, the first e-Card expansion."
+   ],
+   [
+    "Who illustrated it?",
+    "Kimiya Masago."
+   ],
+   [
+    "Is this the English Expedition Mewtwo?",
+    "No. The English holo is Expedition 20/165; the Japanese print is 118/128 with Japanese numbering."
+   ],
+   [
+    "What should buyers check?",
+    "Whether the copy is 1st Edition, unlimited or the no-rarity-symbol variant, as stated on the PSA label."
+   ]
+  ],
+  "faq_zh": [
+   [
+    "超夢夢118/128何時發售？",
+    "二零零一年十二月一日，收錄於日本e-Card首個擴充包《基本擴充包》。"
+   ],
+   [
+    "繪師是誰？",
+    "由Kimiya Masago繪製。"
+   ],
+   [
+    "這是英文版《Expedition》超夢夢嗎？",
+    "不是。英文閃卡為20/165，日版為118/128，編號系統不同。"
+   ],
+   [
+    "購買時應核對甚麼？",
+    "應按PSA標籤確認屬1st Edition、無標記版，還是無稀有度符號版本。"
+   ]
+  ],
+  "hubs": [],
+  "illustrator": "Kimiya Masago",
+  "name_en": "Mewtwo",
+  "name_zh_hk": "超夢夢",
+  "name_zh_tw": "超夢夢",
+  "pokemon": "Mewtwo",
+  "rarity": "Rare Holo",
+  "related_en": [
+   "armored-mewtwo-jp-psa-10",
+   "expedition-gengar-jp-psa-10",
+   "pokemon-151-charizard-ex-jp-psa-10"
+  ],
+  "related_zh": [
+   "armored-mewtwo-jp-psa-10",
+   "expedition-gengar-jp-psa-10",
+   "pokemon-151-charizard-ex-jp-psa-10"
+  ],
+  "release_date": "2001-12-01",
+  "set_code": "e1",
+  "set_name_en": "Base Expansion Pack (Expedition, Japanese e-Card)",
+  "set_name_zh": "基本擴充包（e-Card）",
+  "variant_note_en": "Japanese copies exist in 1st Edition and unlimited printings, and a no-rarity-symbol variant is also catalogued — confirm which one a PSA label describes. Do not confuse 118/128 with the non-holo Mewtwo 086/128 in the same set, or with English Expedition 20/165 and 56/165.",
+  "variant_note_zh": "日版分為1st Edition與無標記版本，另有無稀有度符號版本被目錄收錄，須確認PSA標籤所指的確切版本。切勿與同系列非閃卡超夢夢086/128混淆，亦不要與英文版《Expedition》20/165及56/165混為一談。"
+ },
+ "giratina-v-alt-111-100-jp-psa-10": {
+  "about_en": "Giratina V 111/100 is the special-art Super Rare from Lost Abyss (S11), the Japanese Sword & Shield expansion released on 15 July 2022. Illustrated by Shinji Kanda, it shows Giratina in its Origin Forme tearing through a fractured, colourful Distortion World. It is a Basic Dragon-type Pokémon V with 220 HP, using Abyss Seek to add cards to hand while sending others to the Lost Zone, then Shred for 160 damage. The same Kanda artwork later appeared in English as Lost Origin 186/196, but the Japanese 111/100 printing is the card tracked here.",
+  "about_zh": "騎拉帝納V 111/100 是日版《迷途深淵》（S11）的特殊插畫 SR，於 2022 年 7 月 15 日發售。插畫由 Shinji Kanda 繪製，描繪起源形態的騎拉帝納穿過碎裂的毀壞的世界。此卡為龍屬性基礎寶可夢V，HP 220。相同插畫的英文版為 Lost Origin 186/196，本頁追蹤日版 111/100。",
+  "card_number": "111/100",
+  "era": "Sword & Shield",
+  "faq_en": [
+   [
+    "Is Japanese 111/100 the same as English Lost Origin 186/196?",
+    "Same Shinji Kanda artwork, different printing, language and numbering. Prices on this page are for the Japanese Lost Abyss 111/100 PSA 10 only, so check the PSA label before bidding."
+   ],
+   [
+    "How is 111/100 different from Giratina V 110/100?",
+    "Both are SR cards in Lost Abyss, but 110/100 is the full-art print illustrated by N-DESIGN Inc., while 111/100 is the special-art print by Shinji Kanda. The regular print is 080/100."
+   ],
+   [
+    "Why can eBay close below the Japanese reference price?",
+    "Auction timing, listing titles, shipping terms and bidder turnout all move the final price. A gap to a Japanese asking price is not a guaranteed saving; compare completed sold prices and the delivered total."
+   ],
+   [
+    "Should I buy the PSA 10 or grade a raw copy?",
+    "Add the raw price, grading fee, insured round-trip shipping and the chance of a grade below 10 before deciding. SlabRadar does not promise that grading a raw copy will cost less."
+   ]
+  ],
+  "faq_zh": [
+   [
+    "日版 111/100 與英文版 Lost Origin 186/196 是同一張卡嗎？",
+    "兩者使用相同的 Shinji Kanda 插畫，但印刷、語言及編號不同。本頁價格只適用於日版《迷途深淵》111/100 PSA 10，出價前請核對 PSA 標籤。"
+   ],
+   [
+    "111/100 與騎拉帝納V 110/100 有何分別？",
+    "兩張同為《迷途深淵》的 SR，但 110/100 是 N-DESIGN Inc. 繪製的全圖版本，111/100 則是 Shinji Kanda 的特殊插畫版本；一般版本編號為 080/100。"
+   ],
+   [
+    "為何 eBay 成交價有時低於日本參考價？",
+    "截標時間、刊登標題、運送條款及競投人數均會影響成交價。與日本掛牌價的差距並不保證是實際節省，比較時應看已成交價格及連運費總額。"
+   ],
+   [
+    "應直接買 PSA 10，還是買裸卡自行送評？",
+    "請先計入裸卡價格、評級費、來回保險運費，以及評級低於 10 分的機會。SlabRadar 不保證自行送評一定較便宜。"
+   ]
+  ],
+  "hubs": [],
+  "illustrator": "Shinji Kanda",
+  "name_en": "Giratina V",
+  "name_zh_hk": "騎拉帝納V",
+  "name_zh_tw": "騎拉帝納V",
+  "official_image_source_label": "Pokémon Card Game official card search (Japan)",
+  "official_image_source_url": "https://www.pokemon-card.com/card-search/details.php/card/42086",
+  "official_image_url": "https://www.pokemon-card.com/assets/images/card_images/large/S11/042086_P_GIRATEINAV.jpg",
+  "pokemon": "Giratina",
+  "rarity": "SR",
+  "related_en": [
+   "umbreon-vmax-alt-095-069-jp-psa-10",
+   "kanazawa-pikachu-147-s-p-jp-psa-10",
+   "yokohama-pikachu-280-sm-p-jp-psa-10"
+  ],
+  "related_zh": [
+   "kanazawa-pikachu-147-s-p-jp-psa-10",
+   "yokohama-pikachu-280-sm-p-jp-psa-10",
+   "umbreon-vmax-alt-095-069-jp-psa-10"
+  ],
+  "release_date": "2022-07-15",
+  "set_code": "S11",
+  "set_name_en": "Lost Abyss",
+  "set_name_zh": "迷途深淵",
+  "variant_note_en": "Do not confuse the Japanese special-art 111/100 with the English Lost Origin 186/196, the Japanese full-art 110/100, or the regular 080/100. This page tracks Japanese 111/100 PSA 10 only.",
+  "variant_note_zh": "請勿將日版特殊插畫 111/100 與英文版 Lost Origin 186/196、日版全圖 110/100 或一般版 080/100 混淆。本頁只追蹤日版 111/100 PSA 10。"
+ },
+ "high-class-deck-gengar-vmax-jp-psa-10": {
+  "about_en": "Gengar VMAX 020/019 is the secret Special Art print from the Japanese Gengar VMAX High-Class Deck (SGG), a fixed 60-card Sword & Shield deck released on 28 May 2021. Illustrated by sowsow, it shows Gigantamax Gengar looming with its mouth wide open, and Bulbapedia notes the Japanese special print was estimated to appear in roughly one in four decks rather than in every copy. The same artwork reached English as Fusion Strike 271/264. SlabRadar tracks the Japanese PSA 10 on eBay against the Japanese market reference.",
+  "about_zh": "耿鬼VMAX 020/019是日版《高級牌組 耿鬼VMAX》（SGG）的隱藏特殊插畫版，該60張劍盾牌組於2021年5月28日發售。sowsow筆下的超極巨化耿鬼張開巨口；據Bulbapedia估計，此版約每四副牌組出現一張，並非每盒必有。英文版為Fusion Strike 271/264。SlabRadar對照eBay日版PSA 10價與日本參考價。",
+  "card_number": "020/019",
+  "era": "Sword & Shield",
+  "faq_en": [
+   [
+    "How is 020/019 different from the Gengar VMAX at 002/019?",
+    "Both come from the same High-Class Deck, but 002/019 is the regular print by 5ban Graphics included as part of the fixed deck, while 020/019 is sowsow's secret Special Art version numbered beyond the deck's main 019 count. Their English counterparts are Fusion Strike 157/264 and 271/264 respectively, so always check the full number before comparing PSA 10 prices."
+   ],
+   [
+    "Why can the eBay price be lower than the Japanese market price?",
+    "SlabRadar compares the eBay price including shipping with a Japanese reference, mainly SNKRDUNK. Currency moves, seller location, auction timing and how many copies are listed abroad can all open a gap. A lower eBay figure is a snapshot, not a guaranteed saving: check whether the Japanese reference is a completed SOLD price or an ASK listing that has not sold."
+   ],
+   [
+    "Should I buy this PSA 10 or grade a raw copy myself?",
+    "Buying the PSA 10 fixes the grade and total cost upfront. Grading a raw copy adds fees, shipping, waiting time and the risk of a lower grade, which matters most on older or condition-sensitive cards. Compare the all-in graded price with raw plus grading costs, and never assume a raw copy will return a 10."
+   ],
+   [
+    "How often are the prices on this page updated?",
+    "SlabRadar rescans its tracked eBay marketplaces roughly every 30 minutes and refreshes the Japanese reference as new data arrives. Auction prices move until the hammer falls, so always open the listing and confirm the current bid, shipping and end time before deciding."
+   ]
+  ],
+  "faq_zh": [
+   [
+    "020/019 與002/019 的耿鬼VMAX 有何分別？",
+    "兩者同出《高級牌組 耿鬼VMAX》，但002/019 是 5ban Graphics 繪製的普通版，屬固定牌組內容；020/019 則是 sowsow 繪製的隱藏特殊插畫版，編號超出牌組主編號019。兩者英文對應版本分別為 Fusion Strike 157/264 與271/264，比較 PSA 10 價格前務必核對完整編號。"
+   ],
+   [
+    "為何 eBay 價格有時會低於日本市價？",
+    "SlabRadar 會把連運費的 eBay 價格，與主要來自 SNKRDUNK 的日本參考價比較。匯率、賣家所在地、拍賣截標時間及海外上架數量，都可能造成差距。較低的 eBay 價格只是當刻快照，並非保證節省；比較時亦要分清日本參考價是已成交的 SOLD 價，還是尚未售出的 ASK 叫價。"
+   ],
+   [
+    "應該直接購買 PSA 10，還是自行送評裸卡？",
+    "直接購買 PSA 10 可以即時確定等級與總成本；自行送評則要加上評級費、運費和等候時間，並承擔低於 10 分的風險，舊卡或品相敏感的卡尤其明顯。比較時應計算裸卡加送評的全部成本，亦不要假設裸卡必然取得 10 分。"
+   ],
+   [
+    "此頁價格多久更新一次？",
+    "SlabRadar 大約每 30 分鐘重新掃描所追蹤的 eBay 站點，日本參考價亦會隨新數據更新。拍賣價在截標前仍會變動，決定前請開啟原刊登，確認現價、運費及截標時間。"
+   ]
+  ],
+  "hubs": [
+   "gengar"
+  ],
+  "illustrator": "sowsow",
+  "name_en": "Gengar VMAX",
+  "name_zh_hk": "耿鬼VMAX",
+  "name_zh_tw": "耿鬼VMAX",
+  "official_image_source_label": "Pokémon Card Game official card search (Japan)",
+  "official_image_source_url": "https://www.pokemon-card.com/card-search/details.php/card/44975",
+  "official_image_url": "https://www.pokemon-card.com/assets/images/card_images/large/SGG/044975_P_GENGAVMAX.jpg",
+  "pokemon": "Gengar",
+  "rarity": "Special Art (SA) — secret deck insert",
+  "related_en": [
+   "expedition-gengar-jp-psa-10",
+   "umbreon-vmax-alt-095-069-jp-psa-10"
+  ],
+  "related_zh": [
+   "expedition-gengar-jp-psa-10",
+   "umbreon-ex-sar-217-187-jp-psa-10"
+  ],
+  "release_date": "2021-05-28",
+  "set_code": "SGG",
+  "set_name_en": "Gengar VMAX High-Class Deck",
+  "set_name_zh": "高級牌組 耿鬼VMAX",
+  "variant_note_en": "Japanese SGG secret Special Art 020/019 by sowsow. Not the regular deck print 002/019 by 5ban Graphics, and not the English Fusion Strike alternate art 271/264, which shares the artwork but trades in a different market.",
+  "variant_note_zh": "此為日版 SGG 隱藏特殊插畫版020/019，繪師為 sowsow，並非 5ban Graphics 繪製的普通牌組版002/019，亦非英文版 Fusion Strike 271/264；英文版雖用相同插畫，但屬不同市場。"
+ },
+ "holon-research-tower-rayquaza-jp-psa-10": {
+  "about_en": "Rayquaza δ 043/086 is the holo rare Delta Species card from Holon Research Tower, the sixth Japanese PCG expansion, released on 28 October 2005. The set introduced δ Delta Species Pokémon, whose types were altered by the Holon research story; this Rayquaza is Lightning and Metal type rather than its usual Dragon and Flying identity. Ryo Ueda illustrated the 90 HP Basic Pokémon, which sits in a run of dual-type Metal legendaries alongside Latias, Latios and the other Holon δ rares. The English counterpart appeared in EX Delta Species as 13/113, but the Japanese 043/086 has its own numbering and print run.",
+  "about_zh": "烈空坐δ 043/086是《荷隆的研究塔》閃卡稀有卡，該系列為日本PCG第六個擴充包，二零零五年十月二十八日發售，並首度引入δ種寶可夢。此烈空坐因荷隆設定屬雷與鋼屬性，而非慣常的龍與飛行。繪師Ryo Ueda，九十HP基礎寶可夢。英文對應版為《EX Delta Species》13/113，日版編號與印刷版本獨立。",
+  "card_number": "043/086",
+  "era": "PCG (EX)",
+  "faq_en": [
+   [
+    "When was Rayquaza δ 043/086 released?",
+    "28 October 2005, in the Japanese PCG expansion Holon Research Tower."
+   ],
+   [
+    "Who illustrated it?",
+    "Ryo Ueda."
+   ],
+   [
+    "Why is Rayquaza Lightning/Metal type?",
+    "It is a δ Delta Species Pokémon, a Holon-era concept where types differ from the species' usual typing."
+   ],
+   [
+    "What is the English counterpart?",
+    "EX Delta Species 13/113; this page tracks the Japanese 043/086."
+   ]
+  ],
+  "faq_zh": [
+   [
+    "烈空坐δ 043/086何時發售？",
+    "二零零五年十月二十八日，收錄於日本PCG擴充包《荷隆的研究塔》。"
+   ],
+   [
+    "繪師是誰？",
+    "由Ryo Ueda繪製。"
+   ],
+   [
+    "為何烈空坐屬雷與鋼屬性？",
+    "因其為δ種寶可夢，是荷隆年代令屬性有別於該物種慣常屬性的設定。"
+   ],
+   [
+    "英文對應版是哪一張？",
+    "英文版為《EX Delta Species》13/113；本頁追蹤日版043/086。"
+   ]
+  ],
+  "hubs": [],
+  "illustrator": "Ryo Ueda",
+  "name_en": "Rayquaza δ (Delta Species)",
+  "name_zh_hk": "烈空坐 δ",
+  "name_zh_tw": "烈空坐 δ",
+  "pokemon": "Rayquaza",
+  "rarity": "Rare Holo",
+  "related_en": [
+   "uniqlo-rayquaza-jp-psa-10",
+   "rayquaza-nobunaga-144-bw-p-jp-psa-10",
+   "pokemon-151-charizard-ex-jp-psa-10"
+  ],
+  "related_zh": [
+   "rayquaza-nobunaga-144-bw-p-jp-psa-10",
+   "pokemon-151-charizard-ex-jp-psa-10",
+   "armored-mewtwo-jp-psa-10"
+  ],
+  "release_date": "2005-10-28",
+  "set_code": "PCG6",
+  "set_name_en": "Holon Research Tower",
+  "set_name_zh": "荷隆的研究塔",
+  "variant_note_en": "Japanese copies exist in 1st Edition and unlimited printings — confirm the stamp on the PSA label. Do not confuse this δ print with other Rayquaza cards: the Delta Species Lightning/Metal typing, 043/086 number and Holon Research Tower set symbol identify it, unlike English EX Delta Species 13/113.",
+  "variant_note_zh": "日版分為1st Edition與無標記版本，須按PSA標籤確認標記。切勿與其他烈空坐卡混淆：δ種的雷與鋼屬性、043/086編號及《荷隆的研究塔》系列標誌是辨認依據，與英文版《EX Delta Species》13/113屬不同版本。"
+ },
+ "kanazawa-pikachu-147-s-p-jp-psa-10": {
+  "about_en": "Kanazawa's Pikachu 147/S-P is a Japanese Sword & Shield promotional card released on 20 November 2020 for the opening of Pokémon Center Kanazawa, the first Pokémon Center in Japan's Hokuriku region. Illustrated by Fuzichoco, it shows Pikachu in a colourful kimono among large patterned balls. This 147/S-P print is the mirror-holofoil version included in the Pokémon Center Kanazawa Open Commemoration Special Box, sold through Pokémon Centers, Pokémon Stores and Pokémon Center Online. It has no store logo, unlike the separate visitor-gift print numbered 144/S-P, so the number matters when comparing listings.",
+  "about_zh": "金澤比卡超 147/S-P 是日版劍＆盾特典卡，於 2020 年 11 月 20 日為慶祝北陸首間 Pokémon Center 金澤店開幕推出。插畫由 Fuzichoco 繪製，比卡超穿著和服置身圖案圓球之間。此版為鏡面閃卡，收錄於開幕紀念特別盒，卡面沒有店舖標誌，與來店贈送的 144/S-P 不同。",
+  "card_number": "147/S-P",
+  "era": "Sword & Shield",
+  "faq_en": [
+   [
+    "How is 147/S-P different from Kanazawa's Pikachu 144/S-P?",
+    "They share the Fuzichoco artwork and release date. 144/S-P is the holofoil visitor gift with the Pokémon Center Kanazawa logo; 147/S-P is the mirror-holofoil Special Box print with no logo."
+   ],
+   [
+    "Was 147/S-P pulled from booster packs?",
+    "No. It was included in the Pokémon Center Kanazawa Open Commemoration Special Box released on 20 November 2020, alongside other promotional cards and booster packs."
+   ],
+   [
+    "Is there an English version of this card?",
+    "Bulbapedia lists Kanazawa's Pikachu as not officially released in English. Listings with English text should be checked carefully against the Japanese 147/S-P number and artwork."
+   ],
+   [
+    "What should I check before buying a PSA 10?",
+    "Confirm 147/S-P, Japanese language and PSA 10 on the label and slab photos, then compare the delivered total including shipping with completed sales rather than asking prices alone."
+   ]
+  ],
+  "faq_zh": [
+   [
+    "147/S-P 與金澤比卡超 144/S-P 有何分別？",
+    "兩者插畫同由 Fuzichoco 繪製，推出日期相同。144/S-P 是附有 Pokémon Center 金澤店標誌的來店贈送閃卡；147/S-P 則是特別盒內的鏡面閃卡版本，沒有店舖標誌。"
+   ],
+   [
+    "147/S-P 是從補充包抽出的嗎？",
+    "不是。它收錄於 2020 年 11 月 20 日推出的 Pokémon Center 金澤店開幕紀念特別盒內，盒中亦有其他特典卡及補充包。"
+   ],
+   [
+    "此卡有英文版嗎？",
+    "Bulbapedia 將金澤比卡超列為未曾正式推出英文版。遇上英文文字的刊登時，應仔細核對日版 147/S-P 的編號與插畫。"
+   ],
+   [
+    "購買 PSA 10 前應檢查甚麼？",
+    "請確認標籤及封套照片顯示 147/S-P、日文版及 PSA 10，並以連運費總額與已成交價格比較，不要只看掛牌價。"
+   ]
+  ],
+  "hubs": [
+   "pikachu",
+   "promo"
+  ],
+  "illustrator": "Fuzichoco",
+  "name_en": "Kanazawa's Pikachu",
+  "name_zh_hk": "金澤比卡超",
+  "name_zh_tw": "金澤皮卡丘",
+  "official_image_source_label": "Pokémon Card Game official card search (Japan)",
+  "official_image_source_url": "https://www.pokemon-card.com/card-search/details.php/card/38844",
+  "official_image_url": "https://www.pokemon-card.com/assets/images/card_images/large/S-P/038844_P_KANAZAWANOPIKACHUU.jpg",
+  "pokemon": "Pikachu",
+  "rarity": "Promo",
+  "related_en": [
+   "yokohama-pikachu-280-sm-p-jp-psa-10",
+   "cherry-blossom-afro-pikachu-211-sm-p-jp-psa-10",
+   "pretend-team-skull-pikachu-jp-psa-10"
+  ],
+  "related_zh": [
+   "yokohama-pikachu-280-sm-p-jp-psa-10",
+   "cherry-blossom-afro-pikachu-211-sm-p-jp-psa-10",
+   "mega-tokyo-pikachu-098-xy-p-jp-psa-10"
+  ],
+  "release_date": "2020-11-20",
+  "set_code": "S-P",
+  "set_name_en": "S-P Promotional cards",
+  "set_name_zh": "劍＆盾特典卡",
+  "variant_note_en": "The key trap is 144/S-P: same artwork, but that visitor-gift print is holofoil with the Pokémon Center Kanazawa logo. This page tracks only the mirror-holofoil, no-logo Special Box print, 147/S-P, in PSA 10.",
+  "variant_note_zh": "最易混淆的是 144/S-P：插畫相同，但該來店贈送版本為閃卡並附有 Pokémon Center 金澤店標誌。本頁只追蹤沒有標誌的鏡面閃卡特別盒版本 147/S-P PSA 10。"
+ },
+ "mcdonalds-promo-umbreon-jp-psa-10": {
+  "about_en": "Umbreon 025/P is a Japanese McDonald's promotional card distributed on Saturdays, Sundays and public holidays from 26 January to 24 February 2002. It closed a five-card P Promo run that also included Pikachu, Wooper, Tyrogue and Zapdos. Mitsuhiro Arita painted Umbreon stretched across a green rooftop above a town, an unusually calm daytime scene for a Darkness-type Pokémon. The card shares its Dark Moon Poké-Power and Shadow Bind attack with the Umbreon from The Town on No Map and the English Aquapolis expansion, but the 025/P number, e-Reader border and promo distribution make this Japanese print distinct for collectors.",
+  "about_zh": "月亮伊布025/P是日本麥當勞特典卡，二零零二年一月二十六日至二月二十四日的週末及公眾假期派發，為五張P特典卡之一。Mitsuhiro Arita描繪牠伏在綠色屋頂上俯瞰城鎮，以寧靜日間場景呈現惡屬性寶可夢。其「暗月」與「影子束縛」與其他版本相同，但025/P編號、e-Reader邊框及特典來源令日版成為獨立收藏版本。",
+  "card_number": "025/P",
+  "era": "e-Card",
+  "faq_en": [
+   [
+    "How was Umbreon 025/P distributed?",
+    "Through a McDonald's promotion in Japan on weekends and public holidays from 26 January to 24 February 2002."
+   ],
+   [
+    "Who illustrated it?",
+    "Mitsuhiro Arita."
+   ],
+   [
+    "Is it the same as Aquapolis Umbreon?",
+    "It shares artwork and card text, but 025/P is the Japanese McDonald's promo print, distinct from Aquapolis 41/147 and H29."
+   ],
+   [
+    "What era is it from?",
+    "The e-Card era, with the dotted e-Reader border typical of early-2000s Japanese cards."
+   ]
+  ],
+  "faq_zh": [
+   [
+    "月亮伊布025/P如何派發？",
+    "二零零二年一月二十六日至二月二十四日，於日本麥當勞在星期六、日及公眾假期派發。"
+   ],
+   [
+    "繪師是誰？",
+    "由Mitsuhiro Arita繪製。"
+   ],
+   [
+    "與《Aquapolis》月亮伊布相同嗎？",
+    "插圖與卡文相同，但025/P是日本麥當勞特典版，與《Aquapolis》41/147及H29屬不同版本。"
+   ],
+   [
+    "屬哪個世代？",
+    "屬e-Card世代，卡邊有二零零零年代初日版卡常見的e-Reader點陣邊框。"
+   ]
+  ],
+  "hubs": [
+   "umbreon",
+   "promo"
+  ],
+  "illustrator": "Mitsuhiro Arita",
+  "name_en": "Umbreon",
+  "name_zh_hk": "月亮伊布",
+  "name_zh_tw": "月亮伊布",
+  "pokemon": "Umbreon",
+  "rarity": "Promo",
+  "related_en": [
+   "umbreon-ex-sar-217-187-jp-psa-10",
+   "umbreon-vmax-alt-095-069-jp-psa-10",
+   "expedition-gengar-jp-psa-10"
+  ],
+  "related_zh": [
+   "umbreon-ex-sar-217-187-jp-psa-10",
+   "umbreon-vmax-alt-095-069-jp-psa-10",
+   "expedition-gengar-jp-psa-10"
+  ],
+  "release_date": "2002-01-26",
+  "set_code": "P",
+  "set_name_en": "McDonald's P Promo (P Promotional cards)",
+  "set_name_zh": "麥當勞P特典卡（P特典卡）",
+  "variant_note_en": "Identify this print by the 025/P number and McDonald's promo origin. The same artwork and text appear as The Town on No Map 067/092 in Japan and as Aquapolis 41/147 and holo H29/H32 in English — those are different prints and should not be priced as the McDonald's promo.",
+  "variant_note_zh": "辨認此版須看025/P編號及麥當勞特典來源。相同插圖與卡文亦見於日版《地圖上沒有的城鎮》067/092，以及英文版《Aquapolis》41/147與閃卡H29/H32；三者屬不同印刷版本，不應以麥當勞特典卡的價格衡量。"
+ },
+ "mega-tokyo-pikachu-098-xy-p-jp-psa-10": {
+  "about_en": "Mega Tokyo's Pikachu 098/XY-P is a Japanese XY-era promotional card illustrated by Kouki Saitou. It was given to customers who made a purchase when Pokémon Center Tokyo relocated from Hamamatsuchō to Ikebukuro and reopened as Pokémon Center Mega Tokyo on 12 December 2014; distribution ran until 16 January 2015. Pikachu wears a Mega Charizard Y poncho, with the Mega Tokyo logo at the lower right of the artwork. Its attack Mega Open! makes both players reveal their hands, a direct nod to the store opening. It was a purchase gift, not a booster-pack pull.",
+  "about_zh": "Mega Tokyo 比卡超 098/XY-P 是日版 XY 特典卡，由 Kouki Saitou 繪畫。東京寶可夢中心遷往池袋，2014 年 12 月 12 日以 Mega Tokyo 之名重開；此卡作購物贈品派發至 2015 年 1 月 16 日。比卡超穿超級噴火龍 Y 斗篷，右下角有 Mega Tokyo 標誌，招式要求雙方公開手牌。",
+  "card_number": "098/XY-P",
+  "era": "XY",
+  "faq_en": [
+   [
+    "How was Mega Tokyo's Pikachu 098/XY-P distributed?",
+    "It was a purchase gift at Pokémon Center Mega Tokyo in Ikebukuro from its opening on 12 December 2014 until 16 January 2015."
+   ],
+   [
+    "Is 098/XY-P the same as 204/XY-P?",
+    "No. Both are called Mega Tokyo's Pikachu, but 204/XY-P was distributed at Pokémon Center Mega Battle + Creatures Challenge events on 16–17 January 2016. Check the printed number."
+   ],
+   [
+    "Who illustrated the card?",
+    "Kouki Saitou. The artwork shows Pikachu in a Mega Charizard Y poncho with the Pokémon Center Mega Tokyo logo at the lower right."
+   ],
+   [
+    "Why can overseas listings differ from Japanese prices?",
+    "Supply, auction timing and listing quality differ by market. Compare completed sales for the Japanese 098/XY-P PSA 10 only, including shipping, rather than assuming an overseas copy is cheaper."
+   ]
+  ],
+  "faq_zh": [
+   [
+    "Mega Tokyo 比卡超 098/XY-P 當年如何派發？",
+    "此卡於 2014 年 12 月 12 日 Pokémon Center Mega Tokyo 開業起，作為購物贈品派發至 2015 年 1 月 16 日。"
+   ],
+   [
+    "098/XY-P 與 204/XY-P 是否同一張卡？",
+    "不是。兩者名稱相同，但 204/XY-P 是 2016 年 1 月 16 至 17 日 Pokémon Center Mega Battle + Creatures Challenge 活動的派發卡，購買前應核對編號。"
+   ],
+   [
+    "此卡由誰繪畫？",
+    "插畫家為 Kouki Saitou；卡圖是穿上超級噴火龍 Y 造型斗篷的比卡超，右下角有 Mega Tokyo 標誌。"
+   ],
+   [
+    "為何海外價格可能與日本不同？",
+    "各市場供應、截標時間及刊登質素不同。比較時應只看日版 098/XY-P PSA 10 的成交價並計入運費，不能假設海外必然較便宜。"
+   ]
+  ],
+  "hubs": [
+   "pikachu",
+   "promo"
+  ],
+  "illustrator": "Kouki Saitou",
+  "name_en": "Mega Tokyo's Pikachu",
+  "name_zh_hk": "Mega Tokyo 比卡超",
+  "name_zh_tw": "Mega Tokyo 皮卡丘",
+  "pokemon": "Pikachu",
+  "rarity": "Promo",
+  "related_en": [
+   "kanazawa-pikachu-147-s-p-jp-psa-10",
+   "yokohama-pikachu-280-sm-p-jp-psa-10"
+  ],
+  "related_zh": [
+   "pikachu-ex-001-030-jp-psa-10",
+   "rayquaza-nobunaga-144-bw-p-jp-psa-10"
+  ],
+  "release_date": "2014-12-12",
+  "set_code": "XY-P",
+  "set_name_en": "XY-P Promotional cards",
+  "set_name_zh": "XY-P 特典卡",
+  "variant_note_en": "Do not confuse 098/XY-P with the later 204/XY-P Mega Tokyo's Pikachu from January 2016 events. The 098 print is the 2014 Mega Tokyo opening purchase gift and carries the Mega Tokyo logo at the lower right of the artwork; prices here are for Japanese 098/XY-P PSA 10 only.",
+  "variant_note_zh": "切勿混淆 098/XY-P 與 2016 年 1 月活動派發的 204/XY-P。098 是 2014 年 Mega Tokyo 開業購物贈品，卡圖右下角印有 Mega Tokyo 標誌；本頁價格只適用於日版 098/XY-P PSA 10。"
+ },
+ "pikachu-ex-001-030-jp-psa-10": {
+  "about_en": "Pikachu ex 001/030 leads the Pokémon World Championships 2023 Yokohama Deck: Pikachu (WCS23), a 60-card commemorative deck released in Japan on 28 July 2023, shortly before the first World Championships held in Japan. Illustrated by kantaro, this 190 HP Basic Lightning-type Pokémon ex shows Pikachu with Koraidon and Miraidon and carries a special World Championships logo at the lower right. It is new artwork for the Pikachu ex first seen in the ex Starter Set Pikachu ex & Pawmot, keeping Pika Punch and Dynamic Bolt. One copy was included in each deck.",
+  "about_zh": "比卡超ex 001/030 是 WCS23 橫濱紀念牌組首卡，該 60 張牌組於 2023 年 7 月 28 日在日本發售，迎接首次在日本舉行的世界錦標賽。kantaro 的卡圖包括比卡超、故勒頓與密勒頓，右下角印有賽事標誌。此為起始組合比卡超ex 的新卡圖版本，招式相同，每副牌組收錄一張。",
+  "card_number": "001/030",
+  "era": "Scarlet & Violet",
+  "faq_en": [
+   [
+    "Was Pikachu ex 001/030 pulled from a booster pack?",
+    "No. It was included, one copy per deck, in the 60-card Pokémon World Championships 2023 Yokohama Deck: Pikachu released on 28 July 2023."
+   ],
+   [
+    "How is it different from the Starter Set Pikachu ex?",
+    "The attacks are the same, but WCS23 001/030 has new kantaro artwork with Koraidon and Miraidon and a World Championships logo. The earlier Japanese Starter Set print is 001/021 with artwork by N-DESIGN Inc."
+   ],
+   [
+    "Does the card have a printed rarity?",
+    "No rarity icon is shown for this constructed-deck card. Identify it by the WCS23 set code and number 001/030."
+   ],
+   [
+    "Is there an English print with this artwork?",
+    "The same attacks appeared in English as Paldea Evolved 063/193, but that is a different printing and artwork from the Japanese WCS23 card."
+   ]
+  ],
+  "faq_zh": [
+   [
+    "比卡超ex 001/030 是從擴充包抽出的嗎？",
+    "不是。此卡收錄於 2023 年 7 月 28 日發售的 60 張「寶可夢世界錦標賽2023橫濱紀念牌組『皮卡丘』」，每副牌組有一張。"
+   ],
+   [
+    "此卡與起始組合的比卡超ex 有何分別？",
+    "招式相同，但 WCS23 001/030 採用 kantaro 的新卡圖，畫面有故勒頓與密勒頓，並印有世界錦標賽標誌；較早的日版起始組合版本編號為 001/021，插畫由 N-DESIGN Inc. 繪畫。"
+   ],
+   [
+    "此卡印有稀有度嗎？",
+    "此構築牌組卡沒有顯示稀有度圖示，應以 WCS23 系列代碼及編號 001/030 辨認。"
+   ],
+   [
+    "英文版有相同卡圖嗎？",
+    "相同招式曾在英文版 Paldea Evolved 以 063/193 推出，但印刷與卡圖均不同於日版 WCS23 版本。"
+   ]
+  ],
+  "hubs": [
+   "pikachu"
+  ],
+  "illustrator": "kantaro",
+  "name_en": "Pikachu ex",
+  "name_zh_hk": "比卡超ex",
+  "name_zh_tw": "皮卡丘ex",
+  "official_image_source_label": "Pokémon Card Game official card search (Japan)",
+  "official_image_source_url": "https://www.pokemon-card.com/card-search/details.php/card/43993",
+  "official_image_url": "https://www.pokemon-card.com/assets/images/card_images/large/WCS23/043993_P_PIKACHIXYUUEX.jpg",
+  "pokemon": "Pikachu",
+  "rarity": "No rarity printed",
+  "related_en": [
+   "kanazawa-pikachu-147-s-p-jp-psa-10",
+   "yokohama-pikachu-280-sm-p-jp-psa-10"
+  ],
+  "related_zh": [
+   "mega-tokyo-pikachu-098-xy-p-jp-psa-10",
+   "umbreon-vmax-alt-095-069-jp-psa-10"
+  ],
+  "release_date": "2023-07-28",
+  "set_code": "WCS23",
+  "set_name_en": "2023 Pokémon World Championships Yokohama Deck: Pikachu",
+  "set_name_zh": "寶可夢世界錦標賽2023橫濱紀念牌組「皮卡丘」",
+  "variant_note_en": "Confirm WCS23 and 001/030, the kantaro artwork with Koraidon and Miraidon, and the World Championships logo at the lower right. The Japanese Starter Set 001/021 and English Paldea Evolved 063/193 share the attacks but are different printings.",
+  "variant_note_zh": "須確認 WCS23 代碼、編號 001/030、kantaro 繪畫且包含故勒頓與密勒頓的卡圖，以及右下角的世界錦標賽標誌。日版起始組合 001/021 與英文版 Paldea Evolved 063/193 招式相同，但屬不同印刷。"
+ },
+ "pokemon-151-charizard-ex-jp-psa-10": {
+  "about_en": "Charizard ex 201/165 is the Special Art Rare from Pokémon Card 151 (SV2a), the Japanese set released on 16 June 2023 covering the original 151 Pokémon. Illustrated by miki kudo, it shows Charizard flying from a volcanic crater under a full moon. It is a Fire-type Stage 2 Pokémon ex with 330 HP.",
+  "about_zh": "噴火龍ex 201/165 係日版「寶可夢卡牌151」（SV2a）嘅 SAR，2023 年 6 月 16 日喺日本發售，插畫由 miki kudo 繪畫，畫面係噴火龍喺火山口上空飛翔。呢個系列收錄最初 151 隻寶可夢，呢張係全系列最受關注嘅追逐卡之一。",
+  "card_number": "201/165",
+  "era": "Scarlet & Violet",
+  "faq_en": [
+   [
+    "Is the Japanese 201/165 the same card as English 199/165?",
+    "Same artwork by miki kudo, different printing. The Japanese card is numbered 201/165 with SAR rarity printed on the card; the English print is 199/165. They trade at different prices, so check the number on the PSA label before bidding."
+   ],
+   [
+    "Why is eBay sometimes cheaper than Japan for this card?",
+    "Japanese supply is deep and SNKRDUNK asking prices reflect domestic demand. Overseas auctions ending at off-peak hours, or listings with poor titles, can close below the Japanese reference. The gap is not guaranteed — always compare against sold prices, not asking prices."
+   ],
+   [
+    "Should I buy the PSA 10 or grade a raw copy?",
+    "Work through the full cost first: raw card price, grading fee, round-trip shipping, and the chance it does not come back a 10. SlabRadar does not publish a grading ROI figure for this card until it has a reliable raw-price basis."
+   ],
+   [
+    "How often is this page updated?",
+    "About every 30 minutes. Auction prices are the current bid at scan time and can rise before the listing ends."
+   ]
+  ],
+  "faq_zh": [
+   [
+    "日版 201/165 同英文版 199/165 係咪同一張？",
+    "圖一樣，印刷唔同。日版編號 201/165、卡面印 SAR；英文版 199/165。兩者市價唔同，落標前對清楚 PSA 標籤上面嘅編號同語言，唔好買錯版。"
+   ],
+   [
+    "點解 eBay 有時平過日本？",
+    "日本本土供應多，SNKRDUNK 掛盤價反映日本國內需求；海外拍賣如果喺冷門時段截標，或者標題寫得差，成交價可以低過日本參考價。但唔係必然平，比較嗰陣要用成交價，唔好用掛盤價計折數自欺。"
+   ],
+   [
+    "喺香港／台灣買 eBay 要留意咩？",
+    "先確認賣家寄唔寄你所在地、運費幾多，本頁價錢已連運費估算，標「運費估算」嘅盤要再核實。再睇賣家評價同 slab 照片，編號、語言、PSA 分數三樣對齊先好出價。"
+   ],
+   [
+    "買 PSA 10 定買裸卡自己送評？",
+    "原則上要計齊裸卡價、評級費、來回運費，同埋拎唔到 10 分嘅機會，先同直接買 PSA 10 比較；未計清楚之前，唔好當送評一定平啲。SlabRadar 未有可靠裸卡口徑之前，唔會俾送評回報數字。"
+   ]
+  ],
+  "hubs": [
+   "charizard"
+  ],
+  "illustrator": "miki kudo",
+  "name_en": "Charizard ex",
+  "name_zh_hk": "噴火龍ex",
+  "name_zh_tw": "噴火龍ex",
+  "official_image_source_label": "Pokémon Card Game official card search (Japan)",
+  "official_image_source_url": "https://www.pokemon-card.com/card-search/details.php/card/43986",
+  "official_image_url": "https://www.pokemon-card.com/assets/images/card_images/large/SV2a/043986_P_RIZADONEX.jpg",
+  "pokemon": "Charizard",
+  "rarity": "SAR",
+  "related_en": [
+   "charizard-half-deck-charizard-g-lv-x-jp-psa-10",
+   "umbreon-ex-sar-217-187-jp-psa-10"
+  ],
+  "related_zh": [
+   "umbreon-ex-sar-217-187-jp-psa-10",
+   "shiny-treasure-ex-mew-ex-jp-psa-10",
+   "high-class-deck-gengar-vmax-jp-psa-10"
+  ],
+  "release_date": "2023-06-16",
+  "set_code": "SV2a",
+  "set_name_en": "Pokémon Card 151",
+  "set_name_zh": "寶可夢卡牌151",
+  "variant_note_en": "Do not confuse it with the English print: same artwork, different printing and number (199/165 in the English 151 set). Prices on this page are for the Japanese 201/165 PSA 10 only.",
+  "variant_note_zh": "買之前先認編號：英文版同圖但編號係 199/165，係另一種印刷，價錢唔同。本頁所有價錢只對日版 201/165 PSA 10。"
+ },
+ "poncho-wearing-pikachu-jp-psa-10": {
+  "about_en": "Poncho-Wearing Pikachu 203/XY-P is a Japanese XY era promotional card illustrated by Kouki Saitou and released from 12 December 2015 during the Pikachu Mega Campaign. Customers at participating Pokémon Centers in Japan received it after buying at least ¥1,000 of eligible Trading Card Game products. Despite the wider poncho series being associated with Mega Charizard, this print shows Pikachu in ponchos resembling Mega Audino, Mega Lucario and Mega Slowbro. It was not released in English. Because many similar costumed Pikachu promos exist, the 203/XY-P number and three-Mega artwork are essential checks for any PSA 10 listing.",
+  "about_zh": "斗篷比卡超 203/XY-P 為 XY 時期的日版推廣卡，由 Kouki Saitou 繪畫，於二零一五年十二月十二日起配合超級進化活動派發。顧客在日本寶可夢中心購買滿一千日圓合資格卡牌產品即可獲贈。雖然斗篷系列常令人聯想到超級噴火龍，此版本展示的卻是超級差不多娃娃、路卡利歐及呆殼獸造型。此卡未有英文版，核對時須確認卡號。",
+  "card_number": "203/XY-P",
+  "era": "XY",
+  "faq_en": [
+   [
+    "Is 203/XY-P the Mega Charizard X poncho Pikachu?",
+    "No. 203/XY-P shows Mega Audino, Mega Lucario and Mega Slowbro ponchos. The Mega Charizard X poncho print is 207/XY-P and the Mega Charizard Y print is 208/XY-P, so listings using those names for 203 should be checked carefully."
+   ],
+   [
+    "How was Poncho-Wearing Pikachu 203/XY-P distributed?",
+    "From 12 December 2015, participating Pokémon Centers in Japan gave it to customers who bought at least ¥1,000 of eligible Trading Card Game products during the Pikachu Mega Campaign."
+   ],
+   [
+    "How does SlabRadar compare prices for this card?",
+    "SlabRadar compares live eBay PSA 10 listings for the Japanese 203/XY-P print, including shipping where shown, against Japanese market references such as SNKRDUNK. Sold and asking prices are kept separate, so check which type of reference a listing is compared with before deciding."
+   ],
+   [
+    "Is a lower eBay price guaranteed to be a bargain?",
+    "No. Prices move, listings end, and shipping, taxes and seller terms differ. Treat any gap as a prompt to verify the exact card number, PSA label and cert, total delivered cost and seller record — not as a guaranteed saving or future return."
+   ]
+  ],
+  "faq_zh": [
+   [
+    "203/XY-P 是超級噴火龍 X 斗篷比卡超嗎？",
+    "不是。203/XY-P 的造型為超級差不多娃娃、超級路卡利歐及超級呆殼獸；超級噴火龍 X 版本是 207/XY-P，超級噴火龍 Y 版本是 208/XY-P，見到名稱不符的盤口應加倍核對。"
+   ],
+   [
+    "斗篷比卡超 203/XY-P 當年如何派發？",
+    "自二零一五年十二月十二日起，日本參與活動的寶可夢中心向購買滿一千日圓合資格卡牌產品的顧客派發，屬於「比卡超超級進化活動」的一部分。"
+   ],
+   [
+    "SlabRadar 如何比較這張卡的價格？",
+    "SlabRadar 會將 eBay 上日版 203/XY-P PSA 10 的即時盤價（連所示運費）與 SNKRDUNK 等日本市價參考對照，並分清成交價與放售價。落單前請先確認對照的是哪一種價格。"
+   ],
+   [
+    "eBay 較平就一定抵買嗎？",
+    "不一定。價格會變動，盤口亦會結束，運費、稅項及賣家條款各有不同。價差只應視為核對卡號、PSA 標籤與證書編號、到手總成本及賣家紀錄的提示，並非保證平價或回報。"
+   ]
+  ],
+  "hubs": [
+   "pikachu",
+   "promo"
+  ],
+  "illustrator": "Kouki Saitou",
+  "name_en": "Poncho-Wearing Pikachu",
+  "name_zh_hk": "斗篷比卡超",
+  "name_zh_tw": "斗篷皮卡丘",
+  "official_image_source_label": "Pokémon Card Game official card search (Japan)",
+  "official_image_source_url": "https://www.pokemon-card.com/card-search/details.php/card/31638",
+  "official_image_url": "https://www.pokemon-card.com/assets/images/card_images/large/XYP/031638_P_PONCHOWOKITAPIKACHUU.jpg",
+  "pokemon": "Pikachu",
+  "rarity": "Promo",
+  "related_en": [
+   "tea-party-pikachu-jp-psa-10",
+   "mega-tokyo-pikachu-098-xy-p-jp-psa-10",
+   "kanazawa-pikachu-147-s-p-jp-psa-10"
+  ],
+  "related_zh": [
+   "tea-party-pikachu-jp-psa-10",
+   "mega-tokyo-pikachu-098-xy-p-jp-psa-10",
+   "kanazawa-pikachu-147-s-p-jp-psa-10"
+  ],
+  "release_date": "2015-12-12",
+  "set_code": "XY-P",
+  "set_name_en": "XY-P Promotional cards",
+  "set_name_zh": "XY-P 推廣卡",
+  "variant_note_en": "Not the Mega Charizard poncho: 203/XY-P features Mega Audino, Mega Lucario and Mega Slowbro. Mega Charizard X is 207/XY-P, Mega Charizard Y is 208/XY-P, and 275/XY-P uses a different trio of Mega Lopunny, Mega Diancie and Mega Gardevoir.",
+  "variant_note_zh": "此卡並非超級噴火龍斗篷版本：203/XY-P 為超級差不多娃娃、超級路卡利歐及超級呆殼獸造型。超級噴火龍 X 為 207/XY-P，Y 為 208/XY-P；275/XY-P 則是另一組三款造型。"
+ },
+ "pretend-team-skull-pikachu-jp-psa-10": {
+  "about_en": "Pretend Team Skull Pikachu 013/SM-P is a Japanese Sun & Moon promotional card released on 17 December 2016 in the Sun & Moon Special Box Pretend Grunt Pikachu. Illustrated by Kouki Saitou, the full-art holofoil shows Pikachu dressed in the black-and-white outfit of Team Skull, the delinquent gang from Pokémon Sun and Moon. It was one of two promotional cards included in that special box, rather than a card pulled from booster packs. Bulbapedia lists it as not officially released in English, making the Japanese 013/SM-P printing the version tracked here.",
+  "about_zh": "骷髏隊比卡超 013/SM-P 是日版太陽＆月亮特典卡，於 2016 年 12 月 17 日收錄於「特別盒 團員造型比卡超」推出。插畫由 Kouki Saitou 繪製，全圖閃卡描繪比卡超穿上骷髏隊黑白造型。它是盒內兩張特典卡之一，並非抽包卡，亦未正式推出英文版。",
+  "card_number": "013/SM-P",
+  "era": "Sun & Moon",
+  "faq_en": [
+   [
+    "How was Pretend Team Skull Pikachu originally released?",
+    "It was one of two promotional cards in the Japanese Sun & Moon Special Box Pretend Grunt Pikachu, released on 17 December 2016. It was not pulled from booster packs."
+   ],
+   [
+    "How is 013/SM-P different from Pretend Grunt Pikachu 014/SM-P?",
+    "They were the two cards in the same special box, but 013/SM-P is the Team Skull outfit artwork tracked here, while 014/SM-P is the companion Pretend Grunt Pikachu."
+   ],
+   [
+    "Is there an English version?",
+    "Bulbapedia lists Pretend Team Skull Pikachu as not officially released in English. Check for Japanese text, the 013/SM-P number and the Team Skull costume artwork."
+   ],
+   [
+    "What should I check before buying a PSA 10?",
+    "Confirm the number, language and grade on the PSA label and slab photos, then compare completed Japanese 013/SM-P PSA 10 sales including shipping, not asking prices alone."
+   ]
+  ],
+  "faq_zh": [
+   [
+    "骷髏隊比卡超最初如何推出？",
+    "它是 2016 年 12 月 17 日推出的日版「太陽＆月亮 特別盒 團員造型比卡超」內兩張特典卡之一，並非從補充包抽出。"
+   ],
+   [
+    "013/SM-P 與團員造型比卡超 014/SM-P 有何分別？",
+    "兩張同屬同一特別盒，但 013/SM-P 是本頁追蹤的骷髏隊造型插畫，014/SM-P 則是盒內的另一張團員造型比卡超。"
+   ],
+   [
+    "此卡有英文版嗎？",
+    "Bulbapedia 將骷髏隊比卡超列為未曾正式推出英文版。查看刊登時，請確認日文文字、013/SM-P 編號及骷髏隊造型插畫。"
+   ],
+   [
+    "購買 PSA 10 前應檢查甚麼？",
+    "請確認 PSA 標籤及封套照片上的編號、語言與評級，並以連運費的日版 013/SM-P PSA 10 已成交價格比較，不要只看掛牌價。"
+   ]
+  ],
+  "hubs": [
+   "pikachu",
+   "promo"
+  ],
+  "illustrator": "Kouki Saitou",
+  "name_en": "Pretend Team Skull Pikachu",
+  "name_zh_hk": "骷髏隊比卡超",
+  "name_zh_tw": "骷髏隊皮卡丘",
+  "official_image_source_label": "Pokémon Card Game official card search (Japan)",
+  "official_image_source_url": "https://www.pokemon-card.com/card-search/details.php/card/33288",
+  "official_image_url": "https://www.pokemon-card.com/assets/images/card_images/large/SMP/033288_P_SUKARUDANGOKKOPIKACHUU.jpg",
+  "pokemon": "Pikachu",
+  "rarity": "Promo",
+  "related_en": [
+   "cherry-blossom-afro-pikachu-211-sm-p-jp-psa-10",
+   "kanazawa-pikachu-147-s-p-jp-psa-10",
+   "yokohama-pikachu-280-sm-p-jp-psa-10"
+  ],
+  "related_zh": [
+   "cherry-blossom-afro-pikachu-211-sm-p-jp-psa-10",
+   "kanazawa-pikachu-147-s-p-jp-psa-10",
+   "yokohama-pikachu-280-sm-p-jp-psa-10"
+  ],
+  "release_date": "2016-12-17",
+  "set_code": "SM-P",
+  "set_name_en": "SM-P Promotional cards",
+  "set_name_zh": "太陽＆月亮特典卡",
+  "variant_note_en": "Do not confuse 013/SM-P with its box companion, Pretend Grunt Pikachu 014/SM-P, or with other costumed Pikachu promos. This page tracks Japanese 013/SM-P PSA 10 only.",
+  "variant_note_zh": "請勿將 013/SM-P 與同一特別盒內的團員造型比卡超 014/SM-P，或其他造型比卡超特典卡混淆。本頁只追蹤日版 013/SM-P PSA 10。"
+ },
+ "rayquaza-nobunaga-144-bw-p-jp-psa-10": {
+  "about_en": "Rayquaza 144/BW-P is a Japanese Black & White-era promotional card illustrated by 5ban Graphics. It was enclosed as a first-print bonus with Pokémon + Nobunaga's Ambition, the Nintendo DS crossover released in Japan on 17 March 2012 and known internationally as Pokémon Conquest. The holographic artwork shows the black Shiny Rayquaza used by Nobunaga, with Rank II Nobunaga and the game logo in the illustration. This 120 HP Dragon-type Basic Pokémon uses Dragon Pulse and Shred. It was a game tie-in promo, not a booster-pack card.",
+  "about_zh": "烈空坐 144/BW-P 是日版黑白時代特典卡，插畫由 5ban Graphics 繪畫，隨《寶可夢＋信長的野望》首批版本附送；遊戲於 2012 年 3 月 17 日在日本發售。閃卡描繪信長的黑色異色烈空坐，並有信長與遊戲標誌，HP 120，招式為 Dragon Pulse 與 Shred。",
+  "card_number": "144/BW-P",
+  "era": "Black & White",
+  "faq_en": [
+   [
+    "How was Rayquaza 144/BW-P distributed?",
+    "It was a first-print enclosed bonus card for Pokémon + Nobunaga's Ambition in Japan, released on 17 March 2012; the game is Pokémon Conquest internationally."
+   ],
+   [
+    "Why is Rayquaza black on this card?",
+    "The artwork depicts the Shiny Rayquaza associated with Nobunaga in the game, rather than Rayquaza's usual green colouring."
+   ],
+   [
+    "Who illustrated it?",
+    "5ban Graphics. Rank II Nobunaga and the Pokémon + Nobunaga's Ambition logo appear in the illustration."
+   ],
+   [
+    "Is it the same as other Dragon-type Rayquaza prints?",
+    "No. Other Japanese and English Rayquaza cards from the period, such as Dragon Selection 011/020, are separate printings without this exact promo number and game tie-in presentation."
+   ]
+  ],
+  "faq_zh": [
+   [
+    "烈空坐 144/BW-P 當年如何派發？",
+    "此卡是日版《寶可夢＋信長的野望》首批版本的附送特典卡；遊戲於 2012 年 3 月 17 日發售，海外名稱為 Pokémon Conquest。"
+   ],
+   [
+    "為何此卡的烈空坐是黑色？",
+    "卡圖描繪遊戲中與信長有關的異色烈空坐，而非一般綠色版本。"
+   ],
+   [
+    "此卡由誰繪畫？",
+    "插畫家為 5ban Graphics；卡圖包括 Rank II 信長及《寶可夢＋信長的野望》標誌。"
+   ],
+   [
+    "此卡與同期其他龍屬性烈空坐相同嗎？",
+    "不同。例如日版 Dragon Selection 011/020 等同期卡屬其他印刷，沒有此特典編號及遊戲聯乘呈現方式。"
+   ]
+  ],
+  "hubs": [
+   "promo"
+  ],
+  "illustrator": "5ban Graphics",
+  "name_en": "Rayquaza Nobunaga's Ambition",
+  "name_zh_hk": "烈空坐",
+  "name_zh_tw": "烈空坐",
+  "official_image_source_label": "Pokémon Card Game official card search (Japan)",
+  "official_image_source_url": "https://www.pokemon-card.com/card-search/details.php/card/28005",
+  "official_image_url": "https://www.pokemon-card.com/assets/images/card_images/large/BWP/028005_P_REKKUUZA.jpg",
+  "pokemon": "Rayquaza",
+  "rarity": "Promo",
+  "related_en": [
+   "uniqlo-rayquaza-jp-psa-10",
+   "holon-research-tower-rayquaza-jp-psa-10"
+  ],
+  "related_zh": [
+   "mega-tokyo-pikachu-098-xy-p-jp-psa-10",
+   "umbreon-vmax-alt-095-069-jp-psa-10"
+  ],
+  "release_date": "2012-03-17",
+  "set_code": "BW-P",
+  "set_name_en": "BW-P Promotional cards",
+  "set_name_zh": "BW-P 特典卡",
+  "variant_note_en": "Confirm the Japanese BW-P number 144/BW-P, holographic Shiny Rayquaza artwork, Nobunaga and the game logo. A jumbo version using the same artwork was also produced for a 2012 Battle Carnival side event, and regular green Rayquaza prints from the period are different cards.",
+  "variant_note_zh": "須確認日版 BW-P 編號 144/BW-P、閃卡異色烈空坐卡圖、信長人物及遊戲標誌。相同卡圖亦曾製成 2012 年 Battle Carnival 副活動的大型卡；同期一般綠色烈空坐則屬不同卡。"
+ },
+ "reds-pikachu-270-sm-p-jp-psa-10": {
+  "about_en": "Red's Pikachu 270/SM-P is a Japanese Sun & Moon era promotional card illustrated by Ken Sugimori, the original Pokémon character designer. It formed part of the celebrations for the 20th anniversary of the first Pokémon Center and was first given from 25 August 2018 to customers at participating Pokémon Centers and Pokémon Stores, including Pokémon Center Online, who bought five booster packs in one transaction. Demand led to a further distribution beginning on 7 December 2018. The card was not released in English, so PSA 10 comparisons should be limited to the Japanese 270/SM-P print.",
+  "about_zh": "赤紅的比卡超 270/SM-P 為太陽與月亮時期的日版推廣卡，由原作角色設計師杉森建繪畫，屬首間寶可夢中心開業二十周年紀念活動。自二零一八年八月二十五日起，顧客於參與活動的寶可夢中心、商店或網上商店一次購買五包擴充包即可獲贈，其後同年十二月七日起再作派發。此卡未有英文版，比較 PSA 10 時應只對照日版。",
+  "card_number": "270/SM-P",
+  "era": "Sun & Moon",
+  "faq_en": [
+   [
+    "How was Red's Pikachu 270/SM-P originally distributed?",
+    "It was a Pokémon Center 20th anniversary promotion. From 25 August 2018, customers buying five booster packs in one transaction at participating Pokémon Centers and Pokémon Stores, including online, received the card while stocks lasted; a further distribution began on 7 December 2018."
+   ],
+   [
+    "Is there an English Red's Pikachu 270/SM-P?",
+    "No official English release is recorded. The name is a translation of the Japanese card, and genuine copies of this print are Japanese with the number 270/SM-P."
+   ],
+   [
+    "How does SlabRadar compare prices for this card?",
+    "SlabRadar compares live eBay PSA 10 listings for the Japanese 270/SM-P print, including shipping where shown, against Japanese market references such as SNKRDUNK. Sold and asking prices are kept separate, so check which type of reference a listing is compared with before deciding."
+   ],
+   [
+    "Is a lower eBay price guaranteed to be a bargain?",
+    "No. Prices move, listings end, and shipping, taxes and seller terms differ. Treat any gap as a prompt to verify the exact card number, PSA label and cert, total delivered cost and seller record — not as a guaranteed saving or future return."
+   ]
+  ],
+  "faq_zh": [
+   [
+    "赤紅的比卡超 270/SM-P 當年如何派發？",
+    "此卡屬寶可夢中心開業二十周年紀念活動。自二零一八年八月二十五日起，顧客於參與活動的寶可夢中心、寶可夢商店或網上商店一次購買五包擴充包即可獲贈，送完即止；其後於同年十二月七日起再作派發。"
+   ],
+   [
+    "赤紅的比卡超有英文版嗎？",
+    "此卡未有官方英文版紀錄，英文名稱只是日文卡名的翻譯。此版本應為日文卡，並以卡號 270/SM-P 辨認。"
+   ],
+   [
+    "SlabRadar 如何比較這張卡的價格？",
+    "SlabRadar 會將 eBay 上日版 270/SM-P PSA 10 的即時盤價（連所示運費）與 SNKRDUNK 等日本市價參考對照，並分清成交價與放售價。落單前請先確認對照的是哪一種價格。"
+   ],
+   [
+    "eBay 較平就一定抵買嗎？",
+    "不一定。價格會變動，盤口亦會結束，運費、稅項及賣家條款各有不同。價差只應視為核對卡號、PSA 標籤與證書編號、到手總成本及賣家紀錄的提示，並非保證平價或回報。"
+   ]
+  ],
+  "hubs": [
+   "pikachu",
+   "promo"
+  ],
+  "illustrator": "Ken Sugimori",
+  "name_en": "Red's Pikachu",
+  "name_zh_hk": "赤紅的比卡超",
+  "name_zh_tw": "赤紅的皮卡丘",
+  "pokemon": "Pikachu",
+  "rarity": "Promo",
+  "related_en": [
+   "tea-party-pikachu-jp-psa-10",
+   "poncho-wearing-pikachu-jp-psa-10",
+   "kanazawa-pikachu-147-s-p-jp-psa-10"
+  ],
+  "related_zh": [
+   "tea-party-pikachu-jp-psa-10",
+   "poncho-wearing-pikachu-jp-psa-10",
+   "kanazawa-pikachu-147-s-p-jp-psa-10"
+  ],
+  "release_date": "2018-08-25",
+  "set_code": "SM-P",
+  "set_name_en": "SM-P Promotional cards",
+  "set_name_zh": "SM-P 推廣卡",
+  "variant_note_en": "Japanese-only promo illustrated by Ken Sugimori. Do not confuse it with Red & Blue or Red's Challenge Supporter cards; this is the Pikachu Pokémon card numbered 270/SM-P.",
+  "variant_note_zh": "此為杉森建繪畫的日版限定推廣卡。不要與「赤紅與青綠」或「赤紅的挑戰」支援者卡混淆；此卡是編號 270/SM-P 的比卡超寶可夢卡。"
+ },
+ "shiny-treasure-ex-mew-ex-jp-psa-10": {
+  "about_en": "Mew ex 347/190 is the Special Art Rare from SV4a Shiny Treasure ex, the Japanese Scarlet & Violet High Class Pack released on 1 December 2023. Illustrated by USGMEN, it shows shiny blue Mew curled asleep inside a translucent bubble above a meadow, with small Pokémon below. The same artwork later appeared in English as Mew ex 232/091, a Special Illustration Rare in Paldean Fates, but the Japanese and English prints have different numbering, language and markets. Within SV4a, do not confuse this SAR with the separate Mew ex SSR at 327/190 or lower-rarity Mew ex printings.",
+  "about_zh": "夢幻ex 347/190 為 SV4a「閃色寶藏ex」的特別插畫稀有卡，屬朱與紫時期日版高級擴充包，於二零二三年十二月一日推出。USGMEN 的卡圖中，淺藍色異色夢幻蜷曲在透明泡泡中安睡，下方草原有其他小寶可夢。相同插畫其後收錄於英文版 Paldean Fates，編號 232/091，但語言、卡號及市場不同，亦不要與同系列 SSR 327/190 混淆。",
+  "card_number": "347/190",
+  "era": "Scarlet & Violet",
+  "faq_en": [
+   [
+    "Is Mew ex 347/190 the same card as English Paldean Fates 232/091?",
+    "They share USGMEN's artwork and card text, but they are different prints: 347/190 is the Japanese SV4a Special Art Rare, while 232/091 is the English Paldean Fates Special Illustration Rare. Compare each language market separately."
+   ],
+   [
+    "What is the difference between Mew ex SAR 347/190 and SSR 327/190?",
+    "Both are in SV4a Shiny Treasure ex, but 347/190 is the full-scene Special Art Rare by USGMEN, whereas 327/190 is a separate Shiny Super Rare printing with different artwork and rarity."
+   ],
+   [
+    "How does SlabRadar compare prices for this card?",
+    "SlabRadar compares live eBay PSA 10 listings for the Japanese 347/190 print, including shipping where shown, against Japanese market references such as SNKRDUNK. Sold and asking prices are kept separate, so check which type of reference a listing is compared with before deciding."
+   ],
+   [
+    "Is a lower eBay price guaranteed to be a bargain?",
+    "No. Prices move, listings end, and shipping, taxes and seller terms differ. Treat any gap as a prompt to verify the exact card number, PSA label and cert, total delivered cost and seller record — not as a guaranteed saving or future return."
+   ]
+  ],
+  "faq_zh": [
+   [
+    "夢幻ex 347/190 與英文版 Paldean Fates 232/091 是同一張卡嗎？",
+    "兩者採用相同插畫及卡面效果，但屬於不同版本：347/190 為日版 SV4a 特別插畫稀有卡，232/091 為英文版 Paldean Fates 特殊插畫稀有卡，比較價格時應分開語言市場。"
+   ],
+   [
+    "夢幻ex SAR 347/190 與 SSR 327/190 有何分別？",
+    "兩者同屬 SV4a「閃色寶藏ex」，但 347/190 是 USGMEN 繪畫的全圖特別插畫稀有卡，327/190 則是另一張異色超級稀有卡，插畫及稀有度均不同。"
+   ],
+   [
+    "SlabRadar 如何比較這張卡的價格？",
+    "SlabRadar 會將 eBay 上日版 347/190 PSA 10 的即時盤價（連所示運費）與 SNKRDUNK 等日本市價參考對照，並分清成交價與放售價。落單前請先確認對照的是哪一種價格。"
+   ],
+   [
+    "eBay 較平就一定抵買嗎？",
+    "不一定。價格會變動，盤口亦會結束，運費、稅項及賣家條款各有不同。價差只應視為核對卡號、PSA 標籤與證書編號、到手總成本及賣家紀錄的提示，並非保證平價或回報。"
+   ]
+  ],
+  "hubs": [
+   "mew"
+  ],
+  "illustrator": "USGMEN",
+  "name_en": "Mew ex SAR",
+  "name_zh_hk": "夢幻ex",
+  "name_zh_tw": "夢幻ex",
+  "official_image_source_label": "Pokémon Card Game official card search (Japan)",
+  "official_image_source_url": "https://www.pokemon-card.com/card-search/details.php/card/45133",
+  "official_image_url": "https://www.pokemon-card.com/assets/images/card_images/large/SV4a/045133_P_MIXYUUEX.jpg",
+  "pokemon": "Mew",
+  "rarity": "Special Art Rare (SAR)",
+  "related_en": [
+   "armored-mewtwo-jp-psa-10",
+   "expedition-mewtwo-jp-psa-10"
+  ],
+  "related_zh": [
+   "armored-mewtwo-jp-psa-10",
+   "pokemon-151-charizard-ex-jp-psa-10"
+  ],
+  "release_date": "2023-12-01",
+  "set_code": "SV4a",
+  "set_name_en": "Shiny Treasure ex",
+  "set_name_zh": "閃色寶藏ex",
+  "variant_note_en": "Japanese SV4a SAR 347/190. The same USGMEN artwork is English Paldean Fates 232/091; SV4a also contains a different Mew ex SSR at 327/190, so rarity and number must both match.",
+  "variant_note_zh": "此為日版 SV4a SAR 347/190。相同插畫的英文版為 Paldean Fates 232/091；SV4a 另有不同插畫的夢幻ex SSR 327/190，核對時稀有度與卡號必須同時吻合。"
+ },
+ "stamp-box-cramorant-226-s-p-jp-psa-10": {
+  "about_en": "Cramorant 226/S-P is the companion promo to the Stamp Box Pikachu, issued in the Japan Post Pokémon Stamp Box released on 25 August 2021 through participating post offices and the Japan Post website. Mitsuhiro Arita reworks Utagawa Hiroshige's Wild Geese Flying under the Full Moon, the ukiyo-e print used on a 1949 Japanese stamp, replacing the geese with three Cramorant diving over dark waves. The card was never released in English. SlabRadar compares Japanese PSA 10 copies on eBay, shipping included, with the Japanese reference.",
+  "about_zh": "古月鳥226/S-P是郵票盒比卡超的同盒特典卡，收錄於2021年8月25日發售的日本郵便《寶可夢郵票收藏箱》。有田滿弘重演歌川廣重《月雁圖》，原作曾用於1949年日本郵票，畫中三隻古月鳥俯衝掠過深色海浪，取代雁群。此卡從未推出英文版。SlabRadar對照eBay日版PSA 10連運費價與日本參考價。",
+  "card_number": "226/S-P",
+  "era": "Sword & Shield",
+  "faq_en": [
+   [
+    "Is this the same as the Cramorant Art Rare from Crimson Haze?",
+    "No. The Stamp Box card is 226/S-P, a 90 HP promo illustrated by Mitsuhiro Arita with the Triple Strike attack. The Crimson Haze Art Rare is SV5a 072/066 by Fujimoto Gold with 110 HP. They share the Pokémon but differ in number, artwork, text and market, so check the S-P number on the slab before comparing prices."
+   ],
+   [
+    "Why can the eBay price be lower than the Japanese market price?",
+    "SlabRadar compares the eBay price including shipping with a Japanese reference, mainly SNKRDUNK. Currency moves, seller location, auction timing and how many copies are listed abroad can all open a gap. A lower eBay figure is a snapshot, not a guaranteed saving: check whether the Japanese reference is a completed SOLD price or an ASK listing that has not sold."
+   ],
+   [
+    "Should I buy this PSA 10 or grade a raw copy myself?",
+    "Buying the PSA 10 fixes the grade and total cost upfront. Grading a raw copy adds fees, shipping, waiting time and the risk of a lower grade, which matters most on older or condition-sensitive cards. Compare the all-in graded price with raw plus grading costs, and never assume a raw copy will return a 10."
+   ],
+   [
+    "How often are the prices on this page updated?",
+    "SlabRadar rescans its tracked eBay marketplaces roughly every 30 minutes and refreshes the Japanese reference as new data arrives. Auction prices move until the hammer falls, so always open the listing and confirm the current bid, shipping and end time before deciding."
+   ]
+  ],
+  "faq_zh": [
+   [
+    "此卡與《緋紅薄霧》的古月鳥 AR 相同嗎？",
+    "並不相同。郵票盒版為226/S-P，是有田滿弘繪製、HP 90、招式為三連擊的特典卡；《緋紅薄霧》AR 則為 SV5a 072/066，由 Fujimoto Gold 繪製，HP 110。兩者只是同一寶可夢，編號、插畫、卡面文字與市場均不同，比較價格前應核對評級標籤上的 S-P 編號。"
+   ],
+   [
+    "為何 eBay 價格有時會低於日本市價？",
+    "SlabRadar 會把連運費的 eBay 價格，與主要來自 SNKRDUNK 的日本參考價比較。匯率、賣家所在地、拍賣截標時間及海外上架數量，都可能造成差距。較低的 eBay 價格只是當刻快照，並非保證節省；比較時亦要分清日本參考價是已成交的 SOLD 價，還是尚未售出的 ASK 叫價。"
+   ],
+   [
+    "應該直接購買 PSA 10，還是自行送評裸卡？",
+    "直接購買 PSA 10 可以即時確定等級與總成本；自行送評則要加上評級費、運費和等候時間，並承擔低於 10 分的風險，舊卡或品相敏感的卡尤其明顯。比較時應計算裸卡加送評的全部成本，亦不要假設裸卡必然取得 10 分。"
+   ],
+   [
+    "此頁價格多久更新一次？",
+    "SlabRadar 大約每 30 分鐘重新掃描所追蹤的 eBay 站點，日本參考價亦會隨新數據更新。拍賣價在截標前仍會變動，決定前請開啟原刊登，確認現價、運費及截標時間。"
+   ]
+  ],
+  "hubs": [
+   "promo"
+  ],
+  "illustrator": "Mitsuhiro Arita",
+  "name_en": "Stamp Box Cramorant",
+  "name_zh_hk": "郵票盒古月鳥",
+  "name_zh_tw": "郵票盒古月鳥",
+  "pokemon": "Cramorant",
+  "rarity": "Promo",
+  "related_en": [
+   "stamp-box-pikachu-227-s-p-jp-psa-10",
+   "tea-party-pikachu-jp-psa-10"
+  ],
+  "related_zh": [
+   "stamp-box-pikachu-227-s-p-jp-psa-10",
+   "tea-party-pikachu-jp-psa-10"
+  ],
+  "release_date": "2021-08-25",
+  "set_code": "S-P",
+  "set_name_en": "S-P Promotional Cards — Pokémon Stamp Box",
+  "set_name_zh": "S-P特典卡 — 寶可夢郵票收藏箱「回首美人・月雁之組」",
+  "variant_note_en": "Japanese-only S-P promo 226/S-P from the Japan Post Stamp Box. Not the SV5a 072/066 Crimson Haze Art Rare or any other Cramorant print, and a Stamp Box slab label does not mean the box, stamps or Pikachu are included.",
+  "variant_note_zh": "此為日本郵便郵票收藏箱的日版限定 S-P 特典卡226/S-P，並非 SV5a 072/066《緋紅薄霧》AR 或其他古月鳥版本。評級標籤上的 Stamp Box 只說明來源，不代表售賣內容包括郵票盒、郵票或同盒比卡超。"
+ },
+ "stamp-box-pikachu-227-s-p-jp-psa-10": {
+  "about_en": "Pikachu 227/S-P is the full-art promo from the Pokémon Stamp Box, a Japan Post collaboration released on 25 August 2021 through participating post offices and the Japan Post website, later sold by lottery after demand surged. Mitsuhiro Arita restages Hishikawa Moronobu's Beauty Looking Back, the ukiyo-e image famous from a 1948 Japanese stamp, with Pikachu carried over the woman's shoulder. It was never released in English or in booster packs. SlabRadar compares Japanese PSA 10 copies on eBay, shipping included, with the Japanese reference price.",
+  "about_zh": "比卡超227/S-P是日本郵便《寶可夢郵票收藏箱》的全圖特典卡，2021年8月25日經郵局及日本郵便網站發售，其後改以抽選出售。有田滿弘重演菱川師宣《回首美人圖》，該作曾用於1948年日本郵票，畫中比卡超伏在女子肩上。此卡無英文版，亦未收錄於補充包。SlabRadar對照eBay日版PSA 10連運費價與日本參考價。",
+  "card_number": "227/S-P",
+  "era": "Sword & Shield",
+  "faq_en": [
+   [
+    "Is there an English version of the Stamp Box Pikachu?",
+    "No. Pikachu 227/S-P was only issued in Japanese inside the 2021 Japan Post Pokémon Stamp Box, alongside Cramorant 226/S-P. Listings using numbers such as 227/SM-P or other Pikachu promos are different cards. Confirm the S-P number, Mitsuhiro Arita credit and Beauty Looking Back artwork on the slab label and card photo before comparing prices."
+   ],
+   [
+    "Why can the eBay price be lower than the Japanese market price?",
+    "SlabRadar compares the eBay price including shipping with a Japanese reference, mainly SNKRDUNK. Currency moves, seller location, auction timing and how many copies are listed abroad can all open a gap. A lower eBay figure is a snapshot, not a guaranteed saving: check whether the Japanese reference is a completed SOLD price or an ASK listing that has not sold."
+   ],
+   [
+    "Should I buy this PSA 10 or grade a raw copy myself?",
+    "Buying the PSA 10 fixes the grade and total cost upfront. Grading a raw copy adds fees, shipping, waiting time and the risk of a lower grade, which matters most on older or condition-sensitive cards. Compare the all-in graded price with raw plus grading costs, and never assume a raw copy will return a 10."
+   ],
+   [
+    "How often are the prices on this page updated?",
+    "SlabRadar rescans its tracked eBay marketplaces roughly every 30 minutes and refreshes the Japanese reference as new data arrives. Auction prices move until the hammer falls, so always open the listing and confirm the current bid, shipping and end time before deciding."
+   ]
+  ],
+  "faq_zh": [
+   [
+    "郵票盒比卡超有英文版嗎？",
+    "沒有。227/S-P 只以日文版收錄於2021年日本郵便《寶可夢郵票收藏箱》，同盒另一張為古月鳥226/S-P。若刊登寫成227/SM-P 或其他比卡超特典編號，即屬不同卡牌。比較價格前，應核對評級標籤與卡圖上的 S-P 編號、有田滿弘署名及《回首美人圖》構圖。"
+   ],
+   [
+    "為何 eBay 價格有時會低於日本市價？",
+    "SlabRadar 會把連運費的 eBay 價格，與主要來自 SNKRDUNK 的日本參考價比較。匯率、賣家所在地、拍賣截標時間及海外上架數量，都可能造成差距。較低的 eBay 價格只是當刻快照，並非保證節省；比較時亦要分清日本參考價是已成交的 SOLD 價，還是尚未售出的 ASK 叫價。"
+   ],
+   [
+    "應該直接購買 PSA 10，還是自行送評裸卡？",
+    "直接購買 PSA 10 可以即時確定等級與總成本；自行送評則要加上評級費、運費和等候時間，並承擔低於 10 分的風險，舊卡或品相敏感的卡尤其明顯。比較時應計算裸卡加送評的全部成本，亦不要假設裸卡必然取得 10 分。"
+   ],
+   [
+    "此頁價格多久更新一次？",
+    "SlabRadar 大約每 30 分鐘重新掃描所追蹤的 eBay 站點，日本參考價亦會隨新數據更新。拍賣價在截標前仍會變動，決定前請開啟原刊登，確認現價、運費及截標時間。"
+   ]
+  ],
+  "hubs": [
+   "pikachu",
+   "promo"
+  ],
+  "illustrator": "Mitsuhiro Arita",
+  "name_en": "Stamp Box Pikachu",
+  "name_zh_hk": "郵票盒比卡超",
+  "name_zh_tw": "郵票盒皮卡丘",
+  "pokemon": "Pikachu",
+  "rarity": "Promo",
+  "related_en": [
+   "stamp-box-cramorant-226-s-p-jp-psa-10",
+   "tea-party-pikachu-jp-psa-10"
+  ],
+  "related_zh": [
+   "stamp-box-cramorant-226-s-p-jp-psa-10",
+   "tea-party-pikachu-jp-psa-10"
+  ],
+  "release_date": "2021-08-25",
+  "set_code": "S-P",
+  "set_name_en": "S-P Promotional Cards — Pokémon Stamp Box",
+  "set_name_zh": "S-P特典卡 — 寶可夢郵票收藏箱「回首美人・月雁之組」",
+  "variant_note_en": "Japanese-only S-P promo 227/S-P from the Japan Post Stamp Box. Not 227/SM-P or any other Pikachu promo, and a PSA label saying Stamp Box describes the card's origin — it does not mean the stamp box, stamps or Cramorant are included in the sale.",
+  "variant_note_zh": "此為日本郵便郵票收藏箱的日版限定 S-P 特典卡227/S-P，並非227/SM-P 或其他比卡超特典。評級標籤上的 Stamp Box 只說明卡牌來源，不代表售賣內容包括郵票盒、郵票或同盒古月鳥。"
+ },
+ "tea-party-pikachu-jp-psa-10": {
+  "about_en": "Tea Party Pikachu 325/SM-P, known in Japanese as Ocha-kai Gokko Pikachu, is a Sun & Moon era promotional card illustrated by Kouki Saitou. It marked the relocation and renewal of Pokémon Center Kyoto and its Petal Dance campaign, with distribution beginning on 16 March 2019 at Pokémon Centers and Pokémon Stores across Japan and through Pokémon Center Online. Two dressed-up Pikachu share a tea gathering in the artwork, making the Kyoto theme immediately recognisable. This Japanese promo was not released in English, so collectors should match the full 325/SM-P number and Japanese text when comparing PSA 10 copies.",
+  "about_zh": "茶會比卡超 325/SM-P 為太陽與月亮時期的日版推廣卡，由 Kouki Saitou 繪畫，紀念寶可夢中心京都店遷移及重新開幕。自二零一九年三月十六日起，日本全國寶可夢中心、商店及網上商店均有派發。卡圖中兩隻盛裝比卡超一同參與茶會，京都主題鮮明。此卡未有英文版，比較 PSA 10 時應核對完整卡號及日文卡面。",
+  "card_number": "325/SM-P",
+  "era": "Sun & Moon",
+  "faq_en": [
+   [
+    "Was Tea Party Pikachu only given out in Kyoto?",
+    "No. It celebrated Pokémon Center Kyoto's relocation and renewal, but distribution from 16 March 2019 reached Pokémon Centers and Pokémon Stores across Japan, as well as Pokémon Center Online."
+   ],
+   [
+    "Is there an English Tea Party Pikachu?",
+    "No official English release is recorded for 325/SM-P. A genuine copy of this print is Japanese; check the 325/SM-P number rather than relying on the Pikachu artwork alone."
+   ],
+   [
+    "How does SlabRadar compare prices for this card?",
+    "SlabRadar compares live eBay PSA 10 listings for the Japanese 325/SM-P print, including shipping where shown, against Japanese market references such as SNKRDUNK. Sold and asking prices are kept separate, so check which type of reference a listing is compared with before deciding."
+   ],
+   [
+    "Is a lower eBay price guaranteed to be a bargain?",
+    "No. Prices move, listings end, and shipping, taxes and seller terms differ. Treat any gap as a prompt to verify the exact card number, PSA label and cert, total delivered cost and seller record — not as a guaranteed saving or future return."
+   ]
+  ],
+  "faq_zh": [
+   [
+    "茶會比卡超只在京都派發嗎？",
+    "不是。此卡是為紀念寶可夢中心京都店遷移及重新開幕而推出，但自二零一九年三月十六日起，日本全國寶可夢中心、寶可夢商店及網上商店均有派發。"
+   ],
+   [
+    "茶會比卡超有英文版嗎？",
+    "325/SM-P 未有官方英文版紀錄。此版本應為日文卡，核對時應以完整卡號為準，不要只看比卡超卡圖。"
+   ],
+   [
+    "SlabRadar 如何比較這張卡的價格？",
+    "SlabRadar 會將 eBay 上日版 325/SM-P PSA 10 的即時盤價（連所示運費）與 SNKRDUNK 等日本市價參考對照，並分清成交價與放售價。落單前請先確認對照的是哪一種價格。"
+   ],
+   [
+    "eBay 較平就一定抵買嗎？",
+    "不一定。價格會變動，盤口亦會結束，運費、稅項及賣家條款各有不同。價差只應視為核對卡號、PSA 標籤與證書編號、到手總成本及賣家紀錄的提示，並非保證平價或回報。"
+   ]
+  ],
+  "hubs": [
+   "pikachu",
+   "promo"
+  ],
+  "illustrator": "Kouki Saitou",
+  "name_en": "Tea Party Pikachu",
+  "name_zh_hk": "茶會比卡超",
+  "name_zh_tw": "茶會皮卡丘",
+  "official_image_source_label": "Pokémon Card Game official card search (Japan)",
+  "official_image_source_url": "https://www.pokemon-card.com/card-search/details.php/card/36630",
+  "official_image_url": "https://www.pokemon-card.com/assets/images/card_images/large/SMSMP/036630_P_OCHAKAIGOKKOPIKACHUU.jpg",
+  "pokemon": "Pikachu",
+  "rarity": "Promo",
+  "related_en": [
+   "poncho-wearing-pikachu-jp-psa-10",
+   "reds-pikachu-270-sm-p-jp-psa-10",
+   "mega-tokyo-pikachu-098-xy-p-jp-psa-10"
+  ],
+  "related_zh": [
+   "poncho-wearing-pikachu-jp-psa-10",
+   "reds-pikachu-270-sm-p-jp-psa-10",
+   "mega-tokyo-pikachu-098-xy-p-jp-psa-10"
+  ],
+  "release_date": "2019-03-16",
+  "set_code": "SM-P",
+  "set_name_en": "SM-P Promotional cards",
+  "set_name_zh": "SM-P 推廣卡",
+  "variant_note_en": "Japanese-only promo; do not confuse it with other costumed Pikachu SM-P promos. The identifying details are the two tea-party Pikachu, Kyoto campaign origin and number 325/SM-P.",
+  "variant_note_zh": "此為日版限定推廣卡，不要與其他 SM-P 扮裝比卡超混淆。辨認重點是兩隻茶會造型比卡超、京都活動背景及卡號 325/SM-P。"
+ },
+ "umbreon-ex-sar-217-187-jp-psa-10": {
+  "about_en": "Umbreon ex 217/187 is the Special Art Rare from Terastal Festival ex (SV8a), the Japanese Scarlet & Violet High Class Pack released on 6 December 2024 and built around Eevee and its evolutions as Stellar Tera Pokémon ex. YASHIRO Nanaco's full-art illustration wraps Umbreon in a jewel-like, mosaic Terastal glow, making it the set's headline chase card. The same artwork later appeared in English Prismatic Evolutions as 161/131. SlabRadar tracks the Japanese PSA 10 on eBay, shipping included, against the Japanese market reference so collectors can judge the gap for themselves.",
+  "about_zh": "月亮伊布ex 217/187是《太晶慶典ex》（SV8a）的SAR，2024年12月6日於日本發售，主題為伊布進化形態的星晶太晶ex。YASHIRO Nanaco以寶石鑲嵌構圖呈現太晶光芒，是該彈焦點追逐卡。相同插畫英文版為Prismatic Evolutions 161/131。SlabRadar對照eBay日版PSA 10連運費價與日本參考價。",
+  "card_number": "217/187",
+  "era": "Scarlet & Violet",
+  "faq_en": [
+   [
+    "How do I tell the SAR 217/187 from the regular Umbreon ex?",
+    "Check the number printed at the bottom left: the Special Art Rare is 217/187 with SAR rarity and YASHIRO Nanaco's full-art Terastal illustration. The regular double-rare Umbreon ex in the same set is 093/187, and the non-ex Umbreon is 092/187. The English Prismatic Evolutions version of this artwork is numbered 161/131, so do not compare prices across numbers without checking language and set."
+   ],
+   [
+    "Why can the eBay price be lower than the Japanese market price?",
+    "SlabRadar compares the eBay price including shipping with a Japanese reference, mainly SNKRDUNK. Currency moves, seller location, auction timing and how many copies are listed abroad can all open a gap. A lower eBay figure is a snapshot, not a guaranteed saving: check whether the Japanese reference is a completed SOLD price or an ASK listing that has not sold."
+   ],
+   [
+    "Should I buy this PSA 10 or grade a raw copy myself?",
+    "Buying the PSA 10 fixes the grade and total cost upfront. Grading a raw copy adds fees, shipping, waiting time and the risk of a lower grade, which matters most on older or condition-sensitive cards. Compare the all-in graded price with raw plus grading costs, and never assume a raw copy will return a 10."
+   ],
+   [
+    "How often are the prices on this page updated?",
+    "SlabRadar rescans its tracked eBay marketplaces roughly every 30 minutes and refreshes the Japanese reference as new data arrives. Auction prices move until the hammer falls, so always open the listing and confirm the current bid, shipping and end time before deciding."
+   ]
+  ],
+  "faq_zh": [
+   [
+    "如何分辨 SAR 217/187 與普通版月亮伊布ex？",
+    "請查看卡面左下角編號：特殊藝術稀有版為217/187，稀有度標示 SAR，插畫為 YASHIRO Nanaco 的全圖太晶構圖。同彈普通雙稀有版月亮伊布ex為093/187，非 ex 的月亮伊布則為092/187。相同插畫的英文版收錄於 Prismatic Evolutions，編號161/131，比較價格前應先確認語言與版本。"
+   ],
+   [
+    "為何 eBay 價格有時會低於日本市價？",
+    "SlabRadar 會把連運費的 eBay 價格，與主要來自 SNKRDUNK 的日本參考價比較。匯率、賣家所在地、拍賣截標時間及海外上架數量，都可能造成差距。較低的 eBay 價格只是當刻快照，並非保證節省；比較時亦要分清日本參考價是已成交的 SOLD 價，還是尚未售出的 ASK 叫價。"
+   ],
+   [
+    "應該直接購買 PSA 10，還是自行送評裸卡？",
+    "直接購買 PSA 10 可以即時確定等級與總成本；自行送評則要加上評級費、運費和等候時間，並承擔低於 10 分的風險，舊卡或品相敏感的卡尤其明顯。比較時應計算裸卡加送評的全部成本，亦不要假設裸卡必然取得 10 分。"
+   ],
+   [
+    "此頁價格多久更新一次？",
+    "SlabRadar 大約每 30 分鐘重新掃描所追蹤的 eBay 站點，日本參考價亦會隨新數據更新。拍賣價在截標前仍會變動，決定前請開啟原刊登，確認現價、運費及截標時間。"
+   ]
+  ],
+  "hubs": [
+   "umbreon"
+  ],
+  "illustrator": "YASHIRO Nanaco",
+  "name_en": "Umbreon ex SAR",
+  "name_zh_hk": "月亮伊布ex SAR",
+  "name_zh_tw": "月亮伊布ex SAR",
+  "pokemon": "Umbreon",
+  "rarity": "Special Art Rare (SAR)",
+  "related_en": [
+   "umbreon-vmax-alt-095-069-jp-psa-10",
+   "mcdonalds-promo-umbreon-jp-psa-10"
+  ],
+  "related_zh": [
+   "umbreon-vmax-alt-095-069-jp-psa-10",
+   "pokemon-151-charizard-ex-jp-psa-10"
+  ],
+  "release_date": "2024-12-06",
+  "set_code": "SV8a",
+  "set_name_en": "Terastal Festival ex",
+  "set_name_zh": "太晶慶典ex",
+  "variant_note_en": "Japanese SV8a SAR 217/187. Not the regular RR 093/187, the non-ex Umbreon 092/187 (including its Master Ball pattern version), or the English Prismatic Evolutions SIR 161/131, which shares the artwork but is a different printing and market.",
+  "variant_note_zh": "此為日版 SV8a SAR 217/187，並非普通 RR 版093/187、非 ex 月亮伊布092/187（包括大師球鏡面版），亦非英文版 Prismatic Evolutions 的161/131；英文版雖用相同插畫，但屬不同印刷版本與市場。"
+ },
+ "umbreon-reviving-legends-037-080-1ed-jp-psa-10": {
+  "about_en": "Umbreon 037/080 is the holo rare from Reviving Legends (L2), the Japanese LEGEND expansion released on 11 February 2010, illustrated by Mitsuhiro Arita with Umbreon posed against a night sky. This page covers the 1st Edition printing, identified by the 1st Edition stamp; unlimited and reverse holo versions of the same number also exist. The artwork later appeared in English Undaunted as 10/90. As a 2010 holo, condition drives PSA 10 value, so SlabRadar compares eBay copies, shipping included, with the Japanese reference.",
+  "about_zh": "月亮伊布037/080是日版LEGEND擴充包《蘇醒傳說》（L2）的閃卡稀有卡，2010年2月11日發售，由有田滿弘繪製。本頁指帶初版標誌的1st Edition；同編號亦有再版及鏡面閃版本。相同插畫英文版為Undaunted 10/90。2010年閃卡品相對PSA 10價值影響甚大，SlabRadar對照eBay連運費價與日本參考價。",
+  "card_number": "037/080",
+  "era": "LEGEND (HeartGold & SoulSilver)",
+  "faq_en": [
+   [
+    "How do I confirm a copy is really the 1st Edition?",
+    "Look for the 1st Edition stamp printed on the card and the same wording on the PSA label; unlimited copies of 037/080 have no stamp, and reverse holo versions of both printings also exist. Do not confuse this holo rare with Umbreon Prime, which is a different card (Undaunted 86/90 in English). The English version of this artwork is Undaunted 10/90."
+   ],
+   [
+    "Why can the eBay price be lower than the Japanese market price?",
+    "SlabRadar compares the eBay price including shipping with a Japanese reference, mainly SNKRDUNK. Currency moves, seller location, auction timing and how many copies are listed abroad can all open a gap. A lower eBay figure is a snapshot, not a guaranteed saving: check whether the Japanese reference is a completed SOLD price or an ASK listing that has not sold."
+   ],
+   [
+    "Should I buy this PSA 10 or grade a raw copy myself?",
+    "Buying the PSA 10 fixes the grade and total cost upfront. Grading a raw copy adds fees, shipping, waiting time and the risk of a lower grade, which matters most on older or condition-sensitive cards. Compare the all-in graded price with raw plus grading costs, and never assume a raw copy will return a 10."
+   ],
+   [
+    "How often are the prices on this page updated?",
+    "SlabRadar rescans its tracked eBay marketplaces roughly every 30 minutes and refreshes the Japanese reference as new data arrives. Auction prices move until the hammer falls, so always open the listing and confirm the current bid, shipping and end time before deciding."
+   ]
+  ],
+  "faq_zh": [
+   [
+    "如何確認是真正的初版（1st Edition）？",
+    "應查看卡面上印刷的初版標誌，以及 PSA 標籤上是否有相同字樣；037/080 再版並無此標誌，而初版與再版均另有鏡面閃版本。亦不要與月亮伊布 Prime 混淆，那是另一張卡（英文版為 Undaunted 86/90）。本插畫的英文對應版本為 Undaunted 10/90。"
+   ],
+   [
+    "為何 eBay 價格有時會低於日本市價？",
+    "SlabRadar 會把連運費的 eBay 價格，與主要來自 SNKRDUNK 的日本參考價比較。匯率、賣家所在地、拍賣截標時間及海外上架數量，都可能造成差距。較低的 eBay 價格只是當刻快照，並非保證節省；比較時亦要分清日本參考價是已成交的 SOLD 價，還是尚未售出的 ASK 叫價。"
+   ],
+   [
+    "應該直接購買 PSA 10，還是自行送評裸卡？",
+    "直接購買 PSA 10 可以即時確定等級與總成本；自行送評則要加上評級費、運費和等候時間，並承擔低於 10 分的風險，舊卡或品相敏感的卡尤其明顯。比較時應計算裸卡加送評的全部成本，亦不要假設裸卡必然取得 10 分。"
+   ],
+   [
+    "此頁價格多久更新一次？",
+    "SlabRadar 大約每 30 分鐘重新掃描所追蹤的 eBay 站點，日本參考價亦會隨新數據更新。拍賣價在截標前仍會變動，決定前請開啟原刊登，確認現價、運費及截標時間。"
+   ]
+  ],
+  "hubs": [
+   "umbreon"
+  ],
+  "illustrator": "Mitsuhiro Arita",
+  "name_en": "Umbreon Reviving Legends 1ED",
+  "name_zh_hk": "月亮伊布",
+  "name_zh_tw": "月亮伊布",
+  "official_image_source_label": "Pokémon Card Game official card search (Japan)",
+  "official_image_source_url": "https://www.pokemon-card.com/card-search/details.php/card/25642",
+  "official_image_url": "https://www.pokemon-card.com/assets/images/card_images/large/L2-B/025642_P_BURAKKI.jpg",
+  "pokemon": "Umbreon",
+  "rarity": "Rare Holo (★)",
+  "related_en": [
+   "umbreon-vmax-alt-095-069-jp-psa-10",
+   "mcdonalds-promo-umbreon-jp-psa-10"
+  ],
+  "related_zh": [
+   "umbreon-ex-sar-217-187-jp-psa-10",
+   "umbreon-vmax-alt-095-069-jp-psa-10"
+  ],
+  "release_date": "2010-02-11",
+  "set_code": "L2",
+  "set_name_en": "Reviving Legends",
+  "set_name_zh": "蘇醒傳說（よみがえる伝説）",
+  "variant_note_en": "Japanese L2 037/080 holo rare, 1st Edition printing with the 1st Edition stamp. Unlimited and reverse holo versions share the number and artwork but are separate printings; the English counterpart is Undaunted 10/90, not Umbreon Prime 86/90.",
+  "variant_note_zh": "此為日版 L2 037/080 閃卡稀有卡的初版，卡面帶初版標誌。再版及鏡面閃版本雖同編號、同插畫，但屬不同印刷版本；英文對應版本為 Undaunted 10/90，並非月亮伊布 Prime 86/90。"
+ },
+ "umbreon-vmax-alt-095-069-jp-psa-10": {
+  "about_en": "Umbreon VMAX 095/069 is the Hyper Rare Special Art print from Eevee Heroes (S6a), the Japanese Sword & Shield enhanced expansion released on 28 May 2021. Illustrated by KEIICHIRO ITO, it shows Umbreon beneath a full moon, the scene behind the collector nickname “Moonbreon”. This 310 HP Darkness-type Pokémon VMAX has the Ability Dark Signal and the attack Max Darkness. Eevee Heroes centred on Eevee and its evolutions, with alternate-art V and VMAX cards beyond the 69-card main set. The same illustration later appeared in English Evolving Skies under different numbering.",
+  "about_zh": "月亮伊布VMAX 095/069 是「伊布英雄」（S6a）HR 特別卡圖版，2021 年 5 月 28 日在日本發售。KEIICHIRO ITO 繪畫月亮伊布立於滿月之下，因而有「Moonbreon」暱稱。此卡 HP 310，特性為「黑暗信號」，招式為「極巨惡霸」；相同插畫其後在英文版以不同編號推出。",
+  "card_number": "095/069",
+  "era": "Sword & Shield",
+  "faq_en": [
+   [
+    "What does “Moonbreon” mean?",
+    "It is a collector nickname for this specific KEIICHIRO ITO full-moon illustration, not an official card name. The Japanese card is Umbreon VMAX 095/069, HR Special Art."
+   ],
+   [
+    "How is 095/069 different from 048/069 and 094/069?",
+    "048/069 is the regular RRR print and 094/069 is the rainbow Hyper Rare, both illustrated by AKIRA EGAWA. The 095/069 Special Art is illustrated by KEIICHIRO ITO."
+   ],
+   [
+    "What is the English counterpart?",
+    "The same illustration is Evolving Skies 215/203, an Alternate Art Secret Rare. English 095/203 is the regular Umbreon VMAX, despite the similar number."
+   ],
+   [
+    "When was Eevee Heroes released in Japan?",
+    "Eevee Heroes (S6a) was released in Japan on 28 May 2021."
+   ]
+  ],
+  "faq_zh": [
+   [
+    "「Moonbreon」是甚麼意思？",
+    "這是收藏圈對 KEIICHIRO ITO 滿月卡圖的暱稱，並非官方卡名；日版卡為月亮伊布VMAX 095/069，HR 特別卡圖版。"
+   ],
+   [
+    "095/069 與 048/069、094/069 有何分別？",
+    "048/069 是一般 RRR 版，094/069 是彩虹 HR 版，兩者均由 AKIRA EGAWA 繪畫；095/069 特別卡圖版則由 KEIICHIRO ITO 繪畫。"
+   ],
+   [
+    "英文版對應編號是甚麼？",
+    "相同插畫在英文版 Evolving Skies 為 215/203 Alternate Art Secret Rare；英文版 095/203 只是一般月亮伊布VMAX，編號相近但並非同一印刷。"
+   ],
+   [
+    "「伊布英雄」何時在日本發售？",
+    "「伊布英雄」（S6a）於 2021 年 5 月 28 日在日本發售。"
+   ]
+  ],
+  "hubs": [
+   "umbreon"
+  ],
+  "illustrator": "KEIICHIRO ITO",
+  "name_en": "Umbreon VMAX Alternate Art",
+  "name_zh_hk": "月亮伊布VMAX",
+  "name_zh_tw": "月亮伊布VMAX",
+  "pokemon": "Umbreon",
+  "rarity": "HR (Special Art)",
+  "related_en": [
+   "umbreon-ex-sar-217-187-jp-psa-10",
+   "giratina-v-alt-111-100-jp-psa-10"
+  ],
+  "related_zh": [
+   "umbreon-ex-sar-217-187-jp-psa-10",
+   "giratina-v-alt-111-100-jp-psa-10"
+  ],
+  "release_date": "2021-05-28",
+  "set_code": "S6a",
+  "set_name_en": "Eevee Heroes",
+  "set_name_zh": "強化擴充包「伊布英雄」",
+  "variant_note_en": "Confirm Japanese S6a 095/069 HR and the KEIICHIRO ITO full-moon artwork. Do not confuse it with Japanese 048/069 RRR or 094/069 rainbow HR, or with English Evolving Skies 215/203; English 095/203 is the regular print.",
+  "variant_note_zh": "須確認日版 S6a 095/069 HR 及 KEIICHIRO ITO 的滿月卡圖。切勿混淆日版 048/069 RRR、094/069 彩虹 HR 或英文版 Evolving Skies 215/203；英文版 095/203 只是一般版。"
+ },
+ "uniqlo-rayquaza-jp-psa-10": {
+  "about_en": "Rayquaza 215/XY-P is a Japanese XY-P promotional card given at random with Uniqlo Pokémon Card Game T-shirts from participating stores in late February 2016, marking the BREAK Starter Pack and the franchise's 20th anniversary. It was one of three possible promos, alongside Charizard-EX 213/XY-P and Lucario 214/XY-P, and carries the Uniqlo logo in the bottom-left corner. Masakazu Fukuda illustrated the 120 HP Dragon-type Basic Pokémon with Dual Claw and Dragon Blast. The small retail logo, random distribution and T-shirt origin — rather than booster packs — define this print for Japanese promo collectors.",
+  "about_zh": "烈空坐215/XY-P是日本XY-P特典卡，二零一六年二月下旬隨UNIQLO寶可夢卡牌T恤隨機附送，紀念《BREAK起始牌組》及寶可夢二十週年。同批另有噴火龍EX與路卡利歐，卡面左下角印有UNIQLO標誌。繪師Masakazu Fukuda，一百二十HP龍屬性基礎寶可夢。零售標誌與隨機派發來源，構成此特典卡的收藏特色。",
+  "card_number": "215/XY-P",
+  "era": "XY",
+  "faq_en": [
+   [
+    "How was Rayquaza 215/XY-P distributed?",
+    "Randomly packaged with Uniqlo Pokémon Card Game T-shirts in Japan from late February 2016."
+   ],
+   [
+    "Who illustrated it?",
+    "Masakazu Fukuda."
+   ],
+   [
+    "Is this the Uniqlo Pikachu?",
+    "No. The Warm Pikachu is 094/XY-P from 2014; this is Rayquaza 215/XY-P from 2016."
+   ],
+   [
+    "What is the English version?",
+    "XY141, included in Steam Siege three-pack blisters, without the Uniqlo logo."
+   ]
+  ],
+  "faq_zh": [
+   [
+    "烈空坐215/XY-P如何派發？",
+    "二零一六年二月下旬起，於日本隨UNIQLO寶可夢集換式卡牌遊戲T恤隨機附送。"
+   ],
+   [
+    "繪師是誰？",
+    "由Masakazu Fukuda繪製。"
+   ],
+   [
+    "這是UNIQLO皮卡丘嗎？",
+    "不是。暖暖皮卡丘為二零一四年的094/XY-P；此卡是二零一六年的烈空坐215/XY-P。"
+   ],
+   [
+    "英文版是哪一張？",
+    "英文版為XY141，隨《Steam Siege》三包套裝附送，卡面沒有UNIQLO標誌。"
+   ]
+  ],
+  "hubs": [
+   "promo"
+  ],
+  "illustrator": "Masakazu Fukuda",
+  "name_en": "Rayquaza",
+  "name_zh_hk": "烈空坐",
+  "name_zh_tw": "烈空坐",
+  "official_image_source_label": "Pokémon Card Game official card search (Japan)",
+  "official_image_source_url": "https://www.pokemon-card.com/card-search/details.php/card/31862",
+  "official_image_url": "https://www.pokemon-card.com/assets/images/card_images/large/XYP/031862_P_REKKUUZA.jpg",
+  "pokemon": "Rayquaza",
+  "rarity": "Promo (P)",
+  "related_en": [
+   "holon-research-tower-rayquaza-jp-psa-10",
+   "rayquaza-nobunaga-144-bw-p-jp-psa-10",
+   "pokemon-151-charizard-ex-jp-psa-10"
+  ],
+  "related_zh": [
+   "rayquaza-nobunaga-144-bw-p-jp-psa-10",
+   "pokemon-151-charizard-ex-jp-psa-10",
+   "armored-mewtwo-jp-psa-10"
+  ],
+  "release_date": "2016-02",
+  "set_code": "XY-P",
+  "set_name_en": "XY-P Promotional cards (Uniqlo T-shirt campaign)",
+  "set_name_zh": "XY-P特典卡（UNIQLO T恤活動）",
+  "variant_note_en": "This is Rayquaza 215/XY-P from the 2016 Uniqlo T-shirt campaign — not the Uniqlo Warm Pikachu 094/XY-P from December 2014. The English counterpart is XY141 from Steam Siege three-pack blisters and has no Uniqlo logo; check for the logo and the 215/XY-P number.",
+  "variant_note_zh": "此卡是二零一六年UNIQLO T恤活動的烈空坐215/XY-P，並非二零一四年十二月的UNIQLO暖暖皮卡丘094/XY-P。英文對應版為《Steam Siege》三包套裝附送的XY141，卡面沒有UNIQLO標誌；辨認時須核對標誌與215/XY-P編號。"
+ },
+ "yokohama-pikachu-280-sm-p-jp-psa-10": {
+  "about_en": "Yokohama's Pikachu 280/SM-P is a Japanese Sun & Moon promotional card released on 9 November 2018 for the reopening of Pokémon Center Yokohama after its move from Landmark Plaza to Marui City Yokohama. Illustrated by Saya Tsuruta, it shows a sailor-outfitted Pikachu aboard a Lanturn-themed submarine as part of the Riding on the Sea Breeze campaign. This print was one of two cards included in the Pokémon Center Yokohama Special Box. Four different Yokohama's Pikachu promos, numbered 280 to 283/SM-P, share the same card name, so collectors must match the exact number and artwork.",
+  "about_zh": "橫濱比卡超 280/SM-P 是日版太陽＆月亮特典卡，於 2018 年 11 月 9 日為慶祝 Pokémon Center 橫濱店遷址重開推出。插畫由 Saya Tsuruta 繪製，水手服比卡超乘坐在電燈怪潛水艇內。此卡收錄於橫濱店特別盒；同名卡共有 280 至 283/SM-P 四版，須核對編號與插畫。",
+  "card_number": "280/SM-P",
+  "era": "Sun & Moon",
+  "faq_en": [
+   [
+    "How many Yokohama's Pikachu promos are there?",
+    "Four Japanese SM-P promos share the name, numbered 280, 281, 282 and 283/SM-P, each with different Saya Tsuruta artwork and a different distribution route. This page tracks 280/SM-P only."
+   ],
+   [
+    "How was 280/SM-P originally distributed?",
+    "It was one of two cards in the Pokémon Center Yokohama Special Box released on 9 November 2018 for the store's reopening, under the Riding on the Sea Breeze campaign."
+   ],
+   [
+    "Is there an English version?",
+    "Bulbapedia lists Yokohama's Pikachu 280/SM-P as not officially released in English. Check that any listing shows the Japanese card, the 280/SM-P number and the Lanturn submarine artwork."
+   ],
+   [
+    "Why do prices differ between the four Yokohama prints?",
+    "Each number had its own artwork and distribution method, so supply and collector demand are not interchangeable. Compare 280/SM-P PSA 10 sales only, including shipping, against the Japanese reference."
+   ]
+  ],
+  "faq_zh": [
+   [
+    "橫濱比卡超特典卡共有多少個版本？",
+    "日版 SM-P 同名卡共有四個，編號為 280、281、282 及 283/SM-P，各有不同的 Saya Tsuruta 插畫及派發方式。本頁只追蹤 280/SM-P。"
+   ],
+   [
+    "280/SM-P 最初如何派發？",
+    "它是 2018 年 11 月 9 日橫濱店重新開幕時推出的 Pokémon Center 橫濱店特別盒內兩張卡之一，屬「乘著海風」活動。"
+   ],
+   [
+    "此卡有英文版嗎？",
+    "Bulbapedia 將橫濱比卡超 280/SM-P 列為未曾正式推出英文版。查看刊登時，請確認是日文卡、編號 280/SM-P，並配以電燈怪潛水艇插畫。"
+   ],
+   [
+    "為何四個橫濱版本的價格不同？",
+    "每個編號的插畫及派發方式均不同，供應與收藏需求不能互換。比較時應只看 280/SM-P PSA 10 的成交價，並計入運費。"
+   ]
+  ],
+  "hubs": [
+   "pikachu",
+   "promo"
+  ],
+  "illustrator": "Saya Tsuruta",
+  "name_en": "Yokohama's Pikachu",
+  "name_zh_hk": "橫濱比卡超",
+  "name_zh_tw": "橫濱皮卡丘",
+  "official_image_source_label": "Pokémon Card Game official card search (Japan)",
+  "official_image_source_url": "https://www.pokemon-card.com/card-search/details.php/card/35888",
+  "official_image_url": "https://www.pokemon-card.com/assets/images/card_images/large/SMP/035888_P_YOKOHAMANOPIKACHUU.jpg",
+  "pokemon": "Pikachu",
+  "rarity": "Promo",
+  "related_en": [
+   "kanazawa-pikachu-147-s-p-jp-psa-10",
+   "cherry-blossom-afro-pikachu-211-sm-p-jp-psa-10",
+   "pretend-team-skull-pikachu-jp-psa-10"
+  ],
+  "related_zh": [
+   "kanazawa-pikachu-147-s-p-jp-psa-10",
+   "cherry-blossom-afro-pikachu-211-sm-p-jp-psa-10",
+   "mega-tokyo-pikachu-098-xy-p-jp-psa-10"
+  ],
+  "release_date": "2018-11-09",
+  "set_code": "SM-P",
+  "set_name_en": "SM-P Promotional cards",
+  "set_name_zh": "太陽＆月亮特典卡",
+  "variant_note_en": "Four cards share the name Yokohama's Pikachu: 280, 281, 282 and 283/SM-P. This page tracks only 280/SM-P, the Lanturn submarine artwork from the Special Box, in Japanese PSA 10.",
+  "variant_note_zh": "同名橫濱比卡超共有 280、281、282 及 283/SM-P 四個版本。本頁只追蹤特別盒內的電燈怪潛水艇插畫版本，即日版 280/SM-P PSA 10。"
+ }
+}

@@ -61,7 +61,7 @@ class EnPagesTests(unittest.TestCase):
                 self.assertTrue(card_key, c["slug"])
             else:
                 self.assertEqual(card_key, "", c["slug"])
-            self.assertIn("Alerts are live.", page)
+            self.assertTrue("Alerts are live." in page or "No deal at least 8% below" in page)
             self.assertNotIn("US$9/month", page)
             self.assertIn("campid=5339265301", page)
             m = re.search(r"customid=([A-Za-z0-9]+)", page)
@@ -80,7 +80,7 @@ class EnPagesTests(unittest.TestCase):
     def test_ui_polish_sort_countdown_reltime_related(self):
         home = (ROOT / "en/index.html").read_text()
         self.assertIn('id="sort"', home)
-        self.assertIn("Biggest % off", home)
+        self.assertIn("Biggest gap vs JP", home)
         self.assertIn("Ending soon", home)
         self.assertIn("data-discount=", home)
         self.assertIn("data-ends-ts=", home)
@@ -200,7 +200,7 @@ class EnPagesTests(unittest.TestCase):
 
     def test_redesign_native_wording_badges_recent_sales(self):
         home = (ROOT / "en/index.html").read_text()
-        self.assertIn('Snipe Japanese PSA 10s <span class="accent">below Japan prices.</span>', home)
+        self.assertIn('Japanese PSA 10s, <span class="accent">priced against Japan.</span>', home)
         self.assertIn("letter-spacing:-0.03em", home)
         self.assertIn(".endschip{position:absolute;right:8px;bottom:8px;top:auto;", home)
         self.assertIn("return m+'m ago'", home)
@@ -213,7 +213,8 @@ class EnPagesTests(unittest.TestCase):
         # JP reference is a labelled price box, ASK always flagged not sold.
         self.assertIn("<small>JP Sold</small>", home)
         self.assertIn("<small>JP Ask</small>", home)
-        self.assertIn("asking price, not sold", home)
+        self.assertIn("JP Ask is an asking price, not a sale", home)
+        self.assertIn("vs JP Sold: -", home)
         self.assertNotIn("vs. JP Sold", home)
         self.assertIn("height:162px", home)
         self.assertIn('data-tab="recent"', home)
@@ -290,7 +291,7 @@ class EnPagesTests(unittest.TestCase):
         # (saveline paragraph under the price grid, no vs span any more).
         self.assertNotIn("· <span class=\"save\">", home)
         self.assertNotIn("·<span class=\"save\">", home)
-        self.assertIn('<p class="saveline">Save <b>', home)
+        self.assertIn('<p class="saveline"><b>vs JP', home)
         self.assertIn(".vsline .save{display:block", home)
 
     def test_recent_sales_sold_date_not_truncated(self):
