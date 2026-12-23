@@ -7,7 +7,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-EXPANDED = ("gengar", "mew")
+EXPANDED = ("charizard", "umbreon", "gengar", "mew")
 ALL_HUBS = ("pikachu", "charizard", "umbreon", "gengar", "mew", "promo")
 
 
@@ -46,7 +46,8 @@ class HubContentTests(unittest.TestCase):
         cls.cards = json.loads((ROOT / "en_cards.json").read_text())
 
     def members(self, hub):
-        keys = {"gengar": ["gengar"],
+        keys = {"charizard": ["charizard"], "umbreon": ["umbreon"],
+                "gengar": ["gengar"],
                 "mew": ["mew ex", "'s mew", " mew "]}[hub]
         return [c for c in self.cards
                 if any(k in (c["english_name"] + " " + c["set_name_en"]
@@ -134,6 +135,17 @@ class HubContentTests(unittest.TestCase):
 
     def test_q3_faq_is_hub_specific_collector_question(self):
         content = json.loads((ROOT / "hub_content.json").read_text())
+        charizard_q3 = content["charizard"]["faq_en"][2]
+        umbreon_q3 = content["umbreon"]["faq_en"][2]
+        for q, _a in (charizard_q3, umbreon_q3):
+            self.assertNotIn("No ≥8% deal now", q)
+        self.assertIn("002/016", charizard_q3[0])
+        self.assertIn("booster", charizard_q3[0])
+        self.assertIn("SP Deck Kit", charizard_q3[1])
+        self.assertIn("1st Edition stamp", charizard_q3[1])
+        self.assertIn("Moonbreon", umbreon_q3[0])
+        self.assertIn("095/069", umbreon_q3[1])
+        self.assertIn("095/203", umbreon_q3[1])
         gengar_q3 = content["gengar"]["faq_en"][2]
         mew_q3 = content["mew"]["faq_en"][2]
         for q, _a in (gengar_q3, mew_q3):
