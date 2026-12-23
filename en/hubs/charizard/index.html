@@ -90,7 +90,7 @@ h1.cardtitle{font-size:clamp(28px,5vw,42px);line-height:1.12}
 table{width:100%;border-collapse:collapse;margin:16px 0}td,th{border-bottom:1px solid var(--border);padding:10px 6px;text-align:left;vertical-align:top}
 th{color:var(--muted);font-weight:600;width:42%}
 .disclosure,.note{color:var(--muted);font-size:13px;margin-top:12px}
-form.alert-form{display:grid;gap:10px;margin-top:12px}
+form.alert-form{display:grid;gap:10px;margin-top:12px}.chipbtn{background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:6px 12px;cursor:pointer;font:inherit;font-size:13px}
 form.alert-form input[type=email],form.alert-form input[type=number]{width:100%;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font:inherit}
 form.alert-form label{display:block;color:var(--muted)}
 .pay-options{display:flex;gap:8px}
@@ -184,15 +184,15 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <p class="crumb"><a href="/en/">Home</a> / Charizard price guides</p>
 <h1>Charizard Japanese PSA 10 price guides</h1>
 <p class="note">2 verified card pages · 噴火龍 · JP Sold primary, JP Ask (unverified) always labelled · last scan 2026-12-23</p>
-<div class="grid"><article class="card" data-listing-card="auction" data-order="0" data-discount="84.34" data-ends-ts="1798065540">
+<div class="grid"><article class="card" data-listing-card="auction" data-order="0" data-discount="80.31" data-ends-ts="1798065540">
 <a class="thumb" href="/en/cards/pokemon-151-charizard-ex-jp-psa-10/"><img src="https://www.pokemon-card.com/assets/images/card_images/large/SV2a/043986_P_RIZADONEX.jpg" alt="Charizard ex Japanese PSA 10 slab" data-fallback-name="Charizard ex" loading="lazy" referrerpolicy="no-referrer" /></a>
 <h2><a href="/en/cards/pokemon-151-charizard-ex-jp-psa-10/">Charizard ex · Pokémon Card 151</a></h2>
 <p class="meta">201/165 · PSA 10 · Auction</p>
-<div class="prices"><div class="price price-ebay"><small>eBay + ship</small><strong>$519</strong></div><div class="price price-jp"><small>JP Ask</small><strong>$616</strong></div></div>
-
+<div class="prices"><div class="price price-ebay"><small>eBay + ship</small><strong>$519</strong></div><div class="price price-jp"><small>JP Sold</small><strong>$646</strong></div></div>
+<p class="saveline"><b>vs JP Sold: -20% · Bid</b> · Save $127</p>
 <div class="cta"><a class="btn" href="/en/cards/pokemon-151-charizard-ex-jp-psa-10/">View deal</a></div>
 </article><article class="card" data-listing-card="none" data-order="1" data-discount="999" data-ends-ts="9999999999">
-<a class="thumb" href="/en/cards/charizard-half-deck-charizard-g-lv-x-jp-psa-10/"><img src="https://i.ebayimg.com/images/g/zOEAAeSws7trF7sh/s-l225.jpg" alt="Charizard G LV.X Japanese PSA 10 slab" data-fallback-name="Charizard G LV.X" loading="lazy" referrerpolicy="no-referrer" /></a>
+<a class="thumb" href="/en/cards/charizard-half-deck-charizard-g-lv-x-jp-psa-10/"><img src="https://www.pokemon-card.com/assets/images/card_images/large/DPt3-Sl/023030_P_RIZADONGGINGA.gif" alt="Charizard G LV.X Japanese PSA 10 slab" data-fallback-name="Charizard G LV.X" loading="lazy" referrerpolicy="no-referrer" /></a>
 <h2><a href="/en/cards/charizard-half-deck-charizard-g-lv-x-jp-psa-10/">Charizard G LV.X · Charizard Half Deck</a></h2>
 <p class="meta">002/016 · PSA 10 · Price page</p>
 <div class="prices"><div class="price price-ebay"><small>eBay</small><strong>—</strong></div></div>
@@ -252,7 +252,7 @@ function refreshStats(){
   if(off>best)best=off;
  });
  var lc=document.getElementById('stat-live-count');if(lc)lc.textContent=live;
- var bo=document.getElementById('stat-best-off');if(bo)bo.textContent=best+'% OFF';
+ var bo=document.getElementById('stat-best-off');if(bo)bo.textContent='-'+best+'% vs JP';
 }
 function applyFilters(){
  var q=((document.getElementById('deal-search')||{}).value||'').trim().toLowerCase();
@@ -347,6 +347,7 @@ document.querySelectorAll('[data-tab]').forEach(function(btn){
  });
 });
 document.querySelectorAll('form.alert-form').forEach(function(form){
+ var chip=form.querySelector('.chipbtn');if(chip)chip.addEventListener('click',function(){var inp=form.querySelector('input[type=number]');if(inp){inp.value=chip.dataset.suggest;inp.focus();}});
  form.addEventListener('submit',function(ev){
   ev.preventDefault();
   var status=form.querySelector('.form-status');

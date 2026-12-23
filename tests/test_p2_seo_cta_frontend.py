@@ -178,7 +178,7 @@ class FrontendBugTests(unittest.TestCase):
 
     def test_homepage_header_simplified(self):
         # 標題一行、meta 一行細字、篩選橫滑、搜尋+排序一行
-        self.assertIn("日版 PSA10 低水雷達", HTML)
+        self.assertIn("日版 PSA 10 · eBay 連運費對日本市價", HTML)
         self.assertNotIn("自動化跨平台比價終端", HTML)
         self.assertNotIn("status-pills", HTML)
         self.assertNotIn("追蹤 SlabRadar，每日睇低水精選同結標一覽", HTML)

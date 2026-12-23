@@ -366,7 +366,7 @@
         <img class="brand-icon" src="/logo-icon.png?v=4" alt="" data-fallback="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' fill='%230d1512'/%3E%3Ctext x='50%25' y='52%25' dominant-baseline='middle' text-anchor='middle' fill='%2310b981' font-family='system-ui,sans-serif' font-weight='800' font-size='44' letter-spacing='-2'%3ESR%3C/text%3E%3C/svg%3E" onerror="this.onerror=null;this.src=this.dataset.fallback" />
         <div class="brand-text">
           <div class="brand-title">SLABRADAR</div>
-          <div class="brand-sub">日版 PSA10 低水雷達</div>
+          <div class="brand-sub">日版 PSA 10 · eBay 連運費對日本市價</div>
         </div>
       </div>
       <div class="header-actions"><label class="visually-hidden" for="currency-select">顯示幣值</label><select class="currency-select" id="currency-select" aria-label="顯示幣值"><option value="HKD">HK$ HKD</option><option value="TWD">NT$ TWD</option></select><a class="lang-cta" href="/en/" aria-label="English version" title="English">🌐 EN</a></div>
@@ -1218,8 +1218,10 @@
         const totalCost = Math.round((d.ebay_current_hkd || 0) + shippingHkd);
         const snkrHkd = snkrRefHkd(d);
         const { foldStr, offPct, savedHkd } = calcDiscountMetrics(totalCost, snkrHkd);
-        const dealBadgeText = foldStr
-          ? `${foldStr} 折 · 平 ${fmtMoney(savedHkd)}`
+        const vsBasis = d.snkr_price_type === "ASK" ? "低於日本掛盤" : "低於日本成交價";
+        const vsTag = isBin ? "一口價" : "出價";
+        const dealBadgeText = offPct > 0
+          ? `${vsBasis} ${Math.round(offPct)}% · ${vsTag}`
           : `平 ${fmtMoney(savedHkd)}`;
         const maxBidHkd = Math.max(0, Math.round(snkrHkd * 0.9 - shippingHkd));
         const isOverNineFold = snkrHkd > 0 && totalCost >= snkrHkd * 0.9;
@@ -1356,8 +1358,9 @@
         const soldHkd = Number(d.ebay_last_sold_hkd || 0);
         const snkrHkd = snkrRefHkd(d);
         const { foldStr, offPct, savedHkd } = calcDiscountMetrics(soldHkd, snkrHkd);
-        const histBadgeText = foldStr
-          ? `結標 ${foldStr} 折 · 平 ${fmtMoney(savedHkd)}`
+        const histBasis = d.snkr_price_type === "ASK" ? "低於日本掛盤" : "低於日本成交價";
+        const histBadgeText = offPct > 0
+          ? `結標${histBasis} ${Math.round(offPct)}% · 成交`
           : `低水參考 · 平 ${fmtMoney(savedHkd)}`;
 
         return `

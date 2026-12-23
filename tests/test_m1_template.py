@@ -32,8 +32,9 @@ class M1TemplateTests(unittest.TestCase):
         self.assertIn('name="max_price_usd"', self.en)
 
     def test_price_ladder_no_invented_rows(self):
-        self.assertIn("Price ladder", self.en)
-        self.assertIn("價格梯", self.zh)
+        # Ladder hidden until a second tier has data (P2 decision).
+        self.assertNotIn("Price ladder", self.en)
+        self.assertNotIn("價格梯", self.zh)
         self.assertIn("PSA 10", self.zh)
         # No pop data registered yet: no population figure may appear.
         self.assertNotIn("PSA 10 population", self.en)
