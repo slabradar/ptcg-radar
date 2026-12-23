@@ -505,6 +505,22 @@ def parse_item_end_time(raw) -> datetime | None:
     return parsed
 
 
+# Task 3B §4.1 NO_CODE shadow 分類：只用嚟量度認唔出卡號嘅盤係咩形態，
+# 唔參與入選判斷（入選照舊 strict -> Tier 1 -> 掉，fail-closed 不變）。
+# Metadata 只存分類計數（＋價錢分桶計數），唔存原始 listing／標題／item id。
+NO_CODE_CLASSES = (
+    "BARE_NUMBER_NO_HASH",
+    "HASH_NO_JP_NAME",
+    "SET_NAME_ONLY",
+    "NAME_ONLY",
+    "MULTI_OR_SET",
+    "OTHER",
+)
+# 價錢分桶跟現有門檻尺度：入選下限 HK$2,500、高價單卡 HK$10,000+。
+# 用 lt_5000 而唔係 2500_4999，門檻將來改咗分桶名都唔會講大話。
+NO_CODE_PRICE_BUCKETS = ("hkd_lt_5000", "hkd_5000_9999", "hkd_10000_plus")
+
+
 def build_scan_metadata(
     *,
     generated_at: str,
@@ -513,6 +529,8 @@ def build_scan_metadata(
     candidates: int,
     skipped_no_code: int,
     skipped_ambiguous_old_back: int,
+    no_code_by_class: dict | None = None,
+    no_code_price_buckets_by_class: dict | None = None,
     snkr_candidate_lookups: int,
     snkr_lookup_hits: int,
     snkr_skipped_over_cap: int,
@@ -527,12 +545,30 @@ def build_scan_metadata(
     fx_meta: dict,
 ) -> dict:
     """今輪掃描嘅可得數字。只記錄程式真係數到嘅嘢，數唔到嘅唔會出現喺度。"""
+    # NO_CODE 分類計數正規化：固定六類＋三個價錢桶齊出（零都出），
+    # 之後逐輪對數唔使處理缺 key；未知 class／bucket 一律唔入 metadata。
+    raw_by_class = no_code_by_class if isinstance(no_code_by_class, dict) else {}
+    raw_buckets = (
+        no_code_price_buckets_by_class
+        if isinstance(no_code_price_buckets_by_class, dict) else {}
+    )
     return {
         "generated_at": generated_at,
         "ebay_auction_summaries": ebay_auction_summaries,
         "ebay_bin_summaries": ebay_bin_summaries,
         "candidates": candidates,
         "skipped_no_code": skipped_no_code,
+        "no_code_by_class": {
+            cls: int(raw_by_class.get(cls) or 0) for cls in NO_CODE_CLASSES
+        },
+        "no_code_price_buckets_by_class": {
+            cls: {
+                bucket: int((raw_buckets.get(cls) or {}).get(bucket) or 0)
+                if isinstance(raw_buckets.get(cls), dict) else 0
+                for bucket in NO_CODE_PRICE_BUCKETS
+            }
+            for cls in NO_CODE_CLASSES
+        },
         "skipped_ambiguous_old_back": skipped_ambiguous_old_back,
         "snkr_candidate_lookups": snkr_candidate_lookups,
         "snkr_lookup_hits": snkr_lookup_hits,
@@ -1347,6 +1383,87 @@ def extract_tier1_hash_code(title: str) -> str:
     if not m:
         return ""
     return f"#{m.group(1).zfill(3)}"
+
+
+# MULTI_CARD_RE 喺 is_japanese_psa10 已經擋走一批多卡盤；呢度補返
+# 嗰個 regex 冇覆蓋、但仍然係多卡／set 形態嘅講法（set of 3、3 cards…），
+# 分類時先認到佢哋係噪音，唔好誤入 BARE／NAME 令放寬評估高估真卡量。
+_NO_CODE_MULTI_EXTRA_RE = re.compile(
+    r"\bset\s+of\s+\d+\b|\b\d+\s*(?:cards|slabs)\b|\blot\s+of\s+\d+\b"
+    r"|\b\d+\s*x\b|\bx\d+\b|\b(?:trio|duo)\b",
+    re.IGNORECASE,
+)
+_NO_CODE_HASH_RE = re.compile(r"#0*\d{1,3}\b(?!\s*/\s*\d)")
+_NO_CODE_SLASH_CODE_RE = re.compile(
+    rf"\b\d{{1,4}}/(?:{PROMO_SUFFIX_RE_STR}|\d{{2,3}})\b", re.IGNORECASE
+)
+# 裸數字判定前要剝走唔係卡號嘅數字：PSA 10、pop、年份、HP、價錢、No.xxx。
+_NO_CODE_NON_CARD_NUMBER_RES = (
+    re.compile(r"\bpop\s*#?\d+\b", re.IGNORECASE),
+    re.compile(r"\bpsa(?:\s+gem\s+m(?:in)?t)?\s*10\b", re.IGNORECASE),
+    re.compile(r"\bgem\s+mint\s*10\b", re.IGNORECASE),
+    re.compile(r"\b(?:19|20)\d{2}\b"),
+    re.compile(r"\b\d{1,3}\s*hp\b", re.IGNORECASE),
+    re.compile(r"[$£€¥]\s*\d[\d,]*"),
+    re.compile(r"\bno\.?\s*\d{1,3}\b", re.IGNORECASE),
+)
+_NO_CODE_BARE_NUMBER_RE = re.compile(r"(?<![\w#/.])0*\d{1,3}(?![\w/.])")
+
+
+def classify_no_code(title: str) -> str:
+    """Task 3B §4.1 shadow 分類：純函數，只俾 log／metadata 計數用。
+
+    唔參與入選：邊個 class 都照舊掉（fail-closed 不變），分類分錯
+    最多令之後嘅放寬評估偏差，唔會令錯卡入候選。互斥、順序判定：
+    MULTI_OR_SET 先（噪音唔好污染其他類），跟住 HASH_NO_JP_NAME
+    （Tier 1 差一步嗰啲），再 BARE_NUMBER_NO_HASH、SET_NAME_ONLY、
+    NAME_ONLY，其餘 OTHER。
+
+    已知限制：set 名只認現有 JP_SET_NAME_MARKERS（唔加新對照表，
+    §5 第 4 項未批），表外 set 名會落 NAME_ONLY／OTHER。
+    """
+    t = title or ""
+    t_lower = t.lower()
+    if MULTI_CARD_RE.search(t) or _NO_CODE_MULTI_EXTRA_RE.search(t):
+        return "MULTI_OR_SET"
+
+    cleaned = re.sub(r"\bpop\s*#?\d+\b", "", t, flags=re.IGNORECASE)
+    if _NO_CODE_HASH_RE.search(cleaned):
+        # 有 #xxx 但冇日文名對照 = Tier 1 差一步；有日文名都入唔到
+        # 係 Tier 1 reject（sealed／slab damage 等），唔係呢類，歸 OTHER。
+        return "OTHER" if extract_jp_name_hint(t) else "HASH_NO_JP_NAME"
+    if _NO_CODE_SLASH_CODE_RE.search(t):
+        # 有完整斜線卡號仲入唔到唔係裸卡號問題，唔好混入其他類。
+        return "OTHER"
+
+    has_set_name = any(marker in t_lower for marker in JP_SET_NAME_MARKERS)
+
+    bare_cleaned = t_lower
+    for pat in _NO_CODE_NON_CARD_NUMBER_RES:
+        bare_cleaned = pat.sub(" ", bare_cleaned)
+    # 已知 set 名入面嘅數字唔係裸卡號（例 Pokemon Card 151 個 151）；
+    # 剝走 set 名之後仲有獨立數字，先係真裸號（例 Eevee Heroes … 095）。
+    for marker in sorted(JP_SET_NAME_MARKERS, key=len, reverse=True):
+        if marker in bare_cleaned:
+            bare_cleaned = bare_cleaned.replace(marker, " ")
+    if _NO_CODE_BARE_NUMBER_RE.search(bare_cleaned):
+        return "BARE_NUMBER_NO_HASH"
+    if has_set_name:
+        return "SET_NAME_ONLY"
+    # 日文標題靠片假名認卡名，但「ポケモン」本身唔係卡名，要先剝走。
+    katakana = t.replace("ポケットモンスター", " ").replace("ポケモン", " ")
+    if extract_jp_name_hint(t) or re.search(r"[ァ-ヶー]{2,}", katakana):
+        return "NAME_ONLY"
+    return "OTHER"
+
+
+def no_code_price_bucket(ebay_hkd: float) -> str:
+    """NO_CODE 盤 eBay 價（HK$）分桶，只俾 metadata 計數用。"""
+    if ebay_hkd >= 10000:
+        return "hkd_10000_plus"
+    if ebay_hkd >= 5000:
+        return "hkd_5000_9999"
+    return "hkd_lt_5000"
 
 
 def extract_old_back_spec(title: str) -> dict | None:
@@ -2322,6 +2439,13 @@ def scan_and_export():
 
     candidates, active_ids, seen_ids = [], set(), set()
     skipped_no_code, skipped_ambiguous_old_back = 0, 0
+    # Task 3B §4.1 shadow 計數：只數分類同價錢桶，唔存原始 listing，
+    # 唔影響下面入選判斷（邊個 class 都照舊 continue 掉）。
+    no_code_by_class = {cls: 0 for cls in NO_CODE_CLASSES}
+    no_code_price_buckets_by_class = {
+        cls: {bucket: 0 for bucket in NO_CODE_PRICE_BUCKETS}
+        for cls in NO_CODE_CLASSES
+    }
 
     for listing_type, items in [("AUCTION", auction_summaries), ("BIN", bin_summaries)]:
         for item in items:
@@ -2357,11 +2481,18 @@ def scan_and_export():
                 s_key = extract_tier1_hash_code(title)
             if not s_key:
                 skipped_no_code += 1
+                no_code_class = classify_no_code(title)
+                no_code_by_class[no_code_class] += 1
+                no_code_price_buckets_by_class[no_code_class][
+                    no_code_price_bucket(ebay_hkd)
+                ] += 1
                 # Temporary audit log: inspect titles the strict card-code
                 # extractor rejects, to tell real cards from noise before
                 # widening the extractor. Grep "NO_CODE" in the run log.
+                # class= 係 Task 3B §4.1 shadow 分類，同 metadata 計數對照。
                 print(
                     "NO_CODE\t"
+                    f"class={no_code_class}\t"
                     f"{listing_type}\t"
                     f"item_id={clean_id}\t"
                     f"price={bid_curr} {p_data.get('value', 0)}"
@@ -2735,6 +2866,8 @@ def scan_and_export():
             candidates=len(candidates),
             skipped_no_code=skipped_no_code,
             skipped_ambiguous_old_back=skipped_ambiguous_old_back,
+            no_code_by_class=no_code_by_class,
+            no_code_price_buckets_by_class=no_code_price_buckets_by_class,
             snkr_candidate_lookups=snkr_real_lookups,
             snkr_lookup_hits=snkr_hits,
             snkr_skipped_over_cap=snkr_skipped_over_cap,
