@@ -81,7 +81,8 @@ main{max-width:1120px;margin:auto;padding:26px 18px 70px}
 .crumb a{color:var(--muted)}
 .cardpage{display:grid;grid-template-columns:minmax(0,420px) 1fr;gap:26px;align-items:start}
 .bigslab{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:16px;text-align:center}
-.bigslab img{width:auto;height:auto;max-height:520px;object-fit:contain}
+.bigslab img{width:auto;height:auto;max-width:100%;max-height:520px;object-fit:contain}
+.bigslab .img-credit{font-size:12px;color:var(--muted);margin:8px 0 0}
 h1.cardtitle{font-size:clamp(28px,5vw,42px);line-height:1.12}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
 .chip{border:1px solid var(--border);border-radius:999px;padding:4px 11px;color:var(--muted);font-size:13px;font-weight:700}
@@ -115,6 +116,7 @@ form.alert-form label{display:block;color:var(--muted)}
 .cardpage .price-jp strong{color:#cbd5e1}
 .banner{border-color:rgba(52,211,153,.45);background:rgba(16,196,140,.08);font-size:15px}
 .banner.ask-banner{border-color:rgba(245,166,35,.5);background:rgba(245,166,35,.09)}
+.banner small{display:block;font-weight:600;font-size:12.5px;opacity:.75;margin-top:2px}
 .related .grid{grid-template-columns:repeat(2,1fr)}
 @media(min-width:861px){.related .grid{grid-template-columns:repeat(4,1fr)}}
 .stale-banner{margin:12px 0 4px;padding:10px 14px;border-radius:12px;background:rgba(245,166,35,.12);border:1px solid rgba(245,166,35,.4);font-size:12.5px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.stale-banner[hidden]{display:none}.stale-toggle{background:rgba(245,166,35,.18);color:#ffd27a;border:1px solid rgba(245,166,35,.45);border-radius:999px;padding:4px 10px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
@@ -181,7 +183,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <main>
 <p class="crumb"><a href="/en/">Home</a> / Promo price guides</p>
 <h1>Promo Japanese PSA 10 price guides</h1>
-<p class="note">34 verified card pages · 特典卡 · JP Sold primary, JP Ask (unverified listing) always labelled · last scan 2026-12-23</p>
+<p class="note">34 verified card pages · 特典卡 · JP Sold primary, JP Ask (unverified) always labelled · last scan 2026-12-23</p>
 <div class="grid"><article class="card" data-listing-card="none" data-order="0" data-discount="999" data-ends-ts="9999999999">
 <a class="thumb" href="/en/cards/pretend-team-skull-pikachu-jp-psa-10/"><img src="https://i.ebayimg.com/images/g/0IcAAeSwxl9rIfT3/s-l225.jpg" alt="Pretend Team Skull Pikachu Japanese PSA 10 slab" data-fallback-name="Pretend Team Skull Pikachu" loading="lazy" referrerpolicy="no-referrer" /></a>
 <h2><a href="/en/cards/pretend-team-skull-pikachu-jp-psa-10/">Pretend Team Skull Pikachu · SM-P Promo</a></h2>
@@ -204,11 +206,11 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 
 <div class="cta"><a class="btn" href="/en/cards/uniqlo-rayquaza-jp-psa-10/">View deal</a></div>
 </article><article class="card" data-listing-card="auction" data-order="3" data-discount="67.20" data-ends-ts="1798033222">
-<a class="thumb" href="/en/cards/poncho-wearing-pikachu-jp-psa-10/"><span class="offbadge">33% OFF</span><img src="https://i.ebayimg.com/images/g/FC0AAeSwLQRrH9Gj/s-l225.jpg" alt="Poncho-Wearing Pikachu Japanese PSA 10 slab" data-fallback-name="Poncho-Wearing Pikachu" loading="lazy" referrerpolicy="no-referrer" /></a>
+<a class="thumb" href="/en/cards/poncho-wearing-pikachu-jp-psa-10/"><img src="https://i.ebayimg.com/images/g/FC0AAeSwLQRrH9Gj/s-l225.jpg" alt="Poncho-Wearing Pikachu Japanese PSA 10 slab" data-fallback-name="Poncho-Wearing Pikachu" loading="lazy" referrerpolicy="no-referrer" /></a>
 <h2><a href="/en/cards/poncho-wearing-pikachu-jp-psa-10/">Poncho-Wearing Pikachu · XY-P Promo</a></h2>
 <p class="meta">203/XY-P · PSA 10 · Auction</p>
 <div class="prices"><div class="price price-ebay"><small>eBay + ship</small><strong>$1,247</strong></div><div class="price price-jp"><small>JP Sold</small><strong>$1,856</strong></div></div>
-<p class="saveline">Save <b>$609</b></p>
+
 <div class="cta"><a class="btn" href="/en/cards/poncho-wearing-pikachu-jp-psa-10/">View deal</a></div>
 </article><article class="card" data-listing-card="none" data-order="4" data-discount="999" data-ends-ts="9999999999">
 <a class="thumb" href="/en/cards/dp-card-exchange-pikachu-jp-psa-10/"><img src="https://i.ebayimg.com/images/g/iQUAAeSwdmJrF7xg/s-l225.jpg" alt="Pikachu Japanese PSA 10 slab" data-fallback-name="Pikachu" loading="lazy" referrerpolicy="no-referrer" /></a>
@@ -274,11 +276,11 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 
 <div class="cta"><a class="btn" href="/en/cards/reds-pikachu-270-sm-p-jp-psa-10/">View deal</a></div>
 </article><article class="card" data-listing-card="auction" data-order="13" data-discount="89.43" data-ends-ts="1798079640">
-<a class="thumb" href="/en/cards/mega-tokyo-pikachu-098-xy-p-jp-psa-10/"><span class="offbadge">11% OFF</span><img src="https://i.ebayimg.com/images/g/2oIAAeSwfGZrIVkR/s-l225.jpg" alt="Mega Tokyo&#x27;s Pikachu Japanese PSA 10 slab" data-fallback-name="Mega Tokyo&#x27;s Pikachu" loading="lazy" referrerpolicy="no-referrer" /></a>
+<a class="thumb" href="/en/cards/mega-tokyo-pikachu-098-xy-p-jp-psa-10/"><img src="https://i.ebayimg.com/images/g/2oIAAeSwfGZrIVkR/s-l225.jpg" alt="Mega Tokyo&#x27;s Pikachu Japanese PSA 10 slab" data-fallback-name="Mega Tokyo&#x27;s Pikachu" loading="lazy" referrerpolicy="no-referrer" /></a>
 <h2><a href="/en/cards/mega-tokyo-pikachu-098-xy-p-jp-psa-10/">Mega Tokyo&#x27;s Pikachu · 098/XY-P</a></h2>
 <p class="meta">098/XY-P · PSA 10 · Auction</p>
 <div class="prices"><div class="price price-ebay"><small>eBay + ship</small><strong>$1,881</strong></div><div class="price price-jp"><small>JP Sold</small><strong>$2,103</strong></div></div>
-<p class="saveline">Save <b>$222</b></p>
+
 <div class="cta"><a class="btn" href="/en/cards/mega-tokyo-pikachu-098-xy-p-jp-psa-10/">View deal</a></div>
 </article><article class="card" data-listing-card="none" data-order="14" data-discount="999" data-ends-ts="9999999999">
 <a class="thumb" href="/en/cards/eevee-7eleven-235-bw-p-jp-psa-10/"><img src="https://i.ebayimg.com/images/g/nJMAAeSwkltrGR9n/s-l225.jpg" alt="Eevee 7-Eleven Promo Japanese PSA 10 slab" data-fallback-name="Eevee 7-Eleven Promo" loading="lazy" referrerpolicy="no-referrer" /></a>
@@ -443,7 +445,7 @@ document.addEventListener('error',function(ev){
 document.querySelectorAll('[data-track]').forEach(function(el){
  el.addEventListener('click',function(){
   if(window.umami&&window.umami.track){
-   window.umami.track(el.dataset.track,{page_type:el.dataset.pageType||(location.pathname.indexOf('/en/cards/')===0?'card':'home'),locale:'en',card_slug:el.dataset.slug||'',listing_type:el.dataset.listing||'',benchmark_type:el.dataset.benchmark||''});
+   window.umami.track(el.dataset.track,{page_type:el.dataset.pageType||(location.pathname.indexOf('/en/cards/')===0?'card':'home'),locale:location.pathname.indexOf('/zh/')===0?'zh':'en',card_slug:el.dataset.slug||'',listing_type:el.dataset.listing||'',benchmark_type:el.dataset.benchmark||''});
   }
  });
 });
@@ -573,20 +575,23 @@ document.querySelectorAll('form.alert-form').forEach(function(form){
   ev.preventDefault();
   var status=form.querySelector('.form-status');
   var data=Object.fromEntries(new FormData(form).entries());
-  if(data.max_price_usd){data.max_price_usd=Number(data.max_price_usd);data.max_price_hkd=Math.round(data.max_price_usd*Number(form.dataset.usdHkd||7.8));}else{delete data.max_price_usd;}
+  if(data.max_price_hkd){data.max_price_hkd=Number(data.max_price_hkd);delete data.max_price_usd;}
+  else if(data.max_price_usd){data.max_price_usd=Number(data.max_price_usd);data.max_price_hkd=Math.round(data.max_price_usd*Number(form.dataset.usdHkd||7.8));}
+  else{delete data.max_price_usd;delete data.max_price_hkd;}
   var btn=form.querySelector('button[type=submit]');if(btn)btn.disabled=true;
-  status.textContent='Sending…';
-  if(window.umami&&window.umami.track)window.umami.track('alert_submit',{page_type:'card',card_slug:form.dataset.slug||'',locale:'en',selection_type:data.selection_type||''});
+  status.textContent=form.dataset.locale==='zh'?'傳送中…':'Sending…';
+  if(window.umami&&window.umami.track)window.umami.track('alert_submit',{page_type:'card',card_slug:form.dataset.slug||'',locale:form.dataset.locale||'en',selection_type:data.selection_type||''});
   fetch('/api/alert',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)})
    .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
    .then(function(res){
-     if(res.ok&&res.j.confirmation_sent){status.textContent='Check your email and tap the confirmation link to activate this alert.';form.reset();}
-     else if(res.ok){status.textContent='Alert saved. If it is not active yet, check your email for a confirmation link.';form.reset();}
+     var zh=form.dataset.locale==='zh';
+     if(res.ok&&res.j.confirmation_sent){status.textContent=zh?'請查看電郵，撳確認連結啟動提醒。':'Check your email and tap the confirmation link to activate this alert.';form.reset();}
+     else if(res.ok){status.textContent=zh?'提醒已儲存。如未啟動，請查看電郵確認連結。':'Alert saved. If it is not active yet, check your email for a confirmation link.';form.reset();}
      else if(res.j.message){status.textContent=res.j.message;}
-     else if(res.j.error==='rate_limited'){status.textContent='Too many alert signups. Please try again in an hour.';}
-     else{status.textContent='Alert signup is not available right now. Please try again later.';}
+     else if(res.j.error==='rate_limited'){status.textContent=zh?'提醒登記太頻密，請一小時後再試。':'Too many alert signups. Please try again in an hour.';}
+     else{status.textContent=zh?'提醒登記暫時未能使用，請稍後再試。':'Alert signup is not available right now. Please try again later.';}
    })
-   .catch(function(){status.textContent='Alert signup is not available right now. Please try again later.';})
+   .catch(function(){status.textContent=form.dataset.locale==='zh'?'提醒登記暫時未能使用，請稍後再試。':'Alert signup is not available right now. Please try again later.';})
    .finally(function(){if(btn)btn.disabled=false;});
  });
 });
