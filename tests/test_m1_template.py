@@ -87,6 +87,15 @@ class M1TemplateTests(unittest.TestCase):
         for c in zh:
             self.assertIn(f'href="/zh/cards/{c["slug"]}/"', home, c["slug"])
 
+    def test_methodology_link_opens_details(self):
+        self.assertIn('href="/#methodology">運作原理', self.zh)
+        self.assertIn('href="/en/#how">How it works', self.en)
+        home = (ROOT / "index.html").read_text()
+        self.assertIn('id="methodology"', home)
+        self.assertIn("openMethodologyFromHash", home)
+        en_home = (ROOT / "en/index.html").read_text()
+        self.assertIn('id="how"', en_home)
+
 
 if __name__ == "__main__":
     unittest.main()

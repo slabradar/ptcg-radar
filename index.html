@@ -1822,6 +1822,19 @@
       if (e.target.open) trackEvent("methodology_open", { source: trafficSource });
     });
 
+    // 卡頁「運作原理」連入 /#methodology：details 預設摺埋，唔打開會似撳唔到。
+    (function openMethodologyFromHash() {
+      const el = document.getElementById("methodology");
+      const go = () => {
+        if (location.hash !== "#methodology") return;
+        el.open = true;
+        requestAnimationFrame(() => el.scrollIntoView({ block: "start" }));
+        setTimeout(() => el.scrollIntoView({ block: "start" }), 350);
+      };
+      window.addEventListener("hashchange", go);
+      go();
+    })();
+
     // 頂部 tab active 跟切換更新；捲返頁頂自動切返即時低水。篩選列唔再隱藏。
     (function initSectionNav() {
       const links = Array.from(document.querySelectorAll(".section-nav a"));
