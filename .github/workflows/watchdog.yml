@@ -1,0 +1,40 @@
+name: SlabRadar Watchdog
+
+on:
+  schedule:
+    - cron: '5,35 * * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'live = 正常檢查；test = 即刻寄一條測試訊息去 Discord'
+        required: false
+        default: 'live'
+        type: choice
+        options:
+          - 'live'
+          - 'test'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: slabradar-watchdog
+  cancel-in-progress: false
+
+jobs:
+  watchdog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run watchdog check
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: python scripts/watchdog_check.py --mode "${{ inputs.mode || 'live' }}"
