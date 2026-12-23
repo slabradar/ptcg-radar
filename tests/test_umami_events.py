@@ -23,9 +23,11 @@ class UmamiScriptTests(unittest.TestCase):
 
 class NewEventTests(unittest.TestCase):
     def test_cta_click_header_and_footer(self):
+        # 定版改：header 社交掣已移除（header 只剩幣值切換＋EN），
+        # 三個平台 CTA 只喺 footer，cta_click 追蹤照舊。
         for platform in ("threads", "instagram", "facebook"):
-            self.assertIn(f'data-cta-platform="{platform}" data-cta-location="header"', HTML)
             self.assertIn(f'data-cta-platform="{platform}" data-cta-location="footer"', HTML)
+        self.assertNotIn('data-cta-location="header"', HTML)
         self.assertIn('trackEvent("cta_click"', HTML)
         for prop in ("platform:", "location:", "source: trafficSource"):
             self.assertIn(prop, HTML)
@@ -51,9 +53,11 @@ class NewEventTests(unittest.TestCase):
         self.assertNotIn("currentQuery", search_block)
 
     def test_filter_used_all_filters(self):
-        for name in ("listing_type", "price_tier", "ref_type", "urgent"):
+        # ref_type 篩選已移除；現行 filter_used 覆蓋盤源／價位／urgent，
+        # 加埋清除單個（clear_one）同重設（reset）。
+        for name in ("listing_type", "price_tier", "urgent", "clear_one", "reset"):
             self.assertIn(f'filter: "{name}"', HTML)
-        self.assertGreaterEqual(HTML.count('trackEvent("filter_used"'), 4)
+        self.assertGreaterEqual(HTML.count('trackEvent("filter_used"'), 5)
 
     def test_sort_and_methodology(self):
         self.assertIn('trackEvent("sort_used"', HTML)

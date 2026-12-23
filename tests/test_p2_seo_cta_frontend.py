@@ -12,9 +12,10 @@ class SeoTests(unittest.TestCase):
         self.assertIn("<title>SlabRadar｜日版 PTCG PSA 10 低水雷達", HTML)
         m = re.search(r'<meta name="description" content="([^"]+)"', HTML)
         self.assertIsNotNone(m)
-        self.assertIn("SNKRDUNK", m.group(1))
-        self.assertIn("SOLD", m.group(1))
-        self.assertIn("ASK", m.group(1))
+        # 現行定版：meta 講日本市價對照同拍賣未截標，唔再用 SOLD/ASK 行話
+        self.assertIn("日本市價", m.group(1))
+        self.assertIn("每 30 分鐘", m.group(1))
+        self.assertIn("未截標", m.group(1))
 
     def test_no_absolute_claims_in_meta(self):
         meta_contents = " ".join(
@@ -34,9 +35,9 @@ class SeoTests(unittest.TestCase):
             'property="og:description"',
             'property="og:url" content="https://slab-radar.com/"',
             'property="og:type" content="website"',
-            'property="og:image" content="https://slab-radar.com/og-image.png"',
+            'property="og:image" content="https://slab-radar.com/og-image.png?v=2"',
             'name="twitter:card" content="summary_large_image"',
-            'name="twitter:image" content="https://slab-radar.com/og-image.png"',
+            'name="twitter:image" content="https://slab-radar.com/og-image.png?v=2"',
         ):
             self.assertIn(needle, HTML)
 
@@ -51,8 +52,20 @@ class SeoTests(unittest.TestCase):
         robots = (ROOT / "robots.txt").read_text(encoding="utf-8")
         self.assertIn("User-agent: *", robots)
         self.assertIn("Sitemap: https://slab-radar.com/sitemap.xml", robots)
+        # sitemap.xml 而家係 sitemap index，首頁 loc 喺子 sitemap sitemap-core.xml
         sitemap = (ROOT / "sitemap.xml").read_text(encoding="utf-8")
-        self.assertIn("<loc>https://slab-radar.com/</loc>", sitemap)
+        self.assertIn("<sitemapindex", sitemap)
+        children = {
+            "sitemap-core.xml": "<loc>https://slab-radar.com/</loc>",
+            "sitemap-en-cards.xml": "<loc>https://slab-radar.com/en/cards/",
+            "sitemap-zh-cards.xml": "<loc>https://slab-radar.com/zh/cards/",
+            "sitemap-hubs.xml": "<loc>https://slab-radar.com/en/hubs/",
+        }
+        for name, needle in children.items():
+            self.assertIn(f"<loc>https://slab-radar.com/{name}</loc>", sitemap)
+            child = (ROOT / name).read_text(encoding="utf-8")
+            self.assertIn("<urlset", child)
+            self.assertIn(needle, child)
 
 
 class CtaAndMethodologyTests(unittest.TestCase):
@@ -69,7 +82,8 @@ class CtaAndMethodologyTests(unittest.TestCase):
 
     def test_methodology_section(self):
         self.assertIn('id="methodology"', HTML)
-        for needle in ("SOLD vs ASK", "運費估算", "未截標", "45 分鐘", "每 30 分鐘"):
+        for needle in ("SNKRDUNK 最新成交價", "最低掛盤價（賣家開價、未成交）",
+                       "運費估算", "未截標", "45 分鐘", "每 30 分鐘"):
             self.assertIn(needle, HTML)
 
 
@@ -131,7 +145,7 @@ class FrontendBugTests(unittest.TestCase):
         self.assertEqual(bare, [])
 
     def test_price_tier_label_states_snkr_basis(self):
-        self.assertIn("價位以 SNKR 參考價計", HTML)
+        self.assertIn("價位篩選（以日本市價計）", HTML)
         # Logic really uses the SNKR reference price.
         self.assertIn("const snkrHkd = snkrRefHkd(deal);", HTML)
 
@@ -147,17 +161,19 @@ class FrontendBugTests(unittest.TestCase):
 
     def test_mobile_card_simplified(self):
         # 徽章合併一行、刪重複差價行同公式括號，誠實標示搬去列表頂部/方法論/頁尾
-        self.assertIn("以下係拍賣現價，未截標，截標前價格會變", HTML)
-        self.assertIn("SNKR 成交 SOLD", HTML)
-        self.assertIn("SNKR 掛盤 ASK", HTML)
+        self.assertIn("拍賣中未截標", HTML)
+        self.assertIn("拍賣中 · 未截標", HTML)
+        self.assertIn("SNKR 最新成交", HTML)
+        self.assertIn("SNKR 掛盤（未成交）", HTML)
         self.assertIn("eBay 連運費", HTML)
-        self.assertIn("運費估算 HK$", HTML)
+        # 運費估算金額跟顯示幣值 fmtMoney，唔再寫死 HK$
+        self.assertIn("運費估算 ${fmtMoney(deal.ebay_shipping_hkd || 0)}*", HTML)
         self.assertNotIn("現價 · 未截標", HTML)
         self.assertNotIn("現價比 SNKR 參考價平", HTML)
         self.assertNotIn("price-diff-bar", HTML)
         self.assertNotIn("（SNKR 參考價 × 0.9 − 運費", HTML)
         # 公式同星號說明喺方法論/頁尾講一次
-        self.assertIn("「9 折建議最高出價」= SNKR 參考價 × 0.9 − 運費", HTML)
+        self.assertIn("「9 折建議最高出價」= 日本市價 × 0.9 − 運費", HTML)
         self.assertIn("*運費估算：", HTML)
 
     def test_homepage_header_simplified(self):
@@ -170,19 +186,22 @@ class FrontendBugTests(unittest.TestCase):
         self.assertIn('class="filter-scroll"', HTML)
         self.assertIn("overflow-x: auto", HTML)
         self.assertIn('class="search-sort-row"', HTML)
-        # 追蹤掣保留 cta 追蹤屬性
+        # 社交追蹤掣而家只喺頁尾保留 cta 追蹤屬性；header 改放幣值切換 + EN
         for plat in ("threads", "instagram", "facebook"):
-            self.assertIn(f'data-cta-platform="{plat}" data-cta-location="header"', HTML)
             self.assertIn(f'data-cta-platform="{plat}" data-cta-location="footer"', HTML)
+        self.assertNotIn('data-cta-location="header"', HTML)
+        self.assertIn('class="header-actions"', HTML)
+        self.assertIn('id="currency-select"', HTML)
+        self.assertIn('class="lang-cta" href="/en/"', HTML)
         # 功能保留
         for needle in ("stale-data-banner", "methodology", "sort-select", "search-input"):
             self.assertIn(needle, HTML)
 
     def test_p0_p1_features_preserved(self):
         for needle in (
-            "SOLD 最新已售價",
-            "ASK 最低掛盤",
-            "以下係拍賣現價，未截標，截標前價格會變",
+            "SNKR 最新成交",
+            "SNKR 掛盤（未成交）",
+            "拍賣係現價、未截標",
             "9 折建議最高出價",
             "STALE_DATA_THRESHOLD_MINUTES = 45",
             "isDealEndedAt",
@@ -197,24 +216,26 @@ if __name__ == "__main__":
 
 class UiPolishTests(unittest.TestCase):
     def test_header_no_overlap_structure(self):
-        # Grid 分欄 + 品牌文字上下排 + 40px 圓形社交掣，手機唔重疊
+        # Grid 分欄 + 品牌文字上下排 + 40px 品牌 icon + header-actions 唔收縮，手機唔重疊
         self.assertIn("grid-template-columns: minmax(0,1fr) auto", HTML)
         self.assertIn('class="brand-text"', HTML)
-        self.assertIn("width: 40px; height: 40px; border-radius: 50%", HTML)
-        self.assertIn('aria-label="Threads @slab.radar"', HTML)
+        self.assertIn(".brand-icon { width: 40px; height: 40px; flex: 0 0 40px;", HTML)
+        self.assertIn(".header-actions{display:flex;gap:8px;align-items:center;flex-shrink:0}", HTML)
+        self.assertIn('aria-label="顯示幣值"', HTML)
+        self.assertIn('aria-label="English version"', HTML)
         self.assertNotIn("brand-title-row", HTML)
 
     def test_meta_layered_and_section_titles_short(self):
         self.assertIn('class="meta-primary live-summary-bar"', HTML)
         self.assertIn('class="meta-secondary"', HTML)
-        self.assertIn('id="hist-summary"', HTML)
+        self.assertIn('id="hist-count-badge"', HTML)
         self.assertIn(">⚡ 即時低水訊號</h2>", HTML)
-        self.assertIn("低過 SNKR 參考價 8% 或以上", HTML)
+        self.assertIn("平過日本市價 8%+ · 拍賣中未截標", HTML)
         self.assertIn(">📊 近期結標紀錄", HTML)
 
     def test_spacing_touch_and_responsive_guards(self):
-        for needle in ("--sp-4: 16px", "mask-image: linear-gradient",
-                       "grid-template-columns: minmax(0,1fr) minmax(132px, 220px)",
+        for needle in ("--sp-4: 16px", "scrollbar-width: none",
+                       "grid-template-columns: minmax(0,1fr) minmax(150px, 220px) minmax(132px, 220px) auto",
                        "height: 44px", "minmax(min(360px,100%),1fr)",
                        "text-overflow: ellipsis", "prefers-reduced-motion",
                        ":focus-visible"):
@@ -226,5 +247,5 @@ class LandingCountsTests(unittest.TestCase):
         self.assertNotIn("soldCount", HTML)
         self.assertNotIn("askCount", HTML)
         # 卡片誠實標籤保留
-        self.assertIn("SNKR 成交 SOLD", HTML)
-        self.assertIn("SNKR 掛盤 ASK", HTML)
+        self.assertIn("SNKR 最新成交", HTML)
+        self.assertIn("SNKR 掛盤（未成交）", HTML)

@@ -17,13 +17,17 @@ class EnPagesTests(unittest.TestCase):
         cls.cards = json.loads((ROOT / "en_cards.json").read_text())
 
     def test_twenty_cards_home_and_sitemap(self):
-        self.assertEqual(len(self.cards), 20)
+        # Registry size is dynamic; never hardcode it.
+        self.assertGreater(len(self.cards), 0)
         home = (ROOT / "en/index.html").read_text()
         self.assertIn('hreflang="en"', home)
         self.assertIn('hreflang="zh-Hant"', home)
         self.assertNotIn("previewbar", home)
-        sitemap = (ROOT / "sitemap.xml").read_text()
-        self.assertEqual(sitemap.count("<loc>"), 22)
+        # sitemap.xml is an index; EN card URLs live in sitemap-en-cards.xml.
+        sitemap_index = (ROOT / "sitemap.xml").read_text()
+        self.assertIn("https://slab-radar.com/sitemap-en-cards.xml", sitemap_index)
+        sitemap = (ROOT / "sitemap-en-cards.xml").read_text()
+        self.assertEqual(sitemap.count("<loc>"), len(self.cards))
         for c in self.cards:
             self.assertIn(f"/en/cards/{c['slug']}/", sitemap)
             self.assertIn(f"/en/cards/{c['slug']}/", home)
@@ -41,8 +45,24 @@ class EnPagesTests(unittest.TestCase):
             crumb = re.search(r'class="crumb".*?</p>', page, re.S).group(0)
             self.assertNotIn("/en/cards/" + c["slug"], crumb)
             self.assertIn('name="email"', page)
-            self.assertIn(f'value="{c["slug"]}"', page)
-            self.assertIn("US$9/month", page)
+            # Live alert form (replaced the US$9/month waitlist): the form
+            # carries the card slug, and selection honesty is preserved —
+            # db_auto must carry a card_key, wishlist_freetext must not
+            # pretend to auto-match.
+            form = re.search(r'<form class="alert-form"[^>]*>', page).group(0)
+            self.assertIn('action="/api/alert"', form, c["slug"])
+            self.assertIn(f'data-slug="{c["slug"]}"', form, c["slug"])
+            selection = re.search(
+                r'name="selection_type" value="([^"]*)"', page).group(1)
+            card_key = re.search(
+                r'name="card_key" value="([^"]*)"', page).group(1)
+            self.assertIn(selection, ("db_auto", "wishlist_freetext"), c["slug"])
+            if selection == "db_auto":
+                self.assertTrue(card_key, c["slug"])
+            else:
+                self.assertEqual(card_key, "", c["slug"])
+            self.assertIn("Alerts are live.", page)
+            self.assertNotIn("US$9/month", page)
             self.assertIn("campid=5339265301", page)
             m = re.search(r"customid=([A-Za-z0-9]+)", page)
             self.assertTrue(m and len(m.group(1)) <= 64)
@@ -78,7 +98,7 @@ class EnPagesTests(unittest.TestCase):
     def test_full_board_search_and_curated_links(self):
         data = json.loads((ROOT / "deals_data.json").read_text())
         home = (ROOT / "en/index.html").read_text()
-        deals = home.split('id="deals"', 1)[1].split("Featured card price pages", 1)[0]
+        deals = home.split('id="deals"', 1)[1].split("Popular Japanese PSA 10 price guides", 1)[0]
         # Same-card listings group into one tile per snkr_url.
         self.assertEqual(deals.count("data-listing-card="),
                          len({d["snkr_url"] for d in data["auction_deals"]}))
@@ -97,7 +117,7 @@ class EnPagesTests(unittest.TestCase):
         self.assertIn("locale:'en'", home)
         self.assertIn("card_slug:el.dataset.slug", home)
         # Every external eBay link on the board is tracked, not just buttons.
-        deals = home.split('id="deals"', 1)[1].split("Featured card price pages", 1)[0]
+        deals = home.split('id="deals"', 1)[1].split("Popular Japanese PSA 10 price guides", 1)[0]
         ebay_links = re.findall(r'href="https://www\.ebay\.[^"]*"[^>]*>', deals)
         self.assertTrue(ebay_links)
         for link in ebay_links:
@@ -141,7 +161,7 @@ class EnPagesTests(unittest.TestCase):
         self.assertEqual(sum(len(g) for g in groups), 3)
         home = (ROOT / "en/index.html").read_text()
         deals_html = home.split('id="deals"', 1)[1].split(
-            "Featured card price pages", 1)[0]
+            "Popular Japanese PSA 10 price guides", 1)[0]
         data = json.loads((ROOT / "deals_data.json").read_text())
         for d in data["auction_deals"]:
             self.assertIn(str(d["ebay_item_id"]), deals_html)
@@ -159,16 +179,24 @@ class EnPagesTests(unittest.TestCase):
 
     def test_cut2_mobile_prices_and_guide_marker(self):
         home = (ROOT / "en/index.html").read_text()
-        # Mobile: one big eBay price line + small "vs JP" line, no nested boxes.
-        self.assertIn(".card .prices{display:block;line-height:1.3;min-height:32px}", home)
+        # Prices are a two-column grid (eBay | JP) at every width; the JP
+        # side is labelled JP Sold / JP Ask, never a "vs." line. Mobile
+        # only tightens padding and shrinks the JP figure.
+        self.assertIn(
+            ".card .prices{display:grid;"
+            "grid-template-columns:minmax(0,1fr) minmax(0,1fr)", home)
+        self.assertIn(".card .prices{padding:7px 8px}", home)
         self.assertIn('class="price price-ebay"', home)
-        self.assertIn("vs. JP Sold", home)
+        self.assertIn('class="price price-jp"', home)
+        self.assertIn("<small>JP Sold</small>", home)
+        self.assertIn("<small>JP Ask</small>", home)
+        self.assertNotIn("vs. JP Sold", home)
         # Curated board cards carry a Price guide marker to their card page;
-        # featured links section stays at the bottom.
+        # the price-guides links section stays at the bottom.
         guides = re.findall(r'class="guide" href="(/en/cards/[^"]+/)"', home)
         self.assertTrue(guides)
         self.assertLess(home.index('class="guide"'),
-                        home.index("Featured card price pages"))
+                        home.index("Popular Japanese PSA 10 price guides"))
 
     def test_redesign_native_wording_badges_recent_sales(self):
         home = (ROOT / "en/index.html").read_text()
@@ -182,7 +210,11 @@ class EnPagesTests(unittest.TestCase):
         self.assertNotIn("SOLD benchmark", home)
         self.assertNotIn("of Japan price", home)
         self.assertIn('class="offbadge"', home)
-        self.assertIn("vs. JP Sold", home)
+        # JP reference is a labelled price box, ASK always flagged not sold.
+        self.assertIn("<small>JP Sold</small>", home)
+        self.assertIn("<small>JP Ask</small>", home)
+        self.assertIn("asking price, not sold", home)
+        self.assertNotIn("vs. JP Sold", home)
         self.assertIn("height:162px", home)
         self.assertIn('data-tab="recent"', home)
         self.assertIn("Most $ saved", home)
@@ -192,10 +224,12 @@ class EnPagesTests(unittest.TestCase):
                 and float(h.get("ebay_last_sold_hkd") or 0) > 0]
         below = [h for h in sold if h.get("below_snkr_ref")]
         recent = home.split('id="recent-panel"', 1)[1].split(
-            "Featured card price pages", 1)[0]
+            "Popular Japanese PSA 10 price guides", 1)[0]
         self.assertEqual(recent.count('class="soldtag"'), min(24, len(below)))
-        self.assertIn(f"{len(below)} below-reference sales", recent)
-        self.assertIn(f"{len(sold)} verified sales", recent)
+        # Wording now reports the shown count, not dataset totals.
+        self.assertIn(
+            f"Latest {min(24, len(below))} verified eBay sales "
+            "that closed below the JP reference", recent)
         for link in re.findall(r'href="https://www\.ebay\.[^"]*"[^>]*>', recent):
             self.assertIn('data-track="ebay_click"', link)
             self.assertIn("campid=5339265301", link)
@@ -207,21 +241,25 @@ class EnPagesTests(unittest.TestCase):
             page = (ROOT / "en/cards" / c["slug"] / "index.html").read_text()
             self.assertNotIn("USD/HKD", page, c["slug"])
             self.assertIn(f"JPY → USD at scan time (~{jpy_usd:,.1f})", page, c["slug"])
-            # CTA sits between banner and detail table.
-            self.assertLess(page.index('class="banner"'), page.index('class="cta"'), c["slug"])
+            # CTA sits between banner and detail table. ASK banners carry
+            # an extra ask-banner class, so match the class prefix.
+            self.assertLess(page.index('class="banner'), page.index('class="cta"'), c["slug"])
             self.assertLess(page.index('class="cta"'), page.index("<table>"), c["slug"])
             # eBay price box before JP price box; no duplicated JP Sold capsule.
-            prices = page.split('<div class="prices">', 1)[1].split('<div class="banner">', 1)[0]
+            prices = page.split('<div class="prices">', 1)[1].split('<div class="banner', 1)[0]
             self.assertLess(prices.index("eBay"), max(prices.index("JP Sold") if "JP Sold" in prices else 0,
                                                        prices.index("JP Ask") if "JP Ask" in prices else 0), c["slug"])
             self.assertNotIn('class="badge sold"', page, c["slug"])
             if 'JP Ask · not sold' in page:
                 self.assertIn('class="badge ask"', page, c["slug"])
-            # Waitlist pills + Join waitlist, form fields unchanged.
-            self.assertIn('class="pay-options"', page, c["slug"])
-            self.assertIn(">Join waitlist</button>", page, c["slug"])
-            for v in ("yes", "maybe", "no"):
-                self.assertIn(f'name="pay_intent" value="{v}"', page, c["slug"])
+            # Live alert form replaced the waitlist pills: email + optional
+            # max price, no pay-intent survey left behind.
+            self.assertIn('class="alert-form"', page, c["slug"])
+            self.assertIn(">Set deal alert</button>", page, c["slug"])
+            self.assertIn('name="max_price_usd"', page, c["slug"])
+            self.assertNotIn('class="pay-options"', page, c["slug"])
+            self.assertNotIn("Join waitlist", page, c["slug"])
+            self.assertNotIn('name="pay_intent"', page, c["slug"])
             # Related clearance + Save on own line.
             self.assertIn(".related .card .thumb{padding-top:34px}", page, c["slug"])
             self.assertIn(".vsline .save{display:block", page, c["slug"])
@@ -234,22 +272,25 @@ class EnPagesTests(unittest.TestCase):
 
     def test_home_card_alignment_badge_clearance_no_orphan_dot(self):
         home = (ROOT / "en/index.html").read_text()
-        # OFF badge sits in a reserved top band, never over the PSA label.
-        self.assertIn("padding:34px 10px 10px", home)
-        self.assertIn("padding:34px 4px 4px", home)
+        # OFF badge / ends chip sit in reserved top+bottom bands, never
+        # over the PSA label (desktop, then mobile thumb padding).
+        self.assertIn(".card .thumb{", home)
+        self.assertIn("padding:36px 10px 32px", home)
+        self.assertIn("padding:36px 4px 32px", home)
         # Fixed slots: 2-line title, 1-line meta, 2-line vs/Save, reserved subline.
         self.assertIn("min-height:2.5em", home)
         self.assertIn(".meta{color:var(--muted);font-size:13px;line-height:1.4;min-height:1.4em;white-space:nowrap", home)
         self.assertIn("min-height:2.8em", home)
         self.assertIn(".subline{", home)
-        self.assertIn("min-height:40px", home)
+        self.assertIn("margin-top:auto;min-height:1.4em", home)
         # Every live deal tile renders the subline slot (empty when no guide/listings).
         deals = home.split('id="live-panel"', 1)[1].split('id="recent-panel"', 1)[0]
         self.assertEqual(deals.count('class="card"'), deals.count('class="subline"'))
-        # No orphan separator dot before Save; Save is its own block line.
+        # No orphan separator dot before Save; Save is its own block line
+        # (saveline paragraph under the price grid, no vs span any more).
         self.assertNotIn("· <span class=\"save\">", home)
         self.assertNotIn("·<span class=\"save\">", home)
-        self.assertIn('<span class="vs">', home)
+        self.assertIn('<p class="saveline">Save <b>', home)
         self.assertIn(".vsline .save{display:block", home)
 
     def test_recent_sales_sold_date_not_truncated(self):
@@ -260,7 +301,7 @@ class EnPagesTests(unittest.TestCase):
         self.assertEqual(mod.sold_date_label("2026-01-05"), "Sold Jan 5")
         home = (ROOT / "en/index.html").read_text()
         recent = home.split('id="recent-panel"', 1)[1].split(
-            "Featured card price pages", 1)[0]
+            "Popular Japanese PSA 10 price guides", 1)[0]
         metas = re.findall(r'<p class="meta">(.*?)</p>', recent)
         self.assertTrue(metas)
         for meta in metas:
