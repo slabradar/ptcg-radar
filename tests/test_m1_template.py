@@ -66,6 +66,19 @@ class M1TemplateTests(unittest.TestCase):
             for rel in pack.get("related_zh", []):
                 self.assertIn(rel, zh)
 
+    def test_official_image_wins_over_ebay_photo(self):
+        content = json.loads((ROOT / "card_content.json").read_text())
+        pack = content[SLUG]
+        self.assertTrue(pack["official_image_url"].startswith("https://www.pokemon-card.com/"))
+        for page in (self.en, self.zh):
+            self.assertIn(pack["official_image_url"], page)
+            self.assertIn(pack["official_image_source_url"], page)
+            bigslab = page.split('class="bigslab"', 1)[1].split("</div>", 1)[0]
+            self.assertNotIn("i.ebayimg.com", bigslab)
+        # Cards without an official image still render (eBay fallback).
+        other = (ROOT / "en/cards/expedition-gengar-jp-psa-10/index.html").read_text()
+        self.assertIn('class="bigslab"><img src="http', other)
+
     def test_zh_home_h1_and_static_links(self):
         home = (ROOT / "index.html").read_text()
         self.assertIn('<html lang="zh-Hant">', home)

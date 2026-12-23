@@ -17,6 +17,21 @@ EPN_CAMP_ID = "5339265301"
 UMAMI_ID = "e7a5bc49-6507-45b6-a2d9-d127030d81a0"
 
 
+def _load_card_content():
+    path = ROOT / "card_content.json"
+    try:
+        return json.loads(path.read_text()) if path.exists() else {}
+    except (OSError, ValueError):
+        return {}
+
+
+CARD_CONTENT = _load_card_content()
+
+
+def official_image_for(slug):
+    return (CARD_CONTENT.get(slug) or {}).get("official_image_url") or ""
+
+
 def esc(v):
     # Unescape first so already-escaped registry text (e.g. McDonald&#x27;s)
     # is not double-escaped into &amp;#x27; on the page.
@@ -119,7 +134,8 @@ main{max-width:1120px;margin:auto;padding:26px 18px 70px}
 .crumb a{color:var(--muted)}
 .cardpage{display:grid;grid-template-columns:minmax(0,420px) 1fr;gap:26px;align-items:start}
 .bigslab{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:16px;text-align:center}
-.bigslab img{width:auto;height:auto;max-height:520px;object-fit:contain}
+.bigslab img{width:auto;height:auto;max-width:100%;max-height:520px;object-fit:contain}
+.bigslab .img-credit{font-size:12px;color:var(--muted);margin:8px 0 0}
 h1.cardtitle{font-size:clamp(28px,5vw,42px);line-height:1.12}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
 .chip{border:1px solid var(--border);border-radius:999px;padding:4px 11px;color:var(--muted);font-size:13px;font-weight:700}
@@ -626,7 +642,7 @@ def card_tile(card, deals_by_url, rate, order=0, heading="h2", internal_cta=Fals
                f'data-track="ebay_click" data-slug="{card["slug"]}" data-listing="{listing}" '
                f'data-benchmark="{btype.lower()}">View on eBay ↗</a></div>')
     return f"""<article class="card" data-listing-card="{listing}" data-order="{order}" data-discount="{discount}" data-ends-ts="{ends_ts(deal)}">
-<a class="thumb" href="{prefix}/cards/{card['slug']}/">{off_badge(total, bench) if deal else ''}<img src="{esc(deal['image_url'] if deal else card['image_url'])}" alt="{esc(card['english_name'])} Japanese PSA 10 slab" data-fallback-name="{esc(card['english_name'])}" loading="lazy" referrerpolicy="no-referrer" /></a>
+<a class="thumb" href="{prefix}/cards/{card['slug']}/">{off_badge(total, bench) if deal else ''}<img src="{esc(official_image_for(card['slug']) or (deal['image_url'] if deal else card['image_url']))}" alt="{esc(card['english_name'])} Japanese PSA 10 slab" data-fallback-name="{esc(card['english_name'])}" loading="lazy" referrerpolicy="no-referrer" /></a>
 <{heading}><a href="{prefix}/cards/{card['slug']}/">{esc(card.get('chinese_name') if locale=='zh' and card.get('chinese_name') else short_curated_name(card))}</a></{heading}>
 <p class="meta">{esc(card['card_number'])} · PSA 10 · {listing_label}</p>
 {price_box}
@@ -1233,6 +1249,17 @@ def card_page(card, deals_by_url, history_by_url, rate, generated, all_cards=Non
         deal_panel = ('<div class="price"><small>eBay</small><strong>—</strong><br /><span class="meta">最新掃描暫無低過日本市價嘅現行盤</span></div>' if zh else '<div class="price"><small>eBay</small><strong>—</strong><br /><span class="meta">No live below-market listing in the latest scan</span></div>')
         rows = ""
         image = card["image_url"]
+    # Official card art (verified per card in card_content.json) wins over
+    # seller slab photos; cards without it fall back to the eBay image.
+    official_image = (content or {}).get("official_image_url") or ""
+    image_credit = ""
+    if official_image:
+        image = official_image
+        src_url = (content or {}).get("official_image_source_url") or ""
+        src_label = (content or {}).get("official_image_source_label") or "official source"
+        credit_text = "官方卡圖來源" if zh else "Official card image"
+        image_credit = (f'<p class="img-credit">{credit_text}：<a href="{esc(src_url)}" target="_blank" rel="noopener">{esc(src_label)}</a></p>'
+                        if src_url else f'<p class="img-credit">{credit_text}：{esc(src_label)}</p>')
     all_history = history_by_url.get(card["snkr_url"], [])
     history = all_history[:5]
     if history:
@@ -1313,7 +1340,7 @@ def card_page(card, deals_by_url, history_by_url, rate, generated, all_cards=Non
 <main>
 <p class="crumb"><a href="{"／" if False else ("/" if zh else "/en/")}">{"首頁" if zh else "Home"}</a> / {esc(name)} PSA 10</p>
 <div class="cardpage">
-<div class="bigslab"><img src="{esc(image)}" alt="{esc(name)} Japanese PSA 10 slab, {esc(setname)} {esc(card["card_number"])}" data-fallback-name="{esc(name)}" referrerpolicy="no-referrer" /></div>
+<div class="bigslab"><img src="{esc(image)}" alt="{esc(name)} Japanese PSA 10 {'official card image' if official_image else 'slab'}, {esc(setname)} {esc(card["card_number"])}" data-fallback-name="{esc(name)}" referrerpolicy="no-referrer" />{image_credit}</div>
 <div>
 <h1 class="cardtitle">{esc(name)} ({"日版" if zh else esc(setname) + " JP"}) PSA 10</h1>{f'<p class="meta">{esc(card.get("chinese_alias",""))} · {esc(card["english_name"])} · {esc(card["card_number"])}</p>' if zh else ""}{hub_links(card, locale)}
 <div class="chips"><span class="chip">{"日版" if zh else "Japanese"}</span><span class="chip">{esc(setname)}</span><span class="chip">{esc(card['card_number'])}</span><span class="chip">PSA 10</span></div>
