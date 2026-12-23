@@ -109,8 +109,14 @@ class FrontendLongTermTests(unittest.TestCase):
             self.assertIn(text, self.html)
 
     def test_profile_stats_include_required_fields(self):
-        for text in ("成交 ${profile.saleCount} 次", "平均 ${formatFold(profile.avgFold)}",
-                     "最低 ${formatFold(profile.minFold)}", "低過參考價 ${profile.belowRatePct}%"):
+        # 定版：折數改以「平幾多 %」顯示（avgFold/minFold 換算 avgOffPct/minOffPct），
+        # 變數名 profile 改 p，低水佔比文案改「平過市價」。
+        for text in ("成交 <strong>${p.saleCount} 次</strong>",
+                     "const avgOffPct = Number.isFinite(p.avgFold)",
+                     "平均平 <span class=\"fold\">${avgOffPct}%</span>",
+                     "const minOffPct = Number.isFinite(p.minFold)",
+                     "最平嗰次平 <span class=\"fold\">${minOffPct}%</span>",
+                     "<strong>${p.belowRatePct}%</strong> 平過市價"):
             self.assertIn(text, self.html)
 
 
@@ -134,5 +140,5 @@ class LeaderboardMobileLayoutTest(unittest.TestCase):
             self.assertIn(text, self.html)
 
     def test_note_collapsed_to_one_line_with_info(self):
-        self.assertIn("按成交樣本及平均折數排序 · 數據累積中", self.html)
+        self.assertIn("邊款卡最常平過日本市價 · 數據累積中", self.html)
         self.assertIn("note-info", self.html)
