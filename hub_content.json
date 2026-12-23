@@ -1,0 +1,79 @@
+{
+  "gengar": {
+    "faq_en": [
+      [
+        "Which Japanese Gengar PSA 10 cards does SlabRadar track?",
+        "The Expedition-era Gengar 117/128 1st Edition holo rare and the Gengar VMAX secret Special Art 020/019. The matrix links every tracked Gengar page; a card not listed there has no SlabRadar price page yet."
+      ],
+      [
+        "Why do the two Gengar references differ so much?",
+        "Different cards, eras and distribution: a 2001 1st Edition holo rare versus a 2021 secret deck insert. Each reference is for that exact printing in PSA 10, so match an eBay listing to the row with its number and edition."
+      ],
+      [
+        "Was Gengar VMAX 020/019 pulled from a booster pack?",
+        "No. The Japanese 020/019 is the secret Special Art insert in the fixed 60-card Gengar VMAX High-Class Deck (SGG) from 2021, not a booster pull, and it was not in every deck: Bulbapedia estimates roughly one in four decks included it. The regular deck print is 002/019; the same sowsow artwork in English, Fusion Strike 271/264, is a different printing with its own market."
+      ]
+    ],
+    "intro_en": "This hub tracks {count} Japanese Gengar PSA 10 price pages on SlabRadar: a 2001 e-Card holo rare and a 2021 Sword & Shield secret art print. Each page compares live eBay listings, shipping included, against a Japanese market reference drawn mainly from SNKRDUNK. A completed Japanese sale is labelled JP Sold and always preferred; when only an unsold Japanese listing exists, it is labelled JP Ask and never presented as a sale. A card only surfaces as a deal when its eBay total is at least 8% below that reference.",
+    "matrix_note_en": "Every Gengar page on SlabRadar, with live Japanese reference and deal status, generated from the latest scan.",
+    "pricing_en": "Read the references separately: the 2001 holo and 2021 secret art trade in different collector pools, so never average them into one Gengar price. SlabRadar rescans its tracked eBay marketplaces roughly every 30 minutes; auction figures are current bids, not final prices. A gap against JP Sold compares with a completed Japanese sale, while a gap against JP Ask only measures distance from an unsold asking price. Before bidding, verify number, edition, PSA label and certificate, seller record, and delivered total including shipping and taxes.",
+    "release_types": {
+      "expedition-gengar-jp-psa-10": "1st Edition holo rare, Base Expansion Pack (Expedition), 2001",
+      "high-class-deck-gengar-vmax-jp-psa-10": "Secret Special Art deck insert, Gengar VMAX High-Class Deck (SGG), 2021"
+    },
+    "traps_en": [
+      [
+        "Holo 117/128 vs non-holo 085/128",
+        "Japan's Base Expansion Pack holds two Gengar rares: the holographic 117/128 tracked here and the non-holographic 085/128. Artwork-only listings can easily be the cheaper non-holo print, so the PSA label number must read 117/128."
+      ],
+      [
+        "Japanese 1st Edition vs English Expedition",
+        "The same artwork appeared in English Expedition as holo 13/165 and non-holo 48/165 — separate printings, separate market. Check three things together: Japanese language, number 117/128, and the 1st Edition stamp or label."
+      ],
+      [
+        "VMAX secret art 020/019 vs regular 002/019",
+        "The High-Class Deck holds a regular 002/019 by 5ban Graphics and sowsow's secret Special Art 020/019, numbered beyond the deck's main count. Sellers shorten both to #002/#020 and English counterparts differ (Fusion Strike 157/264 vs 271/264), so confirm the full number."
+      ]
+    ]
+  },
+  "mew": {
+    "faq_en": [
+      [
+        "Which Japanese Mew PSA 10 cards does SlabRadar track?",
+        "The Mew ex Special Art Rare 347/190 from Shiny Treasure ex (SV4a) and _____'s Mew 013/PLAY from the 2004 Players Club. The matrix links every tracked Mew page; Mewtwo is a different Pokémon and is not in this hub."
+      ],
+      [
+        "Is Japanese Mew ex 347/190 the same as English 232/091?",
+        "Same USGMEN artwork, different printings: 347/190 is the Japanese SV4a Special Art Rare, 232/091 the English Paldean Fates Special Illustration Rare. SlabRadar prices only the Japanese print against the Japanese market."
+      ],
+      [
+        "How was _____'s Mew 013/PLAY distributed?",
+        "It was a Japanese PLAY promotional card in the Player's Club Continuation Kits given to members who subscribed for a second straight season in 2004 — a membership distribution, not a booster or set pull, and it was not officially released in English. The blank before 's Mew is part of the design, meant for the owner's name; check listings show the full 013/PLAY number."
+      ]
+    ],
+    "intro_en": "This hub tracks {count} Japanese Mew PSA 10 price pages on SlabRadar: a modern Scarlet & Violet Special Art Rare and a 2004 Players Club promotional card. Each page compares live eBay listings, shipping included, against a Japanese market reference drawn mainly from SNKRDUNK. A completed Japanese sale is labelled JP Sold and always preferred; when only an unsold Japanese listing exists, it is labelled JP Ask and never presented as a sale. A card only surfaces as a deal when its eBay total is at least 8% below that reference.",
+    "matrix_note_en": "Every Mew page on SlabRadar, with live Japanese reference and deal status, generated from the latest scan.",
+    "pricing_en": "Read the references separately: a 2023 high-class-pack SAR and a 2004 membership promo answer to different supply and collectors, so never blend them into one Mew price. SlabRadar rescans its tracked eBay marketplaces roughly every 30 minutes; auction figures are current bids, not final prices. A gap against JP Sold compares with a completed Japanese sale, while a gap against JP Ask only measures distance from an unsold asking price. Before bidding, verify number, rarity, PSA label and certificate, seller record, and delivered total including shipping and taxes.",
+    "release_types": {
+      "play-promo-mew-013-jp-psa-10": "PLAY promotional card, Pokémon Players Club continuation kit, 2004",
+      "shiny-treasure-ex-mew-ex-jp-psa-10": "Special Art Rare (SAR), Shiny Treasure ex (SV4a), 2023"
+    },
+    "traps_en": [
+      [
+        "SAR 347/190 vs SSR 327/190 in the same set",
+        "SV4a Shiny Treasure ex holds two Mew ex chase prints: USGMEN's full-scene Special Art Rare 347/190, tracked here, and a Shiny Super Rare 327/190 with different artwork. Both are shiny Mew ex cards from one set, so rarity and number must both match."
+      ],
+      [
+        "Japanese 347/190 vs English 232/091",
+        "The same artwork later appeared in English as Mew ex 232/091 in Paldean Fates. Shared art is not a shared price: language, numbering and market differ, and this page covers only the Japanese SV4a print. Check the PSA label number, not just the bubble artwork."
+      ],
+      [
+        "_____'s Mew 013/PLAY is Japanese-only",
+        "The blank is part of the design: _____'s Mew was a Japanese PLAY promo in Player's Club Continuation Kits for members subscribing a second straight season in 2004, between Celebi 012/PLAY and Jirachi 014/PLAY. Not a set pull, no English print — listings must show 013/PLAY."
+      ]
+    ],
+    "set_names": {
+      "play-promo-mew-013-jp-psa-10": "PLAY Promotional cards"
+    }
+  }
+}

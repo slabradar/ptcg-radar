@@ -28,6 +28,17 @@ def _load_card_content():
 CARD_CONTENT = _load_card_content()
 
 
+def _load_hub_content():
+    path = ROOT / "hub_content.json"
+    try:
+        return json.loads(path.read_text()) if path.exists() else {}
+    except (OSError, ValueError):
+        return {}
+
+
+HUB_CONTENT = _load_hub_content()
+
+
 def official_image_for(slug):
     return (CARD_CONTENT.get(slug) or {}).get("official_image_url") or ""
 
@@ -683,7 +694,20 @@ def card_tile(card, deals_by_url, rate, order=0, heading="h2", internal_cta=Fals
         discount = "999"
     prefix = "/zh" if locale == "zh" else "/en"
     if internal_cta:
-        cta = f'<div class="cta"><a class="btn" href="{prefix}/cards/{card["slug"]}/">{"查看價錢" if locale=="zh" else "View deal"}</a></div>'
+        # Only a true live deal (>=8% below the JP reference, same rule as
+        # the hub matrix) earns the filled-green "View deal" CTA. No-deal
+        # tiles (eBay —, or a listing not >=8% below) get a neutral
+        # secondary "View price guide" so the button never implies a deal
+        # that is not there. Applies to every internal tile: all 6 hubs
+        # plus related-card tiles on EN/ZH card pages.
+        live_deal = bool(deal and bench and total is not None
+                         and total <= bench * 0.92)
+        btn_class = "btn" if live_deal else "btn secondary"
+        if locale == "zh":
+            cta_label = "查看價錢"
+        else:
+            cta_label = "View deal" if live_deal else "View price guide"
+        cta = f'<div class="cta"><a class="{btn_class}" href="{prefix}/cards/{card["slug"]}/">{cta_label}</a></div>'
     else:
         cta = (f'<div class="cta"><a class="btn" href="{esc(ebay)}" target="_blank" rel="sponsored noopener" '
                f'data-track="ebay_click" data-slug="{card["slug"]}" data-listing="{listing}" '
@@ -1056,8 +1080,65 @@ def hub_links(card, locale="en"):
     label = "相關專題" if locale=="zh" else "Price-guide hubs"
     links = "".join(f'<a class="chip" href="/en/hubs/{h[0]}/">{esc(h[2] if locale=="zh" else h[1])}</a>' for h in hs)
     return f'<p class="meta">{label}: {links}</p>'
+def hub_matrix_rows(members, content, deals_by_url, rate, jp_by_url=None):
+    """One row per member card page (zero orphans); prices generated from
+    the latest scan data, never hand-written in hub_content.json."""
+    release_types = (content or {}).get("release_types") or {}
+    rows = []
+    for c in members:
+        deal, btype, bench, _jpy, _asof, total = card_view(
+            c, deals_by_url, rate, jp_by_url)
+        pack = CARD_CONTENT.get(c["slug"]) or {}
+        set_no = ((content or {}).get("set_names") or {}).get(c["slug"]) or pack.get("set_name_en") or c["set_name_en"]
+        number = pack.get("card_number") or c["card_number"]
+        release = release_types.get(c["slug"]) or pack.get("rarity") or "Japanese PSA 10"
+        jp_ref = (f"{money(bench)} · {'JP Ask · not sold' if btype == 'ASK' else 'JP Sold'}"
+                  if bench else "—")
+        if deal and bench and total and total <= bench * 0.92:
+            listing = (deal.get("listing_type") or "").lower()
+            tag = "Bid" if listing == "auction" else "BIN"
+            status = f"Live deal ≥8% below {'JP Ask' if btype == 'ASK' else 'JP Sold'} · {tag}"
+        elif deal:
+            status = "Live listing, not ≥8% below JP reference"
+        else:
+            status = "No ≥8% deal now"
+        rows.append(
+            f'<tr><td><a href="/en/cards/{c["slug"]}/">{esc(c["english_name"])}</a></td>'
+            f"<td>{esc(set_no)} · {esc(number)}</td><td>{esc(release)}</td>"
+            f"<td>{esc(jp_ref)}</td>"
+            f'<td style="font-weight:700">{esc(status)}</td></tr>')
+    return "".join(rows)
+
+
+def hub_content_sections(hub, members, deals_by_url, rate, jp_by_url=None):
+    """Expanded hub modules (intro, matrix, traps, pricing, FAQ) for hubs
+    with an entry in hub_content.json; other hubs keep the plain tile list.
+    Returns (top_html, bottom_html, faqs)."""
+    slug, en_name, _zh, _keys = hub
+    content = HUB_CONTENT.get(slug)
+    if not content:
+        return "", "", []
+    intro = esc(content.get("intro_en", "")).replace("{count}", str(len(members)))
+    top = f"""<section class="block"><h2>{esc(en_name)} Japanese PSA 10, priced against Japan</h2><p>{intro}</p></section>
+<section class="block"><h2>Top {esc(en_name)} cards tracked</h2><p class="note">{esc(content.get("matrix_note_en", ""))}</p><div style="overflow-x:auto"><table class="matrix"><thead><tr><th style="width:auto">Card</th><th style="width:auto">Set &amp; No.</th><th style="width:auto">Release type</th><th style="width:auto">JP reference</th><th style="width:auto">Deal status</th></tr></thead><tbody>{hub_matrix_rows(members, content, deals_by_url, rate, jp_by_url)}</tbody></table></div></section>"""
+    traps = "".join(
+        f"<h3>{esc(t)}</h3><p>{esc(b)}</p>" for t, b in content.get("traps_en", []))
+    faqs = [(q, a) for q, a in content.get("faq_en", [])]
+    faq_html = "".join(
+        f"<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>"
+        for q, a in faqs)
+    other_hubs = "".join(
+        f'<a href="/en/hubs/{h[0]}/">{esc(h[1])} price guides</a>'
+        for h in HUBS if h[0] != slug)
+    bottom = f"""<section class="block"><h2>Collector traps: check the printing</h2>{traps}</section>
+<section class="block"><h2>How {esc(en_name)} prices are compared</h2><p>{esc(content.get("pricing_en", ""))}</p></section>
+<section class="block faq"><h2>{esc(en_name)} PSA 10 FAQ</h2>{faq_html}</section>
+<section class="block"><h2>More Japanese PSA 10 price-guide hubs</h2><div class="featuredlinks">{other_hubs}</div></section>"""
+    return top, bottom, faqs
+
+
 def hub_page(hub, cards, zh_cards, deals_by_url, rate, generated, jp_by_url=None):
-    slug, en_name, zh_name, _ = hub
+    slug, en_name, _zh_name, _ = hub
     members = [c for c in cards if hub in hubs_for(c)]
     zh_slugs = {c["slug"] for c in zh_cards}
     tiles = "".join(card_tile(c, deals_by_url, rate, order=i, heading="h2", internal_cta=True, jp_by_url=jp_by_url) for i, c in enumerate(members))
@@ -1066,13 +1147,26 @@ def hub_page(hub, cards, zh_cards, deals_by_url, rate, generated, jp_by_url=None
     desc = f"{len(members)} {en_name} Japanese PSA 10 price pages: eBay vs Japan Market Price (SNKRDUNK sold, JP Ask labelled), closing history and alerts."
     canonical = f"{SITE}/en/hubs/{slug}/"
     ld = json.dumps({"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":f"{SITE}/en/"},{"@type":"ListItem","position":2,"name":f"{en_name} price guides","item":canonical}]})
-    return head(title, desc, canonical, f"{SITE}/og-image-en.png?v=1", extra=f'<script type="application/ld+json">{ld}</script>') + header() + f"""
+    top_html, bottom_html, faqs = hub_content_sections(
+        hub, members, deals_by_url, rate, jp_by_url)
+    # Keep unexpanded hubs byte-identical: no stray blank lines.
+    top_block = top_html + "\n" if top_html else ""
+    bottom_block = bottom_html + "\n" if bottom_html else ""
+    extra = f'<script type="application/ld+json">{ld}</script>'
+    if faqs:
+        # Same FAQPage pattern as card pages; no Product/Offer schema.
+        faq_ld = {"@context": "https://schema.org", "@type": "FAQPage",
+                  "mainEntity": [{"@type": "Question", "name": q,
+                                  "acceptedAnswer": {"@type": "Answer", "text": a}}
+                                 for q, a in faqs]}
+        extra += f'<script type="application/ld+json">{json.dumps(faq_ld, ensure_ascii=False)}</script>'
+    return head(title, desc, canonical, f"{SITE}/og-image-en.png?v=1", extra=extra) + header() + f"""
 <main>
 <p class="crumb"><a href="/en/">Home</a> / {esc(en_name)} price guides</p>
 <h1>{esc(en_name)} Japanese PSA 10 price guides</h1>
-<p class="note">{len(members)} verified card pages · {esc(zh_name)} · JP Sold primary, JP Ask (unverified) always labelled · last scan {esc((generated or "")[:10])}</p>
-<div class="grid">{tiles}</div>
-{('<section class="block"><h2>繁體中文卡頁</h2><div class="featuredlinks">' + zh_links + '</div></section>') if zh_links else ''}
+<p class="note">{len(members)} verified card pages · JP Sold primary, JP Ask (unsold asking price) always labelled · last scan {esc((generated or "")[:10])}</p>
+{top_block}<div class="grid">{tiles}</div>
+{bottom_block}{('<section class="block"><h2>繁體中文卡頁</h2><div class="featuredlinks">' + zh_links + '</div></section>') if zh_links else ''}
 </main>
 """ + footer()
 
@@ -1191,7 +1285,7 @@ def price_ladder(locale, bench_usd, total_usd, btype, rate, pop=None):
     psa10 = fmt_money(locale, bench_usd, rate)
     kind = ("日本最低掛盤價（未核實）· 非成交價" if zh and btype == "ASK" else
             "日本最新成交價（SNKRDUNK）" if zh else
-            "Japan lowest ask (unverified) · not sold" if btype == "ASK" else
+            "Japan unsold asking price · not sold" if btype == "ASK" else
             "Japan latest sold price (SNKRDUNK)")
     if total_usd:
         kind += (f"；eBay 連運費現價 {fmt_money(locale, total_usd, rate)}" if zh
@@ -1410,7 +1504,7 @@ def card_page(card, deals_by_url, history_by_url, rate, generated, all_cards=Non
 <a class="btn secondary" href="#alerts">{"設定低水提醒" if zh else "Get price alerts"}</a>
 </div>
 <table>
-<tr><th>{"日本市價來源" if zh else "JP price source"}</th><td><a href="{esc(card['snkr_url'])}" target="_blank" rel="noopener" data-track="snkr_click" data-slug="{card['slug']}" data-benchmark="{btype.lower()}">SNKRDUNK</a> — {('最低掛盤價（未核實）' if btype=='ASK' else '最新成交價') if zh else ('lowest ask (unverified)' if btype=='ASK' else 'latest sold price')}</td></tr>
+<tr><th>{"日本市價來源" if zh else "JP price source"}</th><td><a href="{esc(card['snkr_url'])}" target="_blank" rel="noopener" data-track="snkr_click" data-slug="{card['slug']}" data-benchmark="{btype.lower()}">SNKRDUNK</a> — {('最低掛盤價（未核實）' if btype=='ASK' else '最新成交價') if zh else ('unsold asking price' if btype=='ASK' else 'latest sold price')}</td></tr>
 <tr><th>{"日本市價（日圓）" if zh else "JP price in JPY"}</th><td>¥{int(bench_jpy):,}</td></tr>
 <tr><th>{"日本市價日期" if zh else "JP price as of"}</th><td>{esc((asof or generated or "")[:10])}</td></tr>
 {rows}
