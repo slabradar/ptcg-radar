@@ -90,7 +90,7 @@ h1.cardtitle{font-size:clamp(28px,5vw,42px);line-height:1.12}
 table{width:100%;border-collapse:collapse;margin:16px 0}td,th{border-bottom:1px solid var(--border);padding:10px 6px;text-align:left;vertical-align:top}
 th{color:var(--muted);font-weight:600;width:42%}
 .disclosure,.note{color:var(--muted);font-size:13px;margin-top:12px}
-form.alert-form{display:grid;gap:10px;margin-top:12px}
+form.alert-form{display:grid;gap:10px;margin-top:12px}.chipbtn{background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:6px 12px;cursor:pointer;font:inherit;font-size:13px}
 form.alert-form input[type=email],form.alert-form input[type=number]{width:100%;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font:inherit}
 form.alert-form label{display:block;color:var(--muted)}
 .pay-options{display:flex;gap:8px}
@@ -210,7 +210,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="/en/cards/poncho-wearing-pikachu-jp-psa-10/">Poncho-Wearing Pikachu · XY-P Promo</a></h2>
 <p class="meta">203/XY-P · PSA 10 · Auction</p>
 <div class="prices"><div class="price price-ebay"><small>eBay + ship</small><strong>$1,247</strong></div><div class="price price-jp"><small>JP Sold</small><strong>$1,856</strong></div></div>
-
+<p class="saveline"><b>vs JP Sold: -33% · Bid</b> · Save $609</p>
 <div class="cta"><a class="btn" href="/en/cards/poncho-wearing-pikachu-jp-psa-10/">View deal</a></div>
 </article><article class="card" data-listing-card="none" data-order="4" data-discount="999" data-ends-ts="9999999999">
 <a class="thumb" href="/en/cards/dp-card-exchange-pikachu-jp-psa-10/"><img src="https://i.ebayimg.com/images/g/iQUAAeSwdmJrF7xg/s-l225.jpg" alt="Pikachu Japanese PSA 10 slab" data-fallback-name="Pikachu" loading="lazy" referrerpolicy="no-referrer" /></a>
@@ -280,7 +280,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h2><a href="/en/cards/mega-tokyo-pikachu-098-xy-p-jp-psa-10/">Mega Tokyo&#x27;s Pikachu · 098/XY-P</a></h2>
 <p class="meta">098/XY-P · PSA 10 · Auction</p>
 <div class="prices"><div class="price price-ebay"><small>eBay + ship</small><strong>$1,881</strong></div><div class="price price-jp"><small>JP Sold</small><strong>$2,103</strong></div></div>
-
+<p class="saveline"><b>vs JP Sold: -11% · Bid</b> · Save $222</p>
 <div class="cta"><a class="btn" href="/en/cards/mega-tokyo-pikachu-098-xy-p-jp-psa-10/">View deal</a></div>
 </article><article class="card" data-listing-card="none" data-order="14" data-discount="999" data-ends-ts="9999999999">
 <a class="thumb" href="/en/cards/eevee-7eleven-235-bw-p-jp-psa-10/"><img src="https://i.ebayimg.com/images/g/nJMAAeSwkltrGR9n/s-l225.jpg" alt="Eevee 7-Eleven Promo Japanese PSA 10 slab" data-fallback-name="Eevee 7-Eleven Promo" loading="lazy" referrerpolicy="no-referrer" /></a>
@@ -476,7 +476,7 @@ function refreshStats(){
   if(off>best)best=off;
  });
  var lc=document.getElementById('stat-live-count');if(lc)lc.textContent=live;
- var bo=document.getElementById('stat-best-off');if(bo)bo.textContent=best+'% OFF';
+ var bo=document.getElementById('stat-best-off');if(bo)bo.textContent='-'+best+'% vs JP';
 }
 function applyFilters(){
  var q=((document.getElementById('deal-search')||{}).value||'').trim().toLowerCase();
@@ -507,7 +507,7 @@ if(searchBox)searchBox.addEventListener('input',function(){
   if(q.length<2)return;
   var shown=0;
   document.querySelectorAll('#deals [data-listing-card]').forEach(function(card){if(card.style.display!=='none')shown++;});
-  if(window.umami&&window.umami.track)window.umami.track('search_used',{query:q.slice(0,50),query_length:q.length,has_results:shown>0,results_count:shown,locale:'en'});
+  if(window.umami&&window.umami.track)window.umami.track('search_used',{query_length:q.length,has_results:shown>0,results_count:shown,locale:'en'});
  },800);
 });
 applyFilters();refreshStats();
@@ -571,6 +571,7 @@ document.querySelectorAll('[data-tab]').forEach(function(btn){
  });
 });
 document.querySelectorAll('form.alert-form').forEach(function(form){
+ var chip=form.querySelector('.chipbtn');if(chip)chip.addEventListener('click',function(){var inp=form.querySelector('input[type=number]');if(inp){inp.value=chip.dataset.suggest;inp.focus();}});
  form.addEventListener('submit',function(ev){
   ev.preventDefault();
   var status=form.querySelector('.form-status');

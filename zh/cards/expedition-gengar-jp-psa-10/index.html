@@ -90,7 +90,7 @@ h1.cardtitle{font-size:clamp(28px,5vw,42px);line-height:1.12}
 table{width:100%;border-collapse:collapse;margin:16px 0}td,th{border-bottom:1px solid var(--border);padding:10px 6px;text-align:left;vertical-align:top}
 th{color:var(--muted);font-weight:600;width:42%}
 .disclosure,.note{color:var(--muted);font-size:13px;margin-top:12px}
-form.alert-form{display:grid;gap:10px;margin-top:12px}
+form.alert-form{display:grid;gap:10px;margin-top:12px}.chipbtn{background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:6px 12px;cursor:pointer;font:inherit;font-size:13px}
 form.alert-form input[type=email],form.alert-form input[type=number]{width:100%;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font:inherit}
 form.alert-form label{display:block;color:var(--muted)}
 .pay-options{display:flex;gap:8px}
@@ -202,12 +202,12 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <tr><th>日本市價日期</th><td>2026-12-22</td></tr>
 
 <tr><th>匯率</th><td>以掃描時匯率換算港幣</td></tr>
-<tr><th>最後掃描</th><td><span data-rel-time="2026-12-23T16:00:38+08:00">最近</span></td></tr>
+<tr><th>最後掃描</th><td><span data-rel-time="2026-12-23T16:53:33+08:00">最近</span></td></tr>
 </table>
 <p class="disclosure">聯盟披露：上面 eBay 連結係聯盟連結，你經連結購買，SlabRadar 可能收到佣金，你唔使俾多啲。落標前請自行核對 slab、版本同賣家。</p>
 <div class="panel" id="alerts" style="margin-top:22px">
 <h2>低水提醒</h2>
-<p class="note">呢張卡出現平過日本市價嘅盤嗰陣 email 通知你：一口價盤，或者截標前 2 小時仍然低水嘅拍賣。免費追蹤最多 3 張卡，撳確認信先啟動，隨時一撳退訂。</p>
+<p class="note">而家冇平過日本價 8% 嘅盤。跌到嗰陣 email 你：一口價盤，或者截標前 2 小時仍然低水嘅拍賣。免費追蹤最多 3 張卡，撳確認信先啟動，隨時一撳退訂。</p>
 <form class="alert-form" method="post" action="/api/alert" data-usd-hkd="7.8337" data-locale="zh" data-slug="expedition-gengar-jp-psa-10">
 <input type="hidden" name="selection_type" value="db_auto" />
 <input type="hidden" name="card_key" value="117/128 · 1ED|117/128" />
@@ -220,6 +220,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <input type="email" name="email" required autocomplete="email" placeholder="you@example.com" /></label>
 <label>目標價上限（連運費，HK$，選填）
 <input type="number" name="max_price_hkd" min="1" step="1" inputmode="numeric" placeholder="留空＝低過日本市價即通知" /></label>
+<p class="note"><button type="button" class="chipbtn" data-suggest="53612">建議上限 HK$53,612（日本價 9 折，選填）</button></p>
 <button class="btn" type="submit" data-selection="db_auto">設定提醒</button>
 <p class="form-status note" role="status"></p>
 </form>
@@ -227,7 +228,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 </div>
 </div>
 <section class="block"><h2>呢張卡係咩</h2><p>耿鬼 117/128 是日版「基本擴充包」閃卡稀有卡，為 e 卡時代首個主要擴充包，2001 年 12 月 1 日發售，英文版稱 Expedition。插畫由 Yukiko Baba 繪畫，HP 90，寬邊版式載有 e-Reader Dot Code。本頁只涵蓋印有 1st Edition 標記的日版初版。</p><p class="note">比較價格前須核對三點：日文版、編號 117/128，以及 1st Edition 標記或標籤。日版非閃卡 085/128 與英文版 Expedition 13/165、48/165 均屬不同印刷。</p><table><tr><th>系列</th><td>第1彈 基本擴充包 (e1)</td></tr><tr><th>編號</th><td>117/128</td></tr><tr><th>稀有度</th><td>Holo Rare</td></tr><tr><th>發售日期</th><td>2001-12-01</td></tr><tr><th>插畫</th><td>Yukiko Baba</td></tr></table></section><section class="block faq"><h2>常見問題</h2><details><summary>Expedition 耿鬼的日版系列名稱是甚麼？</summary><p>日版系列為「基本擴充包」，於 2001 年 12 月 1 日發售；Expedition 是英文版系列名稱。</p></details><details><summary>如何辨認 1st Edition 初版？</summary><p>應查看卡面上的 1st Edition 標記，並確認 PSA 標籤列明 1st Edition 及編號 117/128，不能只憑卡圖判斷。</p></details><details><summary>085/128 是否同一張卡？</summary><p>不是。085/128 是同一日版系列的非閃稀有版；本頁涵蓋的是閃卡版 117/128。</p></details><details><summary>英文版對應編號是甚麼？</summary><p>相同卡圖在英文版 Expedition 分別為閃卡 13/165 及非閃卡 48/165，與日版 117/128 屬不同印刷。</p></details></section>
-<section class="block"><h2>價格梯</h2><table><tr><th>PSA 10</th><td>HK$59,569 — 日本最新成交價（SNKRDUNK）</td></tr></table><p class="note">裸卡、PSA 8、PSA 9 價格未有可靠數據來源之前唔顯示，唔作數。</p></section>
+
 <section class="block"><h2>近期成交紀錄</h2>
 <p class="note">已核實成交 3 宗（2026-12-17 至 2026-12-22），中位成交價 HK$47,058。早期紀錄只保存低過日本市價嘅成交，比例會偏高，唔代表之後必然低水。</p>
 <p class="note">SlabRadar 喺拍賣結標時記錄，係 eBay 結果，唔係日本成交價。</p>
@@ -299,7 +300,7 @@ function refreshStats(){
   if(off>best)best=off;
  });
  var lc=document.getElementById('stat-live-count');if(lc)lc.textContent=live;
- var bo=document.getElementById('stat-best-off');if(bo)bo.textContent=best+'% OFF';
+ var bo=document.getElementById('stat-best-off');if(bo)bo.textContent='-'+best+'% vs JP';
 }
 function applyFilters(){
  var q=((document.getElementById('deal-search')||{}).value||'').trim().toLowerCase();
@@ -330,7 +331,7 @@ if(searchBox)searchBox.addEventListener('input',function(){
   if(q.length<2)return;
   var shown=0;
   document.querySelectorAll('#deals [data-listing-card]').forEach(function(card){if(card.style.display!=='none')shown++;});
-  if(window.umami&&window.umami.track)window.umami.track('search_used',{query:q.slice(0,50),query_length:q.length,has_results:shown>0,results_count:shown,locale:'en'});
+  if(window.umami&&window.umami.track)window.umami.track('search_used',{query_length:q.length,has_results:shown>0,results_count:shown,locale:'en'});
  },800);
 });
 applyFilters();refreshStats();
@@ -394,6 +395,7 @@ document.querySelectorAll('[data-tab]').forEach(function(btn){
  });
 });
 document.querySelectorAll('form.alert-form').forEach(function(form){
+ var chip=form.querySelector('.chipbtn');if(chip)chip.addEventListener('click',function(){var inp=form.querySelector('input[type=number]');if(inp){inp.value=chip.dataset.suggest;inp.focus();}});
  form.addEventListener('submit',function(ev){
   ev.preventDefault();
   var status=form.querySelector('.form-status');

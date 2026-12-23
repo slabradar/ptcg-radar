@@ -90,7 +90,7 @@ h1.cardtitle{font-size:clamp(28px,5vw,42px);line-height:1.12}
 table{width:100%;border-collapse:collapse;margin:16px 0}td,th{border-bottom:1px solid var(--border);padding:10px 6px;text-align:left;vertical-align:top}
 th{color:var(--muted);font-weight:600;width:42%}
 .disclosure,.note{color:var(--muted);font-size:13px;margin-top:12px}
-form.alert-form{display:grid;gap:10px;margin-top:12px}
+form.alert-form{display:grid;gap:10px;margin-top:12px}.chipbtn{background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:6px 12px;cursor:pointer;font:inherit;font-size:13px}
 form.alert-form input[type=email],form.alert-form input[type=number]{width:100%;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font:inherit}
 form.alert-form label{display:block;color:var(--muted)}
 .pay-options{display:flex;gap:8px}
@@ -202,12 +202,12 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <tr><th>日本市價日期</th><td>2026-12-22</td></tr>
 
 <tr><th>匯率</th><td>以掃描時匯率換算港幣</td></tr>
-<tr><th>最後掃描</th><td><span data-rel-time="2026-12-23T16:00:38+08:00">最近</span></td></tr>
+<tr><th>最後掃描</th><td><span data-rel-time="2026-12-23T16:53:33+08:00">最近</span></td></tr>
 </table>
 <p class="disclosure">聯盟披露：上面 eBay 連結係聯盟連結，你經連結購買，SlabRadar 可能收到佣金，你唔使俾多啲。落標前請自行核對 slab、版本同賣家。</p>
 <div class="panel" id="alerts" style="margin-top:22px">
 <h2>低水提醒</h2>
-<p class="note">呢張卡出現平過日本市價嘅盤嗰陣 email 通知你：一口價盤，或者截標前 2 小時仍然低水嘅拍賣。免費追蹤最多 3 張卡，撳確認信先啟動，隨時一撳退訂。</p>
+<p class="note">而家冇平過日本價 8% 嘅盤。跌到嗰陣 email 你：一口價盤，或者截標前 2 小時仍然低水嘅拍賣。免費追蹤最多 3 張卡，撳確認信先啟動，隨時一撳退訂。</p>
 <form class="alert-form" method="post" action="/api/alert" data-usd-hkd="7.8337" data-locale="zh" data-slug="pikachu-ex-001-030-jp-psa-10">
 <input type="hidden" name="selection_type" value="db_auto" />
 <input type="hidden" name="card_key" value="001/030|001/030" />
@@ -220,6 +220,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <input type="email" name="email" required autocomplete="email" placeholder="you@example.com" /></label>
 <label>目標價上限（連運費，HK$，選填）
 <input type="number" name="max_price_hkd" min="1" step="1" inputmode="numeric" placeholder="留空＝低過日本市價即通知" /></label>
+<p class="note"><button type="button" class="chipbtn" data-suggest="3269">建議上限 HK$3,269（日本價 9 折，選填）</button></p>
 <button class="btn" type="submit" data-selection="db_auto">設定提醒</button>
 <p class="form-status note" role="status"></p>
 </form>
@@ -227,7 +228,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 </div>
 </div>
 <section class="block"><h2>呢張卡係咩</h2><p>比卡超ex 001/030 是 WCS23 橫濱紀念牌組首卡，該 60 張牌組於 2023 年 7 月 28 日在日本發售，迎接首次在日本舉行的世界錦標賽。kantaro 的卡圖包括比卡超、故勒頓與密勒頓，右下角印有賽事標誌。此為起始組合比卡超ex 的新卡圖版本，招式相同，每副牌組收錄一張。</p><p class="note">須確認 WCS23 代碼、編號 001/030、kantaro 繪畫且包含故勒頓與密勒頓的卡圖，以及右下角的世界錦標賽標誌。日版起始組合 001/021 與英文版 Paldea Evolved 063/193 招式相同，但屬不同印刷。</p><table><tr><th>系列</th><td>寶可夢世界錦標賽2023橫濱紀念牌組「皮卡丘」 (WCS23)</td></tr><tr><th>編號</th><td>001/030</td></tr><tr><th>稀有度</th><td>No rarity printed</td></tr><tr><th>發售日期</th><td>2023-07-28</td></tr><tr><th>插畫</th><td>kantaro</td></tr></table></section><section class="block faq"><h2>常見問題</h2><details><summary>比卡超ex 001/030 是從擴充包抽出的嗎？</summary><p>不是。此卡收錄於 2023 年 7 月 28 日發售的 60 張「寶可夢世界錦標賽2023橫濱紀念牌組『皮卡丘』」，每副牌組有一張。</p></details><details><summary>此卡與起始組合的比卡超ex 有何分別？</summary><p>招式相同，但 WCS23 001/030 採用 kantaro 的新卡圖，畫面有故勒頓與密勒頓，並印有世界錦標賽標誌；較早的日版起始組合版本編號為 001/021，插畫由 N-DESIGN Inc. 繪畫。</p></details><details><summary>此卡印有稀有度嗎？</summary><p>此構築牌組卡沒有顯示稀有度圖示，應以 WCS23 系列代碼及編號 001/030 辨認。</p></details><details><summary>英文版有相同卡圖嗎？</summary><p>相同招式曾在英文版 Paldea Evolved 以 063/193 推出，但印刷與卡圖均不同於日版 WCS23 版本。</p></details></section>
-<section class="block"><h2>價格梯</h2><table><tr><th>PSA 10</th><td>HK$3,632 — 日本最新成交價（SNKRDUNK）</td></tr></table><p class="note">裸卡、PSA 8、PSA 9 價格未有可靠數據來源之前唔顯示，唔作數。</p></section>
+
 <section class="block"><h2>近期成交紀錄</h2>
 <p class="note">已核實成交 4 宗（2026-12-18 至 2026-12-22），中位成交價 HK$3,206。早期紀錄只保存低過日本市價嘅成交，比例會偏高，唔代表之後必然低水。</p>
 <p class="note">SlabRadar 喺拍賣結標時記錄，係 eBay 結果，唔係日本成交價。</p>
@@ -237,14 +238,14 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h3><a href="/zh/cards/mega-tokyo-pikachu-098-xy-p-jp-psa-10/">Mega Tokyo 比卡超</a></h3>
 <p class="meta">098/XY-P · PSA 10 · Auction</p>
 <div class="prices"><div class="price price-ebay"><small>eBay 連運費</small><strong>HK$14,735</strong></div><div class="price price-jp"><small>日本成交價</small><strong>HK$16,476</strong></div></div>
-
+<p class="saveline"><b>低於日本成交價 11% · 出價</b> · 平 HK$1,741</p>
 <div class="cta"><a class="btn" href="/zh/cards/mega-tokyo-pikachu-098-xy-p-jp-psa-10/">查看價錢</a></div>
 </article><article class="card" data-listing-card="auction" data-order="1" data-discount="69.28" data-ends-ts="1798052219">
 <a class="thumb" href="/zh/cards/umbreon-vmax-alt-095-069-jp-psa-10/"><img src="https://i.ebayimg.com/images/g/QZEAAeSwkWRrHuQO/s-l225.jpg" alt="Umbreon VMAX Alternate Art Japanese PSA 10 slab" data-fallback-name="Umbreon VMAX Alternate Art" loading="lazy" referrerpolicy="no-referrer" /></a>
 <h3><a href="/zh/cards/umbreon-vmax-alt-095-069-jp-psa-10/">月亮伊布VMAX 異圖</a></h3>
 <p class="meta">095/069 · PSA 10 · Auction</p>
 <div class="prices"><div class="price price-ebay"><small>eBay 連運費</small><strong>HK$23,501</strong></div><div class="price price-jp"><small>日本成交價</small><strong>HK$33,922</strong></div></div>
-
+<p class="saveline"><b>低於日本成交價 31% · 出價</b> · 平 HK$10,421</p>
 <div class="cta"><a class="btn" href="/zh/cards/umbreon-vmax-alt-095-069-jp-psa-10/">查看價錢</a></div>
 </article></div></section>
 </main>
@@ -299,7 +300,7 @@ function refreshStats(){
   if(off>best)best=off;
  });
  var lc=document.getElementById('stat-live-count');if(lc)lc.textContent=live;
- var bo=document.getElementById('stat-best-off');if(bo)bo.textContent=best+'% OFF';
+ var bo=document.getElementById('stat-best-off');if(bo)bo.textContent='-'+best+'% vs JP';
 }
 function applyFilters(){
  var q=((document.getElementById('deal-search')||{}).value||'').trim().toLowerCase();
@@ -330,7 +331,7 @@ if(searchBox)searchBox.addEventListener('input',function(){
   if(q.length<2)return;
   var shown=0;
   document.querySelectorAll('#deals [data-listing-card]').forEach(function(card){if(card.style.display!=='none')shown++;});
-  if(window.umami&&window.umami.track)window.umami.track('search_used',{query:q.slice(0,50),query_length:q.length,has_results:shown>0,results_count:shown,locale:'en'});
+  if(window.umami&&window.umami.track)window.umami.track('search_used',{query_length:q.length,has_results:shown>0,results_count:shown,locale:'en'});
  },800);
 });
 applyFilters();refreshStats();
@@ -394,6 +395,7 @@ document.querySelectorAll('[data-tab]').forEach(function(btn){
  });
 });
 document.querySelectorAll('form.alert-form').forEach(function(form){
+ var chip=form.querySelector('.chipbtn');if(chip)chip.addEventListener('click',function(){var inp=form.querySelector('input[type=number]');if(inp){inp.value=chip.dataset.suggest;inp.focus();}});
  form.addEventListener('submit',function(ev){
   ev.preventDefault();
   var status=form.querySelector('.form-status');

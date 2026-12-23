@@ -90,7 +90,7 @@ h1.cardtitle{font-size:clamp(28px,5vw,42px);line-height:1.12}
 table{width:100%;border-collapse:collapse;margin:16px 0}td,th{border-bottom:1px solid var(--border);padding:10px 6px;text-align:left;vertical-align:top}
 th{color:var(--muted);font-weight:600;width:42%}
 .disclosure,.note{color:var(--muted);font-size:13px;margin-top:12px}
-form.alert-form{display:grid;gap:10px;margin-top:12px}
+form.alert-form{display:grid;gap:10px;margin-top:12px}.chipbtn{background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:6px 12px;cursor:pointer;font:inherit;font-size:13px}
 form.alert-form input[type=email],form.alert-form input[type=number]{width:100%;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font:inherit}
 form.alert-form label{display:block;color:var(--muted)}
 .pay-options{display:flex;gap:8px}
@@ -205,7 +205,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <tr><th>eBay listing ends</th><td><span class="ends" data-ends="2026-12-23T18:56:59+00:00">Ending soon</span></td></tr>
 <tr><th>Bids</th><td>0</td></tr>
 <tr><th>FX</th><td>JPY → USD at scan time (~161.7)</td></tr>
-<tr><th>Last scan</th><td><span data-rel-time="2026-12-23T16:00:38+08:00">recently</span></td></tr>
+<tr><th>Last scan</th><td><span data-rel-time="2026-12-23T16:53:33+08:00">recently</span></td></tr>
 </table>
 <p class="disclosure">Affiliate disclosure: the eBay link above is an affiliate link. SlabRadar may earn a commission if you buy, at no extra cost to you. Always verify the slab, edition and seller on eBay before bidding.</p>
 <div class="panel" id="alerts" style="margin-top:22px">
@@ -223,6 +223,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <input type="email" name="email" required autocomplete="email" placeholder="you@example.com" /></label>
 <label>Max price incl. shipping (US$, optional)
 <input type="number" name="max_price_usd" min="1" step="1" inputmode="numeric" placeholder="Leave blank = any below-market price" /></label>
+<p class="note"><button type="button" class="chipbtn" data-suggest="3897">Suggested max $3,897 (90% of JP price, optional)</button></p>
 <button class="btn" type="submit" data-selection="db_auto">Set deal alert</button>
 <p class="form-status note" role="status"></p>
 </form>
@@ -230,7 +231,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 </div>
 </div>
 <section class="block"><h2>About this card</h2><p>Umbreon VMAX 095/069 is the Hyper Rare Special Art print from Eevee Heroes (S6a), the Japanese Sword &amp; Shield enhanced expansion released on 28 May 2021. Illustrated by KEIICHIRO ITO, it shows Umbreon beneath a full moon, the scene behind the collector nickname “Moonbreon”. This 310 HP Darkness-type Pokémon VMAX has the Ability Dark Signal and the attack Max Darkness. Eevee Heroes centred on Eevee and its evolutions, with alternate-art V and VMAX cards beyond the 69-card main set. The same illustration later appeared in English Evolving Skies under different numbering.</p><p class="note">Confirm Japanese S6a 095/069 HR and the KEIICHIRO ITO full-moon artwork. Do not confuse it with Japanese 048/069 RRR or 094/069 rainbow HR, or with English Evolving Skies 215/203; English 095/203 is the regular print.</p><table><tr><th>Set</th><td>Eevee Heroes (S6a)</td></tr><tr><th>Number</th><td>095/069</td></tr><tr><th>Rarity</th><td>HR (Special Art)</td></tr><tr><th>Released</th><td>2021-05-28</td></tr><tr><th>Illustrator</th><td>KEIICHIRO ITO</td></tr></table></section><section class="block faq"><h2>FAQ</h2><details><summary>What does “Moonbreon” mean?</summary><p>It is a collector nickname for this specific KEIICHIRO ITO full-moon illustration, not an official card name. The Japanese card is Umbreon VMAX 095/069, HR Special Art.</p></details><details><summary>How is 095/069 different from 048/069 and 094/069?</summary><p>048/069 is the regular RRR print and 094/069 is the rainbow Hyper Rare, both illustrated by AKIRA EGAWA. The 095/069 Special Art is illustrated by KEIICHIRO ITO.</p></details><details><summary>What is the English counterpart?</summary><p>The same illustration is Evolving Skies 215/203, an Alternate Art Secret Rare. English 095/203 is the regular Umbreon VMAX, despite the similar number.</p></details><details><summary>When was Eevee Heroes released in Japan?</summary><p>Eevee Heroes (S6a) was released in Japan on 28 May 2021.</p></details></section>
-<section class="block"><h2>Price ladder</h2><table><tr><th>PSA 10</th><td>$4,330 — Japan latest sold price (SNKRDUNK); eBay incl. shipping now $3,000</td></tr></table><p class="note">Raw, PSA 8 and PSA 9 rows appear only when SlabRadar has a reliable price source for them.</p></section>
+
 <section class="block"><h2>Recent verified eBay outcomes</h2>
 <p class="note">2 verified sales (2026-12-18 to 2026-12-22), median $3,735. Small sample — treat as preliminary.Early records only kept sales below the Japan reference, so early ratios run high — not a hit-rate guarantee.</p>
 <p class="note">Recorded by SlabRadar when auctions closed. These are eBay outcomes, not JP Sold prices.</p>
@@ -240,7 +241,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h3><a href="/en/cards/umbreon-ex-sar-217-187-jp-psa-10/">Umbreon ex SAR · 217/187</a></h3>
 <p class="meta">217/187 · PSA 10 · Auction</p>
 <div class="prices"><div class="price price-ebay"><small>eBay + ship</small><strong>$374</strong></div><div class="price price-jp"><small>JP Sold</small><strong>$432</strong></div></div>
-
+<p class="saveline"><b>vs JP Sold: -13% · Bid</b> · Save $58</p>
 <div class="cta"><a class="btn" href="/en/cards/umbreon-ex-sar-217-187-jp-psa-10/">View deal</a></div>
 </article><article class="card" data-listing-card="none" data-order="1" data-discount="999" data-ends-ts="9999999999">
 <a class="thumb" href="/en/cards/giratina-v-alt-111-100-jp-psa-10/"><img src="https://www.pokemon-card.com/assets/images/card_images/large/S11/042086_P_GIRATEINAV.jpg" alt="Giratina V Alternate Art Japanese PSA 10 slab" data-fallback-name="Giratina V Alternate Art" loading="lazy" referrerpolicy="no-referrer" /></a>
@@ -302,7 +303,7 @@ function refreshStats(){
   if(off>best)best=off;
  });
  var lc=document.getElementById('stat-live-count');if(lc)lc.textContent=live;
- var bo=document.getElementById('stat-best-off');if(bo)bo.textContent=best+'% OFF';
+ var bo=document.getElementById('stat-best-off');if(bo)bo.textContent='-'+best+'% vs JP';
 }
 function applyFilters(){
  var q=((document.getElementById('deal-search')||{}).value||'').trim().toLowerCase();
@@ -333,7 +334,7 @@ if(searchBox)searchBox.addEventListener('input',function(){
   if(q.length<2)return;
   var shown=0;
   document.querySelectorAll('#deals [data-listing-card]').forEach(function(card){if(card.style.display!=='none')shown++;});
-  if(window.umami&&window.umami.track)window.umami.track('search_used',{query:q.slice(0,50),query_length:q.length,has_results:shown>0,results_count:shown,locale:'en'});
+  if(window.umami&&window.umami.track)window.umami.track('search_used',{query_length:q.length,has_results:shown>0,results_count:shown,locale:'en'});
  },800);
 });
 applyFilters();refreshStats();
@@ -397,6 +398,7 @@ document.querySelectorAll('[data-tab]').forEach(function(btn){
  });
 });
 document.querySelectorAll('form.alert-form').forEach(function(form){
+ var chip=form.querySelector('.chipbtn');if(chip)chip.addEventListener('click',function(){var inp=form.querySelector('input[type=number]');if(inp){inp.value=chip.dataset.suggest;inp.focus();}});
  form.addEventListener('submit',function(ev){
   ev.preventDefault();
   var status=form.querySelector('.form-status');

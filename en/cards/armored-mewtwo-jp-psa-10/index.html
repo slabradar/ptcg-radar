@@ -90,7 +90,7 @@ h1.cardtitle{font-size:clamp(28px,5vw,42px);line-height:1.12}
 table{width:100%;border-collapse:collapse;margin:16px 0}td,th{border-bottom:1px solid var(--border);padding:10px 6px;text-align:left;vertical-align:top}
 th{color:var(--muted);font-weight:600;width:42%}
 .disclosure,.note{color:var(--muted);font-size:13px;margin-top:12px}
-form.alert-form{display:grid;gap:10px;margin-top:12px}
+form.alert-form{display:grid;gap:10px;margin-top:12px}.chipbtn{background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:6px 12px;cursor:pointer;font:inherit;font-size:13px}
 form.alert-form input[type=email],form.alert-form input[type=number]{width:100%;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font:inherit}
 form.alert-form label{display:block;color:var(--muted)}
 .pay-options{display:flex;gap:8px}
@@ -202,12 +202,12 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <tr><th>JP price as of</th><td>2026-12-21</td></tr>
 
 <tr><th>FX</th><td>JPY → USD at scan time (~161.7)</td></tr>
-<tr><th>Last scan</th><td><span data-rel-time="2026-12-23T16:00:38+08:00">recently</span></td></tr>
+<tr><th>Last scan</th><td><span data-rel-time="2026-12-23T16:53:33+08:00">recently</span></td></tr>
 </table>
 <p class="disclosure">Affiliate disclosure: the eBay link above is an affiliate link. SlabRadar may earn a commission if you buy, at no extra cost to you. Always verify the slab, edition and seller on eBay before bidding.</p>
 <div class="panel" id="alerts" style="margin-top:22px">
 <h2>Deal alerts</h2>
-<p class="note">Alerts are live. We scan eBay about every 30 minutes and email you when this card is below the Japan Market Price as a Buy It Now listing, or an auction still below it within 2 hours of closing. Confirm by email to activate; every alert email has an unsubscribe link.</p>
+<p class="note">No deal at least 8% below the JP price right now — get emailed when one drops: a Buy It Now listing, or an auction still below it within 2 hours of closing. Confirm by email to activate; every alert email has an unsubscribe link.</p>
 <form class="alert-form" method="post" action="/api/alert" data-usd-hkd="7.8337" data-locale="en" data-slug="armored-mewtwo-jp-psa-10">
 <input type="hidden" name="selection_type" value="db_auto" />
 <input type="hidden" name="card_key" value="365/SM-P|365/SM-P" />
@@ -220,6 +220,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <input type="email" name="email" required autocomplete="email" placeholder="you@example.com" /></label>
 <label>Max price incl. shipping (US$, optional)
 <input type="number" name="max_price_usd" min="1" step="1" inputmode="numeric" placeholder="Leave blank = any below-market price" /></label>
+<p class="note"><button type="button" class="chipbtn" data-suggest="624">Suggested max $624 (90% of JP price, optional)</button></p>
 <button class="btn" type="submit" data-selection="db_auto">Set deal alert</button>
 <p class="form-status note" role="status"></p>
 </form>
@@ -227,7 +228,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 </div>
 </div>
 <section class="block"><h2>About this card</h2><p>Armored Mewtwo 365/SM-P is a Japanese Sun &amp; Moon era promotional card credited to 2019 Pikachu Project. It was given, together with a special Mewtwo Ga-Olé disk, to the first three million attendees of the film Mewtwo Strikes Back—Evolution in Japanese cinemas from its opening on 12 July 2019, while stocks lasted. The full-art image shows Mewtwo restrained in black armour and carries the film logo in the lower right. An English version, SM228, was included in the Fall 2019 Collector Chest without that logo, so language and numbering must be checked separately.</p><p class="note">Japanese cinema print 365/SM-P with the Mewtwo Strikes Back—Evolution logo. The English counterpart is SM228 from the Fall 2019 Collector Chest and lacks the film logo.</p><table><tr><th>Set</th><td>SM-P Promotional cards (SM-P)</td></tr><tr><th>Number</th><td>365/SM-P</td></tr><tr><th>Rarity</th><td>Promo</td></tr><tr><th>Released</th><td>2019-07-12</td></tr><tr><th>Illustrator</th><td>2019 Pikachu Project</td></tr></table></section><section class="block faq"><h2>FAQ</h2><details><summary>How was Armored Mewtwo 365/SM-P distributed in Japan?</summary><p>It was a cinema attendance gift for Mewtwo Strikes Back—Evolution, which opened in Japan on 12 July 2019. The first three million attendees were to receive the card with a special Mewtwo Ga-Olé disk, while stocks lasted.</p></details><details><summary>How does Japanese 365/SM-P differ from English SM228?</summary><p>The Japanese print is numbered 365/SM-P and features the film logo in the lower right of the illustration. The English SM228 version came in the Fall 2019 Collector Chest and does not carry that logo.</p></details><details><summary>How does SlabRadar compare prices for this card?</summary><p>SlabRadar compares live eBay PSA 10 listings for the Japanese 365/SM-P print, including shipping where shown, against Japanese market references such as SNKRDUNK. Sold and asking prices are kept separate, so check which type of reference a listing is compared with before deciding.</p></details><details><summary>Is a lower eBay price guaranteed to be a bargain?</summary><p>No. Prices move, listings end, and shipping, taxes and seller terms differ. Treat any gap as a prompt to verify the exact card number, PSA label and cert, total delivered cost and seller record — not as a guaranteed saving or future return.</p></details></section>
-<section class="block"><h2>Price ladder</h2><table><tr><th>PSA 10</th><td>$693 — Japan latest sold price (SNKRDUNK)</td></tr></table><p class="note">Raw, PSA 8 and PSA 9 rows appear only when SlabRadar has a reliable price source for them.</p></section>
+
 <section class="block"><h2>Recent verified eBay outcomes</h2>
 <p class="note">4 verified sales (2026-12-17 to 2026-12-21), median $592. Early records only kept sales below the Japan reference, so early ratios run high — not a hit-rate guarantee.</p>
 <p class="note">Recorded by SlabRadar when auctions closed. These are eBay outcomes, not JP Sold prices.</p>
@@ -244,7 +245,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h3><a href="/en/cards/shiny-treasure-ex-mew-ex-jp-psa-10/">Mew ex · Shiny Treasure ex</a></h3>
 <p class="meta">347/190 · PSA 10 · Auction</p>
 <div class="prices"><div class="price price-ebay"><small>eBay + ship</small><strong>$476</strong></div><div class="price price-jp"><small>JP Sold</small><strong>$844</strong></div></div>
-
+<p class="saveline"><b>vs JP Sold: -44% · Bid</b> · Save $368</p>
 <div class="cta"><a class="btn" href="/en/cards/shiny-treasure-ex-mew-ex-jp-psa-10/">View deal</a></div>
 </article></div></section>
 </main>
@@ -299,7 +300,7 @@ function refreshStats(){
   if(off>best)best=off;
  });
  var lc=document.getElementById('stat-live-count');if(lc)lc.textContent=live;
- var bo=document.getElementById('stat-best-off');if(bo)bo.textContent=best+'% OFF';
+ var bo=document.getElementById('stat-best-off');if(bo)bo.textContent='-'+best+'% vs JP';
 }
 function applyFilters(){
  var q=((document.getElementById('deal-search')||{}).value||'').trim().toLowerCase();
@@ -330,7 +331,7 @@ if(searchBox)searchBox.addEventListener('input',function(){
   if(q.length<2)return;
   var shown=0;
   document.querySelectorAll('#deals [data-listing-card]').forEach(function(card){if(card.style.display!=='none')shown++;});
-  if(window.umami&&window.umami.track)window.umami.track('search_used',{query:q.slice(0,50),query_length:q.length,has_results:shown>0,results_count:shown,locale:'en'});
+  if(window.umami&&window.umami.track)window.umami.track('search_used',{query_length:q.length,has_results:shown>0,results_count:shown,locale:'en'});
  },800);
 });
 applyFilters();refreshStats();
@@ -394,6 +395,7 @@ document.querySelectorAll('[data-tab]').forEach(function(btn){
  });
 });
 document.querySelectorAll('form.alert-form').forEach(function(form){
+ var chip=form.querySelector('.chipbtn');if(chip)chip.addEventListener('click',function(){var inp=form.querySelector('input[type=number]');if(inp){inp.value=chip.dataset.suggest;inp.focus();}});
  form.addEventListener('submit',function(ev){
   ev.preventDefault();
   var status=form.querySelector('.form-status');

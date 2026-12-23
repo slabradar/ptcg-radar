@@ -143,7 +143,7 @@ h1.cardtitle{font-size:clamp(28px,5vw,42px);line-height:1.12}
 table{width:100%;border-collapse:collapse;margin:16px 0}td,th{border-bottom:1px solid var(--border);padding:10px 6px;text-align:left;vertical-align:top}
 th{color:var(--muted);font-weight:600;width:42%}
 .disclosure,.note{color:var(--muted);font-size:13px;margin-top:12px}
-form.alert-form{display:grid;gap:10px;margin-top:12px}
+form.alert-form{display:grid;gap:10px;margin-top:12px}.chipbtn{background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:6px 12px;cursor:pointer;font:inherit;font-size:13px}
 form.alert-form input[type=email],form.alert-form input[type=number]{width:100%;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font:inherit}
 form.alert-form label{display:block;color:var(--muted)}
 .pay-options{display:flex;gap:8px}
@@ -274,7 +274,7 @@ function refreshStats(){
   if(off>best)best=off;
  });
  var lc=document.getElementById('stat-live-count');if(lc)lc.textContent=live;
- var bo=document.getElementById('stat-best-off');if(bo)bo.textContent=best+'% OFF';
+ var bo=document.getElementById('stat-best-off');if(bo)bo.textContent='-'+best+'% vs JP';
 }
 function applyFilters(){
  var q=((document.getElementById('deal-search')||{}).value||'').trim().toLowerCase();
@@ -305,7 +305,7 @@ if(searchBox)searchBox.addEventListener('input',function(){
   if(q.length<2)return;
   var shown=0;
   document.querySelectorAll('#deals [data-listing-card]').forEach(function(card){if(card.style.display!=='none')shown++;});
-  if(window.umami&&window.umami.track)window.umami.track('search_used',{query:q.slice(0,50),query_length:q.length,has_results:shown>0,results_count:shown,locale:'en'});
+  if(window.umami&&window.umami.track)window.umami.track('search_used',{query_length:q.length,has_results:shown>0,results_count:shown,locale:'en'});
  },800);
 });
 applyFilters();refreshStats();
@@ -369,6 +369,7 @@ document.querySelectorAll('[data-tab]').forEach(function(btn){
  });
 });
 document.querySelectorAll('form.alert-form').forEach(function(form){
+ var chip=form.querySelector('.chipbtn');if(chip)chip.addEventListener('click',function(){var inp=form.querySelector('input[type=number]');if(inp){inp.value=chip.dataset.suggest;inp.focus();}});
  form.addEventListener('submit',function(ev){
   ev.preventDefault();
   var status=form.querySelector('.form-status');
@@ -522,20 +523,34 @@ def badge(btype):
     return '<span class="badge sold">JP Sold</span>'
 
 
-def off_badge(total, bench):
+def vs_label(total, bench, btype, listing="bin", locale="en"):
+    """Unified honest gap label: basis (JP Ask/Sold) always named."""
     if not bench or total is None or total >= bench:
         return ""
-    return f'<span class="offbadge">{round((1-total/bench)*100)}% OFF</span>'
-
-
-def vs_line(btype, bench, total=None, locale="en", rate=7.8):
-    if total is None or bench <= total:
+    pct = round((1 - total / bench) * 100)
+    if pct <= 0:
         return ""
     if locale == "zh":
-        ask = " · 掛盤價，唔係成交價" if btype == "ASK" else ""
-        return f'<p class="saveline">平 <b>{money_hkd((bench-total)*rate)}</b>{ask}</p>'
-    ask = " · asking price, not sold" if btype == "ASK" else ""
-    return f'<p class="saveline">Save <b>${bench-total:,.0f}</b>{ask}</p>'
+        basis = "低於日本掛盤" if btype == "ASK" else "低於日本成交價"
+        tag = {"auction": "出價", "bin": "一口價", "sold": "成交"}.get(listing, "一口價")
+        return f"{basis} {pct}% · {tag}"
+    basis = "vs JP Ask" if btype == "ASK" else "vs JP Sold"
+    tag = {"auction": "Bid", "bin": "BIN", "sold": "Sold"}.get(listing, "BIN")
+    return f"{basis}: -{pct}% · {tag}"
+
+
+def off_badge(total, bench, btype="SOLD", listing="bin", locale="en"):
+    label = vs_label(total, bench, btype, listing, locale)
+    return f'<span class="offbadge">{label}</span>' if label else ""
+
+
+def vs_line(btype, bench, total=None, locale="en", rate=7.8, listing="bin"):
+    label = vs_label(total, bench, btype, listing, locale)
+    if not label:
+        return ""
+    if locale == "zh":
+        return f'<p class="saveline"><b>{label}</b> · 平 {money_hkd((bench-total)*rate)}</p>'
+    return f'<p class="saveline"><b>{label}</b> · Save ${bench-total:,.0f}</p>'
 
 
 def price_grid(ebay_label, total, btype, bench, locale="en", rate=7.8):
@@ -552,7 +567,7 @@ def price_grid(ebay_label, total, btype, bench, locale="en", rate=7.8):
             f'<strong>{money(bench)}</strong></div></div>')
 
 
-def alert_form(card, jp_by_url=None, rate=7.8, locale="en"):
+def alert_form(card, jp_by_url=None, rate=7.8, locale="en", bench_usd=None):
     """Real /api/alert signup (replaces the old waitlist).
 
     If the scanner has a record for this card we can derive the exact
@@ -570,6 +585,18 @@ def alert_form(card, jp_by_url=None, rate=7.8, locale="en"):
         selection = "wishlist_freetext"
         card_key = ""
     zh = locale == "zh"
+    # Optional 90%-of-JP suggestion chip; never prefilled (blank already
+    # triggers at >=8% below JP, prefilling would tighten to >=10%).
+    chip = ""
+    if bench_usd:
+        if zh:
+            sug = round(bench_usd * rate * 0.9)
+            chip = (f'<p class="note"><button type="button" class="chipbtn" '
+                    f'data-suggest="{sug}">建議上限 HK${sug:,}（日本價 9 折，選填）</button></p>')
+        else:
+            sug = round(bench_usd * 0.9)
+            chip = (f'<p class="note"><button type="button" class="chipbtn" '
+                    f'data-suggest="{sug}">Suggested max ${sug:,} (90% of JP price, optional)</button></p>')
     email_label = "接收提醒嘅電郵" if zh else "Email for deal alerts"
     if zh:
         # Backend matching reads max_price_hkd; submit HKD directly.
@@ -591,6 +618,7 @@ def alert_form(card, jp_by_url=None, rate=7.8, locale="en"):
 <label>{email_label}
 <input type="email" name="email" required autocomplete="email" placeholder="you@example.com" /></label>
 {price_field}
+{chip}
 <button class="btn" type="submit" data-selection="{selection}">{submit_label}</button>
 <p class="form-status note" role="status"></p>
 </form>"""
@@ -626,9 +654,7 @@ def card_tile(card, deals_by_url, rate, order=0, heading="h2", internal_cta=Fals
     listing_label = {"auction": "Auction", "bin": "Buy It Now"}.get(listing, "Price page")
     if deal and bench:
         pct = total / bench * 100
-        # Live listing vs JP reference is not sold-vs-sold: no discount
-        # badge or saving line on hub/related tiles, prices side by side.
-        deal_line = ""
+        deal_line = vs_line(btype, bench, total, locale=locale, rate=rate, listing=listing)
         ebay = ebay_url(deal, card["slug"])
         price_box = price_grid('eBay 連運費' if locale=='zh' else 'eBay + ship', total, btype, bench, locale, rate)
         discount = f"{pct:.2f}"
@@ -934,11 +960,11 @@ def deal_tile(group, curated_by_url, rate, order=0):
                  f'data-ends-group="{esc(ends_group)}">Ending soon</span>'
                  if auctions else "")
     return f"""<article class="card" data-listing-card="{esc(' '.join(types))}" data-order="{order}" data-discount="{pct:.2f}" data-save="{bench-total:.2f}" data-ends-ts="{max(ends_ts(d) for d in group)}" data-ends-list="{ends_list}" data-listings="{len(group)}" data-search="{esc(search_text)}">
-<a class="thumb" href="{esc(thumb_link)}"{external}>{off_badge(total, bench)}{ends_chip}<img src="{esc(deal.get('image_url') or '')}" alt="{esc(name)} Japanese PSA 10 slab" data-fallback-name="{esc(name)}" loading="lazy" referrerpolicy="no-referrer" /></a>
+<a class="thumb" href="{esc(thumb_link)}"{external}>{off_badge(total, bench, btype, listing)}{ends_chip}<img src="{esc(deal.get('image_url') or '')}" alt="{esc(name)} Japanese PSA 10 slab" data-fallback-name="{esc(name)}" loading="lazy" referrerpolicy="no-referrer" /></a>
 <h2><a href="{esc(title_link)}"{external}>{esc(name)}</a></h2>
 <p class="meta">{esc(number)} · PSA 10 · {listing_label}</p>
 {price_grid("eBay + ship", total, btype, bench)}
-{vs_line(btype, bench, total)}
+{vs_line(btype, bench, total, listing=listing)}
 {subline}
 <div class="cta"><a class="btn" href="{esc(ebay)}" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="{esc(slug)}" data-listing="{listing}" data-benchmark="{btype.lower()}">View on eBay ↗</a></div>
 </article>"""
@@ -981,11 +1007,11 @@ def recent_sales(closed, rate, limit=24, curated_by_url=None):
                     f"&mkrid=711-53200-19255-0&siteid=0&campid={EPN_CAMP_ID}"
                     f"&customid={custom_id(slug)}&toolid=10001&mkevt=1")
         tiles.append(f"""<article class="card">
-<a class="thumb" href="{esc(url)}" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="{esc(slug)}" data-listing="sold" data-benchmark="{btype.lower()}">{off_badge(total, bench)}<img src="{esc(h.get('image_url') or '')}" alt="{esc(name)} Japanese PSA 10 slab" data-fallback-name="{esc(name)}" loading="lazy" referrerpolicy="no-referrer" /></a>
+<a class="thumb" href="{esc(url)}" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="{esc(slug)}" data-listing="sold" data-benchmark="{btype.lower()}">{off_badge(total, bench, btype, "sold")}<img src="{esc(h.get('image_url') or '')}" alt="{esc(name)} Japanese PSA 10 slab" data-fallback-name="{esc(name)}" loading="lazy" referrerpolicy="no-referrer" /></a>
 <h3>{f'<a href="/en/cards/{curated["slug"]}/">{esc(name)}</a>' if curated else esc(name)}</h3>
 <p class="meta">{esc(h.get('search_key') or '')} · <span class="soldtag">{esc(sold_date_label(h.get('closed_date')))}</span></p>
 {price_grid("eBay sold", total, btype, bench)}
-{vs_line(btype, bench, total)}
+{vs_line(btype, bench, total, listing="sold")}
 <div class="cta"><a class="btn" href="{esc(find_url)}" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="{esc(slug)}" data-listing="sold" data-benchmark="{btype.lower()}">Find on eBay ↗</a></div>
 </article>""")
     stats = {"sold": len(sold), "below": len(below),
@@ -1064,17 +1090,17 @@ def home_page(cards, deals_by_url, rate, generated, all_deals=None, closed=None,
         f'<a href="/en/cards/{c["slug"]}/">{esc(c["english_name"])} · {esc(c["card_number"])}</a>'
         for c in featured)
     hub_links_home = "".join(f'<a href="/en/hubs/{h[0]}/">{h[1]} price guides</a>' for h in HUBS)
-    title = "Snipe Japanese PSA 10s Below Japan Prices | SlabRadar"
+    title = "Japanese PSA 10s, Priced Against Japan | SlabRadar"
     desc = ("Live eBay deals on Japanese Pokémon PSA 10 slabs vs JP Sold prices on SNKRDUNK. "
             "USD, shipping included, updated every 30 minutes. JP Ask always labelled.")
     return head(title, desc, f"{SITE}/en/", f"{SITE}/og-image-en.png?v=1", hreflang=True) + header() + f"""
 <main>
 <section class="hero">
-<h1>Snipe Japanese PSA 10s <span class="accent">below Japan prices.</span></h1>
-<p>Live eBay deals vs. Japan sold prices · Updated every 30m · USD, shipping included</p>
+<h1>Japanese PSA 10s, <span class="accent">priced against Japan.</span></h1>
+<p>eBay incl. shipping vs Japan Market Price (SNKRDUNK sold, ask labelled) · Updated every 30m · USD</p>
 <div class="stats">
 <div><b id="stat-live-count">{len(all_deals or [])}</b><span>Live listings</span></div>
-<div><b id="stat-best-off">{max_off}% OFF</b><span>Biggest discount</span></div>
+<div><b id="stat-best-off">-{max_off}% vs JP</b><span>Biggest gap vs JP price</span></div>
 <div><b data-rel-time="{esc(generated)}">recently</b><span>Last scan</span></div>
 </div>
 </section>
@@ -1096,7 +1122,7 @@ def home_page(cards, deals_by_url, rate, generated, all_deals=None, closed=None,
 <label class="sortbox">Sort
 <select id="sort" aria-label="Sort deals">
 <option value="default">Best deals</option>
-<option value="discount">Biggest % off</option>
+<option value="discount">Biggest gap vs JP</option>
 <option value="saved">Most $ saved</option>
 <option value="ending">Ending soon</option>
 </select></label>
@@ -1135,7 +1161,13 @@ def fmt_money(locale, usd_value, rate):
 
 
 def price_ladder(locale, bench_usd, total_usd, btype, rate, pop=None):
-    """Raw/PSA8/9/10 ladder; only rows with reliable data are shown."""
+    """Raw/PSA8/9/10 ladder; hidden until a second tier has data.
+
+    PSA 10 comparison already sits in the price grid above; pop lives
+    in the identity table. An empty shell only costs trust.
+    """
+    if not (pop and pop.get("psa10_pop")):
+        return ""
     zh = locale == "zh"
     rows = []
     psa10 = fmt_money(locale, bench_usd, rate)
@@ -1370,8 +1402,8 @@ def card_page(card, deals_by_url, history_by_url, rate, generated, all_cards=Non
 <p class="disclosure">{"聯盟披露：上面 eBay 連結係聯盟連結，你經連結購買，SlabRadar 可能收到佣金，你唔使俾多啲。落標前請自行核對 slab、版本同賣家。" if zh else "Affiliate disclosure: the eBay link above is an affiliate link. SlabRadar may earn a commission if you buy, at no extra cost to you. Always verify the slab, edition and seller on eBay before bidding."}</p>
 <div class="panel" id="alerts" style="margin-top:22px">
 <h2>{"低水提醒" if zh else "Deal alerts"}</h2>
-<p class="note">{"呢張卡出現平過日本市價嘅盤嗰陣 email 通知你：一口價盤，或者截標前 2 小時仍然低水嘅拍賣。免費追蹤最多 3 張卡，撳確認信先啟動，隨時一撳退訂。" if zh else "Alerts are live. We scan eBay about every 30 minutes and email you when this card is below the Japan Market Price as a Buy It Now listing, or an auction still below it within 2 hours of closing. Confirm by email to activate; every alert email has an unsubscribe link."}</p>
-{alert_form(card, jp_by_url, rate, locale)}
+<p class="note">{("而家冇平過日本價 8% 嘅盤。跌到嗰陣 email 你：一口價盤，或者截標前 2 小時仍然低水嘅拍賣。免費追蹤最多 3 張卡，撳確認信先啟動，隨時一撳退訂。" if not deal else "呢張卡出現平過日本市價嘅盤嗰陣 email 通知你：一口價盤，或者截標前 2 小時仍然低水嘅拍賣。免費追蹤最多 3 張卡，撳確認信先啟動，隨時一撳退訂。") if zh else ("No deal at least 8% below the JP price right now — get emailed when one drops: a Buy It Now listing, or an auction still below it within 2 hours of closing. Confirm by email to activate; every alert email has an unsubscribe link." if not deal else "Alerts are live. We scan eBay about every 30 minutes and email you when this card is below the Japan Market Price as a Buy It Now listing, or an auction still below it within 2 hours of closing. Confirm by email to activate; every alert email has an unsubscribe link.")}</p>
+{alert_form(card, jp_by_url, rate, locale, bench_usd=bench)}
 </div>
 </div>
 </div>

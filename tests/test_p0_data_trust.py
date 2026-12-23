@@ -84,8 +84,9 @@ class SnkrReferenceTests(unittest.TestCase):
     def test_ask_fallback_is_labelled_ask(self):
         self.assertEqual(checker._select_snkr_reference([], 90000), (90000, "ASK"))
 
-    def test_sold_above_ask_uses_conservative_ask_label(self):
-        self.assertEqual(checker._select_snkr_reference([120000], 90000), (90000, "ASK"))
+    def test_sold_above_ask_still_uses_sold(self):
+        # Lau 2026-12-23 拍板：SOLD 優先，冇成交先用 ASK，唔邊個平揀邊個。
+        self.assertEqual(checker._select_snkr_reference([120000], 90000), (120000, "SOLD"))
 
     def test_sold_slightly_above_ask_still_uses_sold(self):
         # Charizard 001/025 實例：成交 ¥84,000 vs 最低掛盤 ¥82,980（差 1.2%）應顯示 SOLD。
@@ -203,15 +204,21 @@ class FrontendCopyTests(unittest.TestCase):
         self.assertNotIn("已核實", self.html)
 
     def test_sold_ask_filter_and_labels_exist(self):
-        self.assertIn('data-ref="SOLD"', self.html)
-        self.assertIn('data-ref="ASK"', self.html)
-        self.assertIn("SOLD 最新已售價", self.html)
-        self.assertIn("ASK 最低掛盤", self.html)
+        # 定版：SOLD/ASK 篩選掣已移除，改逐卡標明日本市價來源（即時＋結標兩處），
+        # ASK 明確標「未成交」，唔可以扮成交價。
+        self.assertNotIn('data-ref="SOLD"', self.html)
+        self.assertNotIn('data-ref="ASK"', self.html)
+        label = 'd.snkr_price_type === "ASK" ? "SNKR 掛盤（未成交）" : "SNKR 最新成交"'
+        self.assertGreaterEqual(self.html.count(label), 2)
+        self.assertIn("SNKRDUNK 最新成交價，或者最低掛盤價（賣家開價、未成交）", self.html)
 
     def test_auction_and_shipping_labels_exist(self):
-        self.assertIn("以下係拍賣現價，未截標，截標前價格會變", self.html)
+        # 定版文案：卡上「拍賣中 · 未截標」＋運作原理「拍賣係現價、未截標」；
+        # 運費估算改 fmtMoney（支援 TWD 切換），唔再寫死 HK$，* 標示未確認。
+        self.assertIn("拍賣中 · 未截標", self.html)
+        self.assertIn("拍賣係現價、未截標", self.html)
         self.assertIn("9 折建議最高出價", self.html)
-        self.assertIn("運費估算 HK$", self.html)
+        self.assertIn("運費估算 ${fmtMoney(deal.ebay_shipping_hkd || 0)}*", self.html)
 
 
 if __name__ == "__main__":

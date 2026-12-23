@@ -90,7 +90,7 @@ h1.cardtitle{font-size:clamp(28px,5vw,42px);line-height:1.12}
 table{width:100%;border-collapse:collapse;margin:16px 0}td,th{border-bottom:1px solid var(--border);padding:10px 6px;text-align:left;vertical-align:top}
 th{color:var(--muted);font-weight:600;width:42%}
 .disclosure,.note{color:var(--muted);font-size:13px;margin-top:12px}
-form.alert-form{display:grid;gap:10px;margin-top:12px}
+form.alert-form{display:grid;gap:10px;margin-top:12px}.chipbtn{background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:6px 12px;cursor:pointer;font:inherit;font-size:13px}
 form.alert-form input[type=email],form.alert-form input[type=number]{width:100%;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font:inherit}
 form.alert-form label{display:block;color:var(--muted)}
 .pay-options{display:flex;gap:8px}
@@ -202,12 +202,12 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <tr><th>JP price as of</th><td>2026-12-21</td></tr>
 
 <tr><th>FX</th><td>JPY → USD at scan time (~161.7)</td></tr>
-<tr><th>Last scan</th><td><span data-rel-time="2026-12-23T16:00:38+08:00">recently</span></td></tr>
+<tr><th>Last scan</th><td><span data-rel-time="2026-12-23T16:53:33+08:00">recently</span></td></tr>
 </table>
 <p class="disclosure">Affiliate disclosure: the eBay link above is an affiliate link. SlabRadar may earn a commission if you buy, at no extra cost to you. Always verify the slab, edition and seller on eBay before bidding.</p>
 <div class="panel" id="alerts" style="margin-top:22px">
 <h2>Deal alerts</h2>
-<p class="note">Alerts are live. We scan eBay about every 30 minutes and email you when this card is below the Japan Market Price as a Buy It Now listing, or an auction still below it within 2 hours of closing. Confirm by email to activate; every alert email has an unsubscribe link.</p>
+<p class="note">No deal at least 8% below the JP price right now — get emailed when one drops: a Buy It Now listing, or an auction still below it within 2 hours of closing. Confirm by email to activate; every alert email has an unsubscribe link.</p>
 <form class="alert-form" method="post" action="/api/alert" data-usd-hkd="7.8337" data-locale="en" data-slug="kanazawa-pikachu-147-s-p-jp-psa-10">
 <input type="hidden" name="selection_type" value="db_auto" />
 <input type="hidden" name="card_key" value="147/S-P|147/S-P" />
@@ -220,6 +220,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <input type="email" name="email" required autocomplete="email" placeholder="you@example.com" /></label>
 <label>Max price incl. shipping (US$, optional)
 <input type="number" name="max_price_usd" min="1" step="1" inputmode="numeric" placeholder="Leave blank = any below-market price" /></label>
+<p class="note"><button type="button" class="chipbtn" data-suggest="891">Suggested max $891 (90% of JP price, optional)</button></p>
 <button class="btn" type="submit" data-selection="db_auto">Set deal alert</button>
 <p class="form-status note" role="status"></p>
 </form>
@@ -227,7 +228,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 </div>
 </div>
 <section class="block"><h2>About this card</h2><p>Kanazawa&#x27;s Pikachu 147/S-P is a Japanese Sword &amp; Shield promotional card released on 20 November 2020 for the opening of Pokémon Center Kanazawa, the first Pokémon Center in Japan&#x27;s Hokuriku region. Illustrated by Fuzichoco, it shows Pikachu in a colourful kimono among large patterned balls. This 147/S-P print is the mirror-holofoil version included in the Pokémon Center Kanazawa Open Commemoration Special Box, sold through Pokémon Centers, Pokémon Stores and Pokémon Center Online. It has no store logo, unlike the separate visitor-gift print numbered 144/S-P, so the number matters when comparing listings.</p><p class="note">The key trap is 144/S-P: same artwork, but that visitor-gift print is holofoil with the Pokémon Center Kanazawa logo. This page tracks only the mirror-holofoil, no-logo Special Box print, 147/S-P, in PSA 10.</p><table><tr><th>Set</th><td>S-P Promotional cards (S-P)</td></tr><tr><th>Number</th><td>147/S-P</td></tr><tr><th>Rarity</th><td>Promo</td></tr><tr><th>Released</th><td>2020-11-20</td></tr><tr><th>Illustrator</th><td>Fuzichoco</td></tr></table></section><section class="block faq"><h2>FAQ</h2><details><summary>How is 147/S-P different from Kanazawa&#x27;s Pikachu 144/S-P?</summary><p>They share the Fuzichoco artwork and release date. 144/S-P is the holofoil visitor gift with the Pokémon Center Kanazawa logo; 147/S-P is the mirror-holofoil Special Box print with no logo.</p></details><details><summary>Was 147/S-P pulled from booster packs?</summary><p>No. It was included in the Pokémon Center Kanazawa Open Commemoration Special Box released on 20 November 2020, alongside other promotional cards and booster packs.</p></details><details><summary>Is there an English version of this card?</summary><p>Bulbapedia lists Kanazawa&#x27;s Pikachu as not officially released in English. Listings with English text should be checked carefully against the Japanese 147/S-P number and artwork.</p></details><details><summary>What should I check before buying a PSA 10?</summary><p>Confirm 147/S-P, Japanese language and PSA 10 on the label and slab photos, then compare the delivered total including shipping with completed sales rather than asking prices alone.</p></details></section>
-<section class="block"><h2>Price ladder</h2><table><tr><th>PSA 10</th><td>$990 — Japan latest sold price (SNKRDUNK)</td></tr></table><p class="note">Raw, PSA 8 and PSA 9 rows appear only when SlabRadar has a reliable price source for them.</p></section>
+
 <section class="block"><h2>Recent verified eBay outcomes</h2>
 <p class="note">2 verified sales (2026-12-19 to 2026-12-21), median $828. Small sample — treat as preliminary.Early records only kept sales below the Japan reference, so early ratios run high — not a hit-rate guarantee.</p>
 <p class="note">Recorded by SlabRadar when auctions closed. These are eBay outcomes, not JP Sold prices.</p>
@@ -306,7 +307,7 @@ function refreshStats(){
   if(off>best)best=off;
  });
  var lc=document.getElementById('stat-live-count');if(lc)lc.textContent=live;
- var bo=document.getElementById('stat-best-off');if(bo)bo.textContent=best+'% OFF';
+ var bo=document.getElementById('stat-best-off');if(bo)bo.textContent='-'+best+'% vs JP';
 }
 function applyFilters(){
  var q=((document.getElementById('deal-search')||{}).value||'').trim().toLowerCase();
@@ -337,7 +338,7 @@ if(searchBox)searchBox.addEventListener('input',function(){
   if(q.length<2)return;
   var shown=0;
   document.querySelectorAll('#deals [data-listing-card]').forEach(function(card){if(card.style.display!=='none')shown++;});
-  if(window.umami&&window.umami.track)window.umami.track('search_used',{query:q.slice(0,50),query_length:q.length,has_results:shown>0,results_count:shown,locale:'en'});
+  if(window.umami&&window.umami.track)window.umami.track('search_used',{query_length:q.length,has_results:shown>0,results_count:shown,locale:'en'});
  },800);
 });
 applyFilters();refreshStats();
@@ -401,6 +402,7 @@ document.querySelectorAll('[data-tab]').forEach(function(btn){
  });
 });
 document.querySelectorAll('form.alert-form').forEach(function(form){
+ var chip=form.querySelector('.chipbtn');if(chip)chip.addEventListener('click',function(){var inp=form.querySelector('input[type=number]');if(inp){inp.value=chip.dataset.suggest;inp.focus();}});
  form.addEventListener('submit',function(ev){
   ev.preventDefault();
   var status=form.querySelector('.form-status');

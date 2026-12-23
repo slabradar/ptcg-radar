@@ -90,7 +90,7 @@ h1.cardtitle{font-size:clamp(28px,5vw,42px);line-height:1.12}
 table{width:100%;border-collapse:collapse;margin:16px 0}td,th{border-bottom:1px solid var(--border);padding:10px 6px;text-align:left;vertical-align:top}
 th{color:var(--muted);font-weight:600;width:42%}
 .disclosure,.note{color:var(--muted);font-size:13px;margin-top:12px}
-form.alert-form{display:grid;gap:10px;margin-top:12px}
+form.alert-form{display:grid;gap:10px;margin-top:12px}.chipbtn{background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:6px 12px;cursor:pointer;font:inherit;font-size:13px}
 form.alert-form input[type=email],form.alert-form input[type=number]{width:100%;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font:inherit}
 form.alert-form label{display:block;color:var(--muted)}
 .pay-options{display:flex;gap:8px}
@@ -205,7 +205,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <tr><th>eBay listing ends</th><td><span class="ends" data-ends="2026-12-24T02:55:00+00:00">Ending soon</span></td></tr>
 <tr><th>Bids</th><td>15</td></tr>
 <tr><th>FX</th><td>JPY → USD at scan time (~161.7)</td></tr>
-<tr><th>Last scan</th><td><span data-rel-time="2026-12-23T16:00:38+08:00">recently</span></td></tr>
+<tr><th>Last scan</th><td><span data-rel-time="2026-12-23T16:53:33+08:00">recently</span></td></tr>
 </table>
 <p class="disclosure">Affiliate disclosure: the eBay link above is an affiliate link. SlabRadar may earn a commission if you buy, at no extra cost to you. Always verify the slab, edition and seller on eBay before bidding.</p>
 <div class="panel" id="alerts" style="margin-top:22px">
@@ -223,6 +223,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <input type="email" name="email" required autocomplete="email" placeholder="you@example.com" /></label>
 <label>Max price incl. shipping (US$, optional)
 <input type="number" name="max_price_usd" min="1" step="1" inputmode="numeric" placeholder="Leave blank = any below-market price" /></label>
+<p class="note"><button type="button" class="chipbtn" data-suggest="760">Suggested max $760 (90% of JP price, optional)</button></p>
 <button class="btn" type="submit" data-selection="db_auto">Set deal alert</button>
 <p class="form-status note" role="status"></p>
 </form>
@@ -230,7 +231,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 </div>
 </div>
 <section class="block"><h2>About this card</h2><p>Mew ex 347/190 is the Special Art Rare from SV4a Shiny Treasure ex, the Japanese Scarlet &amp; Violet High Class Pack released on 1 December 2023. Illustrated by USGMEN, it shows shiny blue Mew curled asleep inside a translucent bubble above a meadow, with small Pokémon below. The same artwork later appeared in English as Mew ex 232/091, a Special Illustration Rare in Paldean Fates, but the Japanese and English prints have different numbering, language and markets. Within SV4a, do not confuse this SAR with the separate Mew ex SSR at 327/190 or lower-rarity Mew ex printings.</p><p class="note">Japanese SV4a SAR 347/190. The same USGMEN artwork is English Paldean Fates 232/091; SV4a also contains a different Mew ex SSR at 327/190, so rarity and number must both match.</p><table><tr><th>Set</th><td>Shiny Treasure ex (SV4a)</td></tr><tr><th>Number</th><td>347/190</td></tr><tr><th>Rarity</th><td>Special Art Rare (SAR)</td></tr><tr><th>Released</th><td>2023-12-01</td></tr><tr><th>Illustrator</th><td>USGMEN</td></tr></table></section><section class="block faq"><h2>FAQ</h2><details><summary>Is Mew ex 347/190 the same card as English Paldean Fates 232/091?</summary><p>They share USGMEN&#x27;s artwork and card text, but they are different prints: 347/190 is the Japanese SV4a Special Art Rare, while 232/091 is the English Paldean Fates Special Illustration Rare. Compare each language market separately.</p></details><details><summary>What is the difference between Mew ex SAR 347/190 and SSR 327/190?</summary><p>Both are in SV4a Shiny Treasure ex, but 347/190 is the full-scene Special Art Rare by USGMEN, whereas 327/190 is a separate Shiny Super Rare printing with different artwork and rarity.</p></details><details><summary>How does SlabRadar compare prices for this card?</summary><p>SlabRadar compares live eBay PSA 10 listings for the Japanese 347/190 print, including shipping where shown, against Japanese market references such as SNKRDUNK. Sold and asking prices are kept separate, so check which type of reference a listing is compared with before deciding.</p></details><details><summary>Is a lower eBay price guaranteed to be a bargain?</summary><p>No. Prices move, listings end, and shipping, taxes and seller terms differ. Treat any gap as a prompt to verify the exact card number, PSA label and cert, total delivered cost and seller record — not as a guaranteed saving or future return.</p></details></section>
-<section class="block"><h2>Price ladder</h2><table><tr><th>PSA 10</th><td>$844 — Japan latest sold price (SNKRDUNK); eBay incl. shipping now $476</td></tr></table><p class="note">Raw, PSA 8 and PSA 9 rows appear only when SlabRadar has a reliable price source for them.</p></section>
+
 <section class="block"><h2>Recent verified eBay outcomes</h2>
 <p class="note">7 verified sales (2026-12-16 to 2026-12-23), median $632. Early records only kept sales below the Japan reference, so early ratios run high — not a hit-rate guarantee.</p>
 <p class="note">Recorded by SlabRadar when auctions closed. These are eBay outcomes, not JP Sold prices.</p>
@@ -302,7 +303,7 @@ function refreshStats(){
   if(off>best)best=off;
  });
  var lc=document.getElementById('stat-live-count');if(lc)lc.textContent=live;
- var bo=document.getElementById('stat-best-off');if(bo)bo.textContent=best+'% OFF';
+ var bo=document.getElementById('stat-best-off');if(bo)bo.textContent='-'+best+'% vs JP';
 }
 function applyFilters(){
  var q=((document.getElementById('deal-search')||{}).value||'').trim().toLowerCase();
@@ -333,7 +334,7 @@ if(searchBox)searchBox.addEventListener('input',function(){
   if(q.length<2)return;
   var shown=0;
   document.querySelectorAll('#deals [data-listing-card]').forEach(function(card){if(card.style.display!=='none')shown++;});
-  if(window.umami&&window.umami.track)window.umami.track('search_used',{query:q.slice(0,50),query_length:q.length,has_results:shown>0,results_count:shown,locale:'en'});
+  if(window.umami&&window.umami.track)window.umami.track('search_used',{query_length:q.length,has_results:shown>0,results_count:shown,locale:'en'});
  },800);
 });
 applyFilters();refreshStats();
@@ -397,6 +398,7 @@ document.querySelectorAll('[data-tab]').forEach(function(btn){
  });
 });
 document.querySelectorAll('form.alert-form').forEach(function(form){
+ var chip=form.querySelector('.chipbtn');if(chip)chip.addEventListener('click',function(){var inp=form.querySelector('input[type=number]');if(inp){inp.value=chip.dataset.suggest;inp.focus();}});
  form.addEventListener('submit',function(ev){
   ev.preventDefault();
   var status=form.querySelector('.form-status');

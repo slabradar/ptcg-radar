@@ -90,7 +90,7 @@ h1.cardtitle{font-size:clamp(28px,5vw,42px);line-height:1.12}
 table{width:100%;border-collapse:collapse;margin:16px 0}td,th{border-bottom:1px solid var(--border);padding:10px 6px;text-align:left;vertical-align:top}
 th{color:var(--muted);font-weight:600;width:42%}
 .disclosure,.note{color:var(--muted);font-size:13px;margin-top:12px}
-form.alert-form{display:grid;gap:10px;margin-top:12px}
+form.alert-form{display:grid;gap:10px;margin-top:12px}.chipbtn{background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:6px 12px;cursor:pointer;font:inherit;font-size:13px}
 form.alert-form input[type=email],form.alert-form input[type=number]{width:100%;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font:inherit}
 form.alert-form label{display:block;color:var(--muted)}
 .pay-options{display:flex;gap:8px}
@@ -205,7 +205,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <tr><th>eBay 截標</th><td><span class="ends" data-ends="2026-12-24T02:34:00+00:00">即將截標</span></td></tr>
 <tr><th>出價次數</th><td>18</td></tr>
 <tr><th>匯率</th><td>以掃描時匯率換算港幣</td></tr>
-<tr><th>最後掃描</th><td><span data-rel-time="2026-12-23T16:00:38+08:00">最近</span></td></tr>
+<tr><th>最後掃描</th><td><span data-rel-time="2026-12-23T16:53:33+08:00">最近</span></td></tr>
 </table>
 <p class="disclosure">聯盟披露：上面 eBay 連結係聯盟連結，你經連結購買，SlabRadar 可能收到佣金，你唔使俾多啲。落標前請自行核對 slab、版本同賣家。</p>
 <div class="panel" id="alerts" style="margin-top:22px">
@@ -223,6 +223,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <input type="email" name="email" required autocomplete="email" placeholder="you@example.com" /></label>
 <label>目標價上限（連運費，HK$，選填）
 <input type="number" name="max_price_hkd" min="1" step="1" inputmode="numeric" placeholder="留空＝低過日本市價即通知" /></label>
+<p class="note"><button type="button" class="chipbtn" data-suggest="14828">建議上限 HK$14,828（日本價 9 折，選填）</button></p>
 <button class="btn" type="submit" data-selection="db_auto">設定提醒</button>
 <p class="form-status note" role="status"></p>
 </form>
@@ -230,7 +231,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 </div>
 </div>
 <section class="block"><h2>呢張卡係咩</h2><p>Mega Tokyo 比卡超 098/XY-P 是日版 XY 特典卡，由 Kouki Saitou 繪畫。東京寶可夢中心遷往池袋，2014 年 12 月 12 日以 Mega Tokyo 之名重開；此卡作購物贈品派發至 2015 年 1 月 16 日。比卡超穿超級噴火龍 Y 斗篷，右下角有 Mega Tokyo 標誌，招式要求雙方公開手牌。</p><p class="note">切勿混淆 098/XY-P 與 2016 年 1 月活動派發的 204/XY-P。098 是 2014 年 Mega Tokyo 開業購物贈品，卡圖右下角印有 Mega Tokyo 標誌；本頁價格只適用於日版 098/XY-P PSA 10。</p><table><tr><th>系列</th><td>XY-P 特典卡 (XY-P)</td></tr><tr><th>編號</th><td>098/XY-P</td></tr><tr><th>稀有度</th><td>Promo</td></tr><tr><th>發售日期</th><td>2014-12-12</td></tr><tr><th>插畫</th><td>Kouki Saitou</td></tr></table></section><section class="block faq"><h2>常見問題</h2><details><summary>Mega Tokyo 比卡超 098/XY-P 當年如何派發？</summary><p>此卡於 2014 年 12 月 12 日 Pokémon Center Mega Tokyo 開業起，作為購物贈品派發至 2015 年 1 月 16 日。</p></details><details><summary>098/XY-P 與 204/XY-P 是否同一張卡？</summary><p>不是。兩者名稱相同，但 204/XY-P 是 2016 年 1 月 16 至 17 日 Pokémon Center Mega Battle + Creatures Challenge 活動的派發卡，購買前應核對編號。</p></details><details><summary>此卡由誰繪畫？</summary><p>插畫家為 Kouki Saitou；卡圖是穿上超級噴火龍 Y 造型斗篷的比卡超，右下角有 Mega Tokyo 標誌。</p></details><details><summary>為何海外價格可能與日本不同？</summary><p>各市場供應、截標時間及刊登質素不同。比較時應只看日版 098/XY-P PSA 10 的成交價並計入運費，不能假設海外必然較便宜。</p></details></section>
-<section class="block"><h2>價格梯</h2><table><tr><th>PSA 10</th><td>HK$16,476 — 日本最新成交價（SNKRDUNK）；eBay 連運費現價 HK$14,735</td></tr></table><p class="note">裸卡、PSA 8、PSA 9 價格未有可靠數據來源之前唔顯示，唔作數。</p></section>
+
 <section class="block"><h2>近期成交紀錄</h2>
 <p class="note">已核實成交 3 宗（2026-12-17 至 2026-12-21），中位成交價 HK$15,137。早期紀錄只保存低過日本市價嘅成交，比例會偏高，唔代表之後必然低水。</p>
 <p class="note">SlabRadar 喺拍賣結標時記錄，係 eBay 結果，唔係日本成交價。</p>
@@ -302,7 +303,7 @@ function refreshStats(){
   if(off>best)best=off;
  });
  var lc=document.getElementById('stat-live-count');if(lc)lc.textContent=live;
- var bo=document.getElementById('stat-best-off');if(bo)bo.textContent=best+'% OFF';
+ var bo=document.getElementById('stat-best-off');if(bo)bo.textContent='-'+best+'% vs JP';
 }
 function applyFilters(){
  var q=((document.getElementById('deal-search')||{}).value||'').trim().toLowerCase();
@@ -333,7 +334,7 @@ if(searchBox)searchBox.addEventListener('input',function(){
   if(q.length<2)return;
   var shown=0;
   document.querySelectorAll('#deals [data-listing-card]').forEach(function(card){if(card.style.display!=='none')shown++;});
-  if(window.umami&&window.umami.track)window.umami.track('search_used',{query:q.slice(0,50),query_length:q.length,has_results:shown>0,results_count:shown,locale:'en'});
+  if(window.umami&&window.umami.track)window.umami.track('search_used',{query_length:q.length,has_results:shown>0,results_count:shown,locale:'en'});
  },800);
 });
 applyFilters();refreshStats();
@@ -397,6 +398,7 @@ document.querySelectorAll('[data-tab]').forEach(function(btn){
  });
 });
 document.querySelectorAll('form.alert-form').forEach(function(form){
+ var chip=form.querySelector('.chipbtn');if(chip)chip.addEventListener('click',function(){var inp=form.querySelector('input[type=number]');if(inp){inp.value=chip.dataset.suggest;inp.focus();}});
  form.addEventListener('submit',function(ev){
   ev.preventDefault();
   var status=form.querySelector('.form-status');

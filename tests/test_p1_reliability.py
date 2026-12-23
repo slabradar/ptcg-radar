@@ -153,7 +153,7 @@ assert.strictEqual(isDealEndedAt(legacy, gen, gen + 1 * 3600000), false);
 // 推算唔到就 null（照舊顯示，唔會當已截標隱藏）
 assert.strictEqual(dealEndTimeMs({}, null), null);
 assert.strictEqual(isDealEndedAt({}, null, gen), false);
-assert.strictEqual(formatRemainingAt({}, null, gen), "剩餘 —h");
+assert.strictEqual(formatRemainingAt({}, null, gen), "剩 —h");
 assert.strictEqual(formatRemainingAt({hours_left: 0.5}, gen, gen), "最後 30 分鐘");
 console.log("node helpers ok");
 """

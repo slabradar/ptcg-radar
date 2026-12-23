@@ -90,7 +90,7 @@ h1.cardtitle{font-size:clamp(28px,5vw,42px);line-height:1.12}
 table{width:100%;border-collapse:collapse;margin:16px 0}td,th{border-bottom:1px solid var(--border);padding:10px 6px;text-align:left;vertical-align:top}
 th{color:var(--muted);font-weight:600;width:42%}
 .disclosure,.note{color:var(--muted);font-size:13px;margin-top:12px}
-form.alert-form{display:grid;gap:10px;margin-top:12px}
+form.alert-form{display:grid;gap:10px;margin-top:12px}.chipbtn{background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:6px 12px;cursor:pointer;font:inherit;font-size:13px}
 form.alert-form input[type=email],form.alert-form input[type=number]{width:100%;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font:inherit}
 form.alert-form label{display:block;color:var(--muted)}
 .pay-options{display:flex;gap:8px}
@@ -202,12 +202,12 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <tr><th>JP price as of</th><td>2026-12-16</td></tr>
 
 <tr><th>FX</th><td>JPY → USD at scan time (~161.7)</td></tr>
-<tr><th>Last scan</th><td><span data-rel-time="2026-12-23T16:00:38+08:00">recently</span></td></tr>
+<tr><th>Last scan</th><td><span data-rel-time="2026-12-23T16:53:33+08:00">recently</span></td></tr>
 </table>
 <p class="disclosure">Affiliate disclosure: the eBay link above is an affiliate link. SlabRadar may earn a commission if you buy, at no extra cost to you. Always verify the slab, edition and seller on eBay before bidding.</p>
 <div class="panel" id="alerts" style="margin-top:22px">
 <h2>Deal alerts</h2>
-<p class="note">Alerts are live. We scan eBay about every 30 minutes and email you when this card is below the Japan Market Price as a Buy It Now listing, or an auction still below it within 2 hours of closing. Confirm by email to activate; every alert email has an unsubscribe link.</p>
+<p class="note">No deal at least 8% below the JP price right now — get emailed when one drops: a Buy It Now listing, or an auction still below it within 2 hours of closing. Confirm by email to activate; every alert email has an unsubscribe link.</p>
 <form class="alert-form" method="post" action="/api/alert" data-usd-hkd="7.8337" data-locale="en" data-slug="pretend-team-skull-pikachu-jp-psa-10">
 <input type="hidden" name="selection_type" value="wishlist_freetext" />
 <input type="hidden" name="card_key" value="" />
@@ -220,6 +220,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <input type="email" name="email" required autocomplete="email" placeholder="you@example.com" /></label>
 <label>Max price incl. shipping (US$, optional)
 <input type="number" name="max_price_usd" min="1" step="1" inputmode="numeric" placeholder="Leave blank = any below-market price" /></label>
+<p class="note"><button type="button" class="chipbtn" data-suggest="12511">Suggested max $12,511 (90% of JP price, optional)</button></p>
 <button class="btn" type="submit" data-selection="wishlist_freetext">Set deal alert</button>
 <p class="form-status note" role="status"></p>
 </form>
@@ -227,7 +228,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 </div>
 </div>
 <section class="block"><h2>About this card</h2><p>Pretend Team Skull Pikachu 013/SM-P is a Japanese Sun &amp; Moon promotional card released on 17 December 2016 in the Sun &amp; Moon Special Box Pretend Grunt Pikachu. Illustrated by Kouki Saitou, the full-art holofoil shows Pikachu dressed in the black-and-white outfit of Team Skull, the delinquent gang from Pokémon Sun and Moon. It was one of two promotional cards included in that special box, rather than a card pulled from booster packs. Bulbapedia lists it as not officially released in English, making the Japanese 013/SM-P printing the version tracked here.</p><p class="note">Do not confuse 013/SM-P with its box companion, Pretend Grunt Pikachu 014/SM-P, or with other costumed Pikachu promos. This page tracks Japanese 013/SM-P PSA 10 only.</p><table><tr><th>Set</th><td>SM-P Promotional cards (SM-P)</td></tr><tr><th>Number</th><td>013/SM-P</td></tr><tr><th>Rarity</th><td>Promo</td></tr><tr><th>Released</th><td>2016-12-17</td></tr><tr><th>Illustrator</th><td>Kouki Saitou</td></tr></table></section><section class="block faq"><h2>FAQ</h2><details><summary>How was Pretend Team Skull Pikachu originally released?</summary><p>It was one of two promotional cards in the Japanese Sun &amp; Moon Special Box Pretend Grunt Pikachu, released on 17 December 2016. It was not pulled from booster packs.</p></details><details><summary>How is 013/SM-P different from Pretend Grunt Pikachu 014/SM-P?</summary><p>They were the two cards in the same special box, but 013/SM-P is the Team Skull outfit artwork tracked here, while 014/SM-P is the companion Pretend Grunt Pikachu.</p></details><details><summary>Is there an English version?</summary><p>Bulbapedia lists Pretend Team Skull Pikachu as not officially released in English. Check for Japanese text, the 013/SM-P number and the Team Skull costume artwork.</p></details><details><summary>What should I check before buying a PSA 10?</summary><p>Confirm the number, language and grade on the PSA label and slab photos, then compare completed Japanese 013/SM-P PSA 10 sales including shipping, not asking prices alone.</p></details></section>
-<section class="block"><h2>Price ladder</h2><table><tr><th>PSA 10</th><td>$13,901 — Japan latest sold price (SNKRDUNK)</td></tr></table><p class="note">Raw, PSA 8 and PSA 9 rows appear only when SlabRadar has a reliable price source for them.</p></section>
+
 <p class="note history-note">Price history: SlabRadar is still accumulating verified eBay closing records for this card. Records appear here only when they exist — no invented history.</p>
 <section class="block related"><h2>Related cards</h2><div class="grid"><article class="card" data-listing-card="none" data-order="0" data-discount="999" data-ends-ts="9999999999">
 <a class="thumb" href="/en/cards/cherry-blossom-afro-pikachu-211-sm-p-jp-psa-10/"><img src="https://www.pokemon-card.com/assets/images/card_images/large/SMP/035292_P_SAKURAAFURONOPIKACHUU.jpg" alt="Cherry Blossom Afro Pikachu Japanese PSA 10 slab" data-fallback-name="Cherry Blossom Afro Pikachu" loading="lazy" referrerpolicy="no-referrer" /></a>
@@ -303,7 +304,7 @@ function refreshStats(){
   if(off>best)best=off;
  });
  var lc=document.getElementById('stat-live-count');if(lc)lc.textContent=live;
- var bo=document.getElementById('stat-best-off');if(bo)bo.textContent=best+'% OFF';
+ var bo=document.getElementById('stat-best-off');if(bo)bo.textContent='-'+best+'% vs JP';
 }
 function applyFilters(){
  var q=((document.getElementById('deal-search')||{}).value||'').trim().toLowerCase();
@@ -334,7 +335,7 @@ if(searchBox)searchBox.addEventListener('input',function(){
   if(q.length<2)return;
   var shown=0;
   document.querySelectorAll('#deals [data-listing-card]').forEach(function(card){if(card.style.display!=='none')shown++;});
-  if(window.umami&&window.umami.track)window.umami.track('search_used',{query:q.slice(0,50),query_length:q.length,has_results:shown>0,results_count:shown,locale:'en'});
+  if(window.umami&&window.umami.track)window.umami.track('search_used',{query_length:q.length,has_results:shown>0,results_count:shown,locale:'en'});
  },800);
 });
 applyFilters();refreshStats();
@@ -398,6 +399,7 @@ document.querySelectorAll('[data-tab]').forEach(function(btn){
  });
 });
 document.querySelectorAll('form.alert-form').forEach(function(form){
+ var chip=form.querySelector('.chipbtn');if(chip)chip.addEventListener('click',function(){var inp=form.querySelector('input[type=number]');if(inp){inp.value=chip.dataset.suggest;inp.focus();}});
  form.addEventListener('submit',function(ev){
   ev.preventDefault();
   var status=form.querySelector('.form-status');

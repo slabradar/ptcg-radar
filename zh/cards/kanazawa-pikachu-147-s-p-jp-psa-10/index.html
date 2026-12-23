@@ -90,7 +90,7 @@ h1.cardtitle{font-size:clamp(28px,5vw,42px);line-height:1.12}
 table{width:100%;border-collapse:collapse;margin:16px 0}td,th{border-bottom:1px solid var(--border);padding:10px 6px;text-align:left;vertical-align:top}
 th{color:var(--muted);font-weight:600;width:42%}
 .disclosure,.note{color:var(--muted);font-size:13px;margin-top:12px}
-form.alert-form{display:grid;gap:10px;margin-top:12px}
+form.alert-form{display:grid;gap:10px;margin-top:12px}.chipbtn{background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:6px 12px;cursor:pointer;font:inherit;font-size:13px}
 form.alert-form input[type=email],form.alert-form input[type=number]{width:100%;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font:inherit}
 form.alert-form label{display:block;color:var(--muted)}
 .pay-options{display:flex;gap:8px}
@@ -202,12 +202,12 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <tr><th>日本市價日期</th><td>2026-12-21</td></tr>
 
 <tr><th>匯率</th><td>以掃描時匯率換算港幣</td></tr>
-<tr><th>最後掃描</th><td><span data-rel-time="2026-12-23T16:00:38+08:00">最近</span></td></tr>
+<tr><th>最後掃描</th><td><span data-rel-time="2026-12-23T16:53:33+08:00">最近</span></td></tr>
 </table>
 <p class="disclosure">聯盟披露：上面 eBay 連結係聯盟連結，你經連結購買，SlabRadar 可能收到佣金，你唔使俾多啲。落標前請自行核對 slab、版本同賣家。</p>
 <div class="panel" id="alerts" style="margin-top:22px">
 <h2>低水提醒</h2>
-<p class="note">呢張卡出現平過日本市價嘅盤嗰陣 email 通知你：一口價盤，或者截標前 2 小時仍然低水嘅拍賣。免費追蹤最多 3 張卡，撳確認信先啟動，隨時一撳退訂。</p>
+<p class="note">而家冇平過日本價 8% 嘅盤。跌到嗰陣 email 你：一口價盤，或者截標前 2 小時仍然低水嘅拍賣。免費追蹤最多 3 張卡，撳確認信先啟動，隨時一撳退訂。</p>
 <form class="alert-form" method="post" action="/api/alert" data-usd-hkd="7.8337" data-locale="zh" data-slug="kanazawa-pikachu-147-s-p-jp-psa-10">
 <input type="hidden" name="selection_type" value="db_auto" />
 <input type="hidden" name="card_key" value="147/S-P|147/S-P" />
@@ -220,6 +220,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <input type="email" name="email" required autocomplete="email" placeholder="you@example.com" /></label>
 <label>目標價上限（連運費，HK$，選填）
 <input type="number" name="max_price_hkd" min="1" step="1" inputmode="numeric" placeholder="留空＝低過日本市價即通知" /></label>
+<p class="note"><button type="button" class="chipbtn" data-suggest="6980">建議上限 HK$6,980（日本價 9 折，選填）</button></p>
 <button class="btn" type="submit" data-selection="db_auto">設定提醒</button>
 <p class="form-status note" role="status"></p>
 </form>
@@ -227,7 +228,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 </div>
 </div>
 <section class="block"><h2>呢張卡係咩</h2><p>金澤比卡超 147/S-P 是日版劍＆盾特典卡，於 2020 年 11 月 20 日為慶祝北陸首間 Pokémon Center 金澤店開幕推出。插畫由 Fuzichoco 繪製，比卡超穿著和服置身圖案圓球之間。此版為鏡面閃卡，收錄於開幕紀念特別盒，卡面沒有店舖標誌，與來店贈送的 144/S-P 不同。</p><p class="note">最易混淆的是 144/S-P：插畫相同，但該來店贈送版本為閃卡並附有 Pokémon Center 金澤店標誌。本頁只追蹤沒有標誌的鏡面閃卡特別盒版本 147/S-P PSA 10。</p><table><tr><th>系列</th><td>劍＆盾特典卡 (S-P)</td></tr><tr><th>編號</th><td>147/S-P</td></tr><tr><th>稀有度</th><td>Promo</td></tr><tr><th>發售日期</th><td>2020-11-20</td></tr><tr><th>插畫</th><td>Fuzichoco</td></tr></table></section><section class="block faq"><h2>常見問題</h2><details><summary>147/S-P 與金澤比卡超 144/S-P 有何分別？</summary><p>兩者插畫同由 Fuzichoco 繪製，推出日期相同。144/S-P 是附有 Pokémon Center 金澤店標誌的來店贈送閃卡；147/S-P 則是特別盒內的鏡面閃卡版本，沒有店舖標誌。</p></details><details><summary>147/S-P 是從補充包抽出的嗎？</summary><p>不是。它收錄於 2020 年 11 月 20 日推出的 Pokémon Center 金澤店開幕紀念特別盒內，盒中亦有其他特典卡及補充包。</p></details><details><summary>此卡有英文版嗎？</summary><p>Bulbapedia 將金澤比卡超列為未曾正式推出英文版。遇上英文文字的刊登時，應仔細核對日版 147/S-P 的編號與插畫。</p></details><details><summary>購買 PSA 10 前應檢查甚麼？</summary><p>請確認標籤及封套照片顯示 147/S-P、日文版及 PSA 10，並以連運費總額與已成交價格比較，不要只看掛牌價。</p></details></section>
-<section class="block"><h2>價格梯</h2><table><tr><th>PSA 10</th><td>HK$7,755 — 日本最新成交價（SNKRDUNK）</td></tr></table><p class="note">裸卡、PSA 8、PSA 9 價格未有可靠數據來源之前唔顯示，唔作數。</p></section>
+
 <section class="block"><h2>近期成交紀錄</h2>
 <p class="note">已核實成交 2 宗（2026-12-19 至 2026-12-21），中位成交價 HK$6,488。樣本少，只作初步參考。早期紀錄只保存低過日本市價嘅成交，比例會偏高，唔代表之後必然低水。</p>
 <p class="note">SlabRadar 喺拍賣結標時記錄，係 eBay 結果，唔係日本成交價。</p>
@@ -251,7 +252,7 @@ section.block{margin-top:42px}section.block h2{margin-bottom:12px}
 <h3><a href="/zh/cards/mega-tokyo-pikachu-098-xy-p-jp-psa-10/">Mega Tokyo 比卡超</a></h3>
 <p class="meta">098/XY-P · PSA 10 · Auction</p>
 <div class="prices"><div class="price price-ebay"><small>eBay 連運費</small><strong>HK$14,735</strong></div><div class="price price-jp"><small>日本成交價</small><strong>HK$16,476</strong></div></div>
-
+<p class="saveline"><b>低於日本成交價 11% · 出價</b> · 平 HK$1,741</p>
 <div class="cta"><a class="btn" href="/zh/cards/mega-tokyo-pikachu-098-xy-p-jp-psa-10/">查看價錢</a></div>
 </article></div></section>
 </main>
@@ -306,7 +307,7 @@ function refreshStats(){
   if(off>best)best=off;
  });
  var lc=document.getElementById('stat-live-count');if(lc)lc.textContent=live;
- var bo=document.getElementById('stat-best-off');if(bo)bo.textContent=best+'% OFF';
+ var bo=document.getElementById('stat-best-off');if(bo)bo.textContent='-'+best+'% vs JP';
 }
 function applyFilters(){
  var q=((document.getElementById('deal-search')||{}).value||'').trim().toLowerCase();
@@ -337,7 +338,7 @@ if(searchBox)searchBox.addEventListener('input',function(){
   if(q.length<2)return;
   var shown=0;
   document.querySelectorAll('#deals [data-listing-card]').forEach(function(card){if(card.style.display!=='none')shown++;});
-  if(window.umami&&window.umami.track)window.umami.track('search_used',{query:q.slice(0,50),query_length:q.length,has_results:shown>0,results_count:shown,locale:'en'});
+  if(window.umami&&window.umami.track)window.umami.track('search_used',{query_length:q.length,has_results:shown>0,results_count:shown,locale:'en'});
  },800);
 });
 applyFilters();refreshStats();
@@ -401,6 +402,7 @@ document.querySelectorAll('[data-tab]').forEach(function(btn){
  });
 });
 document.querySelectorAll('form.alert-form').forEach(function(form){
+ var chip=form.querySelector('.chipbtn');if(chip)chip.addEventListener('click',function(){var inp=form.querySelector('input[type=number]');if(inp){inp.value=chip.dataset.suggest;inp.focus();}});
  form.addEventListener('submit',function(ev){
   ev.preventDefault();
   var status=form.querySelector('.form-status');
