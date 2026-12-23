@@ -449,7 +449,7 @@
         <li><strong>配對方式：</strong>系統每 30 分鐘掃描 eBay 嘅日版 Pokémon TCG PSA 10 拍賣同即買盤，按卡名、系列同編號配對日本 SNKRDUNK 嘅同款卡，攞日本市價對照。配對係自動化嘅，個別盤源可能配錯款或版本，落標前請自己核對卡圖同編號。</li>
         <li><strong>日本市價點嚟：</strong>每張卡細字會標明來源——SNKRDUNK 最新成交價，或者最低掛盤價（賣家開價、未成交）。掛盤價計出嚟嘅折數通常會顯得大啲，參考時要留意。</li>
         <li><strong>成本點計：</strong>eBay 總成本 = 現價／一口價 + 運費，折數以（日本市價 − 總成本）÷ 日本市價計算。運費攞唔到確實數字嗰陣會用估算，並喺卡上標明「運費估算 …*」；* 代表運費未確認，總成本同建議最高出價都係估算。</li>
-        <li><strong>拍賣係現價、未截標：</strong>拍賣盤顯示嘅係掃描一刻嘅現價，最終結標價可以高好多。「9 折建議最高出價」= 日本市價 × 0.9 − 運費，只係參考上限，唔係保證平過市價；現價已經過 9 折線嗰陣會直接標示，唔再出低過現價嘅建議數。</li>
+        <li><strong>拍賣係現價、未截標：</strong>拍賣盤顯示嘅係掃描一刻嘅現價，最終結標價可以高好多。「9 折建議最高出價」= 日本市價 × 0.9 − 運費，只係參考上限，唔係保證平過市價；現價已經過 9 折線嗰陣會直接標示，唔再出低過現價嘅建議數。拍賣盤未截標，唔再標示慳幾多，只顯示現價同日本價對照。</li>
         <li><strong>咩情況可能出錯：</strong>卡款／版本配對錯誤、日本市價過時或樣本太少、運費估算偏差、賣家未必寄香港、匯率波動，同埋掃描之後價格已經變咗。數據超過 45 分鐘未更新，頁面會出過期警告。</li>
         <li><strong>長期低水檔案點計：</strong>新版 scanner 會記錄已追蹤拍賣嘅完整結果，包括低過、高過／等於日本市價嘅成交，同未售出；核實失敗會分開記錄，唔入比例分母。低水佔比只計成功核實成交。舊紀錄只保存低過日本市價嘅成交，所以早期比例會偏高；每張卡成交少過 3 次會標示「樣本少」，排行榜唔係長期保證。</li>
         <li><strong>更新頻率：</strong>每 30 分鐘自動掃描一次，頁面顯示最後更新時間同即時倒數；已截標嘅拍賣會自動隱藏。</li>
@@ -1219,11 +1219,19 @@
         const totalCost = Math.round((d.ebay_current_hkd || 0) + shippingHkd);
         const snkrHkd = snkrRefHkd(d);
         const { foldStr, offPct, savedHkd } = calcDiscountMetrics(totalCost, snkrHkd);
-        const vsBasis = d.snkr_price_type === "ASK" ? "低於日本掛盤" : "低於日本成交價";
-        const vsTag = isBin ? "一口價" : "出價";
-        const dealBadgeText = offPct > 0
-          ? `${vsBasis} ${Math.round(offPct)}% · ${vsTag}`
-          : `平 ${fmtMoney(savedHkd)}`;
+        // Task 4A four tiers, same as EN: L1 BIN+JP Sold keeps green
+        // % + 平金額; L2 Bid+Sold / L3 BIN+Ask drop 平金額, grey %;
+        // L4 Bid+Ask drops the % too (both sides unsettled).
+        const isAsk = d.snkr_price_type === "ASK";
+        const labelTier = isBin ? (isAsk ? 3 : 1) : (isAsk ? 4 : 2);
+        const pctText = offPct > 0 ? `${Math.round(offPct)}%` : "";
+        const dealBadgeText =
+          labelTier === 1 ? (offPct > 0
+              ? `低於日本成交價 ${pctText} · 一口價 · 平 ${fmtMoney(savedHkd)}`
+              : `平 ${fmtMoney(savedHkd)}`)
+          : labelTier === 2 ? `現價低於日本成交價 ${pctText} · 未截標`.replace("  ", " ")
+          : labelTier === 3 ? `低於日本掛盤 ${pctText}（掛盤價，未成交）· 一口價`
+          : "現價對日本掛盤（未成交）· 未截標";
         const maxBidHkd = Math.max(0, Math.round(snkrHkd * 0.9 - shippingHkd));
         const isOverNineFold = snkrHkd > 0 && totalCost >= snkrHkd * 0.9;
         const bidGuidanceHtml = isBin ? ""
@@ -1233,7 +1241,7 @@
 
         const isUrgent = isWithinTwoHours(d);
         const remainingText = formatRemainingAt(d, dataGeneratedAtMs, Date.now());
-        const dealBadge = `<span class="badge badge-deal">${dealBadgeText}</span>`;
+        const dealBadge = `<span class="badge ${labelTier === 1 ? "badge-deal" : "badge-gray"}">${dealBadgeText}</span>`;
         const metaBadge = isBin
           ? `<span class="badge badge-gray">一口價 BIN</span>`
           : `<span class="badge badge-gray${isUrgent ? " badge-urgent" : ""}">${isUrgent ? "🔥 " : ""}${remainingText} · ${d.bids_count || 0} 出價</span>`;
