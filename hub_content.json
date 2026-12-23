@@ -1,4 +1,87 @@
 {
+  "charizard": {
+    "intro_en": "This hub tracks {count} Japanese Charizard PSA 10 price pages: the 2023 Pokémon Card 151 Special Art Rare and the Platinum-era Charizard G LV.X from a fixed SP deck kit. Each page compares live eBay listings, shipping included, against a Japanese reference drawn mainly from SNKRDUNK. A completed Japanese sale is labelled JP Sold and preferred; an unsold Japanese listing is labelled JP Ask, never a sale. A deal surfaces only at least 8% below that reference.",
+    "matrix_note_en": "Every Charizard page on SlabRadar, with live Japanese reference and deal status, generated from the latest scan.",
+    "release_types": {
+      "pokemon-151-charizard-ex-jp-psa-10": "Special Art Rare (SAR), Pokémon Card 151 (SV2a), 2023",
+      "charizard-half-deck-charizard-g-lv-x-jp-psa-10": "Holo LV.X, Charizard Half Deck, Garchomp vs Charizard SP Deck Kit"
+    },
+    "traps_en": [
+      [
+        "SAR 201/165 vs SR 185/165 and RR 006/165",
+        "Japanese Pokémon Card 151 prints Charizard ex three times: RR 006/165, SR 185/165 and miki kudo's SAR 201/165 tracked here. The first two share PLANETA Mochizuki artwork, so a title saying only Charizard ex 151 PSA 10 proves nothing — the label must read 201/165."
+      ],
+      [
+        "Japanese 201/165 vs English 199/165",
+        "The same miki kudo artwork appeared in English 151 as 199/165, with the SR renumbered 183/165. Shared art is not a shared market: language and number differ, and this hub prices only the Japanese 201/165 against the Japanese reference."
+      ],
+      [
+        "Charizard G LV.X 002/016: deck card, two stamp versions",
+        "The 002/016 holo came in the fixed Charizard half deck, not booster packs, with and without the 1st Edition stamp. English counterparts differ: Supreme Victors 143/147 and the DP45 promo with English-exclusive artwork. Check stamp and label wording."
+      ]
+    ],
+    "pricing_en": "Read the references separately: a 2023 SAR and a fixed-deck LV.X answer to different supply and collectors, so never average them into one Charizard price. SlabRadar rescans its tracked eBay marketplaces roughly every 30 minutes; auction figures are current bids, not final prices. A gap against JP Sold compares with a completed sale; against JP Ask it only measures distance from an unsold asking price. Verify number, stamp, PSA label, seller record and delivered total before bidding.",
+    "faq_en": [
+      [
+        "Which Japanese Charizard PSA 10 cards does SlabRadar track?",
+        "The Charizard ex Special Art Rare 201/165 from Pokémon Card 151 (SV2a) and Charizard G LV.X 002/016 from the Garchomp vs Charizard SP Deck Kit. The matrix links every tracked Charizard page; other famous Charizards have no SlabRadar price page yet."
+      ],
+      [
+        "Why do the two Charizard references differ so much?",
+        "Different eras and distribution: a 2023 booster SAR versus a Platinum-era fixed-deck LV.X. Each reference covers that exact printing in PSA 10, so match a listing to its row by number."
+      ],
+      [
+        "Was Charizard G LV.X 002/016 pulled from a booster pack?",
+        "No. It is the holo Level-Up card in the Charizard half of Japan's fixed Garchomp vs Charizard SP Deck Kit, levelling up from Charizard G 001/016 in the same 16-card half deck; the G marks Cyrus's Team Galactic Pokémon. The detail that matters is the 1st Edition stamp — copies exist with and without it, so confirm stamp and label, not just 002/016."
+      ]
+    ]
+  },
+  "umbreon": {
+    "intro_en": "This hub tracks {count} Japanese Umbreon PSA 10 price pages, from a 2002 e-Card holo and McDonald's promo to the Eevee Heroes Moonbreon and Terastal Festival ex SAR. Each compares live eBay listings, shipping included, against a Japanese reference drawn mainly from SNKRDUNK. A completed Japanese sale is labelled JP Sold and preferred; an unsold listing is labelled JP Ask, never a sale. A deal surfaces only at least 8% below that reference.",
+    "matrix_note_en": "Every Umbreon page, live Japanese reference and deal status, from the latest scan.",
+    "set_names": {
+      "umbreon-ex-sar-217-187-jp-psa-10": "Terastal Festival ex (SV8a)",
+      "umbreon-reviving-legends-037-080-1ed-jp-psa-10": "Reviving Legends (L2)",
+      "umbreon-vmax-alt-095-069-jp-psa-10": "Eevee Heroes (S6a)",
+      "umbreon-town-no-map-068-092-1ed-jp-psa-10": "The Town on No Map"
+    },
+    "release_types": {
+      "mcdonalds-promo-umbreon-jp-psa-10": "McDonald's P Promo, 2002",
+      "umbreon-ex-sar-217-187-jp-psa-10": "Special Art Rare (SAR), Terastal Festival ex (SV8a), 2024",
+      "umbreon-reviving-legends-037-080-1ed-jp-psa-10": "1st Edition holo rare, Reviving Legends (L2), 2010",
+      "umbreon-vmax-alt-095-069-jp-psa-10": "Hyper Rare Special Art, Eevee Heroes (S6a), 2021",
+      "umbreon-town-no-map-068-092-1ed-jp-psa-10": "1st Edition holo rare, The Town on No Map, 2002"
+    },
+    "traps_en": [
+      [
+        "Holo 068/092 vs non-holo 067/092 vs 025/P",
+        "One Arita artwork, three Japanese prints: The Town on No Map holo 068/092, non-holo 067/092 and McDonald's promo 025/P. English Aquapolis splits it as H29/H32 and 41/147. Number and edition must match the row."
+      ],
+      [
+        "Moonbreon 095/069 vs 048/069, 094/069, English 095/203",
+        "Eevee Heroes holds regular 048/069, rainbow HR 094/069 and KEIICHIRO ITO's Special Art 095/069. In English the Moonbreon artwork is Evolving Skies 215/203; English 095/203 is the regular print — the matching 095 is the trap."
+      ],
+      [
+        "SAR 217/187 vs RR 093/187 and 092/187",
+        "Terastal Festival ex holds the Umbreon ex SAR 217/187, regular Umbreon ex 093/187 and non-ex Umbreon 092/187 with a Master Ball pattern version. The SAR artwork in English Prismatic Evolutions is 161/131, a different market."
+      ]
+    ],
+    "pricing_en": "Never blend these into one Umbreon price: e-Card holos, a promo and modern Special Art prints trade in different pools. SlabRadar rescans tracked eBay marketplaces roughly every 30 minutes; auction figures are current bids. A gap against JP Sold compares with a completed sale; against JP Ask, distance from an unsold asking price. Verify number, edition, PSA label, seller and delivered total.",
+    "faq_en": [
+      [
+        "Which Japanese Umbreon PSA 10 cards does SlabRadar track?",
+        "The Town on No Map 068/092, McDonald's 025/P, Reviving Legends 037/080, Eevee Heroes VMAX 095/069 and Terastal Festival ex SAR 217/187. The matrix links every tracked Umbreon page."
+      ],
+      [
+        "Why do Umbreon references here differ so much?",
+        "They span 2002 to 2024, promo and booster distribution, regular and Special Art prints. Each covers one exact printing in PSA 10; match listings by number and edition."
+      ],
+      [
+        "Which card is Moonbreon, and which number proves it?",
+        "Moonbreon is a collector nickname for KEIICHIRO ITO's full-moon Umbreon VMAX Special Art: Japanese Eevee Heroes 095/069 HR, past the 69-card main set; English Evolving Skies 215/203. English 095/203 is the regular print, so full number and language decide."
+      ]
+    ]
+  },
   "gengar": {
     "faq_en": [
       [
