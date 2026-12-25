@@ -134,8 +134,8 @@
     .search-input::placeholder { color: var(--faint); }
     .search-alert-row { display: flex; gap: 8px; align-items: stretch; min-width: 0; }
     .search-alert-row .search-input { flex: 1; min-width: 0; }
-    .toolbar-alert-btn { flex-shrink: 0; white-space: nowrap; height: 44px; padding: 0 14px; border-radius: var(--r-md); background: var(--green); color: #052e1e; border: 1px solid var(--green); font-size: 13.5px; font-weight: 800; cursor: pointer; font-family: inherit; }
-    .toolbar-alert-btn:hover { opacity: .9; }
+    .btn.toolbar-alert-btn { flex-shrink: 0; white-space: nowrap; height: 44px; padding: 0 14px; border-radius: var(--r-md); background: var(--surface-inner); color: var(--text); border: 1px solid var(--border-hover); font-size: 13.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
+    .btn.toolbar-alert-btn:hover { border-color: var(--green-border); color: var(--green); opacity: 1; }
     .reset-btn { height: 44px; padding: 0 14px; background: var(--surface); color: var(--muted);
       border: 1px solid var(--border); border-radius: var(--r-md); font-size: 13px; font-weight: 700;
       cursor: pointer; white-space: nowrap; }
@@ -173,6 +173,12 @@
     .badge-gray { background: rgba(139,148,158,.13); color: var(--muted); }
     .badge-deal { font-size: 11.5px; font-weight: 700; padding: 2px 8px; background: rgba(16,185,129,.12); color: #34d399; border: 1px solid rgba(16,185,129,.24); }
     .badge-urgent { color: var(--red); font-weight: 700; }
+    .badge-bin { background: var(--green); color: #052e1e; border: 1px solid var(--green); font-weight: 800; }
+    .badge-action { background: var(--red-bg); color: var(--red); border: 1px solid rgba(244,63,94,.45); font-weight: 800; }
+    .badge-watch { background: rgba(139,148,158,.10); color: var(--faint); border: 1px solid var(--border); }
+    .snkr-ask { display: inline-block; padding: 1px 7px; border-radius: 999px; border: 1px dashed rgba(245,158,11,.65); background: rgba(245,158,11,.07); color: var(--amber); font-weight: 700; }
+    .ship-warn { color: var(--amber); font-weight: 800; }
+    #tab-bin[hidden] { display: none; }
     .price-source { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .card-name { font-size: 15px; font-weight: 700; line-height: 1.4; margin-bottom: 2px;
       display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -373,7 +379,7 @@
     </header>
 
     <nav class="section-nav" aria-label="頁面導航">
-      <a href="#live-section" class="active">⚡ 即時低水</a>
+      <a href="#live-section" class="active">⚡ 實時掃描</a>
       <a href="#long-term-section">🏆 長期排行榜</a>
       <a href="#history-section">📊 結標紀錄</a>
     </nav>
@@ -386,10 +392,11 @@
     <div class="stale-data-banner" id="stale-data-banner" role="alert" hidden></div>
 
     <div class="filter-scroll" role="group" aria-label="盤源篩選（價位以日本市價計）">
-      <button class="tab-btn active" data-filter="ALL" id="tab-all">全部盤源 (…)</button>
-      <button class="tab-btn" data-filter="AUCTION" id="tab-auction">24h 內拍賣 (…)</button>
-      <button class="tab-btn" data-filter="BIN" id="tab-bin">一口價 BIN (…)</button>
-      <button class="tier-btn" id="urgent-toggle" aria-pressed="false" title="一撳開／關">🔥 2 小時內截標 (…)</button>
+      <button class="tab-btn active" data-filter="ALL" id="tab-all">全部 (…)</button>
+      <button class="tab-btn" data-filter="AUCTION" id="tab-auction">拍賣 (…)</button>
+      <button class="tab-btn" data-filter="BIN" id="tab-bin" hidden>直購 (…)</button>
+      <button class="tier-btn" id="urgent-toggle" aria-pressed="false" title="只看臨近截標（≤2h / 直購）">≤2h／直購 (…)</button>
+      <button class="tier-btn" id="sold-toggle" aria-pressed="false" title="只看日本真成交（SOLD）" aria-label="只看日本真成交（SOLD）">僅 SOLD</button>
     </div>
     <div class="active-filters" id="active-filters" hidden></div>
 
@@ -397,7 +404,7 @@
       <div class="search-alert-row">
         <label class="visually-hidden" for="search-input">搜尋卡名或編號</label>
         <input type="search" class="search-input" id="search-input" aria-label="搜尋卡名或編號" placeholder="搜尋卡名／編號" />
-        <button type="button" class="btn btn-primary toolbar-alert-btn" id="toolbar-alert-btn">🔔 免費截標提醒</button>
+        <button type="button" class="btn btn-outline toolbar-alert-btn" id="toolbar-alert-btn">🔔 到價提醒</button>
       </div>
       <label class="visually-hidden" for="price-select">價位篩選（以日本市價計）</label>
       <select class="select-input" id="price-select" aria-label="價位篩選（以日本市價計）">
@@ -408,7 +415,8 @@
       </select>
       <label class="visually-hidden" for="sort-select">排序方式</label>
       <select class="select-input" id="sort-select" aria-label="排序方式">
-        <option value="ending_asc" selected>快將截標</option>
+        <option value="action_first" selected>實戰優先</option>
+        <option value="ending_asc">快將截標</option>
         <option value="spread_desc">折數最低</option>
         <option value="profit_desc">平最多金額</option>
         <option value="price_asc">總價最低</option>
@@ -418,10 +426,10 @@
 
     <section id="live-section">
       <div class="section-head live-section-head">
-        <h2 class="section-title visually-hidden">⚡ 即時低水訊號</h2>
-        <div class="section-note">平過日本市價 8%+ · 拍賣中未截標 · 撳圖放大 · <a href="#about">運作原理</a></div>
+        <h2 class="section-title visually-hidden">⚡ 實時掃描</h2>
+        <div class="section-note">低於日本市價 8%+ · 拍賣價格未截標 · 點擊放大圖片 · <a href="#about">運作原理</a></div>
       </div>
-      <div id="active-container"><div class="loading-state" role="status">⏳ 正在載入即時低水訊號…</div></div>
+      <div id="active-container"><div class="loading-state" role="status">⏳ 正在載入實時掃描…</div></div>
     </section>
 
     <section class="section-divider" id="long-term-section">
@@ -438,7 +446,7 @@
     <section class="section-divider" id="history-section">
       <div class="section-head">
         <h2 class="section-title">📊 近期結標紀錄 <span id="hist-count-badge" class="badge badge-gray">載入中</span></h2>
-        <div class="section-note">之前幾錢成交、平過日本市價幾多 · 可直接搵同款現貨</div>
+        <div class="section-note">過去成交價與日本市價差距 · 可直接找同款現貨</div>
       </div>
       <div id="historical-container"><div class="loading-state" role="status">⏳ 正在載入結標紀錄…</div></div>
     </section>
@@ -480,29 +488,29 @@
   </div>
 
 
-  <div class="alert-modal" id="alert-modal" role="dialog" aria-modal="true" aria-label="低水截標提醒" hidden>
+  <div class="alert-modal" id="alert-modal" role="dialog" aria-modal="true" aria-label="到價／截標提醒" hidden>
     <div class="alert-panel" id="alert-panel">
-      <div class="alert-head"><div><div class="alert-title">🔔 低水截標提醒</div><div class="alert-hint" style="margin:4px 0 0">免費 · 唔使註冊 · 有低水先寄 · 隨時退訂</div></div><button type="button" class="alert-close" id="alert-close">關閉</button></div>
+      <div class="alert-head"><div><div class="alert-title">🔔 到價／截標提醒</div><div class="alert-hint" style="margin:4px 0 0">免費・免註冊・達標才寄送・隨時退訂</div></div><button type="button" class="alert-close" id="alert-close">關閉</button></div>
       <div id="alert-step-search">
-        <label class="alert-label" for="alert-search-input">想追邊張卡？</label>
+        <label class="alert-label" for="alert-search-input">想追蹤哪張卡？</label>
         <input class="alert-input" id="alert-search-input" type="search" placeholder="例：噴火龍／Charizard／201/165" />
         <div class="alert-results" id="alert-search-results"></div>
       </div>
       <form id="alert-step-config" hidden novalidate>
         <div class="alert-selected-row"><div id="alert-selected"></div><button type="button" class="alert-close" id="alert-change-btn">× 更改</button></div>
-        <label class="alert-label" for="alert-email">Email（有低水先寄，唔賣你資料）</label>
+        <label class="alert-label" for="alert-email">Email（達標才通知，絕不出售資料）</label>
         <input class="alert-input" id="alert-email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" />
         <label class="alert-label" for="alert-max-price" id="alert-max-price-label">目標價上限 (HKD，選填)</label>
-        <input class="alert-input" id="alert-max-price" type="number" min="1" inputmode="numeric" placeholder="留空＝低過日本價 8%+ 即通知" />
+        <input class="alert-input" id="alert-max-price" type="number" min="1" inputmode="numeric" placeholder="留空 = 低於日本市價 8%+ 即通知" />
         <div class="quick-row"><button type="button" class="quick-btn" data-fold="0.9">9 折</button><button type="button" class="quick-btn" data-fold="0.85">8.5 折</button><button type="button" class="quick-btn" data-fold="0.8">8 折</button></div>
         <div class="alert-hint" id="alert-price-hint"></div>
-        <div class="alert-trigger-note">⚡ 一口價低水，或拍賣截標前 2 小時仍低過日本市價先通知（約每 30 分鐘掃描，同一盤只通知一次）</div>
+        <div class="alert-trigger-note">⚡ 一口價達標，或拍賣截標前 2 小時仍低於目標價才通知（約每 30 分鐘掃描，同一盤只通知一次）</div>
         <div class="alert-error" id="alert-error" hidden></div>
         <button class="btn btn-primary alert-submit" type="submit">免費設定提醒</button>
-        <div class="alert-hint" style="margin:8px 0 0;text-align:center">提交後要去信箱撳確認連結先生效 · 每個 Email 最多追 3 張</div>
-        <div class="alert-hint" style="margin:8px 0 0;text-align:center"><button type="button" id="alert-channel-pref" style="background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit">較想用 Telegram / Discord 收通知？</button><span id="alert-channel-pref-msg" hidden>收到！而家先用 Email，有 Telegram / Discord 通知會再公布。</span></div>
+        <div class="alert-hint" style="margin:8px 0 0;text-align:center">提交後請至信箱確認連結・每組 Email 最多追 3 張</div>
+        <div class="alert-hint" style="margin:8px 0 0;text-align:center"><button type="button" id="alert-channel-pref" style="background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit">想改用 Telegram / Discord 收通知？</button><span id="alert-channel-pref-msg" hidden>收到！目前先以 Email 通知，Telegram / Discord 通知推出後會再公布。</span></div>
       </form>
-      <div id="alert-step-success" hidden><strong>✅ 差一步：去信箱確認</strong><p class="alert-hint" id="alert-success-text"></p></div>
+      <div id="alert-step-success" hidden><strong>✅ 差一步：請至信箱確認</strong><p class="alert-hint" id="alert-success-text"></p></div>
     </div>
   </div>
 
@@ -530,7 +538,8 @@
     let currentFilter = "ALL";
     let currentPriceTier = "ALL";
     let onlyUrgent = false;
-    let currentSort = "ending_asc";
+    let onlySold = false;
+    let currentSort = "action_first";
     let currentQuery = "";
     let histVisibleCount = HIST_PAGE_SIZE;
     let activeVisibleCount = ACTIVE_PAGE_SIZE;
@@ -955,6 +964,27 @@
       return typeof deal.hours_left === "number" && deal.hours_left <= 2.0;
     }
 
+    function isActionableDeal(deal) {
+      return deal.listing_type === "BIN" || isWithinTwoHours(deal);
+    }
+    function isSoldRef(deal) { return deal.snkr_price_type !== "ASK"; }
+    function remainingHoursText(deal) {
+      const remaining = remainingHoursAt(deal, dataGeneratedAtMs, Date.now());
+      const h = remaining !== null ? remaining : (typeof deal.hours_left === "number" ? deal.hours_left : null);
+      if (h === null) return "剩 —h";
+      return h < 1 ? `剩 ${Math.max(1, Math.round(h * 60))}m` : `剩 ${h.toFixed(1)}h`;
+    }
+    function snkrSourceHtml(deal) {
+      return deal.snkr_price_type === "ASK"
+        ? `<span class="snkr-ask">SNKR 掛牌價（未成交）</span>`
+        : "SNKR 最新成交";
+    }
+    function shippingNoteHtml(deal) {
+      const ship = Number(deal.ebay_shipping_hkd || 0);
+      if (ship >= 400) return `<span class="ship-warn">高運費 ${fmtMoney(ship)}${deal.shipping_unknown ? "*" : ""}</span>`;
+      return escapeHtml(shippingNote(deal));
+    }
+
     function visibleActiveDeals() {
       const nowMs = Date.now();
       return activeDeals.filter(d => !isDealEndedAt(d, dataGeneratedAtMs, nowMs));
@@ -991,7 +1021,7 @@
       const stale = isDataStaleAt(dataGeneratedAtMs, Date.now());
       const highValueCount = visibleDeals.filter(d => ((d.ebay_current_hkd || 0) + (d.ebay_shipping_hkd || 0)) >= 10000).length;
       bar.title = `高價卡：eBay 連運費 ≥${fmtMoney(10000)}`;
-      bar.innerHTML = `🔥 ${stale ? "上次掃描" : "現有"} <strong>${visibleDeals.length} 張</strong>低水 · <strong>${highValueCount} 張</strong>高價卡<span class="nowrap">（≥${fmtMoney(10000)}）</span>${stale ? " · 數據可能已過期" : ""}`;
+      bar.innerHTML = `🔥 ${stale ? "上次掃描" : "現有"} <strong>${visibleDeals.length} 個盤源</strong> · <strong>${highValueCount} 張</strong>高價卡<span class="nowrap">（≥${fmtMoney(10000)}）</span>${stale ? " · 數據可能已過期" : ""}`;
     }
 
 
@@ -1149,25 +1179,28 @@
     function renderActiveDeals() {
       const container = document.getElementById("active-container");
       if (!dataLoaded && !dataLoadFailed) {
-        container.innerHTML = `<div class="loading-state" role="status">⏳ 正在載入即時低水訊號…</div>`;
+        container.innerHTML = `<div class="loading-state" role="status">⏳ 正在載入實時掃描…</div>`;
         return;
       }
       const q = currentQuery.trim().toLowerCase();
 
       const filteredByQuery = visibleActiveDeals().filter(d => matchesQuery(d, q));
 
-      const urgentCount = filteredByQuery.filter(d => isWithinTwoHours(d) && matchesPriceTier(d, currentPriceTier)).length;
-      document.getElementById("urgent-toggle").textContent = `🔥 2 小時內截標 (${urgentCount})`;
+      const filteredBySold = onlySold ? filteredByQuery.filter(isSoldRef) : filteredByQuery;
+      const urgentCount = filteredBySold.filter(d => isActionableDeal(d) && matchesPriceTier(d, currentPriceTier)).length;
+      document.getElementById("urgent-toggle").textContent = `≤2h／直購 (${urgentCount})`;
       renderActiveFilterPills();
 
-      const filteredBase = onlyUrgent ? filteredByQuery.filter(isWithinTwoHours) : filteredByQuery;
+      const filteredBase = onlyUrgent ? filteredBySold.filter(isActionableDeal) : filteredBySold;
 
       const filteredByTier = filteredBase.filter(d => matchesPriceTier(d, currentPriceTier));
       const auctionCount = filteredByTier.filter(d => d.listing_type !== "BIN").length;
       const binCount = filteredByTier.filter(d => d.listing_type === "BIN").length;
-      document.getElementById("tab-all").textContent = `全部盤源 (${filteredByTier.length})`;
-      document.getElementById("tab-auction").textContent = `24h 內拍賣 (${auctionCount})`;
-      document.getElementById("tab-bin").textContent = `一口價 BIN (${binCount})`;
+      document.getElementById("tab-all").textContent = `全部 (${filteredByTier.length})`;
+      document.getElementById("tab-auction").textContent = `拍賣 (${auctionCount})`;
+      const binTab = document.getElementById("tab-bin");
+      binTab.textContent = `直購 (${binCount})`;
+      binTab.hidden = binCount === 0;
 
       const filteredByType = filteredBase.filter(d => {
         if (currentFilter === "AUCTION") return d.listing_type !== "BIN";
@@ -1189,6 +1222,16 @@
       let list = filteredByType.filter(d => matchesPriceTier(d, currentPriceTier));
 
       list.sort((a, b) => {
+        if (currentSort === "action_first") {
+          const aBin = a.listing_type === "BIN", bBin = b.listing_type === "BIN";
+          if (aBin !== bBin) return aBin ? -1 : 1;
+          if (aBin && bBin) return discountPctOf(b) - discountPctOf(a);
+          const nowMs = Date.now();
+          const ha = remainingHoursAt(a, dataGeneratedAtMs, nowMs) ?? a.hours_left ?? 999;
+          const hb = remainingHoursAt(b, dataGeneratedAtMs, nowMs) ?? b.hours_left ?? 999;
+          if (ha !== hb) return ha - hb;
+          return discountPctOf(b) - discountPctOf(a);
+        }
         if (currentSort === "profit_desc") return (b.spread_hkd || 0) - (a.spread_hkd || 0);
         if (currentSort === "price_asc") {
           return ((a.ebay_current_hkd || 0) + (a.ebay_shipping_hkd || 0)) -
@@ -1206,9 +1249,9 @@
 
       if (!list.length) {
         const msg = q
-          ? `搵唔到符合「${escapeHtml(currentQuery)}」嘅現行低水盤。`
-          : "暫時冇符合呢個篩選條件嘅盤源，可以轉下價位或者取消「2 小時內截標」。";
-        container.innerHTML = `<div class="empty-state"><strong>暫時冇符合條件嘅低水盤</strong>${msg}${q ? `<div class="empty-alert"><button type="button" class="btn btn-outline" id="search-empty-alert">暫時未有呢張卡嘅現行低水盤？撳呢度設定截標提醒／許願追蹤</button></div>` : ""}</div>`;
+          ? `找不到符合「${escapeHtml(currentQuery)}」的現行盤源。`
+          : "暫時沒有符合此篩選條件的盤源，可調整價位或取消「≤2h／直購」。";
+        container.innerHTML = `<div class="empty-state"><strong>暫時沒有符合條件的盤源</strong>${msg}${q ? `<div class="empty-alert"><button type="button" class="btn btn-outline" id="search-empty-alert">暫時沒有這張卡的現行盤源？點擊設定到價提醒／許願追蹤</button></div>` : ""}</div>`;
         return;
       }
 
@@ -1219,19 +1262,10 @@
         const totalCost = Math.round((d.ebay_current_hkd || 0) + shippingHkd);
         const snkrHkd = snkrRefHkd(d);
         const { foldStr, offPct, savedHkd } = calcDiscountMetrics(totalCost, snkrHkd);
-        // Task 4A four tiers, same as EN: L1 BIN+JP Sold keeps green
-        // % + 平金額; L2 Bid+Sold / L3 BIN+Ask drop 平金額, grey %;
-        // L4 Bid+Ask drops the % too (both sides unsettled).
+        // 2026-12-25 定位：未截標拍賣唔顯示折數／低於 XX%（尾段會變），
+        // 只分實戰（BIN／≤2h）與觀察（>2h）；折數只留 BIN 同已結標紀錄。
         const isAsk = d.snkr_price_type === "ASK";
-        const labelTier = isBin ? (isAsk ? 3 : 1) : (isAsk ? 4 : 2);
-        const pctText = offPct > 0 ? `${Math.round(offPct)}%` : "";
-        const dealBadgeText =
-          labelTier === 1 ? (offPct > 0
-              ? `低於日本成交價 ${pctText} · 一口價 · 平 ${fmtMoney(savedHkd)}`
-              : `平 ${fmtMoney(savedHkd)}`)
-          : labelTier === 2 ? `現價低於日本成交價 ${pctText} · 未截標`.replace("  ", " ")
-          : labelTier === 3 ? `低於日本掛盤 ${pctText}（掛盤價，未成交）· 一口價`
-          : "現價對日本掛盤（未成交）· 未截標";
+        const foldText = snkrHkd > 0 && totalCost < snkrHkd ? `${(totalCost / snkrHkd * 10).toFixed(1)} 折` : "";
         const maxBidHkd = Math.max(0, Math.round(snkrHkd * 0.9 - shippingHkd));
         const isOverNineFold = snkrHkd > 0 && totalCost >= snkrHkd * 0.9;
         const bidGuidanceHtml = isBin ? ""
@@ -1240,12 +1274,11 @@
               : ` · 9 折建議最高出價：<strong>${fmtMoney(maxBidHkd)}</strong>`);
 
         const isUrgent = isWithinTwoHours(d);
-        const remainingText = formatRemainingAt(d, dataGeneratedAtMs, Date.now());
-        const dealBadge = `<span class="badge ${labelTier === 1 ? "badge-deal" : "badge-gray"}">${dealBadgeText}</span>`;
-        const metaBadge = isBin
-          ? `<span class="badge badge-gray">一口價 BIN</span>`
-          : `<span class="badge badge-gray${isUrgent ? " badge-urgent" : ""}">${isUrgent ? "🔥 " : ""}${remainingText} · ${d.bids_count || 0} 出價</span>`;
-        const typeBadge = `${dealBadge}${metaBadge}`;
+        const typeBadge = isBin
+          ? `<span class="badge badge-bin">直購・免競標${foldText ? ` · ${foldText}（省 ${fmtMoney(savedHkd)}）` : ""}</span>`
+          : isUrgent
+            ? `<span class="badge badge-action">臨近截標・${remainingHoursText(d)} · ${d.bids_count || 0} 出價</span>`
+            : `<span class="badge badge-watch">拍賣中・${remainingHoursText(d)} · ${d.bids_count || 0} 出價</span>`;
 
         const imgSrc = (d.image_url && d.image_url.startsWith("https://")) ? d.image_url : FALLBACK_IMG;
         const sellerText = d.seller_feedback_score
@@ -1255,7 +1288,7 @@
         const shortName = String(d.card_name || "").slice(0, 50);
         const cleanItemId = extractCleanEbayItemId(d.ebay_item_id) || String(d.ebay_item_id || "");
         const safeEbayHref = getSafeEbayUrl(d);
-        const snkrSource = d.snkr_price_type === "ASK" ? "SNKR 掛盤（未成交）" : "SNKR 最新成交";
+        const snkrSource = snkrSourceHtml(d);
 
         return `
           <article class="card" data-card-id="${escapeHtml(cleanItemId)}">
@@ -1274,7 +1307,7 @@
                 <div class="price-col">
                   <div class="price-label main">${isBin ? "eBay 一口價連運費" : "eBay 連運費"}</div>
                   <div class="price-val">${fmtMoney(totalCost)}</div>
-                  <div class="price-source">${isBin ? "即買價" : "拍賣中 · 未截標"}</div>
+                  <div class="price-source">${isBin ? "一口價・即時可買" : isUrgent ? "拍賣中・即將截標" : "拍賣中・留意尾段出價"}</div>
                 </div>
                 <div class="price-col">
                   <div class="price-label">日本市價 (¥${fmtNum(snkrRefJpy(d))})</div>
@@ -1282,7 +1315,7 @@
                   <div class="price-source">${snkrSource}</div>
                 </div>
               </div>
-              <div class="price-note">${escapeHtml(shippingNote(d))}${bidGuidanceHtml}</div>
+              <div class="price-note">${shippingNoteHtml(d)}${bidGuidanceHtml}</div>
             </div>
             <div class="card-footer">
               <div class="actions actions-main">
@@ -1295,7 +1328,7 @@
                    data-item-id="${escapeHtml(cleanItemId)}"
                    data-listing-type="${escapeHtml(d.listing_type || 'AUCTION')}"
                    data-spread-pct="${escapeHtml(offPct)}">前往 eBay ↗</a>
-                <button type="button" class="btn alert-btn" data-card-key="${escapeHtml(alertPoolKey(d))}">${isUrgent ? "🔔 下次低水提醒我" : "🔔 免費提醒我"}</button>
+                <button type="button" class="btn alert-btn" data-card-key="${escapeHtml(alertPoolKey(d))}">${isUrgent ? "🔔 下次達標提醒我" : "🔔 免費提醒我"}</button>
               </div>
               <div class="card-sub-footer">
                 <div class="seller">${escapeHtml(sellerText)}</div>
@@ -1309,7 +1342,7 @@
                      data-item-id="${escapeHtml(cleanItemId)}"
                      data-listing-type="${escapeHtml(d.listing_type || 'AUCTION')}"
                      data-spread-pct="${escapeHtml(offPct)}">SNKRDUNK ↗</a>
-                  <button type="button" class="btn btn-small share-btn" data-share-id="${escapeHtml(cleanItemId)}" data-share-section="live" data-card-code="${escapeHtml(cardCode)}" data-card-name="${escapeHtml(shortName)}" aria-label="複製呢張卡嘅分享連結">分享</button>
+                  <button type="button" class="btn btn-small share-btn" data-share-id="${escapeHtml(cleanItemId)}" data-share-section="live" data-card-code="${escapeHtml(cardCode)}" data-card-name="${escapeHtml(shortName)}" aria-label="複製這張卡的分享連結">分享</button>
                 </div>
               </div>
             </div>
@@ -1319,7 +1352,7 @@
 
       const remainingActive = list.length - visibleList.length;
       const loadMoreActiveHtml = remainingActive > 0
-        ? `<div class="load-more-wrap"><button class="load-more-btn" id="active-load-more">顯示更多即時盤源（尚有 ${remainingActive} 張）</button></div>`
+        ? `<div class="load-more-wrap"><button class="load-more-btn" id="active-load-more">顯示更多盤源（尚有 ${remainingActive} 張）</button></div>`
         : "";
       container.innerHTML = `<div class="grid">${cardsHtml}</div>${loadMoreActiveHtml}`;
     }
@@ -1342,14 +1375,14 @@
       if (!list.length) {
         if (historicalDeals.length > 0) {
           const msg = q
-            ? `搵唔到符合「${escapeHtml(currentQuery)}」嘅結標紀錄，可以撳「重設」睇返全部。`
-            : "暫時冇符合呢個價位嘅結標紀錄。";
+            ? `找不到符合「${escapeHtml(currentQuery)}」的結標紀錄，可點擊「重設」查看全部。`
+            : "暫時沒有符合此價位的結標紀錄。";
           container.innerHTML = `<div class="empty-state"><strong>暫無符合條件的結標紀錄</strong>${msg}</div>`;
         } else {
           const trackNote = watchlistCount > 0
-            ? `目前正追蹤 <strong>${watchlistCount} 張</strong> 24 小時內即將截標之低水拍賣，待拍賣結束並完成下一輪掃描後將自動收錄於此。`
-            : "系統正持續監測 24 小時內即將截標之日版 PSA 10 低水拍賣，首輪截標紀錄將於拍賣結束後自動顯示。";
-          container.innerHTML = `<div class="empty-state"><strong>⏳ 截標低水紀錄收錄中</strong>${trackNote}</div>`;
+            ? `目前正追蹤 <strong>${watchlistCount} 張</strong> 24 小時內即將截標的拍賣，待拍賣結束並完成下一輪掃描後將自動收錄於此。`
+            : "系統正持續監測 24 小時內即將截標的日版 PSA 10 拍賣，首輪截標紀錄將於拍賣結束後自動顯示。";
+          container.innerHTML = `<div class="empty-state"><strong>⏳ 結標紀錄收錄中</strong>${trackNote}</div>`;
         }
         return;
       }
@@ -1363,14 +1396,17 @@
         const cleanItemId = extractCleanEbayItemId(d.ebay_item_id) || String(d.ebay_item_id || "");
         const originalEndedHref = getOriginalEndedUrl(d);
         const activeSearchHref = getEbayActiveSearchUrl(d);
-        const snkrSource = d.snkr_price_type === "ASK" ? "SNKR 掛盤（未成交）" : "SNKR 最新成交";
+        const snkrSource = snkrSourceHtml(d);
         const soldHkd = Number(d.ebay_last_sold_hkd || 0);
         const snkrHkd = snkrRefHkd(d);
         const { foldStr, offPct, savedHkd } = calcDiscountMetrics(soldHkd, snkrHkd);
-        const histBasis = d.snkr_price_type === "ASK" ? "低於日本掛盤" : "低於日本成交價";
-        const histBadgeText = offPct > 0
-          ? `結標${histBasis} ${Math.round(offPct)}% · 成交`
-          : `低水參考 · 平 ${fmtMoney(savedHkd)}`;
+        const histFoldText = snkrHkd > 0 && soldHkd > 0 && soldHkd < snkrHkd ? `${(soldHkd / snkrHkd * 10).toFixed(1)} 折` : "";
+        const histBadgeText = histFoldText
+          ? `${histFoldText}結標・省 ${fmtMoney(savedHkd)}`
+          : `結標紀錄 · 省 ${fmtMoney(savedHkd)}`;
+        const histRefBadge = d.snkr_price_type === "ASK"
+          ? `<span class="badge badge-amber">SNKR ASK（未成交）</span>`
+          : `<span class="badge badge-gray">SNKR SOLD</span>`;
 
         return `
           <article class="card" data-card-id="${escapeHtml(cleanItemId)}">
@@ -1379,6 +1415,7 @@
               <div class="card-meta">
                 <div class="badges">
                   <span class="badge badge-green badge-deal">${histBadgeText}</span>
+                  ${histRefBadge}
                   <span class="badge badge-gray">${escapeHtml(d.closed_date || "近期截標")}</span>
                 </div>
                 <div class="card-name" title="${escapeHtml(d.card_name)}">${escapeHtml(cleanCardName(d.card_name))}</div>
@@ -1398,11 +1435,11 @@
                   <div class="price-source">${snkrSource}</div>
                 </div>
               </div>
-              ${d.shipping_unknown ? `<div class="price-note">${escapeHtml(shippingNote(d))}</div>` : ""}
+              ${d.shipping_unknown || Number(d.ebay_shipping_hkd || 0) >= 400 ? `<div class="price-note">${shippingNoteHtml(d)}</div>` : ""}
             </div>
             <div class="card-footer hist-footer">
               <div class="actions">
-                <button type="button" class="btn share-btn" data-share-id="${escapeHtml(cleanItemId)}" data-share-section="historical" data-card-code="${escapeHtml(key)}" data-card-name="${escapeHtml(shortName)}" aria-label="複製呢張卡嘅分享連結">分享</button>
+                <button type="button" class="btn share-btn" data-share-id="${escapeHtml(cleanItemId)}" data-share-section="historical" data-card-code="${escapeHtml(key)}" data-card-name="${escapeHtml(shortName)}" aria-label="複製這張卡的分享連結">分享</button>
                 <a class="btn btn-outline"
                    href="${escapeHtml(getSnkrUrl(d))}"
                    target="_blank" rel="noopener noreferrer"
@@ -1429,7 +1466,7 @@
                    data-card-name="${escapeHtml(shortName)}"
                    data-item-id="${escapeHtml(cleanItemId)}"
                    data-listing-type="HIST_SEARCH"
-                   data-spread-pct="${escapeHtml(d.edge_pct)}">搵 eBay 同款 ↗</a>
+                   data-spread-pct="${escapeHtml(d.edge_pct)}">找 eBay 同款 ↗</a>
               </div>
             </div>
           </article>
@@ -1697,14 +1734,18 @@
       const urgentToggle = document.getElementById("urgent-toggle");
       urgentToggle.classList.toggle("urgent-active", onlyUrgent);
       urgentToggle.setAttribute("aria-pressed", String(onlyUrgent));
+      const soldToggle = document.getElementById("sold-toggle");
+      soldToggle.classList.toggle("active", onlySold);
+      soldToggle.setAttribute("aria-pressed", String(onlySold));
       document.getElementById("price-select").value = currentPriceTier;
       renderActiveFilterPills();
       updateResetVisibility();
     }
     function activeFilterList() {
       const list = [];
-      if (currentFilter !== "ALL") list.push({ key: "type", label: currentFilter === "BIN" ? "一口價 BIN" : "24h 內拍賣" });
-      if (onlyUrgent) list.push({ key: "urgent", label: "🔥 2 小時內截標" });
+      if (currentFilter !== "ALL") list.push({ key: "type", label: currentFilter === "BIN" ? "直購" : "拍賣" });
+      if (onlyUrgent) list.push({ key: "urgent", label: "≤2h／直購" });
+      if (onlySold) list.push({ key: "sold", label: "僅 SOLD（日本真成交）" });
       if (currentPriceTier !== "ALL") list.push({ key: "price", label: priceTierLabel(currentPriceTier) });
       if (currentQuery.trim()) list.push({ key: "query", label: `搜尋「${currentQuery.trim()}」` });
       return list;
@@ -1715,14 +1756,15 @@
       const list = activeFilterList();
       wrap.hidden = list.length === 0;
       if (!list.length) { wrap.innerHTML = ""; return; }
-      wrap.innerHTML = `<span>已開篩選（撳 ✕ 即刻收走）：</span>` +
-        list.map(f => `<button type="button" class="active-filter-pill" data-clear-filter="${f.key}" aria-label="收走篩選：${escapeHtml(f.label)}">${escapeHtml(f.label)}<span class="pill-x">✕</span></button>`).join("") +
+      wrap.innerHTML = `<span>已開啟篩選（點擊 ✕ 移除）：</span>` +
+        list.map(f => `<button type="button" class="active-filter-pill" data-clear-filter="${f.key}" aria-label="移除篩選：${escapeHtml(f.label)}">${escapeHtml(f.label)}<span class="pill-x">✕</span></button>`).join("") +
         (list.length > 1 ? `<button type="button" class="clear-all-btn" data-clear-filter="all">清除全部</button>` : "");
     }
     function clearOneFilter(key) {
       if (key === "all") { resetFilters(); return; }
       if (key === "type") currentFilter = "ALL";
       if (key === "urgent") onlyUrgent = false;
+      if (key === "sold") onlySold = false;
       if (key === "price") currentPriceTier = "ALL";
       if (key === "query") { currentQuery = ""; document.getElementById("search-input").value = ""; }
       histVisibleCount = HIST_PAGE_SIZE;
@@ -1739,7 +1781,7 @@
 
     function hasActiveFilters() {
       return currentFilter !== "ALL" || currentPriceTier !== "ALL"
-        || onlyUrgent || currentSort !== "ending_asc" || currentQuery.trim() !== "";
+        || onlyUrgent || onlySold || currentSort !== "action_first" || currentQuery.trim() !== "";
     }
     function updateResetVisibility() {
       const btn = document.getElementById("reset-filters");
@@ -1747,11 +1789,11 @@
     }
     function resetFilters() {
       currentFilter = "ALL"; currentPriceTier = "ALL";
-      onlyUrgent = false; currentSort = "ending_asc"; currentQuery = "";
+      onlyUrgent = false; onlySold = false; currentSort = "action_first"; currentQuery = "";
       histVisibleCount = HIST_PAGE_SIZE;
       activeVisibleCount = ACTIVE_PAGE_SIZE;
       document.getElementById("search-input").value = "";
-      document.getElementById("sort-select").value = "ending_asc";
+      document.getElementById("sort-select").value = "action_first";
       trackEvent("filter_used", { filter: "reset", value: "all", source: trafficSource });
       syncFilterUI();
       renderActiveDeals();
@@ -1769,7 +1811,7 @@
 
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
-        // 再撳已亮嗰粒 = 收走，返「全部盤源」，唔使搵重設掣
+        // 再撳已亮嗰粒 = 收走，返「全部」，唔使搵重設掣
         currentFilter = (currentFilter === btn.dataset.filter && btn.dataset.filter !== "ALL") ? "ALL" : btn.dataset.filter;
         activeVisibleCount = ACTIVE_PAGE_SIZE;
         trackEvent("filter_used", { filter: "listing_type", value: currentFilter, source: trafficSource });
@@ -1791,6 +1833,14 @@
     document.getElementById("urgent-toggle").addEventListener("click", (e) => {
       onlyUrgent = !onlyUrgent;
       trackEvent("filter_used", { filter: "urgent", value: onlyUrgent ? "on" : "off", source: trafficSource });
+      activeVisibleCount = ACTIVE_PAGE_SIZE;
+      syncFilterUI();
+      renderActiveDeals();
+    });
+
+    document.getElementById("sold-toggle").addEventListener("click", () => {
+      onlySold = !onlySold;
+      trackEvent("filter_used", { filter: "sold_only", value: onlySold ? "on" : "off", source: trafficSource });
       activeVisibleCount = ACTIVE_PAGE_SIZE;
       syncFilterUI();
       renderActiveDeals();
@@ -1875,12 +1925,12 @@
     function openAlert(source,preset=""){if(!alertModal.classList.contains("open"))trackEvent("alert_modal_open",{source,source_traffic:trafficSource,page_type:"home"});alertModal.hidden=false;alertModal.classList.add("open");alertShow("search");const input=document.getElementById("alert-search-input");input.value=preset;renderAlertResults(preset);setTimeout(()=>input.focus(),50);}
     function closeAlert(){alertModal.classList.remove("open");alertModal.hidden=true;}
     function alertSubtitle(c){const series=String(c.series||"").trim();const number=String(c.number||"").trim();const parts=[];if(series)parts.push(series);if(number&&!series.toLowerCase().includes(number.toLowerCase()))parts.push(number);if(!/jp psa 10/i.test(parts.join(" ")))parts.push("JP PSA 10");return parts.join(" · ");}
-    const ALERT_ALIASES={"噴火龍":"charizard","老噴":"charizard","月伊":"umbreon","月亮伊布":"umbreon","伊布":"eevee","耿鬼":"gengar","夢幻":"mew","比卡超":"pikachu","皮卡丘":"pikachu","莉莉艾":"lillie","水箭龜":"blastoise","妙蛙花":"venusaur","烈空坐":"rayquaza","騎拉帝納":"giratina","超夢":"mewtwo","路卡利歐":"lucario","沙奈朵":"gardevoir","甲賀忍蛙":"greninja"};function renderAlertResults(raw){let q=String(raw||"").trim().toLowerCase();for(const [zh,en] of Object.entries(ALERT_ALIASES))if(q.includes(zh))q=q.replace(zh,en);const box=document.getElementById("alert-search-results");const pool=alertPool();if(!pool.length){box.innerHTML=`<div class="alert-empty-hint">卡池載入緊，稍等幾秒再試；或者直接許願追蹤</div>`+`<button type="button" class="wishlist-btn" id="alert-wishlist-btn">${raw.trim()?`✨ 許願追蹤「${escapeHtml(raw.trim())}」`:"✨ 許願追蹤（自己打卡名）"}</button>`;document.getElementById("alert-wishlist-btn").addEventListener("click",()=>selectAlertWishlist(raw.trim()));return;}const matches=pool.filter(c=>!q||`${c.name} ${c.series} ${c.number}`.toLowerCase().includes(q)).slice(0,30);
-      box.innerHTML=(matches.length===0?`<div class="alert-empty-hint">卡池暫時未收錄呢張卡，可以直接按下面許願追蹤</div>`:"")+matches.map(c=>`<button type="button" class="alert-result" data-card-key="${escapeHtml(c.card_key)}"><span>${escapeHtml(c.name)}<small>${escapeHtml(alertSubtitle(c))}</small></span><span>${fmtMoney(c.jp_hkd)}<small>日本 ${c.jp_type==="ASK"?"ASK 掛盤價":"SOLD 成交價"}</small></span></button>`).join("")+
-      `<button type="button" class="wishlist-btn" id="alert-wishlist-btn">${raw.trim()?`✨ 搵唔到？許願追蹤「${escapeHtml(raw.trim())}」`:"✨ 搵唔到？許願追蹤（自己打卡名）"}</button>`;
+    const ALERT_ALIASES={"噴火龍":"charizard","老噴":"charizard","月伊":"umbreon","月亮伊布":"umbreon","伊布":"eevee","耿鬼":"gengar","夢幻":"mew","比卡超":"pikachu","皮卡丘":"pikachu","莉莉艾":"lillie","水箭龜":"blastoise","妙蛙花":"venusaur","烈空坐":"rayquaza","騎拉帝納":"giratina","超夢":"mewtwo","路卡利歐":"lucario","沙奈朵":"gardevoir","甲賀忍蛙":"greninja"};function renderAlertResults(raw){let q=String(raw||"").trim().toLowerCase();for(const [zh,en] of Object.entries(ALERT_ALIASES))if(q.includes(zh))q=q.replace(zh,en);const box=document.getElementById("alert-search-results");const pool=alertPool();if(!pool.length){box.innerHTML=`<div class="alert-empty-hint">卡池載入中，請稍等幾秒再試，或直接許願追蹤</div>`+`<button type="button" class="wishlist-btn" id="alert-wishlist-btn">${raw.trim()?`✨ 許願追蹤「${escapeHtml(raw.trim())}」`:"✨ 許願追蹤（自己打卡名）"}</button>`;document.getElementById("alert-wishlist-btn").addEventListener("click",()=>selectAlertWishlist(raw.trim()));return;}const matches=pool.filter(c=>!q||`${c.name} ${c.series} ${c.number}`.toLowerCase().includes(q)).slice(0,30);
+      box.innerHTML=(matches.length===0?`<div class="alert-empty-hint">卡池暫時未收錄這張卡，可直接點擊下方許願追蹤</div>`:"")+matches.map(c=>`<button type="button" class="alert-result" data-card-key="${escapeHtml(c.card_key)}"><span>${escapeHtml(c.name)}<small>${escapeHtml(alertSubtitle(c))}</small></span><span>${fmtMoney(c.jp_hkd)}<small>日本 ${c.jp_type==="ASK"?"ASK 掛盤價":"SOLD 成交價"}</small></span></button>`).join("")+
+      `<button type="button" class="wishlist-btn" id="alert-wishlist-btn">${raw.trim()?`✨ 找不到？許願追蹤「${escapeHtml(raw.trim())}」`:"✨ 找不到？許願追蹤（自己打卡名）"}</button>`;
       document.getElementById("alert-wishlist-btn").addEventListener("click",()=>selectAlertWishlist(raw.trim()));}
     function selectAlertCard(key){const c=alertPool().find(x=>x.card_key===key);if(!c)return;trackEvent("alert_card_select",{selection_type:"db_auto",source_traffic:trafficSource});alertSelected=c;alertSelectionType="db_auto";document.getElementById("alert-selected").innerHTML=`<span class="alert-badge alert-badge-pool">現有卡池 · 自動掃描</span><div class="alert-selected-name">${escapeHtml(c.name)}</div><div class="alert-selected-sub">${escapeHtml(alertSubtitle(c))} · 日本 ${c.jp_type==="ASK"?"ASK 掛盤價":"SOLD 成交價"} ${fmtMoney(c.jp_hkd)}</div>`;document.getElementById("alert-price-hint").textContent=`參考：日本${c.jp_type==="ASK"?" ASK 掛盤價":" SOLD 成交價"} ${fmtMoney(c.jp_hkd)}${displayCurrency==="TWD" ? `（約 HK$${fmtNum(c.jp_hkd)}）` : ""}`;document.querySelector(".quick-row").hidden = !(c.jp_hkd > 0);document.getElementById("alert-max-price").value = "";const err = document.getElementById("alert-error"); err.hidden = true; err.textContent = "";alertShow("config");}
-    function selectAlertWishlist(text){trackEvent("alert_card_select",{selection_type:"wishlist_freetext",source_traffic:trafficSource});const wishName=String(text||"").trim();alertSelected={name:wishName,number:"",series:"",jp_hkd:0,jp_type:"SOLD"};alertSelectionType="wishlist_freetext";document.getElementById("alert-selected").innerHTML=`<span class="alert-badge alert-badge-wishlist">許願追蹤 · 人手配對</span><input class="alert-input alert-wishlist-input" id="alert-wishlist-name" type="text" maxlength="120" placeholder="打你想追嘅卡名，例：噴火龍 201/165" value="${escapeHtml(wishName)}" aria-label="許願卡名" /><div class="alert-selected-sub">打卡名（連編號更準），人手配對，搵到低水先通知</div>`;document.getElementById("alert-price-hint").textContent="我哋會人手 mapping，搵到低水先通知。";document.querySelector(".quick-row").hidden = true;document.getElementById("alert-max-price").value = "";const err = document.getElementById("alert-error"); err.hidden = true; err.textContent = "";alertShow("config");if(!wishName)setTimeout(()=>document.getElementById("alert-wishlist-name").focus(),50);}
+    function selectAlertWishlist(text){trackEvent("alert_card_select",{selection_type:"wishlist_freetext",source_traffic:trafficSource});const wishName=String(text||"").trim();alertSelected={name:wishName,number:"",series:"",jp_hkd:0,jp_type:"SOLD"};alertSelectionType="wishlist_freetext";document.getElementById("alert-selected").innerHTML=`<span class="alert-badge alert-badge-wishlist">許願追蹤 · 人工配對</span><input class="alert-input alert-wishlist-input" id="alert-wishlist-name" type="text" maxlength="120" placeholder="輸入想追蹤的卡名，例：噴火龍 201/165" value="${escapeHtml(wishName)}" aria-label="許願卡名" /><div class="alert-selected-sub">輸入卡名（附編號更準確），人工配對，達標才通知</div>`;document.getElementById("alert-price-hint").textContent="我們會人工配對，達標才通知。";document.querySelector(".quick-row").hidden = true;document.getElementById("alert-max-price").value = "";const err = document.getElementById("alert-error"); err.hidden = true; err.textContent = "";alertShow("config");if(!wishName)setTimeout(()=>document.getElementById("alert-wishlist-name").focus(),50);}
     document.getElementById("toolbar-alert-btn").addEventListener("click",()=>openAlert("toolbar",document.getElementById("search-input").value.trim()));
     document.getElementById("alert-close").addEventListener("click",closeAlert);
     document.getElementById("alert-channel-pref").addEventListener("click",e=>{trackEvent("alert_channel_pref",{channel:"telegram_discord",page_type:"home"});e.currentTarget.hidden=true;document.getElementById("alert-channel-pref-msg").hidden=false;});
@@ -1895,11 +1945,11 @@
       if(!alertModal.classList.contains("open"))trackEvent("alert_modal_open",{source:"card",source_traffic:trafficSource,page_type:"home"});alertModal.hidden=false;alertModal.classList.add("open");selectAlertCard(btn.dataset.cardKey);});
     document.querySelectorAll(".quick-btn").forEach(b=>b.addEventListener("click",()=>{if(alertSelected&&alertSelected.jp_hkd)document.getElementById("alert-max-price").value=Math.round(alertSelected.jp_hkd*Number(b.dataset.fold)*moneyRate());}));
     document.getElementById("alert-step-config").addEventListener("submit",async e=>{e.preventDefault();const email=document.getElementById("alert-email").value.trim();const maxPriceInput=Number(document.getElementById("alert-max-price").value)||null;const maxPrice=maxPriceInput==null?null:Math.round(maxPriceInput/moneyRate());const err=document.getElementById("alert-error");
-      trackEvent("alert_submit_click",{selection_type:alertSelectionType,has_target_price:maxPriceInput!=null,source:trafficSource,page_type:"home"});if(alertSelectionType==="wishlist_freetext"){const wish=document.getElementById("alert-wishlist-name");const wishName=wish?wish.value.trim():"";if(!wishName||wishName==="許願卡"||wishName==="我想搵嘅卡"){trackEvent("alert_submit_invalid",{reason:"wishlist_name",page_type:"home"});err.textContent="請先打你想追嘅卡名";err.hidden=false;if(wish)wish.focus();return;}alertSelected.name=wishName;}if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){trackEvent("alert_submit_invalid",{reason:"email",page_type:"home"});err.textContent="請填正確 Email";err.hidden=false;document.getElementById("alert-email").focus();return;}err.hidden=true;
+      trackEvent("alert_submit_click",{selection_type:alertSelectionType,has_target_price:maxPriceInput!=null,source:trafficSource,page_type:"home"});if(alertSelectionType==="wishlist_freetext"){const wish=document.getElementById("alert-wishlist-name");const wishName=wish?wish.value.trim():"";if(!wishName||wishName==="許願卡"||wishName==="我想搵嘅卡"){trackEvent("alert_submit_invalid",{reason:"wishlist_name",page_type:"home"});err.textContent="請先輸入想追蹤的卡名";err.hidden=false;if(wish)wish.focus();return;}alertSelected.name=wishName;}if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){trackEvent("alert_submit_invalid",{reason:"email",page_type:"home"});err.textContent="請填寫正確的 Email";err.hidden=false;document.getElementById("alert-email").focus();return;}err.hidden=true;
       const payload={selection_type:alertSelectionType,card_key:alertSelected.card_key||null,card_name:alertSelected.name,series:alertSelected.series,number:alertSelected.number,trigger:"ending_2h_or_bin",max_price_hkd:maxPrice,max_price_usd:maxPrice==null?null:Math.round(maxPrice/USD_HKD),email,locale:"zh"};
       trackEvent("alert_submit_attempt",{selection_type:alertSelectionType,trigger:payload.trigger,source:trafficSource,page_type:"home"});
-      try{const res=await fetch("/api/alert",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});const j=await res.json().catch(()=>({}));if(!res.ok){/* 直接顯示後端訊息（429 限流／上限 3 個等），唔扮成功 */err.textContent=j.message||(j.error==="rate_limited"?"提交太頻密，請一小時後再試。":"提醒服務暫未接通，請稍後再試。");err.hidden=false;trackEvent("alert_submit_error",{status:res.status,page_type:"home"});return;}}catch(_){err.textContent="提醒服務暫未接通，請稍後再試。";err.hidden=false;trackEvent("alert_submit_error",{status:0,page_type:"home"});return;}
-      trackEvent("alert_submit_success",{selection_type:alertSelectionType,page_type:"home"});document.getElementById("alert-success-text").textContent=`確認信已寄去 ${email}，撳入面連結確認後，${alertSelected.name} 有低水就會通知你${displayCurrency==="TWD" ? (maxPrice==null ? "（提醒 email 以港幣顯示）" : `（目標價 NT$${fmtNum(maxPriceInput)}，約 HK$${fmtNum(maxPrice)}；提醒 email 以港幣顯示）`) : ""}`;alertShow("success");});
+      try{const res=await fetch("/api/alert",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});const j=await res.json().catch(()=>({}));if(!res.ok){/* 直接顯示後端訊息（429 限流／上限 3 個等），唔扮成功 */err.textContent=j.message||(j.error==="rate_limited"?"提交過於頻繁，請一小時後再試。":"提醒服務暫未接通，請稍後再試。");err.hidden=false;trackEvent("alert_submit_error",{status:res.status,page_type:"home"});return;}}catch(_){err.textContent="提醒服務暫未接通，請稍後再試。";err.hidden=false;trackEvent("alert_submit_error",{status:0,page_type:"home"});return;}
+      trackEvent("alert_submit_success",{selection_type:alertSelectionType,page_type:"home"});document.getElementById("alert-success-text").textContent=`確認信已寄至 ${email}，點擊信中連結確認後，${alertSelected.name} 達標時會通知你${displayCurrency==="TWD" ? (maxPrice==null ? "（提醒 email 以港幣顯示）" : `（目標價 NT$${fmtNum(maxPriceInput)}，約 HK$${fmtNum(maxPrice)}；提醒 email 以港幣顯示）`) : ""}`;alertShow("success");});
 
     syncCurrencyUI();
     document.getElementById("currency-select").addEventListener("change", e => {
@@ -1911,7 +1961,12 @@
       syncCurrencyUI();
       trackEvent("currency_switch", { currency: displayCurrency });
       updateSummaryBar(); renderActiveDeals(); renderLeaderboard(); renderHistoricalDeals();
-      if (alertModal.classList.contains("open")) renderAlertResults(document.getElementById("alert-search-input").value);
+      if (alertModal.classList.contains("open")) {
+        renderAlertResults(document.getElementById("alert-search-input").value);
+        if (alertSelected && alertSelected.jp_hkd > 0) {
+          document.getElementById("alert-price-hint").textContent = `參考：日本${alertSelected.jp_type==="ASK"?" ASK 掛盤價":" SOLD 成交價"} ${fmtMoney(alertSelected.jp_hkd)}${displayCurrency==="TWD" ? `（約 HK$${fmtNum(alertSelected.jp_hkd)}）` : ""}`;
+        }
+      }
     });
     loadData();
     setInterval(loadData, 5 * 60 * 1000);
