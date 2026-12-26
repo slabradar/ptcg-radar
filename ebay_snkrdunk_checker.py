@@ -881,6 +881,16 @@ KNOWN_EDITION_OVERRIDES = {
     # 拍賣已於 2026-12-21 10:25 HKT 截標，override 主要防歷史
     # 紀錄升級時再配錯版。
     "307332176821": "1ED",
+    # 2026-12-26 審計：Ditto 064/080 BIN，標題無寫 edition，
+    # PSA label 明寫 CLASH/SUMMIT-1ST ED，配咗 unlimited
+    # apparels/562531 SOLD ¥130,000；真 1ED product 係
+    # apparels/562529（已核實）。盤已落架，override 防歷史再配錯。
+    "900197633601": "1ED",
+    # 2026-12-26 審計：Infernape 4 LV.X #004，標題無寫 edition，
+    # PSA label 明寫 INFERNAPE HALF DK-1ST ED，配咗 unlimited
+    # apparels/450124 ASK ¥160,000；真 1ED product 係
+    # apparels/450123（已核實）。已截標，override 防歷史再配錯。
+    "307339465336": "1ED",
 }
 
 # 標題無寫 edition 就分唔清 1ED/unlimited、兩版價差大嘅卡
@@ -899,6 +909,13 @@ AMBIGUOUS_EDITION_KEYS = {
     ("002/016", "リザードン"),
     ("027/052", "オムスター"),
     ("045/080", "カイリキー"),
+    # 2026-12-26 審計同病：L3 Ditto 分 1ED（562529）/unlimited
+    # （562531，另有 Mirror 兩版），標題漏寫 edition 就配錯版。
+    ("064/080", "メタモン"),
+    # Pt Infernape Half Deck 分 1ED（450123）/unlimited（450124）；
+    # search_key 有 #004 同 004/018 兩種寫法，兩 key 都封。
+    ("#004", "ゴウカザル"),
+    ("004/018", "ゴウカザル"),
 }
 
 # 同號多 variant promo（2026-12-16 審計 4 張 FAIL 之二）：
