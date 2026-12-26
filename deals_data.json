@@ -1,39 +1,39 @@
 {
-  "last_updated": "2026-12-26 15:00 HKT",
-  "generated_at": "2026-12-26T15:00:36+08:00",
+  "last_updated": "2026-12-26 15:30 HKT",
+  "generated_at": "2026-12-26T15:30:35+08:00",
   "scan_metadata": {
-    "generated_at": "2026-12-26T15:00:36+08:00",
+    "generated_at": "2026-12-26T15:30:35+08:00",
     "ebay_auction_summaries": 1322,
     "ebay_bin_summaries": 700,
-    "candidates": 444,
-    "skipped_no_code": 117,
+    "candidates": 445,
+    "skipped_no_code": 119,
     "no_code_by_class": {
-      "BARE_NUMBER_NO_HASH": 39,
-      "HASH_NO_JP_NAME": 1,
-      "SET_NAME_ONLY": 2,
-      "NAME_ONLY": 71,
+      "BARE_NUMBER_NO_HASH": 40,
+      "HASH_NO_JP_NAME": 2,
+      "SET_NAME_ONLY": 0,
+      "NAME_ONLY": 73,
       "MULTI_OR_SET": 0,
       "OTHER": 4
     },
     "no_code_price_buckets_by_class": {
       "BARE_NUMBER_NO_HASH": {
-        "hkd_lt_5000": 11,
+        "hkd_lt_5000": 10,
         "hkd_5000_9999": 6,
-        "hkd_10000_plus": 22
+        "hkd_10000_plus": 24
       },
       "HASH_NO_JP_NAME": {
-        "hkd_lt_5000": 1,
+        "hkd_lt_5000": 2,
         "hkd_5000_9999": 0,
         "hkd_10000_plus": 0
       },
       "SET_NAME_ONLY": {
-        "hkd_lt_5000": 1,
-        "hkd_5000_9999": 1,
+        "hkd_lt_5000": 0,
+        "hkd_5000_9999": 0,
         "hkd_10000_plus": 0
       },
       "NAME_ONLY": {
-        "hkd_lt_5000": 35,
-        "hkd_5000_9999": 13,
+        "hkd_lt_5000": 36,
+        "hkd_5000_9999": 14,
         "hkd_10000_plus": 23
       },
       "MULTI_OR_SET": {
@@ -48,41 +48,42 @@
       }
     },
     "skipped_ambiguous_old_back": 12,
-    "snkr_candidate_lookups": 364,
-    "snkr_lookup_hits": 300,
-    "snkr_lookup_misses": 64,
+    "snkr_candidate_lookups": 366,
+    "snkr_lookup_hits": 304,
+    "snkr_lookup_misses": 62,
     "snkr_miss_reasons": {
       "OLD_BACK_OR_OTHER": 4,
       "NAME_MISMATCH": 13,
       "TIER1_AMBIGUOUS": 4,
-      "EDITION_ONLY": 14,
+      "EDITION_ONLY": 13,
       "NO_JP_NAME": 17,
-      "VARIANT_ONLY": 10,
-      "NO_SNKR_LISTING": 2
+      "NO_SNKR_LISTING": 3,
+      "VARIANT_ONLY": 8
     },
-    "card_mapping_total": 4077,
-    "card_mapping_new_this_scan": 1,
+    "card_mapping_total": 4084,
+    "card_mapping_new_this_scan": 7,
     "snkr_skipped_over_cap": 0,
     "snkr_lookup_cap": 500,
     "snkr_http_stats": {
-      "HTTP_200": 397
+      "HTTP_200": 666,
+      "ERR_ValueError": 89
     },
-    "active_deals": 20,
-    "active_sold": 19,
-    "active_ask": 1,
+    "active_deals": 22,
+    "active_sold": 20,
+    "active_ask": 2,
     "active_auction": 18,
-    "active_bin": 2,
+    "active_bin": 4,
     "historical_deals": 300,
     "closed_outcomes": 1000,
     "closed_sold_below_ref": 449,
     "closed_sold_at_or_above_ref": 138,
     "closed_unsold": 413,
     "closed_verification_failed": 0,
-    "watchlist_count": 29,
+    "watchlist_count": 30,
     "fx": {
       "source": "open.er-api.com",
       "is_fallback": false,
-      "fetched_at": "2026-12-26T07:00:36+00:00",
+      "fetched_at": "2026-12-26T07:30:35+00:00",
       "usd_to_hkd": 7.8382,
       "jpy_to_hkd": 0.04842
     }
@@ -229,7 +230,9 @@
     "307337450903": 1798263032,
     "307335459788": 1798264847,
     "307353473310": 1798268436,
-    "307353476357": 1798268436
+    "307353476357": 1798268436,
+    "820527005342": 1798270235,
+    "147744550895": 1798270235
   },
   "threads_posted_history": {},
   "closing_watchlist": {
@@ -252,6 +255,7 @@
       "snkr_ref_jpy": 180000,
       "snkr_last_sold_hkd": 8716.0,
       "snkr_last_sold_jpy": 180000,
+      "snkr_last_sold_date": "2026-12-26",
       "promo_variant_tag": "",
       "edition_tag": "",
       "edge_hkd": -840.0,
@@ -272,15 +276,16 @@
       "shipping_estimated": true,
       "shipping_unknown": true,
       "item_end_time": "2026-12-26T09:00:00+00:00",
-      "ebay_last_sold_hkd": 6377.0,
+      "ebay_last_sold_hkd": 6505.0,
       "snkr_ref_hkd": 7215.0,
       "snkr_ref_jpy": 149000,
       "snkr_last_sold_hkd": 7215.0,
       "snkr_last_sold_jpy": 149000,
+      "snkr_last_sold_date": "2026-12-26",
       "promo_variant_tag": "",
       "edition_tag": "",
-      "edge_hkd": 838.0,
-      "edge_pct": 11.6,
+      "edge_hkd": 710.0,
+      "edge_pct": 9.8,
       "closed_date": "2026-12-26"
     },
     "880220204128": {
@@ -302,6 +307,7 @@
       "snkr_ref_jpy": 101000,
       "snkr_last_sold_hkd": 4890.0,
       "snkr_last_sold_jpy": 101000,
+      "snkr_last_sold_date": "2026-12-26",
       "promo_variant_tag": "",
       "edition_tag": "",
       "edge_hkd": 1139.0,
@@ -314,7 +320,7 @@
       "search_key": "#001",
       "ebay_url": "https://www.ebay.com/itm/920273529342?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1",
       "snkr_url": "https://snkrdunk.com/apparels/131236",
-      "snkr_price_type": "SOLD",
+      "snkr_price_type": "ASK",
       "marketplace_id": "EBAY_US",
       "image_url": "https://i.ebayimg.com/images/g/cuIAAeSw1OBqHO7y/s-l225.jpg",
       "ebay_item_id": "920273529342",
@@ -323,14 +329,15 @@
       "shipping_unknown": false,
       "item_end_time": "2026-12-26T18:46:11+00:00",
       "ebay_last_sold_hkd": 6474.0,
-      "snkr_ref_hkd": 4188.0,
-      "snkr_ref_jpy": 86500,
-      "snkr_last_sold_hkd": 4188.0,
-      "snkr_last_sold_jpy": 86500,
+      "snkr_ref_hkd": 4116.0,
+      "snkr_ref_jpy": 85000,
+      "snkr_last_sold_hkd": null,
+      "snkr_last_sold_jpy": null,
+      "snkr_last_sold_date": null,
       "promo_variant_tag": "",
       "edition_tag": "",
-      "edge_hkd": -2286.0,
-      "edge_pct": -54.6,
+      "edge_hkd": -2358.0,
+      "edge_pct": -57.3,
       "closed_date": "2026-12-26"
     },
     "307337265371": {
@@ -352,6 +359,7 @@
       "snkr_ref_jpy": 498000,
       "snkr_last_sold_hkd": 24113.0,
       "snkr_last_sold_jpy": 498000,
+      "snkr_last_sold_date": "2026-12-20",
       "promo_variant_tag": "",
       "edition_tag": "",
       "edge_hkd": 3679.0,
@@ -377,6 +385,7 @@
       "snkr_ref_jpy": 360000,
       "snkr_last_sold_hkd": 17431.0,
       "snkr_last_sold_jpy": 360000,
+      "snkr_last_sold_date": "2026-09-07",
       "promo_variant_tag": "",
       "edition_tag": "",
       "edge_hkd": 728.0,
@@ -402,6 +411,7 @@
       "snkr_ref_jpy": 278000,
       "snkr_last_sold_hkd": 13461.0,
       "snkr_last_sold_jpy": 278000,
+      "snkr_last_sold_date": "2026-12-22",
       "promo_variant_tag": "",
       "edition_tag": "",
       "edge_hkd": 2589.0,
@@ -427,6 +437,7 @@
       "snkr_ref_jpy": 63300,
       "snkr_last_sold_hkd": 3065.0,
       "snkr_last_sold_jpy": 63300,
+      "snkr_last_sold_date": "2026-12-25",
       "promo_variant_tag": "",
       "edition_tag": "",
       "edge_hkd": -363.0,
@@ -452,6 +463,7 @@
       "snkr_ref_jpy": 80000,
       "snkr_last_sold_hkd": 3874.0,
       "snkr_last_sold_jpy": 80000,
+      "snkr_last_sold_date": "2026-11-19",
       "promo_variant_tag": "",
       "edition_tag": "",
       "edge_hkd": 197.0,
@@ -477,6 +489,7 @@
       "snkr_ref_jpy": 101000,
       "snkr_last_sold_hkd": 4890.0,
       "snkr_last_sold_jpy": 101000,
+      "snkr_last_sold_date": "2026-12-26",
       "promo_variant_tag": "",
       "edition_tag": "",
       "edge_hkd": -2420.0,
@@ -502,6 +515,7 @@
       "snkr_ref_jpy": 95000,
       "snkr_last_sold_hkd": 4600.0,
       "snkr_last_sold_jpy": 95000,
+      "snkr_last_sold_date": "2026-12-25",
       "promo_variant_tag": "",
       "edition_tag": "",
       "edge_hkd": 1459.0,
@@ -527,6 +541,7 @@
       "snkr_ref_jpy": 67800,
       "snkr_last_sold_hkd": 3283.0,
       "snkr_last_sold_jpy": 67800,
+      "snkr_last_sold_date": "2026-09-02",
       "promo_variant_tag": "",
       "edition_tag": "",
       "edge_hkd": -636.0,
@@ -552,6 +567,7 @@
       "snkr_ref_jpy": 220000,
       "snkr_last_sold_hkd": 10652.0,
       "snkr_last_sold_jpy": 220000,
+      "snkr_last_sold_date": "2026-10-09",
       "promo_variant_tag": "",
       "edition_tag": "",
       "edge_hkd": 2767.0,
@@ -577,6 +593,7 @@
       "snkr_ref_jpy": 95000,
       "snkr_last_sold_hkd": 4600.0,
       "snkr_last_sold_jpy": 95000,
+      "snkr_last_sold_date": "2026-12-25",
       "promo_variant_tag": "",
       "edition_tag": "",
       "edge_hkd": 1143.0,
@@ -589,7 +606,7 @@
       "search_key": "#001",
       "ebay_url": "https://www.ebay.com/itm/900180265649?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1",
       "snkr_url": "https://snkrdunk.com/apparels/131236",
-      "snkr_price_type": "SOLD",
+      "snkr_price_type": "ASK",
       "marketplace_id": "EBAY_US",
       "image_url": "https://i.ebayimg.com/images/g/UIMAAeSwzXFrJX~v/s-l225.jpg",
       "ebay_item_id": "900180265649",
@@ -598,14 +615,15 @@
       "shipping_unknown": false,
       "item_end_time": "2026-12-27T02:10:00+00:00",
       "ebay_last_sold_hkd": 3104.0,
-      "snkr_ref_hkd": 4188.0,
-      "snkr_ref_jpy": 86500,
-      "snkr_last_sold_hkd": 4188.0,
-      "snkr_last_sold_jpy": 86500,
+      "snkr_ref_hkd": 4116.0,
+      "snkr_ref_jpy": 85000,
+      "snkr_last_sold_hkd": null,
+      "snkr_last_sold_jpy": null,
+      "snkr_last_sold_date": null,
       "promo_variant_tag": "",
       "edition_tag": "",
-      "edge_hkd": 1084.0,
-      "edge_pct": 25.9,
+      "edge_hkd": 1012.0,
+      "edge_pct": 24.6,
       "closed_date": "2026-12-26"
     },
     "307335459788": {
@@ -627,6 +645,7 @@
       "snkr_ref_jpy": 120000,
       "snkr_last_sold_hkd": 5810.0,
       "snkr_last_sold_jpy": 120000,
+      "snkr_last_sold_date": "2026-11-06",
       "promo_variant_tag": "",
       "edition_tag": "",
       "edge_hkd": 2426.0,
@@ -652,6 +671,7 @@
       "snkr_ref_jpy": 134000,
       "snkr_last_sold_hkd": 6488.0,
       "snkr_last_sold_jpy": 134000,
+      "snkr_last_sold_date": "2026-12-26",
       "promo_variant_tag": "",
       "edition_tag": "",
       "edge_hkd": 1660.0,
@@ -677,6 +697,7 @@
       "snkr_ref_jpy": 73000,
       "snkr_last_sold_hkd": 3535.0,
       "snkr_last_sold_jpy": 73000,
+      "snkr_last_sold_date": "2026-02-14",
       "promo_variant_tag": "",
       "edition_tag": "",
       "edge_hkd": -4350.0,
@@ -702,6 +723,7 @@
       "snkr_ref_jpy": 125000,
       "snkr_last_sold_hkd": 6052.0,
       "snkr_last_sold_jpy": 125000,
+      "snkr_last_sold_date": "2026-12-22",
       "promo_variant_tag": "",
       "edition_tag": "",
       "edge_hkd": 1224.0,
@@ -727,6 +749,7 @@
       "snkr_ref_jpy": 83800,
       "snkr_last_sold_hkd": 4058.0,
       "snkr_last_sold_jpy": 83800,
+      "snkr_last_sold_date": "2026-12-25",
       "promo_variant_tag": "",
       "edition_tag": "",
       "edge_hkd": 92.0,
@@ -752,6 +775,7 @@
       "snkr_ref_jpy": 90000,
       "snkr_last_sold_hkd": 4358.0,
       "snkr_last_sold_jpy": 90000,
+      "snkr_last_sold_date": "2026-12-24",
       "promo_variant_tag": "",
       "edition_tag": "1ED",
       "edge_hkd": 392.0,
@@ -777,6 +801,7 @@
       "snkr_ref_jpy": 79500,
       "snkr_last_sold_hkd": 3849.0,
       "snkr_last_sold_jpy": 79500,
+      "snkr_last_sold_date": "2026-10-22",
       "promo_variant_tag": "",
       "edition_tag": "",
       "edge_hkd": 667.0,
@@ -802,6 +827,7 @@
       "snkr_ref_jpy": 300000,
       "snkr_last_sold_hkd": 14526.0,
       "snkr_last_sold_jpy": 300000,
+      "snkr_last_sold_date": "2026-10-22",
       "promo_variant_tag": "",
       "edition_tag": "1ED",
       "edge_hkd": 6445.0,
@@ -827,6 +853,7 @@
       "snkr_ref_jpy": 160000,
       "snkr_last_sold_hkd": 7747.0,
       "snkr_last_sold_jpy": 160000,
+      "snkr_last_sold_date": "2026-12-08",
       "promo_variant_tag": "",
       "edition_tag": "",
       "edge_hkd": 254.0,
@@ -852,6 +879,7 @@
       "snkr_ref_jpy": 118000,
       "snkr_last_sold_hkd": null,
       "snkr_last_sold_jpy": null,
+      "snkr_last_sold_date": null,
       "promo_variant_tag": "",
       "edition_tag": "1ED",
       "edge_hkd": 1199.0,
@@ -877,6 +905,7 @@
       "snkr_ref_jpy": 119800,
       "snkr_last_sold_hkd": 5801.0,
       "snkr_last_sold_jpy": 119800,
+      "snkr_last_sold_date": "2026-12-25",
       "promo_variant_tag": "",
       "edition_tag": "",
       "edge_hkd": 1678.0,
@@ -902,6 +931,7 @@
       "snkr_ref_jpy": 135000,
       "snkr_last_sold_hkd": 6537.0,
       "snkr_last_sold_jpy": 135000,
+      "snkr_last_sold_date": "2026-12-25",
       "promo_variant_tag": "",
       "edition_tag": "",
       "edge_hkd": 1449.0,
@@ -927,6 +957,7 @@
       "snkr_ref_jpy": 79900,
       "snkr_last_sold_hkd": 3869.0,
       "snkr_last_sold_jpy": 79900,
+      "snkr_last_sold_date": "2026-09-14",
       "promo_variant_tag": "",
       "edition_tag": "",
       "edge_hkd": -2160.0,
@@ -952,10 +983,37 @@
       "snkr_ref_jpy": 150000,
       "snkr_last_sold_hkd": 7263.0,
       "snkr_last_sold_jpy": 150000,
+      "snkr_last_sold_date": "2026-12-26",
       "promo_variant_tag": "",
       "edition_tag": "",
       "edge_hkd": 2261.0,
       "edge_pct": 31.1,
+      "closed_date": "2026-12-26"
+    },
+    "880221979243": {
+      "card_name": "2022 POKEMON JAPANESE SWORD & SHIELD STAR BIRTH #103 FULL ART/CHARIZAR",
+      "series": "103/100",
+      "search_key": "103/100",
+      "ebay_url": "https://www.ebay.com/itm/880221979243?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1",
+      "snkr_url": "https://snkrdunk.com/apparels/91147",
+      "snkr_price_type": "SOLD",
+      "marketplace_id": "EBAY_US",
+      "image_url": "https://i.ebayimg.com/images/g/bBwAAeSw0z5rHkVN/s-l225.jpg",
+      "ebay_item_id": "880221979243",
+      "ebay_shipping_hkd": 150.0,
+      "shipping_estimated": true,
+      "shipping_unknown": true,
+      "item_end_time": "2026-12-27T07:14:28+00:00",
+      "ebay_last_sold_hkd": 3129.0,
+      "snkr_ref_hkd": 3147.0,
+      "snkr_ref_jpy": 65000,
+      "snkr_last_sold_hkd": 3147.0,
+      "snkr_last_sold_jpy": 65000,
+      "snkr_last_sold_date": "2026-12-25",
+      "promo_variant_tag": "",
+      "edition_tag": "",
+      "edge_hkd": 18.0,
+      "edge_pct": 0.6,
       "closed_date": "2026-12-26"
     }
   },
@@ -975,15 +1033,16 @@
       "shipping_estimated": false,
       "shipping_unknown": false,
       "bids_count": 15,
-      "hours_left": 19.6,
+      "hours_left": 19.1,
       "item_end_time": "2026-12-27T02:34:00+00:00",
       "estimated_quantity": null,
       "seller_feedback_pct": 99.9,
-      "seller_feedback_score": 955460,
+      "seller_feedback_score": 955516,
       "snkr_ref_hkd": 14526.0,
       "snkr_ref_jpy": 300000,
       "snkr_last_sold_hkd": 14526.0,
       "snkr_last_sold_jpy": 300000,
+      "snkr_last_sold_date": "2026-10-22",
       "spread_hkd": 6445.0,
       "spread_pct": 44.4
     },
@@ -1002,17 +1061,46 @@
       "shipping_estimated": false,
       "shipping_unknown": false,
       "bids_count": 24,
-      "hours_left": 19.2,
+      "hours_left": 18.7,
       "item_end_time": "2026-12-27T02:14:00+00:00",
       "estimated_quantity": null,
       "seller_feedback_pct": 99.9,
-      "seller_feedback_score": 955460,
+      "seller_feedback_score": 955516,
       "snkr_ref_hkd": 5810.0,
       "snkr_ref_jpy": 120000,
       "snkr_last_sold_hkd": 5810.0,
       "snkr_last_sold_jpy": 120000,
+      "snkr_last_sold_date": "2026-11-06",
       "spread_hkd": 2426.0,
       "spread_pct": 41.8
+    },
+    {
+      "card_name": "2009 POKEMON JAPANESE L-P PROMO DOMINO'S PIZZA #028 SLOWPOKE PSA 10 New Cer",
+      "series": "JP PSA 10 · 028/L-P",
+      "search_key": "028/L-P",
+      "ebay_url": "https://www.ebay.com/itm/820527005342?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1",
+      "snkr_url": "https://snkrdunk.com/apparels/453458",
+      "snkr_price_type": "SOLD",
+      "listing_type": "BIN",
+      "image_url": "https://i.ebayimg.com/images/g/mtMAAeSwertrLgMX/s-l225.jpg",
+      "ebay_item_id": "820527005342",
+      "ebay_current_hkd": 10346.0,
+      "ebay_shipping_hkd": 62.0,
+      "shipping_estimated": false,
+      "shipping_unknown": false,
+      "bids_count": 0,
+      "hours_left": null,
+      "item_end_time": null,
+      "estimated_quantity": null,
+      "seller_feedback_pct": 100.0,
+      "seller_feedback_score": 889,
+      "snkr_ref_hkd": 16937.0,
+      "snkr_ref_jpy": 349800,
+      "snkr_last_sold_hkd": 16937.0,
+      "snkr_last_sold_jpy": 349800,
+      "snkr_last_sold_date": "2026-11-04",
+      "spread_hkd": 6529.0,
+      "spread_pct": 38.5
     },
     {
       "card_name": "2021 Pokemon Stamp Box Cramorant S-P Promo Japanese #226/S-P PSA 10 GEM MIN",
@@ -1029,15 +1117,16 @@
       "shipping_estimated": false,
       "shipping_unknown": false,
       "bids_count": 15,
-      "hours_left": 17.1,
+      "hours_left": 16.6,
       "item_end_time": "2026-12-27T00:06:24+00:00",
       "estimated_quantity": null,
       "seller_feedback_pct": 99.8,
-      "seller_feedback_score": 1967983,
+      "seller_feedback_score": 1968020,
       "snkr_ref_hkd": 4600.0,
       "snkr_ref_jpy": 95000,
       "snkr_last_sold_hkd": 4600.0,
       "snkr_last_sold_jpy": 95000,
+      "snkr_last_sold_date": "2026-12-25",
       "spread_hkd": 1459.0,
       "spread_pct": 31.7
     },
@@ -1056,7 +1145,7 @@
       "shipping_estimated": false,
       "shipping_unknown": false,
       "bids_count": 16,
-      "hours_left": 22.1,
+      "hours_left": 21.6,
       "item_end_time": "2026-12-27T05:05:00+00:00",
       "estimated_quantity": null,
       "seller_feedback_pct": 99.9,
@@ -1065,6 +1154,7 @@
       "snkr_ref_jpy": 150000,
       "snkr_last_sold_hkd": 7263.0,
       "snkr_last_sold_jpy": 150000,
+      "snkr_last_sold_date": "2026-12-26",
       "spread_hkd": 2261.0,
       "spread_pct": 31.1
     },
@@ -1083,15 +1173,16 @@
       "shipping_estimated": false,
       "shipping_unknown": false,
       "bids_count": 22,
-      "hours_left": 20.0,
+      "hours_left": 19.5,
       "item_end_time": "2026-12-27T03:00:00+00:00",
       "estimated_quantity": null,
       "seller_feedback_pct": 99.9,
-      "seller_feedback_score": 955460,
+      "seller_feedback_score": 955516,
       "snkr_ref_hkd": 5801.0,
       "snkr_ref_jpy": 119800,
       "snkr_last_sold_hkd": 5801.0,
       "snkr_last_sold_jpy": 119800,
+      "snkr_last_sold_date": "2026-12-25",
       "spread_hkd": 1678.0,
       "spread_pct": 28.9
     },
@@ -1110,44 +1201,18 @@
       "shipping_estimated": false,
       "shipping_unknown": false,
       "bids_count": 1,
-      "hours_left": 19.1,
+      "hours_left": 18.6,
       "item_end_time": "2026-12-27T02:06:00+00:00",
       "estimated_quantity": null,
       "seller_feedback_pct": 99.9,
-      "seller_feedback_score": 955460,
+      "seller_feedback_score": 955516,
       "snkr_ref_hkd": 10652.0,
       "snkr_ref_jpy": 220000,
       "snkr_last_sold_hkd": 10652.0,
       "snkr_last_sold_jpy": 220000,
+      "snkr_last_sold_date": "2026-10-09",
       "spread_hkd": 2767.0,
       "spread_pct": 26.0
-    },
-    {
-      "card_name": "2023 POKEMON WCS23 JAPANESE #001 PIKACHU EX PSA 10",
-      "series": "JP PSA 10 · #001",
-      "search_key": "#001",
-      "ebay_url": "https://www.ebay.com/itm/900180265649?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1",
-      "snkr_url": "https://snkrdunk.com/apparels/131236",
-      "snkr_price_type": "SOLD",
-      "listing_type": "AUCTION",
-      "image_url": "https://i.ebayimg.com/images/g/UIMAAeSwzXFrJX~v/s-l225.jpg",
-      "ebay_item_id": "900180265649",
-      "ebay_current_hkd": 3057.0,
-      "ebay_shipping_hkd": 47.0,
-      "shipping_estimated": false,
-      "shipping_unknown": false,
-      "bids_count": 12,
-      "hours_left": 19.2,
-      "item_end_time": "2026-12-27T02:10:00+00:00",
-      "estimated_quantity": null,
-      "seller_feedback_pct": 99.9,
-      "seller_feedback_score": 955460,
-      "snkr_ref_hkd": 4188.0,
-      "snkr_ref_jpy": 86500,
-      "snkr_last_sold_hkd": 4188.0,
-      "snkr_last_sold_jpy": 86500,
-      "spread_hkd": 1084.0,
-      "spread_pct": 25.9
     },
     {
       "card_name": "2023 POKEMON JAPANESE SV4A-SHINY TREASURE EX SPECIAL ART RARE #347 MEW EX P",
@@ -1164,15 +1229,16 @@
       "shipping_estimated": false,
       "shipping_unknown": false,
       "bids_count": 12,
-      "hours_left": 19.2,
+      "hours_left": 18.7,
       "item_end_time": "2026-12-27T02:14:00+00:00",
       "estimated_quantity": null,
       "seller_feedback_pct": 99.9,
-      "seller_feedback_score": 955460,
+      "seller_feedback_score": 955516,
       "snkr_ref_hkd": 6488.0,
       "snkr_ref_jpy": 134000,
       "snkr_last_sold_hkd": 6488.0,
       "snkr_last_sold_jpy": 134000,
+      "snkr_last_sold_date": "2026-12-26",
       "spread_hkd": 1660.0,
       "spread_pct": 25.6
     },
@@ -1191,17 +1257,46 @@
       "shipping_estimated": false,
       "shipping_unknown": false,
       "bids_count": 14,
-      "hours_left": 19.1,
+      "hours_left": 18.6,
       "item_end_time": "2026-12-27T02:07:00+00:00",
       "estimated_quantity": null,
       "seller_feedback_pct": 99.9,
-      "seller_feedback_score": 955460,
+      "seller_feedback_score": 955516,
       "snkr_ref_hkd": 4600.0,
       "snkr_ref_jpy": 95000,
       "snkr_last_sold_hkd": 4600.0,
       "snkr_last_sold_jpy": 95000,
+      "snkr_last_sold_date": "2026-12-25",
       "spread_hkd": 1143.0,
       "spread_pct": 24.8
+    },
+    {
+      "card_name": "2023 POKEMON WCS23 JAPANESE #001 PIKACHU EX PSA 10",
+      "series": "JP PSA 10 · #001",
+      "search_key": "#001",
+      "ebay_url": "https://www.ebay.com/itm/900180265649?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1",
+      "snkr_url": "https://snkrdunk.com/apparels/131236",
+      "snkr_price_type": "ASK",
+      "listing_type": "AUCTION",
+      "image_url": "https://i.ebayimg.com/images/g/UIMAAeSwzXFrJX~v/s-l225.jpg",
+      "ebay_item_id": "900180265649",
+      "ebay_current_hkd": 3057.0,
+      "ebay_shipping_hkd": 47.0,
+      "shipping_estimated": false,
+      "shipping_unknown": false,
+      "bids_count": 12,
+      "hours_left": 18.7,
+      "item_end_time": "2026-12-27T02:10:00+00:00",
+      "estimated_quantity": null,
+      "seller_feedback_pct": 99.9,
+      "seller_feedback_score": 955516,
+      "snkr_ref_hkd": 4116.0,
+      "snkr_ref_jpy": 85000,
+      "snkr_last_sold_hkd": null,
+      "snkr_last_sold_jpy": null,
+      "snkr_last_sold_date": null,
+      "spread_hkd": 1012.0,
+      "spread_pct": 24.6
     },
     {
       "card_name": "Charizard ex Sv2a Pokemon Card 151 Japanese Special Art Rare Holo 201/165 P",
@@ -1218,7 +1313,7 @@
       "shipping_estimated": true,
       "shipping_unknown": true,
       "bids_count": 13,
-      "hours_left": 6.9,
+      "hours_left": 6.4,
       "item_end_time": "2026-12-26T13:55:31+00:00",
       "estimated_quantity": null,
       "seller_feedback_pct": 100.0,
@@ -1227,6 +1322,7 @@
       "snkr_ref_jpy": 101000,
       "snkr_last_sold_hkd": 4890.0,
       "snkr_last_sold_jpy": 101000,
+      "snkr_last_sold_date": "2026-12-26",
       "spread_hkd": 1139.0,
       "spread_pct": 23.3
     },
@@ -1245,7 +1341,7 @@
       "shipping_estimated": true,
       "shipping_unknown": true,
       "bids_count": 29,
-      "hours_left": 21.0,
+      "hours_left": 20.5,
       "item_end_time": "2026-12-27T03:59:44+00:00",
       "estimated_quantity": null,
       "seller_feedback_pct": 100.0,
@@ -1254,6 +1350,7 @@
       "snkr_ref_jpy": 135000,
       "snkr_last_sold_hkd": 6537.0,
       "snkr_last_sold_jpy": 135000,
+      "snkr_last_sold_date": "2026-12-25",
       "spread_hkd": 1449.0,
       "spread_pct": 22.2
     },
@@ -1272,15 +1369,16 @@
       "shipping_estimated": false,
       "shipping_unknown": false,
       "bids_count": 0,
-      "hours_left": 19.9,
+      "hours_left": 19.4,
       "item_end_time": "2026-12-27T02:57:00+00:00",
       "estimated_quantity": null,
       "seller_feedback_pct": 99.9,
-      "seller_feedback_score": 955460,
+      "seller_feedback_score": 955516,
       "snkr_ref_hkd": 5714.0,
       "snkr_ref_jpy": 118000,
       "snkr_last_sold_hkd": null,
       "snkr_last_sold_jpy": null,
+      "snkr_last_sold_date": null,
       "spread_hkd": 1199.0,
       "spread_pct": 21.0
     },
@@ -1298,16 +1396,17 @@
       "ebay_shipping_hkd": 47.0,
       "shipping_estimated": false,
       "shipping_unknown": false,
-      "bids_count": 36,
-      "hours_left": 19.3,
+      "bids_count": 37,
+      "hours_left": 18.8,
       "item_end_time": "2026-12-27T02:18:00+00:00",
       "estimated_quantity": null,
       "seller_feedback_pct": 99.9,
-      "seller_feedback_score": 955460,
+      "seller_feedback_score": 955516,
       "snkr_ref_hkd": 6052.0,
       "snkr_ref_jpy": 125000,
       "snkr_last_sold_hkd": 6052.0,
       "snkr_last_sold_jpy": 125000,
+      "snkr_last_sold_date": "2026-12-22",
       "spread_hkd": 1224.0,
       "spread_pct": 20.2
     },
@@ -1330,11 +1429,12 @@
       "item_end_time": null,
       "estimated_quantity": null,
       "seller_feedback_pct": 99.9,
-      "seller_feedback_score": 955460,
+      "seller_feedback_score": 955516,
       "snkr_ref_hkd": 4237.0,
       "snkr_ref_jpy": 87500,
       "snkr_last_sold_hkd": 4237.0,
       "snkr_last_sold_jpy": 87500,
+      "snkr_last_sold_date": "2026-12-13",
       "spread_hkd": 820.0,
       "spread_pct": 19.4
     },
@@ -1353,7 +1453,7 @@
       "shipping_estimated": false,
       "shipping_unknown": false,
       "bids_count": 14,
-      "hours_left": 19.9,
+      "hours_left": 19.4,
       "item_end_time": "2026-12-27T02:55:00+00:00",
       "estimated_quantity": null,
       "seller_feedback_pct": 99.9,
@@ -1362,6 +1462,7 @@
       "snkr_ref_jpy": 278000,
       "snkr_last_sold_hkd": 13461.0,
       "snkr_last_sold_jpy": 278000,
+      "snkr_last_sold_date": "2026-12-22",
       "spread_hkd": 2589.0,
       "spread_pct": 19.2
     },
@@ -1380,15 +1481,16 @@
       "shipping_estimated": false,
       "shipping_unknown": false,
       "bids_count": 0,
-      "hours_left": 19.5,
+      "hours_left": 19.0,
       "item_end_time": "2026-12-27T02:28:00+00:00",
       "estimated_quantity": null,
       "seller_feedback_pct": 99.9,
-      "seller_feedback_score": 955460,
+      "seller_feedback_score": 955516,
       "snkr_ref_hkd": 3849.0,
       "snkr_ref_jpy": 79500,
       "snkr_last_sold_hkd": 3849.0,
       "snkr_last_sold_jpy": 79500,
+      "snkr_last_sold_date": "2026-10-22",
       "spread_hkd": 667.0,
       "spread_pct": 17.3
     },
@@ -1407,15 +1509,16 @@
       "shipping_estimated": false,
       "shipping_unknown": false,
       "bids_count": 27,
-      "hours_left": 19.9,
+      "hours_left": 19.4,
       "item_end_time": "2026-12-27T02:57:00+00:00",
       "estimated_quantity": null,
       "seller_feedback_pct": 99.9,
-      "seller_feedback_score": 955460,
+      "seller_feedback_score": 955516,
       "snkr_ref_hkd": 24113.0,
       "snkr_ref_jpy": 498000,
       "snkr_last_sold_hkd": 24113.0,
       "snkr_last_sold_jpy": 498000,
+      "snkr_last_sold_date": "2026-12-20",
       "spread_hkd": 3679.0,
       "spread_pct": 15.3
     },
@@ -1438,11 +1541,12 @@
       "item_end_time": null,
       "estimated_quantity": null,
       "seller_feedback_pct": 99.9,
-      "seller_feedback_score": 955460,
+      "seller_feedback_score": 955516,
       "snkr_ref_hkd": 14042.0,
       "snkr_ref_jpy": 290000,
       "snkr_last_sold_hkd": 14042.0,
       "snkr_last_sold_jpy": 290000,
+      "snkr_last_sold_date": "2026-12-25",
       "spread_hkd": 1807.0,
       "spread_pct": 12.9
     },
@@ -1456,12 +1560,12 @@
       "listing_type": "AUCTION",
       "image_url": "https://i.ebayimg.com/images/g/3jQAAeSwWcBq9Ywz/s-l225.jpg",
       "ebay_item_id": "227664985002",
-      "ebay_current_hkd": 6227.0,
+      "ebay_current_hkd": 6355.0,
       "ebay_shipping_hkd": 150.0,
       "shipping_estimated": true,
       "shipping_unknown": true,
-      "bids_count": 28,
-      "hours_left": 2.0,
+      "bids_count": 29,
+      "hours_left": 1.5,
       "item_end_time": "2026-12-26T09:00:00+00:00",
       "estimated_quantity": null,
       "seller_feedback_pct": 100.0,
@@ -1470,8 +1574,9 @@
       "snkr_ref_jpy": 149000,
       "snkr_last_sold_hkd": 7215.0,
       "snkr_last_sold_jpy": 149000,
-      "spread_hkd": 838.0,
-      "spread_pct": 11.6
+      "snkr_last_sold_date": "2026-12-26",
+      "spread_hkd": 710.0,
+      "spread_pct": 9.8
     },
     {
       "card_name": "2001 POKEMON JAPANESE EXPEDITION 1ST EDITION #012 MAGIKARP PSA 10",
@@ -1488,17 +1593,46 @@
       "shipping_estimated": false,
       "shipping_unknown": false,
       "bids_count": 0,
-      "hours_left": 19.4,
+      "hours_left": 18.9,
       "item_end_time": "2026-12-27T02:26:00+00:00",
       "estimated_quantity": null,
       "seller_feedback_pct": 99.9,
-      "seller_feedback_score": 955460,
+      "seller_feedback_score": 955516,
       "snkr_ref_hkd": 4358.0,
       "snkr_ref_jpy": 90000,
       "snkr_last_sold_hkd": 4358.0,
       "snkr_last_sold_jpy": 90000,
+      "snkr_last_sold_date": "2026-12-24",
       "spread_hkd": 392.0,
       "spread_pct": 9.0
+    },
+    {
+      "card_name": "PSA 10 M Charizard Ex 011/072 Starter Pack 20th - Pokemon Japanese XY",
+      "series": "JP PSA 10 · 011/072",
+      "search_key": "011/072",
+      "ebay_url": "https://www.ebay.com/itm/147744550895?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1",
+      "snkr_url": "https://snkrdunk.com/apparels/91488",
+      "snkr_price_type": "SOLD",
+      "listing_type": "BIN",
+      "image_url": "https://i.ebayimg.com/images/g/AjkAAeSwJuxrL2qQ/s-l225.jpg",
+      "ebay_item_id": "147744550895",
+      "ebay_current_hkd": 7054.0,
+      "ebay_shipping_hkd": 0.0,
+      "shipping_estimated": false,
+      "shipping_unknown": false,
+      "bids_count": 0,
+      "hours_left": null,
+      "item_end_time": null,
+      "estimated_quantity": null,
+      "seller_feedback_pct": 0.0,
+      "seller_feedback_score": 0,
+      "snkr_ref_hkd": 7747.0,
+      "snkr_ref_jpy": 160000,
+      "snkr_last_sold_hkd": 7747.0,
+      "snkr_last_sold_jpy": 160000,
+      "snkr_last_sold_date": "2026-12-25",
+      "spread_hkd": 693.0,
+      "spread_pct": 8.9
     }
   ],
   "historical_deals": [
@@ -3302,7 +3436,8 @@
       "ebay_winning_bid_hkd": 14109,
       "ebay_winning_bid_usd": 1800.05,
       "sold_source": "SOLD (API_GET_ITEM, 1 bids)",
-      "threads_sold_post": "幫你搵低水 PTCG！\n✅ eBay 結標紀錄｜#307\n卡款：2003 POKEMON JAPANESE ADV-P PROMO MCDONALD'S #004 TORCHIC PSA 10 (004/ADV-P) PSA 10\n成交價：HK$14,109（US$1,800.05）\nSNKR：HK$15,972\n價差：-11%（平 HK$1,816）\n狀態：已於 12/25 結標"
+      "threads_sold_post": "幫你搵低水 PTCG！\n✅ eBay 結標紀錄｜#307\n卡款：2003 POKEMON JAPANESE ADV-P PROMO MCDONALD'S #004 TORCHIC PSA 10 (004/ADV-P) PSA 10\n成交價：HK$14,109（US$1,800.05）\nSNKR：HK$15,972\n價差：-11%（平 HK$1,816）\n狀態：已於 12/25 結標",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2006 POKEMON JAPANESE HOLON PHANTOMS 1ST EDITION #041 PIKACHU PSA 10",
@@ -4118,7 +4253,8 @@
       "ebay_winning_bid_hkd": 3416,
       "ebay_winning_bid_usd": 435.95,
       "sold_source": "SOLD (API_GET_ITEM, 8 bids)",
-      "threads_sold_post": "幫你搵低水 PTCG！\n✅ eBay 結標紀錄｜#304\n卡款：2009 POKEMON JAPANESE BEAT OF THE FRONTIER 1ST EDITION #033 MILOTIC PS (#033) PSA 10\n成交價：HK$3,416（US$435.95）\nSNKR：HK$6,295\n價差：-45%（平 HK$2,832）\n狀態：已於 12/24 結標"
+      "threads_sold_post": "幫你搵低水 PTCG！\n✅ eBay 結標紀錄｜#304\n卡款：2009 POKEMON JAPANESE BEAT OF THE FRONTIER 1ST EDITION #033 MILOTIC PS (#033) PSA 10\n成交價：HK$3,416（US$435.95）\nSNKR：HK$6,295\n價差：-45%（平 HK$2,832）\n狀態：已於 12/24 結標",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2022 POKEMON JAPANESE S-P PROMO #323 FULL ART/PIKACHU PSA 10",
@@ -5410,7 +5546,8 @@
       "ebay_winning_bid_hkd": 6343,
       "ebay_winning_bid_usd": 809.95,
       "sold_source": "SOLD (API_GET_ITEM, 35 bids)",
-      "threads_sold_post": "幫你搵低水 PTCG！\n✅ eBay 結標紀錄｜#303\n卡款：2008 POKEMON JAPANESE GALACTIC'S CONQUEST #036 AMPHAROS-HOLO 1ST ED. P (#036) PSA 10\n成交價：HK$6,343（US$809.95）\nSNKR：HK$9,783\n價差：-34%（平 HK$3,283）\n狀態：已於 12/22 結標"
+      "threads_sold_post": "幫你搵低水 PTCG！\n✅ eBay 結標紀錄｜#303\n卡款：2008 POKEMON JAPANESE GALACTIC'S CONQUEST #036 AMPHAROS-HOLO 1ST ED. P (#036) PSA 10\n成交價：HK$6,343（US$809.95）\nSNKR：HK$9,783\n價差：-34%（平 HK$3,283）\n狀態：已於 12/22 結標",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2021 Pokemon Japanese SWSH Blue Sky Stream #076 FA Rayquaza V PSA 10 G",
@@ -9592,7 +9729,8 @@
       "ebay_winning_bid_hkd": 3408,
       "ebay_winning_bid_usd": 434.97,
       "sold_source": "SOLD (API_GET_ITEM, 17 bids)",
-      "threads_sold_post": "幫你搵低水 PTCG！\n✅ eBay 結標紀錄｜#297\n卡款：2023 POKEMON JPN WCS23-WORLD CHAMPIONSHIPS YOKOHAMA DECK #001 PIKACHU  (#001) PSA 10\n成交價：HK$3,408（US$434.97）\nSNKR：HK$3,464\n價差：-0%（平 HK$9）\n狀態：已於 12/20 結標"
+      "threads_sold_post": "幫你搵低水 PTCG！\n✅ eBay 結標紀錄｜#297\n卡款：2023 POKEMON JPN WCS23-WORLD CHAMPIONSHIPS YOKOHAMA DECK #001 PIKACHU  (#001) PSA 10\n成交價：HK$3,408（US$434.97）\nSNKR：HK$3,464\n價差：-0%（平 HK$9）\n狀態：已於 12/20 結標",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2018 Pokemon Japanese Pretend Boss Pikachu Rockets Ambition #195/SM-P ",
@@ -10544,7 +10682,8 @@
       "ebay_winning_bid_hkd": 15474,
       "ebay_winning_bid_usd": 1974.96,
       "sold_source": "SOLD (API_GET_ITEM, 33 bids)",
-      "threads_sold_post": "幫你搵低水 PTCG！\n✅ eBay 結標紀錄｜#269\n卡款：2006 POKEMON JAPANESE HOLON PHANTOMS 1ST EDITION #041 PIKACHU PSA 10 (#041) PSA 10\n成交價：HK$15,474（US$1,974.96）\nSNKR：HK$19,622\n價差：-21%（平 HK$4,101）\n狀態：已於 12/19 結標"
+      "threads_sold_post": "幫你搵低水 PTCG！\n✅ eBay 結標紀錄｜#269\n卡款：2006 POKEMON JAPANESE HOLON PHANTOMS 1ST EDITION #041 PIKACHU PSA 10 (#041) PSA 10\n成交價：HK$15,474（US$1,974.96）\nSNKR：HK$19,622\n價差：-21%（平 HK$4,101）\n狀態：已於 12/19 結標",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2021 POKEMON JAPANESE S-P PROMO POKEMON STAMP BOX #227 FULL ART/PIKACH",
@@ -12095,7 +12234,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2016 POKEMON JAPANESE XY-P PROMO #232 RAYQUAZA PSA 10",
@@ -13013,7 +13153,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2016 POKEMON JAPANESE XY-P PROMO #232 RAYQUAZA PSA 10",
@@ -14801,7 +14942,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "1999 POKEMON JAPANESE CD PROMO #009 BLASTOISE PSA 10",
@@ -15320,7 +15462,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2008 POKEMON JAPANESE BONDS TO THE END OF TIME 1ST EDITION #070 SNORLA",
@@ -15646,7 +15789,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 14109,
       "ebay_winning_bid_usd": 1800.05,
-      "sold_source": "SOLD (API_GET_ITEM, 1 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 1 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2002 POKEMON JAPANESE WIND FROM THE SEA 1ST EDITION #071 TYRANITAR-HOL",
@@ -16751,7 +16895,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2009 POKEMON JAPANESE MELEE! POKEMON SCRAMBLE #008 ZAPDOS PSA 10",
@@ -17270,7 +17415,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "1996 Pokemon JPN Bandai Carddass Vending Vulpix #37 PSA 10 POP 27",
@@ -17303,7 +17449,8 @@
       "below_snkr_ref": false,
       "ebay_winning_bid_hkd": 27425,
       "ebay_winning_bid_usd": 3499.96,
-      "sold_source": "SOLD (API_GET_ITEM, 21 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 21 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2006 POKEMON JAPANESE DRAGON FRONTIERS 1ST EDITION #035 TRAPINCH PSA 1",
@@ -17335,7 +17482,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2025 POKEMON JAPANESE MC-START DECK 100 BATTLE COLLECTION #764 PIKACHU",
@@ -17497,7 +17645,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2008 POKEMON JAPANESE BONDS TO THE END OF TIME #042 ALAKAZAM 4 LV.X-HO",
@@ -17627,7 +17776,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 3416,
       "ebay_winning_bid_usd": 435.95,
-      "sold_source": "SOLD (API_GET_ITEM, 8 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 8 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2010 POKEMON JAPANESE L-P PROMO HG & SS SPECIAL PACK #045 LATIAS-HOLO ",
@@ -17790,7 +17940,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2017 Best of XY Eevee 100/171 Reverse Holo JPN Pokemon Card PSA 10 Gem",
@@ -17854,7 +18005,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2009 POKEMON JAPANESE ADVENT OF ARCEUS 1ST EDITION #043 GENGAR LV.X-HO",
@@ -18241,7 +18393,8 @@
       "below_snkr_ref": false,
       "ebay_winning_bid_hkd": 9370,
       "ebay_winning_bid_usd": 1196.11,
-      "sold_source": "SOLD (API_GET_ITEM, 38 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 38 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2015 Pokemon Poncho Wearing Pikachu 203/XY-P Japanese Mega Campaign PS",
@@ -18339,7 +18492,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2024 Pokemon SV8a JP Special Art Rare #217 Umbreon Ex PSA 10",
@@ -18635,7 +18789,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 11852,
       "ebay_winning_bid_usd": 1512.95,
-      "sold_source": "SOLD (API_GET_ITEM, 2 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 2 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "1998 POKEMON JAPANESE VENDING SERIES 1 #4 CHARMANDER PSA 10",
@@ -18700,7 +18855,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 3948,
       "ebay_winning_bid_usd": 503.98,
-      "sold_source": "SOLD (API_GET_ITEM, 44 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 44 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2009 POKEMON JAPANESE BEAT OF THE FRONTIER #078 RAYQUAZA C-HOLO PSA 10",
@@ -18732,7 +18888,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2002 POKEMON JAPANESE MCDONALD'S #018 LARVITAR-HOLO PSA 10",
@@ -18894,7 +19051,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2009 POKEMON JAPANESE MOVIE COMMEMORATION RANDOM PACK #017 MEOWTH M PS",
@@ -18926,7 +19084,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2012 POKEMON JAPANESE BLACK & WHITE PLASMA GALE #074 FULL ART/LUGIA EX",
@@ -19219,7 +19378,8 @@
       "below_snkr_ref": false,
       "ebay_winning_bid_hkd": 5484,
       "ebay_winning_bid_usd": 700.05,
-      "sold_source": "SOLD (API_GET_ITEM, 1 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 1 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2019 POKEMON JPN SM-P PROMO POKEMON CENTER KYOTO #325 TEA PARTY PIKACH",
@@ -19510,7 +19670,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2008 POKEMON JPN BONDS TO THE END OF TIME 1ST ED #073 FLYGON LV.X-HOLO",
@@ -19641,7 +19802,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 19584,
       "ebay_winning_bid_usd": 2499.97,
-      "sold_source": "SOLD (API_GET_ITEM, 1 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 1 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2002 POKEMON JAPANESE THEATER LIMITED VS #003 MISTY'S POLITOED PSA 10",
@@ -19804,7 +19966,8 @@
       "below_snkr_ref": false,
       "ebay_winning_bid_hkd": 3408,
       "ebay_winning_bid_usd": 435.04,
-      "sold_source": "SOLD (API_GET_ITEM, 1 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 1 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2002 POKEMON JAPANESE SPLIT EARTH 1ST EDITION #026 VAPOREON PSA 10",
@@ -19869,7 +20032,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2019 POKEMON JPN SM-P PROMO POKEMON CENTER KYOTO #325 TEA PARTY PIKACH",
@@ -19934,7 +20098,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 13764,
       "ebay_winning_bid_usd": 1757.02,
-      "sold_source": "SOLD (API_GET_ITEM, 6 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 6 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2012 POKEMON JAPANESE BLACK & WHITE DRAGON SELECTION 1ST ED #010 LATIO",
@@ -20162,7 +20327,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2019 POKEMON JAPANESE SM-P PROMO #392 PLAYING IN THE SEA PIKACHU PSA 1",
@@ -20195,7 +20361,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 3196,
       "ebay_winning_bid_usd": 407.98,
-      "sold_source": "SOLD (API_GET_ITEM, 14 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 14 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2001 POKEMON JAPANESE VS 1ST EDITION #098 LANCE'S GYARADOS PSA 10",
@@ -20356,7 +20523,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2002 POKEMON JAPANESE WIND FROM THE SEA 1ST EDITION #073 STEELIX-HOLO ",
@@ -20453,7 +20621,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 3173,
       "ebay_winning_bid_usd": 405.04,
-      "sold_source": "SOLD (API_GET_ITEM, 36 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 36 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2015 POKEMON JAPANESE LEGENDARY SHINE COLLECTION 1ST ED #008 PIKACHU E",
@@ -20584,7 +20753,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2001 POKEMON JAPANESE DARK ESPEON #196 NEO 4 PSA10 GEM MINT # 15421221",
@@ -20876,7 +21046,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 7440,
       "ebay_winning_bid_usd": 950.03,
-      "sold_source": "SOLD (API_GET_ITEM, 46 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 46 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2008 POKEMON JAPANESE GALACTIC'S CONQUEST #036 AMPHAROS-HOLO 1ST ED. P",
@@ -20909,7 +21080,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 6343,
       "ebay_winning_bid_usd": 809.95,
-      "sold_source": "SOLD (API_GET_ITEM, 35 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 35 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2003 Pokemon Japanese Expansion Pack #036 Chansey Ex Holo PSA 10 GEM M",
@@ -20942,7 +21114,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 8903,
       "ebay_winning_bid_usd": 1136.85,
-      "sold_source": "SOLD (API_GET_ITEM, 34 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 34 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "PSA 10 Rayquaza Spirit Link 2015 Japanese XY-P Promo Holo Trainer 126/",
@@ -20974,7 +21147,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2024 Pokemon SV8a JP Special Art Rare #217 Umbreon Ex PSA 10 GEM MINT",
@@ -21106,7 +21280,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 43855,
       "ebay_winning_bid_usd": 5599.96,
-      "sold_source": "SOLD (API_GET_ITEM, 51 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 51 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2022 Pokemon Japanese SWSH VSTAR Universe #205 FA Pikachu PSA 10",
@@ -21403,7 +21578,8 @@
       "below_snkr_ref": false,
       "ebay_winning_bid_hkd": 3923,
       "ebay_winning_bid_usd": 500.94,
-      "sold_source": "SOLD (API_GET_ITEM, 58 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 58 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2009 POKEMON JAPANESE SOULSILVER COLLECTION 1ST EDITION #037 CROBAT-HO",
@@ -21822,7 +21998,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2015 POKEMON JAPANESE XY BANDIT RING 1ST EDITION #021 GYARADOS-HOLO PS",
@@ -22017,7 +22194,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "TYRANITAR PSA 10 2001 POKEMON JAPANESE EXPEDITION #127 1ST EDITION HOL",
@@ -22246,7 +22424,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 16012,
       "ebay_winning_bid_usd": 2043.57,
-      "sold_source": "SOLD (API_GET_ITEM, 35 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 35 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "Full-Art Mew Pokemon 2016 CP5 Dream Shine Collection 1st Japanese 017/",
@@ -22278,7 +22457,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "POKEMON Umbreon ex 2024 SV8a JP #217 Special Art Rare PSA 10",
@@ -22410,7 +22590,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 3761,
       "ebay_winning_bid_usd": 480.01,
-      "sold_source": "SOLD (API_GET_ITEM, 5 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 5 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "POKEMON Team Japan's Pikachu 2014 XY JP #050 New Mon Promo PSA 10",
@@ -22670,7 +22851,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 8431,
       "ebay_winning_bid_usd": 1076.03,
-      "sold_source": "SOLD (API_GET_ITEM, 29 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 29 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2019 Pokemon Japanese SM Promo Pokemon Center Kyoto 325 Tea Party Pika",
@@ -22868,7 +23050,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 27817,
       "ebay_winning_bid_usd": 3550.22,
-      "sold_source": "SOLD (API_GET_ITEM, 26 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 26 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2001 POKEMON JAPANESE EXPEDITION #099 ARBOK 1ST EDITION HOLO PSA 10 96",
@@ -22901,7 +23084,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 4419,
       "ebay_winning_bid_usd": 563.99,
-      "sold_source": "SOLD (API_GET_ITEM, 54 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 54 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2001 POKEMON JAPANESE EXPEDITION #106 TYPHLOSION 1ST EDITION HOLO PSA ",
@@ -22999,7 +23183,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "Pokemon PSA 10 Gyarados EX UR 2015 089/080 XY9 1ST ED. Japanese",
@@ -23032,7 +23217,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 12254,
       "ebay_winning_bid_usd": 1563.95,
-      "sold_source": "SOLD (API_GET_ITEM, 26 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 26 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "Pokemon PSA 10 Slowpoke Holo 2002 014/018 McDonald's Japanese",
@@ -23065,7 +23251,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 12740,
       "ebay_winning_bid_usd": 1625.97,
-      "sold_source": "SOLD (API_GET_ITEM, 56 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 56 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2017 POKEMON JAPANESE THE BEST OF XY #176 FULL ART/M LUCARIO EX PSA 10",
@@ -23426,7 +23613,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 6973,
       "ebay_winning_bid_usd": 889.95,
-      "sold_source": "SOLD (API_GET_ITEM, 36 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 36 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2009 POKEMON JAPANESE L-P PROMO RANDOM BASIC PACK #004 GYARADOS-HOLO P",
@@ -23459,7 +23647,8 @@
       "below_snkr_ref": false,
       "ebay_winning_bid_hkd": 23114,
       "ebay_winning_bid_usd": 2949.98,
-      "sold_source": "SOLD (API_GET_ITEM, 20 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 20 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2001 POKEMON JAPANESE WEB #009 WARTORTLE PSA 10",
@@ -24014,7 +24203,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2018 POKEMON JAPANESE SM-P PROMO #276 PIKACHU-HOLO PSA 10",
@@ -24047,7 +24237,8 @@
       "below_snkr_ref": false,
       "ebay_winning_bid_hkd": 4897,
       "ebay_winning_bid_usd": 624.99,
-      "sold_source": "SOLD (API_GET_ITEM, 15 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 15 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2002 POKEMON JAPANESE MCDONALD'S #003 CHIKORITA-HOLO PSA 10",
@@ -24080,7 +24271,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 8031,
       "ebay_winning_bid_usd": 1024.98,
-      "sold_source": "SOLD (API_GET_ITEM, 38 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 38 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2010 POKEMON JAPANESE REVIVING LEGENDS 1ST EDITION #048 SCIZOR-HOLO PS",
@@ -24243,7 +24435,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 3996,
       "ebay_winning_bid_usd": 510.0,
-      "sold_source": "SOLD (API_GET_ITEM, 28 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 28 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2010 POKEMON JAPANESE CLASH AT THE SUMMIT #045 MACHAMP-REVERSE FOIL PS",
@@ -24536,7 +24729,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "Pokemon PSA 10 Mimikyu Promo 2016 009/SM-P Toys R Us SM GX Starter Jap",
@@ -24700,7 +24894,8 @@
       "below_snkr_ref": false,
       "ebay_winning_bid_hkd": 9990,
       "ebay_winning_bid_usd": 1275.0,
-      "sold_source": "SOLD (API_GET_ITEM, 15 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 15 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2019 POKEMON JAPANESE SM-P PROMO #365 FULL ART/ARMORED MEWTWO PSA 10",
@@ -24799,7 +24994,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 5602,
       "ebay_winning_bid_usd": 714.97,
-      "sold_source": "SOLD (API_GET_ITEM, 36 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 36 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2001 POKEMON JAPANESE EXPEDITION 1ST EDITION #121 MACHAMP-HOLO PSA 10",
@@ -25127,7 +25323,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 13908,
       "ebay_winning_bid_usd": 1775.04,
-      "sold_source": "SOLD (API_GET_ITEM, 34 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 34 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "PSA 10 - 1st Ed Mew #016 Mythical & Legendary Dream Shine Collection  ",
@@ -25554,7 +25751,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 17172,
       "ebay_winning_bid_usd": 2191.7,
-      "sold_source": "SOLD (API_GET_ITEM, 31 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 31 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "Pokemon Card PSA 10 Pretend Magikarp Pikachu 150/XY-P Poncho Promo Hol",
@@ -25587,7 +25785,8 @@
       "below_snkr_ref": false,
       "ebay_winning_bid_hkd": 100069,
       "ebay_winning_bid_usd": 12772.05,
-      "sold_source": "SOLD (API_GET_ITEM, 28 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 28 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "Pokemon Card PSA 10 Mew 010/016 Melee! Pokemon Scramble Japanese GEM M",
@@ -25752,7 +25951,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 6254,
       "ebay_winning_bid_usd": 798.21,
-      "sold_source": "SOLD (API_GET_ITEM, 13 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 13 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "Pokemon Card PSA 10 Shaymin EX 212/XY-P Premium Pokekyun Set Japanese ",
@@ -25817,7 +26017,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "Pokemon Card PSA 10 Pikachu 369/SM-P Together With The Wind JPN Promo",
@@ -25850,7 +26051,8 @@
       "below_snkr_ref": false,
       "ebay_winning_bid_hkd": 10607,
       "ebay_winning_bid_usd": 1353.8,
-      "sold_source": "SOLD (API_GET_ITEM, 33 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 33 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2018 Pokemon Japanese SM-P Promo #200 Pikachu Holo Friendly Shop PSA 1",
@@ -25947,7 +26149,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2002 POKEMON JAPANESE SPLIT EARTH 1ST EDITION #065 EEVEE PSA 10",
@@ -26271,7 +26474,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 2991,
       "ebay_winning_bid_usd": 381.75,
-      "sold_source": "SOLD (API_GET_ITEM, 63 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 63 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2018 Pokemon Japanese SM Promo Munch A Retrospective #288/SM-P Pikachu",
@@ -26304,7 +26508,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 80700,
       "ebay_winning_bid_usd": 10299.94,
-      "sold_source": "SOLD (API_GET_ITEM, 25 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 25 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "Pokemon Psyduck Japanese Munch Scream Promo 286/SM-P PSA 10 Gem Mint 2",
@@ -26534,7 +26739,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 18397,
       "ebay_winning_bid_usd": 2348.05,
-      "sold_source": "SOLD (API_GET_ITEM, 33 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 33 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2018 Pokemon SM-P Promos Cherry Blossom Afro Pikachu #211/SM-P PSA 10 ",
@@ -26730,7 +26936,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 36441,
       "ebay_winning_bid_usd": 4651.05,
-      "sold_source": "SOLD (API_GET_ITEM, 61 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 61 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2018 POKEMON JAPANESE SM-P PROMO #297 FULL ART/EEVEE & SNORLAX GX PSA ",
@@ -26795,7 +27002,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "1999 POKEMON JAPANESE GYM 2 #6 BLAINE'S CHARIZARD-HOLO PSA 10",
@@ -26926,7 +27134,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 4466,
       "ebay_winning_bid_usd": 570.01,
-      "sold_source": "SOLD (API_GET_ITEM, 27 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 27 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2015 POKEMON JAPANESE XY-P PROMO DOUBLE CRISIS COMBINI #109 MUDKIP PSA",
@@ -27122,7 +27331,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2015 POKEMON JAPANESE XY-P PROMO COROCORO #123 RAYQUAZA EX PSA 10",
@@ -27253,7 +27463,8 @@
       "below_snkr_ref": false,
       "ebay_winning_bid_hkd": 4466,
       "ebay_winning_bid_usd": 570.01,
-      "sold_source": "SOLD (API_GET_ITEM, 36 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 36 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2002 POKEMON JAPANESE P PROMO JR POKEMON HAPPY ADVENTURE RALLY #045 PI",
@@ -27351,7 +27562,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2002 POKEMON JAPANESE THEATER LIMITED VS #011 ALTO MARE'S LATIAS-HOLO ",
@@ -27383,7 +27595,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2021 POKEMON JAPANESE S-P PROMO POKEMON STAMP BOX #226 FULL ART/CRAMOR",
@@ -27578,7 +27791,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2015 POKEMON JAPANESE XY-P PROMO HOLO #150 PRETEND MAGIKARP PIKACHU PS",
@@ -27611,7 +27825,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 86194,
       "ebay_winning_bid_usd": 11001.15,
-      "sold_source": "SOLD (API_GET_ITEM, 10 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 10 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2001 POKEMON JAPANESE EXPEDITION 1ST EDITION #098 BUTTERFREE-HOLO PSA ",
@@ -27935,7 +28150,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2003 POKEMON JAPANESE T PROMO VOL. 21 #022/T IMAKUNI?'S WHISMUR PSA 10",
@@ -27967,7 +28183,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2003 POKEMON JAPANESE T PROMO VOL. 21 #024/T IMAKUNI?'S EXPLOUD EX PSA",
@@ -27999,7 +28216,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2008 POKEMON JAPANESE DP-P PROMO SPRING BATTLE ROAD #095 PIKACHU-HOLO ",
@@ -28065,7 +28283,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 2899,
       "ebay_winning_bid_usd": 370.01,
-      "sold_source": "SOLD (API_GET_ITEM, 20 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 20 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "1999 POKEMON JAPANESE GYM 2 #130 GIOVANNI'S GYARADOS-HOLO PSA 10",
@@ -28227,7 +28446,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2003 POKEMON JAPANESE T PROMO VOL. 21 #023/T IMAKUNI?'S LOUDRED PSA 10",
@@ -28325,7 +28545,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 31935,
       "ebay_winning_bid_usd": 4075.94,
-      "sold_source": "SOLD (API_GET_ITEM, 33 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 33 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2017 Pokemon SM-P Promos Pikachu #068/SM-P PSA 10 GEM MINT",
@@ -28358,7 +28579,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 19000,
       "ebay_winning_bid_usd": 2425.02,
-      "sold_source": "SOLD (API_GET_ITEM, 54 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 54 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "1999 POKEMON JAPANESE CD PROMO #009 BLASTOISE PSA 10",
@@ -28391,7 +28613,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 11165,
       "ebay_winning_bid_usd": 1425.02,
-      "sold_source": "SOLD (API_GET_ITEM, 5 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 5 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2008 POKEMON JAPANESE GALACTIC'S CONQUEST 1ST EDITION #051 GIRATINA-HO",
@@ -28423,7 +28646,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2021 POKEMON JAPANESE S-P PROMO POKEMON STAMP BOX #227 FULL ART/PIKACH",
@@ -28687,7 +28911,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 3408,
       "ebay_winning_bid_usd": 434.97,
-      "sold_source": "SOLD (API_GET_ITEM, 17 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 17 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2021 POKEMON JAPANESE S-P PROMO POKEMON STAMP BOX #227 FULL ART/PIKACH",
@@ -28786,7 +29011,8 @@
       "below_snkr_ref": false,
       "ebay_winning_bid_hkd": 14902,
       "ebay_winning_bid_usd": 1901.98,
-      "sold_source": "SOLD (API_GET_ITEM, 61 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 61 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "Pokémon TCG Charizard ex SV2a Card 151 JP SAR Foil 201/165 PSA 10",
@@ -28883,7 +29109,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "The Pokémon Company Dragonite Game Boy Promo Holo #149 (Japanese), PSA",
@@ -28948,7 +29175,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 3562,
       "ebay_winning_bid_usd": 454.62,
-      "sold_source": "SOLD (API_GET_ITEM, 24 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 24 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "Pokemon Venusaur Holo 1999 CD Promo Japanese No.003 PSA 10 Gem Mint Ho",
@@ -29012,7 +29240,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2023 POKEMON JPN WCS23 WORLD CHAMPIONSHIP YOKOHAMA DECK #001 PIKACHU E",
@@ -29044,7 +29273,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "PSA 10 GEM MT 2021 Pokemon JPN Gengar VMAX E SGG 020/019 HIGH-CLS.DK",
@@ -29143,7 +29373,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 2703,
       "ebay_winning_bid_usd": 344.99,
-      "sold_source": "SOLD (API_GET_ITEM, 17 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 17 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2021 POKEMON JAPANESE SWORD & SHIELD EEVEE HEROES #085 FULL ART/UMBREO",
@@ -29175,7 +29406,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2024 Pokemon Japanese SV8a Terastal Fest ex SAR #217 Umbreon ex PSA 10",
@@ -29241,7 +29473,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 3897,
       "ebay_winning_bid_usd": 497.38,
-      "sold_source": "SOLD (API_GET_ITEM, 22 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 22 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2020 Pokemon Japanese Promo Pokemon Center Kanazawa Pikachu #147/S-P P",
@@ -29566,7 +29799,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2002 Pokemon Japanese Promo Pichu 045/P JR Rally PSA 10 GEM MINT Vinta",
@@ -29630,7 +29864,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2009 POKEMON JAPANESE MOVIE COMMEMORATION RANDOM PACK #020 ARCEUS PSA ",
@@ -29663,7 +29898,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 3894,
       "ebay_winning_bid_usd": 496.99,
-      "sold_source": "SOLD (API_GET_ITEM, 6 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 6 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2025 POKEMON JAPANESE MC-START DECK 100 BATTLE COLLECTION #764 PIKACHU",
@@ -29728,7 +29964,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 23897,
       "ebay_winning_bid_usd": 3049.99,
-      "sold_source": "SOLD (API_GET_ITEM, 21 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 21 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2010 POKEMON JAPANESE LOST LINK #028 SNORLAX-HOLO PSA 10",
@@ -29793,7 +30030,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 8031,
       "ebay_winning_bid_usd": 1025.0,
-      "sold_source": "SOLD (API_GET_ITEM, 8 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 8 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2009 POKEMON JAPANESE SHAYMIN LV.X COLLECTION PACK #003 SHAYMIN LV.X-H",
@@ -29858,7 +30096,8 @@
       "below_snkr_ref": false,
       "ebay_winning_bid_hkd": 3565,
       "ebay_winning_bid_usd": 455.0,
-      "sold_source": "SOLD (API_GET_ITEM, 25 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 25 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2017 POKEMON JAPANESE SM-P PROMO #125 UMBREON GX PSA 10",
@@ -30152,7 +30391,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2013 POKEMON JAPANESE XY-P PROMO CLASSROOM PARTICIPATION PRIZE #1 PIKA",
@@ -30316,7 +30556,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 3369,
       "ebay_winning_bid_usd": 429.99,
-      "sold_source": "SOLD (API_GET_ITEM, 34 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 34 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2015 POKEMON JAPANESE XY-P PROMO COROCORO #123 RAYQUAZA EX PSA 10",
@@ -30349,7 +30590,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 3173,
       "ebay_winning_bid_usd": 404.97,
-      "sold_source": "SOLD (API_GET_ITEM, 17 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 17 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2009 POKEMON JAPANESE SHAYMIN LV.X COLLECTION PACK #011 EEVEE-HOLO PSA",
@@ -30447,7 +30689,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2008 POKEMON JAPANESE BONDS TO THE END OF TIME #042 ALAKAZAM 4 LV.X-HO",
@@ -30675,7 +30918,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2006 POKEMON JAPANESE HOLON PHANTOMS 1ST EDITION #041 PIKACHU PSA 10",
@@ -30708,7 +30952,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 15474,
       "ebay_winning_bid_usd": 1974.96,
-      "sold_source": "SOLD (API_GET_ITEM, 33 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 33 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2025 POKEMON JAPANESE MC-START DECK 100 BATTLE COLLECTION #764 PIKACHU",
@@ -30806,7 +31051,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2014 POKEMON JAPANESE XY PHANTOM GATE 1ST EDITION #034 M GENGAR EX PSA",
@@ -30905,7 +31151,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 6111,
       "ebay_winning_bid_usd": 780.03,
-      "sold_source": "SOLD (API_GET_ITEM, 28 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 28 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "Pokemon TCG Sm2l Alolan Moonlight Mallow Full Art Holo 055/050 Japanes",
@@ -30937,7 +31184,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "Pokemon PSA 10 Mew ex 205/165 Sv2a 151 Special Art Rare Holo Japanese",
@@ -30969,7 +31217,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "1999 POKEMON JAPANESE GYM 2 #53 GIOVANNI'S PERSIAN-HOLO PSA 10 W/ Swir",
@@ -31067,7 +31316,8 @@
       "below_snkr_ref": false,
       "ebay_winning_bid_hkd": 3173,
       "ebay_winning_bid_usd": 405.01,
-      "sold_source": "SOLD (API_GET_ITEM, 15 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 15 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "Pokémon TCG 2014 Japanese XY Promo Cosplay Pikachu 099/XY-P PSA 10",
@@ -31198,7 +31448,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 4395,
       "ebay_winning_bid_usd": 560.99,
-      "sold_source": "SOLD (API_GET_ITEM, 8 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 8 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2019 POKEMON FA/ARMORED MEWTWO MEWTWO STRIKES BACK-EVO. JP SM-P #365 P",
@@ -31262,7 +31513,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2001 Pokemon Japanese Neo 4 #149 Light Dragonite Holo PSA 10 GEM MINT",
@@ -31328,7 +31580,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 2742,
       "ebay_winning_bid_usd": 350.0,
-      "sold_source": "SOLD (API_GET_ITEM, 15 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 15 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2025 Pokemon SV11W Japanese BW Rare #174 Reshiram ex PSA 10 GEM MINT",
@@ -31361,7 +31614,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 4231,
       "ebay_winning_bid_usd": 540.06,
-      "sold_source": "SOLD (API_GET_ITEM, 23 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 23 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "PSA 10 POLITOED 2002 Pokemon Japanese Split Earth 1st Edition HOLO #03",
@@ -31621,7 +31875,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2001 POKEMON JAPANESE VS 1ST EDITION #092 KAREN'S HOUNDOOM PSA 10",
@@ -31717,7 +31972,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2001 POKEMON JAPANESE WEB 1ST EDITION #012 SLOWPOKE PSA 10",
@@ -31749,7 +32005,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2001 POKEMON JAPANESE WEB 1ST EDITION #006 GROWLITHE PSA 10",
@@ -31781,7 +32038,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2001 POKEMON JAPANESE EXPEDITION 1ST EDITION #086 MEWTWO PSA 10",
@@ -31813,7 +32071,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2001 POKEMON JAPANESE E-STARTER DECK 1ST EDITION #010 CHARMANDER PSA 1",
@@ -31975,7 +32234,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2002 POKEMON JAPANESE THEATER LIMITED VS #009 ALTO MARE'S AERODACTYL P",
@@ -32007,7 +32267,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2001 POKEMON JAPANESE VS 1ST EDITION #048 CLAIR'S GYARADOS PSA 10",
@@ -32039,7 +32300,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2002 POKEMON JAPANESE SPLIT EARTH #035 RAICHU-HOLO PSA 10",
@@ -32428,7 +32690,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2001 POKEMON JAPANESE VS 1ST EDITION #093 ROCKET'S WOBBUFFET-HOLO PSA ",
@@ -32525,7 +32788,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2008 POKEMON JAPANESE DP-P PROMO SPRING BATTLE ROAD #095 PIKACHU-HOLO ",
@@ -32623,7 +32887,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 2938,
       "ebay_winning_bid_usd": 375.02,
-      "sold_source": "SOLD (API_GET_ITEM, 33 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 33 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2012 POKEMON JAPANESE BW-P PROMO GYM CHALLENGE #124 BULBASAUR PSA 10",
@@ -32655,7 +32920,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2006 POKEMON JAPANESE HOLON PHANTOMS 1ST EDITION #028 VILEPLUME-HOLO P",
@@ -32687,7 +32953,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2001 Pokemon JPN Expedition Tyranitar Holo 1st Edition #127 PSA 10",
@@ -32785,7 +33052,8 @@
       "below_snkr_ref": false,
       "ebay_winning_bid_hkd": 3525,
       "ebay_winning_bid_usd": 449.94,
-      "sold_source": "SOLD (API_GET_ITEM, 2 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 2 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2001 POKEMON JAPANESE VS 1ST EDITION #099 LANCE'S AERODACTYL PSA 10",
@@ -32818,7 +33086,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 6502,
       "ebay_winning_bid_usd": 829.94,
-      "sold_source": "SOLD (API_GET_ITEM, 3 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 3 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2017 POKEMON JAPANESE THE BEST OF XY #183 FULL ART/KAREN PSA 10",
@@ -33046,7 +33315,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 9260,
       "ebay_winning_bid_usd": 1181.98,
-      "sold_source": "SOLD (API_GET_ITEM, 18 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 18 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2019 POKEMON JAPANESE SM-P PROMO #365 FULL ART/ARMORED MEWTWO PSA 10",
@@ -33078,7 +33348,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "1997 POKEMON JAPANESE JUNGLE #143 SNORLAX-HOLO PSA 10",
@@ -33176,7 +33447,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 2711,
       "ebay_winning_bid_usd": 346.04,
-      "sold_source": "SOLD (API_GET_ITEM, 19 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 19 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2009 POKEMON JAPANESE ADVENT OF ARCEUS 1ST EDITION #077 ARCEUS LV.X-HO",
@@ -33209,7 +33481,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 6871,
       "ebay_winning_bid_usd": 877.04,
-      "sold_source": "SOLD (API_GET_ITEM, 25 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 25 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "Pokemon Deoxys ex Constructed Starter Deck 1st Edition Japanese Holo #",
@@ -33274,7 +33547,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 28674,
       "ebay_winning_bid_usd": 3660.06,
-      "sold_source": "SOLD (API_GET_ITEM, 37 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 37 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "Umbreon ex SAR PSA 10 217/187 Terastal Festival sv8a 2024 Pokemon Card",
@@ -33307,7 +33581,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 3219,
       "ebay_winning_bid_usd": 410.89,
-      "sold_source": "SOLD (API_GET_ITEM, 40 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 40 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "PIKACHU 2023 POKEMON 151 JAPANESE 025/165 MASTERBALL REVERSE HOLO PSA ",
@@ -33565,7 +33840,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 11141,
       "ebay_winning_bid_usd": 1421.93,
-      "sold_source": "SOLD (API_GET_ITEM, 4 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 4 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "PSA 10 Mew ex SAR Special Art Rare sv2a Pokemon 151 Japanese 205/165",
@@ -33630,7 +33906,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "GEM MINT Raichu Flight of Legends 1st Edition 038/082 JP Holo 2004 PSA",
@@ -33727,7 +34004,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2021 Pokemon JPN SWSH Gengar VMAX Full Art #020 PSA 10",
@@ -33760,7 +34038,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 14315,
       "ebay_winning_bid_usd": 1827.03,
-      "sold_source": "SOLD (API_GET_ITEM, 28 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 28 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "Charizard 2021 Japanese Holo PSA 10 25th Anniversary Edition #001/025",
@@ -33792,7 +34071,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2021 Pokemon JPN SWSH Gengar VMAX Full Art High-Class Deck #020 PSA 10",
@@ -33858,7 +34138,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 13711,
       "ebay_winning_bid_usd": 1749.95,
-      "sold_source": "SOLD (API_GET_ITEM, 49 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 49 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2018 POKEMON JAPANESE SM-P PROMO #224 PIKACHU PM.CNTR.20TH ANNV.CAMP. ",
@@ -33891,7 +34172,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 5720,
       "ebay_winning_bid_usd": 730.05,
-      "sold_source": "SOLD (API_GET_ITEM, 36 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 36 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2019 Pokemon Japanese SM Promo Pokemon Center Kyoto 325 Tea Party Pika",
@@ -34023,7 +34305,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 13124,
       "ebay_winning_bid_usd": 1675.03,
-      "sold_source": "SOLD (API_GET_ITEM, 27 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 27 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "PSA 10 Rayquaza Spirit Link 2015 Japanese XY-P Promo Holo Trainer 126/",
@@ -34055,7 +34338,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2006 Pokemon JPN D & P Space-Time Creation Gengar #102 PSA 10",
@@ -34088,7 +34372,8 @@
       "below_snkr_ref": false,
       "ebay_winning_bid_hkd": 23897,
       "ebay_winning_bid_usd": 3049.99,
-      "sold_source": "SOLD (API_GET_ITEM, 23 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 23 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2017 P.M. JPN. Sun & Moon S.E.P. Shining Legends Mewtwo GX Full Art #0",
@@ -34121,7 +34406,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 26083,
       "ebay_winning_bid_usd": 3328.99,
-      "sold_source": "SOLD (API_GET_ITEM, 36 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 36 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2021 Pokemon JPN.SWSH Gengar VMAX Full Art, High-Class Deck #020 PSA 1",
@@ -34253,7 +34539,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 6190,
       "ebay_winning_bid_usd": 790.03,
-      "sold_source": "SOLD (API_GET_ITEM, 30 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 30 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2024 Pokemon SV8a JP Special Art Rare #217 Umbreon Ex PSA 10 GEM MINT",
@@ -34286,7 +34573,8 @@
       "below_snkr_ref": false,
       "ebay_winning_bid_hkd": 3714,
       "ebay_winning_bid_usd": 474.02,
-      "sold_source": "SOLD (API_GET_ITEM, 14 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 14 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "Umbreon ex 217/187 SV8a Terastal Fest ex Japanese SAR Holo HP280 PSA 1",
@@ -34318,7 +34606,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "SABRINA'S PSYDUCK PSA 10 1999 POKEMON JAPANESE GYM 2 JP #054 GEM MINT ",
@@ -34450,7 +34739,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 4160,
       "ebay_winning_bid_usd": 530.94,
-      "sold_source": "SOLD (API_GET_ITEM, 20 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 20 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2003 Pokemon JPN Expansion Pack 1st Ed Sneasel ex Holo #046 PSA 10",
@@ -34483,7 +34773,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 6503,
       "ebay_winning_bid_usd": 829.98,
-      "sold_source": "SOLD (API_GET_ITEM, 13 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 13 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2002 Pokemon JPN Mysterious Mountains 1st Ed Crobat Crystal Holo #090 ",
@@ -34549,7 +34840,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 9684,
       "ebay_winning_bid_usd": 1235.98,
-      "sold_source": "SOLD (API_GET_ITEM, 22 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 22 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2021 Pokemon JPN SWSH Gengar VMAX High-Class Deck Full Art #020 PSA 10",
@@ -34615,7 +34907,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 15075,
       "ebay_winning_bid_usd": 1924.03,
-      "sold_source": "SOLD (API_GET_ITEM, 19 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 19 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2005 Pokemon JPN Holon Research Tower Flareon Holo 1st Edition #018 PS",
@@ -34680,7 +34973,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2019 POKEMON JAPANESE SM-P PROMO #365 FULL ART/ARMORED MEWTWO PSA 10",
@@ -34844,7 +35138,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 20136,
       "ebay_winning_bid_usd": 2569.97,
-      "sold_source": "SOLD (API_GET_ITEM, 41 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 41 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2002 POKEMON JAPANESE SPLIT EARTH 1ST EDITION #033 PIKACHU PSA 10",
@@ -34876,7 +35171,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2006 POKEMON JAPANESE HOLON PHANTOMS 1ST EDITION #014 LATIOS-HOLO PSA ",
@@ -34941,7 +35237,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 7130,
       "ebay_winning_bid_usd": 910.01,
-      "sold_source": "SOLD (API_GET_ITEM, 3 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 3 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2007 POKEMON JAPANESE DP-P PROMO DP CARD EXCHANGE #48 PIKACHU-HOLO PSA",
@@ -35168,7 +35465,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2009 POKEMON JAPANESE ADVENT OF ARCEUS 1ST EDITION #017 CHARIZARD-HOLO",
@@ -35234,7 +35532,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 6550,
       "ebay_winning_bid_usd": 835.98,
-      "sold_source": "SOLD (API_GET_ITEM, 4 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 4 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2010 POKEMON JAPANESE CLASH AT THE SUMMIT 1ST EDITION #064 DITTO PSA 1",
@@ -35299,7 +35598,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2015 POKEMON JAPANESE XY-P PROMO #203 PONCHO-WEARING PIKACHU PSA 10",
@@ -35398,7 +35698,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 5406,
       "ebay_winning_bid_usd": 689.97,
-      "sold_source": "SOLD (API_GET_ITEM, 11 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 11 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2001 POKEMON JAPANESE E-STARTER DECK 1ST EDITION #010 CHARMANDER PSA 1",
@@ -35463,7 +35764,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 3628,
       "ebay_winning_bid_usd": 463.04,
-      "sold_source": "SOLD (API_GET_ITEM, 59 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 59 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2001 POKEMON JAPANESE EXPEDITION 1ST EDITION #117 GENGAR-HOLO PSA 10",
@@ -35529,7 +35831,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 4709,
       "ebay_winning_bid_usd": 601.01,
-      "sold_source": "SOLD (API_GET_ITEM, 22 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 22 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2009 POKEMON JAPANESE L-P PROMO RANDOM BASIC PACK #004 GYARADOS-HOLO P",
@@ -35562,7 +35865,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 10969,
       "ebay_winning_bid_usd": 1399.98,
-      "sold_source": "SOLD (API_GET_ITEM, 18 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 18 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2012 POKEMON JAPANESE BW-P PROMO GYM CHALLENGE #167 PSYDUCK PSA 10",
@@ -35627,7 +35931,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2008 POKEMON JAPANESE GALACTIC'S CONQUEST 1ST EDITION #051 GIRATINA-HO",
@@ -35660,7 +35965,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 6425,
       "ebay_winning_bid_usd": 820.03,
-      "sold_source": "SOLD (API_GET_ITEM, 3 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 3 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2016 POKEMON JAPANESE XY-P PROMO UNIQLO T-SHIRT #213 CHARIZARD EX PSA ",
@@ -35692,7 +35998,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2002 POKEMON JAPANESE SPLIT EARTH 1ST EDITION #017 FLAREON-HOLO PSA 10",
@@ -35857,7 +36164,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 4623,
       "ebay_winning_bid_usd": 590.04,
-      "sold_source": "SOLD (API_GET_ITEM, 23 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 23 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "1998 POKEMON JAPANESE VENDING SERIES III #80 SLOWBRO PSA 10",
@@ -36052,7 +36360,8 @@
       "below_snkr_ref": false,
       "ebay_winning_bid_hkd": 8814,
       "ebay_winning_bid_usd": 1124.94,
-      "sold_source": "SOLD (API_GET_ITEM, 8 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 8 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2001 POKEMON JAPANESE EXPEDITION 1ST EDITION #127 TYRANITAR-HOLO PSA 1",
@@ -36151,7 +36460,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 6777,
       "ebay_winning_bid_usd": 864.95,
-      "sold_source": "SOLD (API_GET_ITEM, 16 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 16 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2002 POKEMON JAPANESE P PROMO #028 PICHU BROS. PSA 10",
@@ -36216,7 +36526,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2002 POKEMON JAPANESE THE TOWN ON NO MAP 1ST EDITION #068 UMBREON-HOLO",
@@ -36249,7 +36560,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 47794,
       "ebay_winning_bid_usd": 6099.99,
-      "sold_source": "SOLD (API_GET_ITEM, 43 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 43 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2001 POKEMON JAPANESE VS 1ST EDITION #090 KAREN'S TYRANITAR-HOLO PSA 1",
@@ -36345,7 +36657,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2018 Pokemon SM-P Promos Red's Pikachu #270/SM-P PSA 10 GEM MINT",
@@ -36410,7 +36723,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2009 POKEMON JAPANESE CHARIZARD HALF DECK #002 CHARIZARD G LV.X-HOLO P",
@@ -36604,7 +36918,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 4701,
       "ebay_winning_bid_usd": 599.99,
-      "sold_source": "SOLD (API_GET_ITEM, 1 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 1 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2002 POKEMON JAPANESE WIND FROM THE SEA 1ST EDITION #071 TYRANITAR-HOL",
@@ -36703,7 +37018,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 7334,
       "ebay_winning_bid_usd": 936.04,
-      "sold_source": "SOLD (API_GET_ITEM, 34 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 34 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2004 POKEMON JAPANESE GIFT BOX EMERALD DEOXYS HALF DECK #007 GROUDON-H",
@@ -36768,7 +37084,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2001 POKEMON JAPANESE EXPEDITION 1ST EDITION #116 ALAKAZAM-HOLO PSA 10",
@@ -36833,7 +37150,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 10969,
       "ebay_winning_bid_usd": 1399.98,
-      "sold_source": "SOLD (API_GET_ITEM, 4 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 4 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2001 POKEMON JAPANESE EXPEDITION 1ST EDITION #126 DRAGONITE-HOLO PSA 1",
@@ -36898,7 +37216,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 4395,
       "ebay_winning_bid_usd": 560.94,
-      "sold_source": "SOLD (API_GET_ITEM, 18 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 18 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2018 Pokemon JPN SM-P Gentlemanly Pikachu Pokemon Center Tokyo DX #210",
@@ -37028,7 +37347,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 2977,
       "ebay_winning_bid_usd": 379.96,
-      "sold_source": "SOLD (API_GET_ITEM, 15 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 15 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2008 POKEMON JAPANESE DP-P PROMO MP/DD SPECIAL PACK #105 PALKIA LV.X-H",
@@ -37093,7 +37413,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 6346,
       "ebay_winning_bid_usd": 809.94,
-      "sold_source": "SOLD (API_GET_ITEM, 27 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 27 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2001 POKEMON JAPANESE E-STARTER DECK 1ST EDITION #002 BULBASAUR PSA 10",
@@ -37158,7 +37479,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 4858,
       "ebay_winning_bid_usd": 620.03,
-      "sold_source": "SOLD (API_GET_ITEM, 26 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 26 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "1997 POKEMON JAPANESE ROCKET #82 DARK MAGNETON-HOLO PSA 10",
@@ -37452,7 +37774,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 2648,
       "ebay_winning_bid_usd": 337.97,
-      "sold_source": "SOLD (API_GET_ITEM, 2 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 2 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2016 Pokemon JPN XY Altaria Song Collection/CD Promo #291 PSA 10",
@@ -37746,7 +38069,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 5798,
       "ebay_winning_bid_usd": 740.0,
-      "sold_source": "SOLD (API_GET_ITEM, 31 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 31 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2010 POKEMON JAPANESE REVIVING LEGENDS 1ST EDITION #037 UMBREON-HOLO P",
@@ -37971,7 +38295,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2021 POKEMON JAPANESE S-P PROMO POKEMON STAMP BOX #226 FULL ART/CRAMOR",
@@ -38067,7 +38392,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2002 POKEMON JAPANESE THE TOWN ON NO MAP 1ST EDITION #020 PSYDUCK PSA ",
@@ -38131,7 +38457,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2009 POKEMON JAPANESE CHARIZARD HALF DECK #002 CHARIZARD G LV.X-HOLO P",
@@ -38195,7 +38522,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2010 POKEMON JAPANESE LOST LINK #028 SNORLAX-HOLO PSA 10",
@@ -38324,7 +38652,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2015 POKEMON JAPANESE XY BANDIT RING #021 GYARADOS-HOLO PSA 10",
@@ -38357,7 +38686,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 3267,
       "ebay_winning_bid_usd": 416.97,
-      "sold_source": "SOLD (API_GET_ITEM, 30 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 30 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2016 POKEMON JAPANESE XY-P PROMO UNIQLO T-SHIRT #215 RAYQUAZA PSA 10",
@@ -38423,7 +38753,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 4858,
       "ebay_winning_bid_usd": 620.03,
-      "sold_source": "SOLD (API_GET_ITEM, 20 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 20 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2010 POKEMON JAPANESE CLASH AT THE SUMMIT 1ST EDITION #006 YANMEGA-HOL",
@@ -38489,7 +38820,8 @@
       "below_snkr_ref": false,
       "ebay_winning_bid_hkd": 30557,
       "ebay_winning_bid_usd": 3900.01,
-      "sold_source": "SOLD (API_GET_ITEM, 9 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 9 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2021 Pokemon JPN SWSH Gengar VMAX High-Class Deck Full Art #020 PSA 10",
@@ -38720,7 +39052,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 41706,
       "ebay_winning_bid_usd": 5322.97,
-      "sold_source": "SOLD (API_GET_ITEM, 22 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 22 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2001 Pokemon TCG Japanese Larvitar All Nippon Airways Promo #005/P PSA",
@@ -38885,7 +39218,8 @@
       "below_snkr_ref": false,
       "ebay_winning_bid_hkd": 3440,
       "ebay_winning_bid_usd": 439.05,
-      "sold_source": "SOLD (API_GET_ITEM, 14 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 14 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "Nintendo Pokemon TCG Tea Party Pikachu 325/SM-P Japanese Holo PSA 10",
@@ -38950,7 +39284,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2009 POKEMON JAPANESE ADVENT OF ARCEUS 1ST EDITION #043 GENGAR LV.X-HO",
@@ -39014,7 +39349,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2016 Pokemon Japanese XY Promo Special Box #296 FA Luigi Pikachu PSA 1",
@@ -39271,7 +39607,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "Pokémon TCG Japanese Dark Rush Archeops 075/069 1st Ed PSA 10 PSA 8314",
@@ -39367,7 +39704,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2021 Pokemon Japanese SWSH Eevee Heroes Hyper #091 FA Glaceon Vmax PSA",
@@ -39460,7 +39798,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 11751,
       "ebay_winning_bid_usd": 1499.96,
-      "sold_source": "SOLD (API_GET_ITEM, 30 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 30 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2008 POKEMON JAPANESE DP-P PROMO #092 HEATRAN LV. X-HOLO PSA 10",
@@ -39520,7 +39859,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2009 POKEMON JAPANESE L-P PROMO RANDOM BASIC PACK #004 GYARADOS-HOLO P",
@@ -39550,7 +39890,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2005 Pokemon Pokepark Blue JP Suicune #003/009 PSA 10 GEM Mint",
@@ -39672,7 +40013,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2013 POKEMON JAPANESE BW-P PROMO POKEMON FAIR/7-11 #235 EEVEE-HOLO PSA",
@@ -39702,7 +40044,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2014 POKEMON JAPANESE XY TIDAL STORM 1ST EDITION #071 FULL ART/WAILORD",
@@ -39977,7 +40320,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 11947,
       "ebay_winning_bid_usd": 1524.98,
-      "sold_source": "SOLD (API_GET_ITEM, 39 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 39 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2018 Pokemon SM-P Promos Poncho-wearing Eevee #143/SM-P PSA 10 GEM MIN",
@@ -40099,7 +40443,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2003 POKEMON JAPANESE EXPANSION PACK #030 HITMONCHAN EX-HOLO PSA 10",
@@ -40159,7 +40504,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2005 POKEMON JAPANESE HOLON RESEARCH TOWER 1ST EDITION #038 JOLTEON-HO",
@@ -40189,7 +40535,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2018 POKEMON JAPANESE SUN & MOON #109 FULL ART/RAYQUAZA GX-HYPER PSA 1",
@@ -40341,7 +40688,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 8030,
       "ebay_winning_bid_usd": 1024.99,
-      "sold_source": "SOLD (API_GET_ITEM, 2 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 2 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2006 POKEMON JAPANESE HOLON PHANTOMS 1ST EDITION #042 RAICHU-HOLO PSA ",
@@ -40371,7 +40719,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2015 POKEMON JAPANESE M RAYQUAZA EX BATTLE DECK #006 M RAYQUAZA EX PSA",
@@ -40584,7 +40933,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "Mewtwo EX Pokemon 2011 BW3 Psycho Drive SR 1st Japanese 055/052 PSA 10",
@@ -40614,7 +40964,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "Pokémon Poncho-Wearing Pikachu 2015 Japanese XY-P Promo 203/XY-P Holo ",
@@ -40645,7 +40996,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 14102,
       "ebay_winning_bid_usd": 1800.38,
-      "sold_source": "SOLD (API_GET_ITEM, 21 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 21 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "Pokémon TCG 2014 Japanese XY Promo Cosplay Pikachu 099/XY-P PSA 10",
@@ -40737,7 +41089,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "Pokemon Japanese 2019 Pikachu Promo 001/S-P  SWSH Pre Order PSA 10 GEM",
@@ -40858,7 +41211,8 @@
       "below_snkr_ref": false,
       "ebay_winning_bid_hkd": 43864,
       "ebay_winning_bid_usd": 5600.04,
-      "sold_source": "SOLD (API_GET_ITEM, 25 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 25 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2020 POKEMON JPN S-P PROMO #036 RSC.TM.DX'S PIKACHU P.M.D. RESCUE TEAM",
@@ -41012,7 +41366,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 3576,
       "ebay_winning_bid_usd": 456.54,
-      "sold_source": "SOLD (API_GET_ITEM, 14 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 14 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "Charizard ex 201/165 Pokemon 151 SV2a Special Art Rare Holo JP PSA 10",
@@ -41104,7 +41459,8 @@
       "below_snkr_ref": false,
       "ebay_winning_bid_hkd": 13516,
       "ebay_winning_bid_usd": 1725.56,
-      "sold_source": "SOLD (API_GET_ITEM, 42 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 42 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2002 Pokemon Japanese Town On No Map 1st Edition Zapdos #037/092 PSA 1",
@@ -41349,7 +41705,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 13335,
       "ebay_winning_bid_usd": 1702.46,
-      "sold_source": "SOLD (API_GET_ITEM, 11 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 11 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2016 Pokemon XY Promos JP XY-P Okuge-sama and Maiko-han Pikachu #221/X",
@@ -41593,7 +41950,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "PSA 10  JAPANESE EXPEDITION 1ST Ed #095 TYRANITAR",
@@ -42143,7 +42501,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 7283,
       "ebay_winning_bid_usd": 930.05,
-      "sold_source": "SOLD (API_GET_ITEM, 23 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 23 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "PSA 10 Gem Mint Pokemon 1998 Japanese Vending Series 3 Haunter #093",
@@ -42601,7 +42960,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 19969,
       "ebay_winning_bid_usd": 2550.06,
-      "sold_source": "SOLD (API_GET_ITEM, 10 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 10 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2016 POKEMON JAPANESE XY-P POKEMON CENTER SKYTREE TOWN #232 RAYQUAZA P",
@@ -42940,7 +43300,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 5568,
       "ebay_winning_bid_usd": 711.04,
-      "sold_source": "SOLD (API_GET_ITEM, 23 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 23 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2019 POKEMON JAPANESE SM-P PROMO #381 FULL ART/CLEFAIRY PSA 10",
@@ -43185,7 +43546,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2001 POKEMON JAPANESE WEB #042 DARK CHARIZARD-HOLO PSA 10",
@@ -43646,7 +44008,8 @@
       "below_snkr_ref": true,
       "ebay_winning_bid_hkd": 3712,
       "ebay_winning_bid_usd": 474.03,
-      "sold_source": "SOLD (API_GET_ITEM, 20 bids)"
+      "sold_source": "SOLD (API_GET_ITEM, 20 bids)",
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "2021 POKEMON JAPANESE S-P PROMO POKEMON STAMP BOX #226 FULL ART/CRAMOR",
@@ -43830,7 +44193,8 @@
       "verified_outcome": true,
       "below_snkr_ref": null,
       "ebay_winning_bid_hkd": 0,
-      "ebay_winning_bid_usd": 0.0
+      "ebay_winning_bid_usd": 0.0,
+      "snkr_last_sold_date": null
     },
     {
       "card_name": "Pokemon Umbreon Vmax Hyper Rare Alt Art Eevee Heroes 095/069 Japanese ",
