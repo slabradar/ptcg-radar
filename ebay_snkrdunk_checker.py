@@ -7,6 +7,11 @@ import html as html_lib
 import urllib.parse
 from datetime import datetime, timezone, timedelta
 from curl_cffi import requests as cffi_req
+from price_snapshots import (
+    build_snapshot_row,
+    closing_fields_for_item,
+    record_snapshots_safely,
+)
 
 # ================= 實戰套利參數區（高單價佣金優先 + SOLD/ASK 分開標示 + 自動翻頁版） =================
 ENABLE_THREADS_AUTO_POST = False
@@ -2575,6 +2580,7 @@ def scan_and_export():
 
     session = cffi_req.Session(impersonate="chrome124")
     auction_deals, new_watchlist, snkr_cache, scored_preview = [], {}, {}, []
+    snapshot_rows = []
     snkr_http_stats = {}
     snkr_miss_reasons = {}
     snkr_skipped_over_cap = 0
@@ -2654,6 +2660,14 @@ def scan_and_export():
                 snap["ebay_url"] = build_ebay_itm_url(clean_watch_id, snap.get("ebay_url"), with_epn=True)
                 new_watchlist[clean_watch_id] = snap
                 continue
+
+            # 結標摘要永久保留 -12h/-2h/-1h/-10m 快照價（缺失=null），
+            # raw snapshot 30 日後 prune 都唔會唔見。Fail-safe，唔影響 outcome。
+            outcome.update(closing_fields_for_item(
+                clean_watch_id,
+                end_time=snap.get("item_end_time"),
+                final_total_hkd=outcome.get("ebay_last_sold_hkd"),
+            ))
 
             new_closed_outcomes.append(outcome)
             closed_outcome_ids.add(clean_watch_id)
@@ -2813,6 +2827,16 @@ def scan_and_export():
                 f"eBay HK${int(c['ebay_current_hkd']):,} {c['raw_title'][:60]}"
             )
             continue
+        # Price snapshot：watchlist 拍賣（唔使夠 8% 先入，先影到搶爆走勢）
+        # + 已評分 BIN。唔影 no-code/無 SNKR/異常折數，避免 repo 爆炸。
+        if snkr_hkd >= MIN_SNKR_VALUE_HKD and discount_within_cap and (
+            c["listing_type"] == "BIN" or c["hours_left"] <= WATCHLIST_MAX_HOURS
+        ):
+            snapshot_rows.append(build_snapshot_row(
+                c, observed_at=now_hk_dt,
+                snkr_ref_hkd=snkr_hkd, snkr_ref_jpy=snkr_jpy,
+                snkr_price_type=snkr_price_type,
+            ))
         if snkr_hkd >= MIN_SNKR_VALUE_HKD and spread_pct_raw >= MIN_DISCOUNT_PCT:
             auction_deals.append({
                 "card_name": c["raw_title"][:75],
@@ -2847,6 +2871,9 @@ def scan_and_export():
     # mapping 先存，之後 fail-closed return 都唔會唔見今輪學到嘅配對
     save_card_mapping(card_mapping)
     print(f"Card mapping: {len(card_mapping.get('cards') or {})} cards known (+{card_mapping_new} new this scan).")
+
+    # Fail-safe：snapshot 寫入失敗只出 WARN，唔影響 scan/alert/site。
+    record_snapshots_safely(snapshot_rows, now=now_hk_dt)
 
     if snkr_real_lookups > 0 and snkr_hits == 0:
         print("[FAIL-CLOSED] SNKRDUNK returned 0 matches across all queries. Keeping existing deals_data.json unchanged.")
