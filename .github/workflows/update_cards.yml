@@ -62,14 +62,26 @@ jobs:
         run: |
           if [ -f deals_data.json ]; then
             cp deals_data.json /tmp/deals_data.json
-            cp	card_mapping.json	/tmp/card_mapping.json
+            cp card_mapping.json /tmp/card_mapping.json
+            if [ -d data/price_snapshots ]; then
+              rm -rf /tmp/price_snapshots
+              cp -r data/price_snapshots /tmp/price_snapshots
+            fi
             git fetch origin main
             git reset --hard origin/main
             cp /tmp/deals_data.json deals_data.json
-            cp	/tmp/card_mapping.json	card_mapping.json
+            cp /tmp/card_mapping.json card_mapping.json
+            if [ -d /tmp/price_snapshots ]; then
+              rm -rf data/price_snapshots
+              mkdir -p data
+              cp -r /tmp/price_snapshots data/price_snapshots
+            fi
             git config --local user.email "github-actions[bot]@users.noreply.github.com"
             git config --local user.name "github-actions[bot]"
             git add deals_data.json card_mapping.json
+            if [ -d data/price_snapshots ]; then
+              git add -A data/price_snapshots
+            fi
             if ! git diff --cached --quiet; then
               git commit -m "chore: update arbitrage deals data"
               git push
