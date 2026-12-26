@@ -44,7 +44,7 @@ def _parse_ts(value):
 
 def build_snapshot_row(candidate: dict, *, observed_at: datetime,
                        snkr_ref_hkd=None, snkr_ref_jpy=None,
-                       snkr_price_type=None) -> dict:
+                       snkr_price_type=None, snkr_sold_date=None) -> dict:
     """One compact row. Short keys keep JSONL small; see 改動清單 for legend."""
     price = float(candidate.get("ebay_current_hkd") or 0)
     shipping = float(candidate.get("ebay_shipping_hkd") or 0)
@@ -63,6 +63,7 @@ def build_snapshot_row(candidate: dict, *, observed_at: datetime,
         "snkr_hkd": round(float(snkr_ref_hkd)) if snkr_ref_hkd else None,
         "snkr_jpy": round(float(snkr_ref_jpy)) if snkr_ref_jpy else None,
         "snkr_type": snkr_price_type or None,
+        "snkr_sold_date": snkr_sold_date or None,
     }
 
 

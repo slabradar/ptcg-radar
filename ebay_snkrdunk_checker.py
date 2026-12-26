@@ -1044,6 +1044,7 @@ def normalize_snkr_price_fields(record: dict) -> dict:
     if record.get("snkr_price_type") == "ASK":
         record["snkr_last_sold_hkd"] = None
         record["snkr_last_sold_jpy"] = None
+        record["snkr_last_sold_date"] = None
     elif record.get("snkr_price_type") == "SOLD":
         if not record.get("snkr_last_sold_hkd") and record.get("snkr_ref_hkd"):
             record["snkr_last_sold_hkd"] = record["snkr_ref_hkd"]
@@ -1839,7 +1840,7 @@ def _parse_snkr_jp_search_html(
 
     if is_tier1_hash and len(tier1_matched_codes) != 1:
         _bump("tier1_ambiguous" if len(tier1_matched_codes) > 1 else "tier1_no_full_code")
-        return 0.0, 0, "", ""
+        return 0.0, 0, "", "", None
 
     def _pick_link(ref_jpy, p_type, want_exact):
         # 揀返出參考價嗰張 listing 嘅 product；揀唔到就回 ""，
@@ -1862,7 +1863,54 @@ def _parse_snkr_jp_search_html(
 
     # 無卡名吻合嘅 promo pool fallback 已移除：配唔到同名同號就回 0，
     # 張卡唔上網站，好過用錯卡價（fail-closed）。
-    return 0.0, 0, "", ""
+    return 0.0, 0, "", "", None
+
+
+_SNKR_SOLD_DATE_CACHE = {}
+
+def _snkr_sold_date_from_used_items(items, ref_jpy):
+    """SNKR 無 soldAt 欄位；已售 listing 嘅 updatedAt 係最後交易狀態
+    更新時間（鑑定中/到着待ち/取引完了），係公開數據入面最接近
+    成交日嘅時間戳。只揀 PSA10、已售、價錢同參考價吻合嗰筆；
+    吻合唔到回 None，唔估。回傳 JST 日期 YYYY-MM-DD。"""
+    for it in items or []:
+        if it.get("wearCount") != "tradingCardSingleConditionPSA10":
+            continue
+        if not it.get("isDisplaySold"):
+            continue
+        if int(it.get("price") or 0) != int(ref_jpy or 0):
+            continue
+        raw = it.get("updatedAt") or ""
+        try:
+            dt = datetime.fromisoformat(str(raw).replace("Z", "+00:00"))
+        except ValueError:
+            continue
+        return dt.astimezone(timezone(timedelta(hours=9))).strftime("%Y-%m-%d")
+    return None
+
+def fetch_snkr_last_sold_date(session, product_url, ref_jpy, http_stats=None):
+    """由 /v1/apparels/{id}/used 拎已售 PSA10 listing 日期，fail-safe。"""
+    m = re.search(r"/apparels/(\d+)", product_url or "")
+    if not m or not ref_jpy:
+        return None
+    cache_key = (m.group(1), int(ref_jpy))
+    if cache_key in _SNKR_SOLD_DATE_CACHE:
+        return _SNKR_SOLD_DATE_CACHE[cache_key]
+    date = None
+    try:
+        res = session.get(
+            f"https://snkrdunk.com/v1/apparels/{m.group(1)}/used?page=1&perPage=20",
+            timeout=15)
+        if http_stats is not None:
+            k = f"HTTP_{res.status_code}"
+            http_stats[k] = http_stats.get(k, 0) + 1
+        if res.status_code == 200:
+            date = _snkr_sold_date_from_used_items(
+                (res.json() or {}).get("apparelUsedItems"), ref_jpy)
+    except Exception:
+        date = None
+    _SNKR_SOLD_DATE_CACHE[cache_key] = date
+    return date
 
 
 def get_snkrdunk_price(
@@ -1874,7 +1922,7 @@ def get_snkrdunk_price(
         if diag is not None:
             diag["miss_reason"] = r
     if not search_key:
-        return 0.0, 0, "", ""
+        return 0.0, 0, "", "", None
 
     key_up = search_key.upper()
     is_no_code = key_up.startswith("NO.")
@@ -1882,25 +1930,25 @@ def get_snkrdunk_price(
     is_promo = ("-P" in key_up) or key_up.endswith("/PLAY") or key_up.endswith("/T") or key_up.endswith("/P")
 
     if not is_no_code and not is_tier1_hash and "/" not in search_key:
-        return 0.0, 0, "", ""
+        return 0.0, 0, "", "", None
     if not jp_name_hint:
         # 無日文名對照就無從做卡名一致性檢查，一律 fail-closed（promo 都唔例外）
         _reason("NO_JP_NAME")
-        return 0.0, 0, "", ""
+        return 0.0, 0, "", "", None
     if is_no_code and old_back_spec is None:
-        return 0.0, 0, "", ""
+        return 0.0, 0, "", "", None
     if _ambiguous_variants(key_up, jp_name_hint) and not promo_variant_tag:
         # 同號多 variant、標題無寫邊版：配邊個 SNKR product 都係估，
         # fail-closed 等審計，唔好用錯 variant 價（Flareon 001/T、
         # Pikachu 064/XY-P，2026-12-16 審計；Arceus LV.X 011/017
         # 草&炎/雷&超 deck 版，2026-12-20 審計）。
         _reason("AMBIGUOUS_PROMO_VARIANT")
-        return 0.0, 0, "", ""
+        return 0.0, 0, "", "", None
     if (key_up, jp_name_hint) in AMBIGUOUS_EDITION_KEYS and not edition_tag:
         # 標題/aspects 無寫 edition 嘅 Charizard G 002/016：
         # 預設 unlimited 已兩次配錯 1ED 真卡，fail-closed 等審計 override。
         _reason("EDITION_AMBIGUOUS")
-        return 0.0, 0, "", ""
+        return 0.0, 0, "", "", None
 
     queries = []
     if is_no_code:
@@ -1968,7 +2016,10 @@ def get_snkrdunk_price(
                 if hkd_p > 0:
                     # link 跟返配對嗰版 product；捉唔到 href 先 fallback
                     # 搜尋 link（兩版混埋，唔好過錯版 product）。
-                    return hkd_p, jpy_p, product_url or url, price_type
+                    sold_date = (fetch_snkr_last_sold_date(
+                        session, product_url, jpy_p, http_stats=http_stats)
+                        if price_type == "SOLD" else None)
+                    return hkd_p, jpy_p, product_url or url, price_type, sold_date
         except Exception as e:
             if http_stats is not None:
                 err_key = f"ERR_{type(e).__name__}"
@@ -1993,7 +2044,7 @@ def get_snkrdunk_price(
             _reason("OLD_BACK_OR_OTHER")
         else:
             _reason("NO_SNKR_LISTING")  # SNKR 搜尋無同號 listing：無卡或 suffix 格式唔同
-    return 0.0, 0, "", ""
+    return 0.0, 0, "", "", None
 
 
 def load_existing_state() -> dict:
@@ -2607,7 +2658,7 @@ def scan_and_export():
                 or extract_edition_tag(h_title)
                 or ("1ED" if "1ED" in (h.get("series") or "").upper() else ""))
 
-            new_hkd, new_jpy, new_url, new_type = get_snkrdunk_price(
+            new_hkd, new_jpy, new_url, new_type, new_sold_date = get_snkrdunk_price(
                 session, h_key, h_jp, h_v, h_ed, jpy_to_hkd,
                 old_back_spec=h_ob_spec, http_stats=snkr_http_stats,
                 promo_variant_tag=extract_promo_variant_tag(h_title, h_key or "", h_jp)
@@ -2625,6 +2676,7 @@ def scan_and_export():
                     "snkr_ref_jpy": new_jpy,
                     "snkr_last_sold_hkd": new_hkd,
                     "snkr_last_sold_jpy": new_jpy,
+                    "snkr_last_sold_date": new_sold_date,
                     "snkr_url": new_url or h.get("snkr_url", ""),
                     "snkr_price_type": "SOLD",
                     "edge_hkd": new_edge_hkd,
@@ -2714,7 +2766,7 @@ def scan_and_export():
             neg_key = negative_cache_key(key, jp_hint, v_tag, eff_ed_tag, ob_cache, promo_v_tag)
             if is_negative_cached(card_mapping, neg_key, now_utc):
                 # TTL 內確認過 SNKR 冇呢款：跳過 lookup，唔食 cap 額度
-                snkr_cache[cache_key] = (0.0, 0, "", "")
+                snkr_cache[cache_key] = (0.0, 0, "", "", None)
                 snkr_negative_skipped += 1
             elif snkr_real_lookups >= MAX_SNKR_LOOKUPS:
                 snkr_skipped_over_cap += 1
@@ -2748,7 +2800,7 @@ def scan_and_export():
                     card_mapping_new += 1
                 time.sleep(0.35)
 
-        snkr_hkd, snkr_jpy, snkr_url, snkr_price_type = snkr_cache[cache_key]
+        snkr_hkd, snkr_jpy, snkr_url, snkr_price_type, snkr_sold_date = snkr_cache[cache_key]
         total_cost = c["ebay_current_hkd"] + c["ebay_shipping_hkd"]
         spread_hkd = round(snkr_hkd - total_cost, 0) if snkr_hkd > 0 else 0
         # 統一定義：低過 SNKR 參考價幾多 %（同歷史 edge_pct / 前端一致）
@@ -2794,6 +2846,7 @@ def scan_and_export():
                     "snkr_ref_jpy": snkr_jpy,
                     "snkr_last_sold_hkd": last_sold_hkd,
                     "snkr_last_sold_jpy": last_sold_jpy,
+                "snkr_last_sold_date": snkr_sold_date if snkr_price_type == "SOLD" else None,
                     # 標記配對時已過 variant/edition 守衛，下輪
                     # watchlist_snapshot_is_trusted 先會延續呢張 snap。
                     "promo_variant_tag": promo_v_tag,
@@ -2836,6 +2889,7 @@ def scan_and_export():
                 c, observed_at=now_hk_dt,
                 snkr_ref_hkd=snkr_hkd, snkr_ref_jpy=snkr_jpy,
                 snkr_price_type=snkr_price_type,
+                snkr_sold_date=snkr_sold_date if snkr_price_type == "SOLD" else None,
             ))
         if snkr_hkd >= MIN_SNKR_VALUE_HKD and spread_pct_raw >= MIN_DISCOUNT_PCT:
             auction_deals.append({
@@ -2862,6 +2916,7 @@ def scan_and_export():
                 "snkr_ref_jpy": snkr_jpy,
                 "snkr_last_sold_hkd": last_sold_hkd,
                 "snkr_last_sold_jpy": last_sold_jpy,
+                "snkr_last_sold_date": snkr_sold_date if snkr_price_type == "SOLD" else None,
                 "spread_hkd": spread_hkd,
                 "spread_pct": spread_pct
             })
