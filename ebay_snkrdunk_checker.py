@@ -2016,10 +2016,7 @@ def get_snkrdunk_price(
                 if hkd_p > 0:
                     # link 跟返配對嗰版 product；捉唔到 href 先 fallback
                     # 搜尋 link（兩版混埋，唔好過錯版 product）。
-                    sold_date = (fetch_snkr_last_sold_date(
-                        session, product_url, jpy_p, http_stats=http_stats)
-                        if price_type == "SOLD" else None)
-                    return hkd_p, jpy_p, product_url or url, price_type, sold_date
+                    return hkd_p, jpy_p, product_url or url, price_type, None
         except Exception as e:
             if http_stats is not None:
                 err_key = f"ERR_{type(e).__name__}"
@@ -2676,7 +2673,7 @@ def scan_and_export():
                     "snkr_ref_jpy": new_jpy,
                     "snkr_last_sold_hkd": new_hkd,
                     "snkr_last_sold_jpy": new_jpy,
-                    "snkr_last_sold_date": new_sold_date,
+                    "snkr_last_sold_date": fetch_snkr_last_sold_date(session, new_url, new_jpy, http_stats=snkr_http_stats),
                     "snkr_url": new_url or h.get("snkr_url", ""),
                     "snkr_price_type": "SOLD",
                     "edge_hkd": new_edge_hkd,
@@ -2801,6 +2798,8 @@ def scan_and_export():
                 time.sleep(0.35)
 
         snkr_hkd, snkr_jpy, snkr_url, snkr_price_type, snkr_sold_date = snkr_cache[cache_key]
+        if snkr_price_type == "SOLD" and snkr_hkd >= MIN_SNKR_VALUE_HKD and calc_discount_pct_raw(c["ebay_current_hkd"] + c["ebay_shipping_hkd"], snkr_hkd) >= 0:
+            snkr_sold_date = fetch_snkr_last_sold_date(session, snkr_url, snkr_jpy, http_stats=snkr_http_stats)
         total_cost = c["ebay_current_hkd"] + c["ebay_shipping_hkd"]
         spread_hkd = round(snkr_hkd - total_cost, 0) if snkr_hkd > 0 else 0
         # 統一定義：低過 SNKR 參考價幾多 %（同歷史 edge_pct / 前端一致）
