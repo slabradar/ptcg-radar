@@ -1,25 +1,25 @@
 {
-  "last_updated": "2026-12-26 23:30 HKT",
-  "generated_at": "2026-12-26T23:30:55+08:00",
+  "last_updated": "2026-12-27 00:00 HKT",
+  "generated_at": "2026-12-27T00:00:37+08:00",
   "scan_metadata": {
-    "generated_at": "2026-12-26T23:30:55+08:00",
+    "generated_at": "2026-12-27T00:00:37+08:00",
     "ebay_auction_summaries": 1321,
     "ebay_bin_summaries": 700,
-    "candidates": 456,
-    "skipped_no_code": 126,
+    "candidates": 475,
+    "skipped_no_code": 113,
     "no_code_by_class": {
-      "BARE_NUMBER_NO_HASH": 50,
+      "BARE_NUMBER_NO_HASH": 46,
       "HASH_NO_JP_NAME": 0,
-      "SET_NAME_ONLY": 1,
-      "NAME_ONLY": 71,
+      "SET_NAME_ONLY": 0,
+      "NAME_ONLY": 63,
       "MULTI_OR_SET": 0,
       "OTHER": 4
     },
     "no_code_price_buckets_by_class": {
       "BARE_NUMBER_NO_HASH": {
-        "hkd_lt_5000": 15,
-        "hkd_5000_9999": 8,
-        "hkd_10000_plus": 27
+        "hkd_lt_5000": 13,
+        "hkd_5000_9999": 7,
+        "hkd_10000_plus": 26
       },
       "HASH_NO_JP_NAME": {
         "hkd_lt_5000": 0,
@@ -27,14 +27,14 @@
         "hkd_10000_plus": 0
       },
       "SET_NAME_ONLY": {
-        "hkd_lt_5000": 1,
+        "hkd_lt_5000": 0,
         "hkd_5000_9999": 0,
         "hkd_10000_plus": 0
       },
       "NAME_ONLY": {
-        "hkd_lt_5000": 38,
-        "hkd_5000_9999": 13,
-        "hkd_10000_plus": 20
+        "hkd_lt_5000": 33,
+        "hkd_5000_9999": 11,
+        "hkd_10000_plus": 19
       },
       "MULTI_OR_SET": {
         "hkd_lt_5000": 0,
@@ -47,32 +47,32 @@
         "hkd_10000_plus": 1
       }
     },
-    "skipped_ambiguous_old_back": 15,
-    "snkr_candidate_lookups": 381,
-    "snkr_lookup_hits": 305,
-    "snkr_lookup_misses": 76,
+    "skipped_ambiguous_old_back": 14,
+    "snkr_candidate_lookups": 399,
+    "snkr_lookup_hits": 319,
+    "snkr_lookup_misses": 80,
     "snkr_miss_reasons": {
       "TIER1_AMBIGUOUS": 5,
       "NAME_MISMATCH": 17,
-      "OLD_BACK_OR_OTHER": 5,
+      "OLD_BACK_OR_OTHER": 6,
       "VARIANT_ONLY": 8,
-      "EDITION_ONLY": 17,
-      "NO_SNKR_LISTING": 4,
-      "NO_JP_NAME": 20
+      "EDITION_ONLY": 18,
+      "NO_SNKR_LISTING": 8,
+      "NO_JP_NAME": 18
     },
-    "card_mapping_total": 4152,
-    "card_mapping_new_this_scan": 1,
+    "card_mapping_total": 4157,
+    "card_mapping_new_this_scan": 5,
     "snkr_skipped_over_cap": 0,
     "snkr_lookup_cap": 500,
     "snkr_http_stats": {
-      "HTTP_200": 454,
-      "ERR_ValueError": 118
+      "HTTP_200": 486,
+      "ERR_ValueError": 134
     },
-    "active_deals": 17,
-    "active_sold": 16,
+    "active_deals": 18,
+    "active_sold": 17,
     "active_ask": 1,
     "active_auction": 17,
-    "active_bin": 0,
+    "active_bin": 1,
     "historical_deals": 300,
     "closed_outcomes": 1000,
     "closed_sold_below_ref": 450,
@@ -83,7 +83,7 @@
     "fx": {
       "source": "open.er-api.com",
       "is_fallback": false,
-      "fetched_at": "2026-12-26T15:30:55+00:00",
+      "fetched_at": "2026-12-26T16:00:37+00:00",
       "usd_to_hkd": 7.8382,
       "jpy_to_hkd": 0.04842
     }
@@ -235,7 +235,8 @@
     "227678707737": 1798290038,
     "880237522894": 1798291838,
     "307353812660": 1798291838,
-    "880237566853": 1798293637
+    "880237566853": 1798293637,
+    "880237756044": 1798300837
   },
   "threads_posted_history": {},
   "closing_watchlist": {
@@ -289,7 +290,7 @@
       "edition_tag": "",
       "edge_hkd": -363.0,
       "edge_pct": -11.8,
-      "closed_date": "2026-12-26"
+      "closed_date": "2026-12-27"
     },
     "860248180389": {
       "card_name": "Nintendo 1997 Pokemon TCG Japanese Jungle Vileplume Holo #45 PSA 10",
@@ -315,7 +316,7 @@
       "edition_tag": "",
       "edge_hkd": 197.0,
       "edge_pct": 5.1,
-      "closed_date": "2026-12-26"
+      "closed_date": "2026-12-27"
     },
     "128260556681": {
       "card_name": "Pokémon TCG Charizard ex SV2a Card 151 JP SAR Foil 201/165 PSA 10",
@@ -341,7 +342,7 @@
       "edition_tag": "",
       "edge_hkd": -2323.0,
       "edge_pct": -46.6,
-      "closed_date": "2026-12-26"
+      "closed_date": "2026-12-27"
     },
     "377748369328": {
       "card_name": "2021 Pokemon Stamp Box Cramorant S-P Promo Japanese #226/S-P PSA 10 GE",
@@ -367,7 +368,7 @@
       "edition_tag": "",
       "edge_hkd": 1459.0,
       "edge_pct": 31.7,
-      "closed_date": "2026-12-26"
+      "closed_date": "2026-12-27"
     },
     "147732745493": {
       "card_name": "1998 POKEMON JAPANESE GY MISTY'S TENTACRUEL HOLO #73 PSA 10 GEM MINT #",
@@ -393,7 +394,7 @@
       "edition_tag": "",
       "edge_hkd": -636.0,
       "edge_pct": -19.4,
-      "closed_date": "2026-12-26"
+      "closed_date": "2026-12-27"
     },
     "900179376667": {
       "card_name": "2012 POKEMON JAPANESE BLACK & WHITE COLD FLARE #060 FULL ART/CELEBI EX",
@@ -419,7 +420,7 @@
       "edition_tag": "",
       "edge_hkd": 2767.0,
       "edge_pct": 26.0,
-      "closed_date": "2026-12-26"
+      "closed_date": "2026-12-27"
     },
     "307342088942": {
       "card_name": "2021 POKEMON JAPANESE S-P PROMO POKEMON STAMP BOX #226 FULL ART/CRAMOR",
@@ -445,7 +446,7 @@
       "edition_tag": "",
       "edge_hkd": 1143.0,
       "edge_pct": 24.8,
-      "closed_date": "2026-12-26"
+      "closed_date": "2026-12-27"
     },
     "900180265649": {
       "card_name": "2023 POKEMON WCS23 JAPANESE #001 PIKACHU EX PSA 10",
@@ -497,7 +498,7 @@
       "edition_tag": "",
       "edge_hkd": 728.0,
       "edge_pct": 4.2,
-      "closed_date": "2026-12-26"
+      "closed_date": "2026-12-27"
     },
     "307335459788": {
       "card_name": "2009 POKEMON JAPANESE MOVIE COMMEMORATION RANDOM PACK #020 ARCEUS PSA ",
@@ -523,7 +524,7 @@
       "edition_tag": "",
       "edge_hkd": 1679.0,
       "edge_pct": 28.9,
-      "closed_date": "2026-12-26"
+      "closed_date": "2026-12-27"
     },
     "307336784043": {
       "card_name": "2023 POKEMON JAPANESE SV4A-SHINY TREASURE EX SPECIAL ART RARE #347 MEW",
@@ -549,7 +550,7 @@
       "edition_tag": "",
       "edge_hkd": 1608.0,
       "edge_pct": 24.1,
-      "closed_date": "2026-12-26"
+      "closed_date": "2026-12-27"
     },
     "900179375712": {
       "card_name": "2009 POKEMON JAPANESE CHARIZARD HALF DECK #001 CHARIZARD G-HOLO PSA 10",
@@ -575,7 +576,7 @@
       "edition_tag": "",
       "edge_hkd": -4350.0,
       "edge_pct": -123.1,
-      "closed_date": "2026-12-26"
+      "closed_date": "2026-12-27"
     },
     "307335450029": {
       "card_name": "2013 POKEMON JAPANESE BW-P PROMO POKEMON FAIR/7-11 #235 EEVEE-HOLO PSA",
@@ -601,7 +602,7 @@
       "edition_tag": "",
       "edge_hkd": 1224.0,
       "edge_pct": 20.2,
-      "closed_date": "2026-12-26"
+      "closed_date": "2026-12-27"
     },
     "307342190417": {
       "card_name": "2018 POKEMON JAPANESE SUN & MOON DRAGON STORM #059 FULL ART/ZINNIA PSA",
@@ -627,7 +628,7 @@
       "edition_tag": "",
       "edge_hkd": 92.0,
       "edge_pct": 2.3,
-      "closed_date": "2026-12-26"
+      "closed_date": "2026-12-27"
     },
     "307341465312": {
       "card_name": "2001 POKEMON JAPANESE EXPEDITION 1ST EDITION #012 MAGIKARP PSA 10",
@@ -653,7 +654,7 @@
       "edition_tag": "1ED",
       "edge_hkd": 392.0,
       "edge_pct": 9.0,
-      "closed_date": "2026-12-26"
+      "closed_date": "2026-12-27"
     },
     "900180315467": {
       "card_name": "2010 POKEMON JAPANESE LOST LINK #012 PACHIRISU-HOLO PSA 10",
@@ -679,7 +680,7 @@
       "edition_tag": "",
       "edge_hkd": 667.0,
       "edge_pct": 17.3,
-      "closed_date": "2026-12-26"
+      "closed_date": "2026-12-27"
     },
     "206779839866": {
       "card_name": "2025 Pokemon SV10 Rockt's Mewtwo EX 125/098 Special Art Rare PSA 10 Ge",
@@ -705,7 +706,7 @@
       "edition_tag": "",
       "edge_hkd": 1955.0,
       "edge_pct": 38.5,
-      "closed_date": "2026-12-26"
+      "closed_date": "2026-12-27"
     },
     "900179940201": {
       "card_name": "2006 POKEMON JAPANESE HOLON PHANTOMS 1ST EDITION #014 LATIOS-HOLO PSA ",
@@ -731,7 +732,7 @@
       "edition_tag": "1ED",
       "edge_hkd": 3701.0,
       "edge_pct": 25.5,
-      "closed_date": "2026-12-26"
+      "closed_date": "2026-12-27"
     },
     "307335471123": {
       "card_name": "2003 POKEMON JPN ADV-P PROMO #035 ABSOL-HOLO 7-11 FAIR CAMPAIGN SWIRL ",
@@ -757,7 +758,7 @@
       "edition_tag": "",
       "edge_hkd": 2589.0,
       "edge_pct": 19.2,
-      "closed_date": "2026-12-26"
+      "closed_date": "2026-12-27"
     },
     "307341120501": {
       "card_name": "2002 POKEMON JAPANESE THEATER LIMITED VS #007 ANNIE'S ESPEON PSA 10",
@@ -783,7 +784,7 @@
       "edition_tag": "",
       "edge_hkd": 254.0,
       "edge_pct": 3.3,
-      "closed_date": "2026-12-26"
+      "closed_date": "2026-12-27"
     },
     "307337265371": {
       "card_name": "2016 POKEMON JAPANESE SM-P PROMO #014 PRETEND GRUNT PIKACHU PSA 10",
@@ -809,7 +810,7 @@
       "edition_tag": "",
       "edge_hkd": 3679.0,
       "edge_pct": 15.3,
-      "closed_date": "2026-12-26"
+      "closed_date": "2026-12-27"
     },
     "900172225228": {
       "card_name": "2002 POKEMON JAPANESE MYSTERIOUS MOUNTAINS 1ST EDITION #047 XATU-HOLO ",
@@ -835,7 +836,7 @@
       "edition_tag": "1ED",
       "edge_hkd": 1199.0,
       "edge_pct": 21.0,
-      "closed_date": "2026-12-26"
+      "closed_date": "2026-12-27"
     },
     "117569466292": {
       "card_name": "2019 POKEMON JAPANESE SM-P PROMO #365 FULL ART/ARMORED MEWTWO PSA 10",
@@ -861,7 +862,7 @@
       "edition_tag": "",
       "edge_hkd": 1678.0,
       "edge_pct": 28.9,
-      "closed_date": "2026-12-26"
+      "closed_date": "2026-12-27"
     },
     "128260839136": {
       "card_name": "2018 Pokemon SM-P Promos Pikachu #224/SM-P PSA 10 GEM MINT",
@@ -887,7 +888,7 @@
       "edition_tag": "",
       "edge_hkd": 979.0,
       "edge_pct": 15.0,
-      "closed_date": "2026-12-26"
+      "closed_date": "2026-12-27"
     },
     "128263966203": {
       "card_name": "PSA 10 Rayquaza Spirit Link 2015 Japanese XY-P Promo Holo Trainer 126/",
@@ -913,7 +914,7 @@
       "edition_tag": "",
       "edge_hkd": -2160.0,
       "edge_pct": -55.8,
-      "closed_date": "2026-12-26"
+      "closed_date": "2026-12-27"
     },
     "307337450903": {
       "card_name": "2014 POKEMON JAPANESE XY-P PROMO #79 M GENGAR EX POKEMON CENTER PROMO ",
@@ -939,7 +940,7 @@
       "edition_tag": "",
       "edge_hkd": 2210.0,
       "edge_pct": 30.4,
-      "closed_date": "2026-12-26"
+      "closed_date": "2026-12-27"
     },
     "880221979243": {
       "card_name": "2022 POKEMON JAPANESE SWORD & SHIELD STAR BIRTH #103 FULL ART/CHARIZAR",
@@ -965,7 +966,7 @@
       "edition_tag": "",
       "edge_hkd": 18.0,
       "edge_pct": 0.6,
-      "closed_date": "2026-12-26"
+      "closed_date": "2026-12-27"
     },
     "198880633140": {
       "card_name": "Pokémon Rescue Team DX's Pikachu 036/S-P Japanese Promo PSA 10",
@@ -991,7 +992,7 @@
       "edition_tag": "",
       "edge_hkd": 1768.0,
       "edge_pct": 24.4,
-      "closed_date": "2026-12-26"
+      "closed_date": "2026-12-27"
     }
   },
   "auction_deals": [
@@ -1010,7 +1011,7 @@
       "shipping_estimated": true,
       "shipping_unknown": true,
       "bids_count": 33,
-      "hours_left": 11.0,
+      "hours_left": 10.5,
       "item_end_time": "2026-12-27T02:30:01+00:00",
       "estimated_quantity": null,
       "seller_feedback_pct": 100.0,
@@ -1038,11 +1039,11 @@
       "shipping_estimated": false,
       "shipping_unknown": false,
       "bids_count": 15,
-      "hours_left": 8.6,
+      "hours_left": 8.1,
       "item_end_time": "2026-12-27T00:06:24+00:00",
       "estimated_quantity": null,
       "seller_feedback_pct": 99.8,
-      "seller_feedback_score": 1968331,
+      "seller_feedback_score": 1968336,
       "snkr_ref_hkd": 4600.0,
       "snkr_ref_jpy": 95000,
       "snkr_last_sold_hkd": 4600.0,
@@ -1066,11 +1067,11 @@
       "shipping_estimated": false,
       "shipping_unknown": false,
       "bids_count": 17,
-      "hours_left": 13.6,
+      "hours_left": 13.1,
       "item_end_time": "2026-12-27T05:05:00+00:00",
       "estimated_quantity": null,
       "seller_feedback_pct": 99.9,
-      "seller_feedback_score": 17810,
+      "seller_feedback_score": 17811,
       "snkr_ref_hkd": 7263.0,
       "snkr_ref_jpy": 150000,
       "snkr_last_sold_hkd": 7263.0,
@@ -1094,11 +1095,11 @@
       "shipping_estimated": false,
       "shipping_unknown": false,
       "bids_count": 29,
-      "hours_left": 10.7,
+      "hours_left": 10.2,
       "item_end_time": "2026-12-27T02:14:00+00:00",
       "estimated_quantity": null,
       "seller_feedback_pct": 99.9,
-      "seller_feedback_score": 956280,
+      "seller_feedback_score": 956296,
       "snkr_ref_hkd": 5810.0,
       "snkr_ref_jpy": 120000,
       "snkr_last_sold_hkd": 5810.0,
@@ -1122,11 +1123,11 @@
       "shipping_estimated": false,
       "shipping_unknown": false,
       "bids_count": 22,
-      "hours_left": 11.5,
+      "hours_left": 11.0,
       "item_end_time": "2026-12-27T03:00:00+00:00",
       "estimated_quantity": null,
       "seller_feedback_pct": 99.9,
-      "seller_feedback_score": 956280,
+      "seller_feedback_score": 956296,
       "snkr_ref_hkd": 5801.0,
       "snkr_ref_jpy": 119800,
       "snkr_last_sold_hkd": 5801.0,
@@ -1150,11 +1151,11 @@
       "shipping_estimated": false,
       "shipping_unknown": false,
       "bids_count": 1,
-      "hours_left": 10.6,
+      "hours_left": 10.1,
       "item_end_time": "2026-12-27T02:06:00+00:00",
       "estimated_quantity": null,
       "seller_feedback_pct": 99.9,
-      "seller_feedback_score": 956280,
+      "seller_feedback_score": 956296,
       "snkr_ref_hkd": 10652.0,
       "snkr_ref_jpy": 220000,
       "snkr_last_sold_hkd": 10652.0,
@@ -1178,11 +1179,11 @@
       "shipping_estimated": false,
       "shipping_unknown": false,
       "bids_count": 16,
-      "hours_left": 11.1,
+      "hours_left": 10.6,
       "item_end_time": "2026-12-27T02:34:00+00:00",
       "estimated_quantity": null,
       "seller_feedback_pct": 99.9,
-      "seller_feedback_score": 956280,
+      "seller_feedback_score": 956296,
       "snkr_ref_hkd": 14526.0,
       "snkr_ref_jpy": 300000,
       "snkr_last_sold_hkd": 14526.0,
@@ -1206,11 +1207,11 @@
       "shipping_estimated": false,
       "shipping_unknown": false,
       "bids_count": 15,
-      "hours_left": 10.6,
+      "hours_left": 10.1,
       "item_end_time": "2026-12-27T02:07:00+00:00",
       "estimated_quantity": null,
       "seller_feedback_pct": 99.9,
-      "seller_feedback_score": 956280,
+      "seller_feedback_score": 956296,
       "snkr_ref_hkd": 4600.0,
       "snkr_ref_jpy": 95000,
       "snkr_last_sold_hkd": 4600.0,
@@ -1234,7 +1235,7 @@
       "shipping_estimated": true,
       "shipping_unknown": true,
       "bids_count": 5,
-      "hours_left": 16.1,
+      "hours_left": 15.6,
       "item_end_time": "2026-12-27T07:35:59+00:00",
       "estimated_quantity": null,
       "seller_feedback_pct": 100.0,
@@ -1262,11 +1263,11 @@
       "shipping_estimated": false,
       "shipping_unknown": false,
       "bids_count": 14,
-      "hours_left": 10.7,
+      "hours_left": 10.2,
       "item_end_time": "2026-12-27T02:14:00+00:00",
       "estimated_quantity": null,
       "seller_feedback_pct": 99.9,
-      "seller_feedback_score": 956280,
+      "seller_feedback_score": 956296,
       "snkr_ref_hkd": 6671.0,
       "snkr_ref_jpy": 137777,
       "snkr_last_sold_hkd": 6671.0,
@@ -1290,11 +1291,11 @@
       "shipping_estimated": false,
       "shipping_unknown": false,
       "bids_count": 0,
-      "hours_left": 11.4,
+      "hours_left": 10.9,
       "item_end_time": "2026-12-27T02:57:00+00:00",
       "estimated_quantity": null,
       "seller_feedback_pct": 99.9,
-      "seller_feedback_score": 956280,
+      "seller_feedback_score": 956296,
       "snkr_ref_hkd": 5714.0,
       "snkr_ref_jpy": 118000,
       "snkr_last_sold_hkd": null,
@@ -1318,11 +1319,11 @@
       "shipping_estimated": false,
       "shipping_unknown": false,
       "bids_count": 37,
-      "hours_left": 10.8,
+      "hours_left": 10.3,
       "item_end_time": "2026-12-27T02:18:00+00:00",
       "estimated_quantity": null,
       "seller_feedback_pct": 99.9,
-      "seller_feedback_score": 956280,
+      "seller_feedback_score": 956296,
       "snkr_ref_hkd": 6052.0,
       "snkr_ref_jpy": 125000,
       "snkr_last_sold_hkd": 6052.0,
@@ -1346,11 +1347,11 @@
       "shipping_estimated": false,
       "shipping_unknown": false,
       "bids_count": 14,
-      "hours_left": 11.4,
+      "hours_left": 10.9,
       "item_end_time": "2026-12-27T02:55:00+00:00",
       "estimated_quantity": null,
       "seller_feedback_pct": 99.9,
-      "seller_feedback_score": 17810,
+      "seller_feedback_score": 17811,
       "snkr_ref_hkd": 13461.0,
       "snkr_ref_jpy": 278000,
       "snkr_last_sold_hkd": 13461.0,
@@ -1374,17 +1375,45 @@
       "shipping_estimated": false,
       "shipping_unknown": false,
       "bids_count": 0,
-      "hours_left": 11.0,
+      "hours_left": 10.5,
       "item_end_time": "2026-12-27T02:28:00+00:00",
       "estimated_quantity": null,
       "seller_feedback_pct": 99.9,
-      "seller_feedback_score": 956280,
+      "seller_feedback_score": 956296,
       "snkr_ref_hkd": 3849.0,
       "snkr_ref_jpy": 79500,
       "snkr_last_sold_hkd": 3849.0,
       "snkr_last_sold_jpy": 79500,
       "snkr_last_sold_date": "2026-10-22",
       "spread_hkd": 667.0,
+      "spread_pct": 17.3
+    },
+    {
+      "card_name": "PSA 10 Meganium 009/070 1st Edition SoulSilver Collection Japanese Holo 200",
+      "series": "JP PSA 10 · 009/070 · 1ED",
+      "search_key": "009/070",
+      "ebay_url": "https://www.ebay.com/itm/880237756044?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1",
+      "snkr_url": "https://snkrdunk.com/apparels/109111",
+      "snkr_price_type": "SOLD",
+      "listing_type": "BIN",
+      "image_url": "https://i.ebayimg.com/images/g/Z9wAAeSwgn5rL-BC/s-l225.jpg",
+      "ebay_item_id": "880237756044",
+      "ebay_current_hkd": 4317.0,
+      "ebay_shipping_hkd": 130.0,
+      "shipping_estimated": false,
+      "shipping_unknown": false,
+      "bids_count": 0,
+      "hours_left": null,
+      "item_end_time": null,
+      "estimated_quantity": null,
+      "seller_feedback_pct": 100.0,
+      "seller_feedback_score": 1,
+      "snkr_ref_hkd": 5375.0,
+      "snkr_ref_jpy": 111000,
+      "snkr_last_sold_hkd": 5375.0,
+      "snkr_last_sold_jpy": 111000,
+      "snkr_last_sold_date": "2026-10-29",
+      "spread_hkd": 928.0,
       "spread_pct": 17.3
     },
     {
@@ -1402,11 +1431,11 @@
       "shipping_estimated": false,
       "shipping_unknown": false,
       "bids_count": 27,
-      "hours_left": 11.4,
+      "hours_left": 10.9,
       "item_end_time": "2026-12-27T02:57:00+00:00",
       "estimated_quantity": null,
       "seller_feedback_pct": 99.9,
-      "seller_feedback_score": 956280,
+      "seller_feedback_score": 956296,
       "snkr_ref_hkd": 24113.0,
       "snkr_ref_jpy": 498000,
       "snkr_last_sold_hkd": 24113.0,
@@ -1430,7 +1459,7 @@
       "shipping_estimated": true,
       "shipping_unknown": true,
       "bids_count": 32,
-      "hours_left": 12.5,
+      "hours_left": 12.0,
       "item_end_time": "2026-12-27T03:59:44+00:00",
       "estimated_quantity": null,
       "seller_feedback_pct": 100.0,
@@ -1458,11 +1487,11 @@
       "shipping_estimated": false,
       "shipping_unknown": false,
       "bids_count": 0,
-      "hours_left": 10.9,
+      "hours_left": 10.4,
       "item_end_time": "2026-12-27T02:26:00+00:00",
       "estimated_quantity": null,
       "seller_feedback_pct": 99.9,
-      "seller_feedback_score": 956280,
+      "seller_feedback_score": 956296,
       "snkr_ref_hkd": 4358.0,
       "snkr_ref_jpy": 90000,
       "snkr_last_sold_hkd": 4358.0,
