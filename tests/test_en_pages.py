@@ -63,9 +63,8 @@ class EnPagesTests(unittest.TestCase):
                 self.assertEqual(card_key, "", c["slug"])
             self.assertTrue("Alerts are live." in page or "No deal at least 8% below" in page)
             self.assertNotIn("US$9/month", page)
-            self.assertIn("campid=5339265301", page)
-            m = re.search(r"customid=([A-Za-z0-9]+)", page)
-            self.assertTrue(m and len(m.group(1)) <= 64)
+            self.assertNotIn("campid=5339265301", page)  # EPN paused
+            self.assertIn("https://www.ebay.com/", page)
             if c["benchmark_type"] == "ASK":
                 self.assertIn("not sold", page)
 
@@ -104,7 +103,7 @@ class EnPagesTests(unittest.TestCase):
                          len({d["snkr_url"] for d in data["auction_deals"]}))
         self.assertIn('id="deal-search"', home)
         self.assertIn("data-search=", deals)
-        self.assertIn("campid=5339265301", deals)
+        self.assertNotIn("campid=5339265301", deals)  # EPN paused
         curated_urls = {c["snkr_url"] for c in self.cards}
         for d in data["auction_deals"]:
             self.assertIn(str(d["ebay_item_id"]), deals)
@@ -233,7 +232,7 @@ class EnPagesTests(unittest.TestCase):
             "that closed below the JP reference", recent)
         for link in re.findall(r'href="https://www\.ebay\.[^"]*"[^>]*>', recent):
             self.assertIn('data-track="ebay_click"', link)
-            self.assertIn("campid=5339265301", link)
+            self.assertNotIn("campid=5339265301", link)  # EPN paused
 
     def test_cardpage_polish_cta_fx_pills_related(self):
         data = json.loads((ROOT / "deals_data.json").read_text())

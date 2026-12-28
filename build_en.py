@@ -13,6 +13,7 @@ from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parent
 SITE = "https://slab-radar.com"
+EPN_ENABLED = False  # Paused during EPN review; set True to restore affiliate tracking.
 EPN_CAMP_ID = "5339265301"
 UMAMI_ID = "e7a5bc49-6507-45b6-a2d9-d127030d81a0"
 
@@ -66,23 +67,27 @@ def custom_id(slug):
     return ("en" + re.sub(r"[^a-zA-Z0-9]", "", slug))[:64]
 
 
+def _epn_suffix(cid, *, first=False):
+    if not EPN_ENABLED:
+        return ""
+    sep = "?" if first else "&"
+    return (f"{sep}mkcid=1&mkrid=711-53200-19255-0&siteid=0"
+            f"&campid={EPN_CAMP_ID}&customid={cid}&toolid=10001&mkevt=1")
+
+
 def ebay_url(deal, slug):
     cid = custom_id(slug)
     item = re.sub(r"\D", "", str(deal.get("ebay_item_id") or ""))
     if item:
-        return (f"https://www.ebay.com/itm/{item}?mkcid=1&mkrid=711-53200-19255-0"
-                f"&siteid=0&campid={EPN_CAMP_ID}&customid={cid}&toolid=10001&mkevt=1")
+        return f"https://www.ebay.com/itm/{item}{_epn_suffix(cid, first=True)}"
     q = quote(f"{deal.get('card_name','pokemon japanese psa 10')}")
-    return (f"https://www.ebay.com/sch/i.html?_nkw={q}&_sop=15&mkcid=1"
-            f"&mkrid=711-53200-19255-0&siteid=0&campid={EPN_CAMP_ID}"
-            f"&customid={cid}&toolid=10001&mkevt=1")
+    return f"https://www.ebay.com/sch/i.html?_nkw={q}&_sop=15{_epn_suffix(cid)}"
 
 
 def ebay_search_url(card):
     q = quote(f"pokemon japanese {card['english_name']} {card['card_number']} psa 10")
-    return (f"https://www.ebay.com/sch/i.html?_nkw={q}&_sop=15&mkcid=1"
-            f"&mkrid=711-53200-19255-0&siteid=0&campid={EPN_CAMP_ID}"
-            f"&customid={custom_id(card['slug'])}&toolid=10001&mkevt=1")
+    return (f"https://www.ebay.com/sch/i.html?_nkw={q}&_sop=15"
+            f"{_epn_suffix(custom_id(card['slug']))}")
 
 
 CSS = """
@@ -1109,9 +1114,8 @@ def recent_sales(closed, rate, limit=24, curated_by_url=None):
         slug = "recent" + re.sub(r"\D", "", str(h.get("ebay_item_id") or ""))
         url = ebay_url(h, slug)
         q = quote(f"pokemon japanese {name} {h.get('search_key') or ''} psa 10")
-        find_url = (f"https://www.ebay.com/sch/i.html?_nkw={q}&_sop=15&mkcid=1"
-                    f"&mkrid=711-53200-19255-0&siteid=0&campid={EPN_CAMP_ID}"
-                    f"&customid={custom_id(slug)}&toolid=10001&mkevt=1")
+        find_url = (f"https://www.ebay.com/sch/i.html?_nkw={q}&_sop=15"
+                    f"{_epn_suffix(custom_id(slug))}")
         tiles.append(f"""<article class="card">
 <a class="thumb" href="{esc(url)}" target="_blank" rel="sponsored noopener" data-track="ebay_click" data-slug="{esc(slug)}" data-listing="sold" data-benchmark="{btype.lower()}">{off_badge(total, bench, btype, "sold")}<img src="{esc(h.get('image_url') or '')}" alt="{esc(name)} Japanese PSA 10 slab" data-fallback-name="{esc(name)}" loading="lazy" referrerpolicy="no-referrer" /></a>
 <h3>{f'<a href="/en/cards/{curated["slug"]}/">{esc(name)}</a>' if curated else esc(name)}</h3>

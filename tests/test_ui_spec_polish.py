@@ -27,7 +27,8 @@ class UiSpecPolish(unittest.TestCase):
         self.assertNotIn('class="stat sample-low"', HTML)
     def test_no_preview_residue_and_tracking_kept(self):
         self.assertNotIn("window.__SR_PREVIEW_DATA__={", HTML)  # 正式版無假數據，只保留 loadData 讀取邏輯
-        self.assertIn('const EPN_CAMP_ID = "5339265301"', HTML)
+        self.assertIn('const EPN_ENABLED = false', HTML)  # EPN paused
+        self.assertIn("本站 eBay 連結為聯盟連結", HTML)
         self.assertIn("buildCustomId", HTML)
         self.assertIn("top: 28px", HTML)
 
