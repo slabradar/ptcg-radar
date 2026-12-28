@@ -44,7 +44,9 @@ def _parse_ts(value):
 
 def build_snapshot_row(candidate: dict, *, observed_at: datetime,
                        snkr_ref_hkd=None, snkr_ref_jpy=None,
-                       snkr_price_type=None, snkr_sold_date=None) -> dict:
+                       snkr_price_type=None, snkr_sold_date=None,
+                       pool_tier=None, fx_usd_hkd=None, fx_jpy_hkd=None,
+                       snkr_extra: dict | None = None) -> dict:
     """One compact row. Short keys keep JSONL small; see 改動清單 for legend."""
     price = float(candidate.get("ebay_current_hkd") or 0)
     shipping = float(candidate.get("ebay_shipping_hkd") or 0)
@@ -64,12 +66,21 @@ def build_snapshot_row(candidate: dict, *, observed_at: datetime,
         "snkr_jpy": round(float(snkr_ref_jpy)) if snkr_ref_jpy else None,
         "snkr_type": snkr_price_type or None,
         "snkr_sold_date": snkr_sold_date or None,
+        # Phase 1 歷史庫欄位：pool 分層、逐行定格 fx、sold+ask 同時存。
+        "pool_tier": pool_tier or None,
+        "fx_usd_hkd": fx_usd_hkd,
+        "fx_jpy_hkd": fx_jpy_hkd,
+        "snkr_sold_hkd": (snkr_extra or {}).get("snkr_sold_hkd"),
+        "snkr_sold_jpy": (snkr_extra or {}).get("snkr_sold_jpy"),
+        "snkr_ask_hkd": (snkr_extra or {}).get("snkr_ask_hkd"),
+        "snkr_ask_jpy": (snkr_extra or {}).get("snkr_ask_jpy"),
     }
 
 
 def _signature(row: dict):
     return (row.get("price_hkd"), row.get("ship_hkd"), row.get("bids"),
-            row.get("snkr_hkd"), row.get("snkr_type"), row.get("end"))
+            row.get("snkr_hkd"), row.get("snkr_type"), row.get("end"),
+            row.get("snkr_sold_hkd"), row.get("snkr_ask_hkd"))
 
 
 def _partition_path(base_dir: str, dt: datetime) -> str:
