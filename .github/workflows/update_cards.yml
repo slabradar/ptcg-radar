@@ -13,6 +13,12 @@ on:
         options:
           - 'false'
           - 'true'
+      history_mode:
+        description: 'History DB mode'
+        required: false
+        default: 'sync'
+        type: choice
+        options: ['sync','shadow','backfill','archive','verify']
       test_threads:
         description: '發送測試模擬串文至 Threads (true/false)'
         required: false
@@ -132,6 +138,22 @@ jobs:
           done
           echo "::warning::alert-run failed after 3 attempts (last HTTP $http_code); scanner data already pushed, alerts retry next scan."
           exit 1
+
+      - name: Sync history DB (D1 + R2 archive, decoupled)
+        continue-on-error: true
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          SLABRADAR_D1_DATABASE_ID: ${{ secrets.SLABRADAR_D1_DATABASE_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          HISTORY_MODE: ${{ github.event.inputs.history_mode }}
+        run: |
+          mode="${HISTORY_MODE:-sync}"
+          python3 history_db.py "$mode" || true
+          if [ "$(date -u +%d)" = "01" ] && [ "$mode" = "sync" ]; then
+            python3 history_db.py archive --month "$(date -u -d 'last month' +%Y-%m)" || true
+          fi
       - name: Notify Discord on failure
         if: failure()
         env:
