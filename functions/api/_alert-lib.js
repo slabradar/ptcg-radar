@@ -2,6 +2,7 @@
 // db_auto subscriptions (card picked from existing pool) auto-send on match.
 // wishlist_freetext subscriptions NEVER auto-send: they wait in the admin
 // review queue until Lau approves a deal or maps them to a card_key.
+export const EPN_ENABLED = false; // Paused during EPN review; set true to restore affiliate tracking.
 export const EPN_CAMP_ID = "5339265301";
 
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
@@ -82,7 +83,8 @@ export function notifiedToday(sub, nowMs = Date.now()) {
 export function ebayAlertUrl(d) {
   const id = dealItemId(d);
   const cid = `srAlert${String(d.search_key || "card").replace(/[^a-zA-Z0-9]/g, "").slice(0, 16)}`;
-  return `https://www.ebay.com/itm/${encodeURIComponent(id)}?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=${EPN_CAMP_ID}&customid=${encodeURIComponent(cid)}&toolid=10001&mkevt=1`;
+  const epn = EPN_ENABLED ? `?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=${EPN_CAMP_ID}&customid=${encodeURIComponent(cid)}&toolid=10001&mkevt=1` : "";
+  return `https://www.ebay.com/itm/${encodeURIComponent(id)}${epn}`;
 }
 
 // --- Unsubscribe + rate limit helpers ---

@@ -69,6 +69,7 @@ MIN_THREADS_SPREAD_PCT = MIN_THREADS_DISCOUNT_PCT
 MAX_THREADS_PER_RUN = 2
 MAX_THREADS_PER_DAY = 2
 SHIPPING_HKD = 150  # 運費未知時嘅估算值，必須配合 shipping_estimated/shipping_unknown 標示
+EPN_ENABLED = False  # Paused during EPN review; set True to restore affiliate tracking.
 EPN_CAMPAIGN_ID = "5339265301"
 EPN_CUSTOM_ID = "slabradar"
 SITE_URL = "https://slab-radar.com"
@@ -469,14 +470,18 @@ def extract_clean_ebay_item_id(raw_id: str | None, raw_url: str | None = None) -
 def build_ebay_itm_url(item_id: str, raw_url: str | None = None, with_epn: bool = True) -> str:
     clean_id = extract_clean_ebay_item_id(item_id, raw_url)
     if clean_id and clean_id.isdigit():
-        if with_epn:
+        if with_epn and EPN_ENABLED:
             return (
                 f"https://www.ebay.com/itm/{clean_id}"
                 f"?mkcid=1&mkrid=711-53200-19255-0&siteid=0"
                 f"&campid={EPN_CAMPAIGN_ID}&customid={EPN_CUSTOM_ID}&toolid=10001&mkevt=1"
             )
         return f"https://www.ebay.com/itm/{clean_id}?nordt=true&orig_cvip=true"
-    return (raw_url or "").strip()
+    raw = (raw_url or "").strip()
+    if raw and not EPN_ENABLED:
+        raw = re.sub(r"([?&])(?:mkcid|mkrid|siteid|campid|customid|toolid|mkevt)=[^&#]*&?", r"\1", raw)
+        raw = raw.replace("?&", "?").rstrip("?&")
+    return raw
 
 
 def format_threads_sold_post(

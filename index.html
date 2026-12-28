@@ -483,7 +483,7 @@
 
     <footer class="footer-note">
       SLABRADAR · <a href="https://www.threads.com/@slab.radar?utm_source=website" target="_blank" rel="noopener noreferrer" data-cta-platform="threads" data-cta-location="footer">Threads</a> · <a href="https://www.instagram.com/slab.radar?utm_source=website" target="_blank" rel="noopener noreferrer" data-cta-platform="instagram" data-cta-location="footer">Instagram</a> · <a href="https://www.facebook.com/profile.php?id=61597131376751&amp;utm_source=website" target="_blank" rel="noopener noreferrer" data-cta-platform="facebook" data-cta-location="footer">Facebook</a><br />
-      本站透過 eBay Partner Network (EPN) 提供外部連結；日本市價來自 SNKRDUNK（最新成交或最低掛盤，見每張卡細字；掛盤價未成交），拍賣中、未截標。*運費估算：攞唔到確實運費時以估算金額計算，總成本同建議最高出價都係估算。實際落標前請自行核對平台最新成交、掛盤同運費。<span id="twd-note" hidden><br />台幣金額以約 HK$1 = NT$4.23 換算，匯率僅供參考；運費以香港估算，未計台灣關稅及當地運費。</span>
+      本站 eBay 連結為聯盟連結，經連結購買可能令 SlabRadar 獲得佣金，你支付嘅價格唔會因此增加；日本市價來自 SNKRDUNK（最新成交或最低掛盤，見每張卡細字；掛盤價未成交），拍賣中、未截標。*運費估算：攞唔到確實運費時以估算金額計算，總成本同建議最高出價都係估算。實際落標前請自行核對平台最新成交、掛盤同運費。<span id="twd-note" hidden><br />台幣金額以約 HK$1 = NT$4.23 換算，匯率僅供參考；運費以香港估算，未計台灣關稅及當地運費。</span>
     </footer>
   </div>
 
@@ -524,6 +524,7 @@
   </div>
 
   <script>
+    const EPN_ENABLED = false; // Paused during EPN review; set true to restore affiliate tracking.
     const EPN_CAMP_ID = "5339265301";
     const HIST_PAGE_SIZE = 12;
     const ACTIVE_PAGE_SIZE = 18;
@@ -824,11 +825,22 @@
       const d = deal || {};
       const cid = buildCustomId(trafficSource, d.search_key || d.series || "");
       const cleanId = extractCleanEbayItemId(d.ebay_item_id);
+      const epn = EPN_ENABLED ? `?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=${EPN_CAMP_ID}&customid=${encodeURIComponent(cid)}&toolid=10001&mkevt=1` : "";
       if (cleanId) {
-        return `https://www.ebay.com/itm/${encodeURIComponent(cleanId)}?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=${EPN_CAMP_ID}&customid=${encodeURIComponent(cid)}&toolid=10001&mkevt=1`;
+        return `https://www.ebay.com/itm/${encodeURIComponent(cleanId)}${epn}`;
       }
       const q = encodeURIComponent((d.search_key || d.card_name || "pokemon psa 10").trim());
-      return `https://www.ebay.com/sch/i.html?_nkw=${q}&mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=${EPN_CAMP_ID}&customid=${encodeURIComponent(cid)}&toolid=10001&mkevt=1`;
+      const epnSearch = EPN_ENABLED ? `&mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=${EPN_CAMP_ID}&customid=${encodeURIComponent(cid)}&toolid=10001&mkevt=1` : "";
+      return `https://www.ebay.com/sch/i.html?_nkw=${q}${epnSearch}`;
+    }
+
+    function stripEpnParams(url) {
+      if (!url) return "";
+      try {
+        const u = new URL(url);
+        ["mkcid","mkrid","siteid","campid","customid","toolid","mkevt"].forEach(k => u.searchParams.delete(k));
+        return u.toString();
+      } catch { return ""; }
     }
 
     function getOriginalEndedUrl(deal) {
@@ -837,7 +849,7 @@
       if (cleanId) {
         return `https://www.ebay.com/itm/${encodeURIComponent(cleanId)}?nordt=true&orig_cvip=true`;
       }
-      return d.ebay_url || getEbayActiveSearchUrl(d);
+      return stripEpnParams(d.ebay_url) || getEbayActiveSearchUrl(d);
     }
 
     function buildOldBackEbayQuery(cardName) {
@@ -872,7 +884,8 @@
         ? `pokemon japanese ${code} psa 10`
         : buildOldBackEbayQuery(d.card_name || "pokemon");
       const q = encodeURIComponent(rawQuery.trim());
-      return `https://www.ebay.com/sch/i.html?_nkw=${q}&_sop=15&mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=${EPN_CAMP_ID}&customid=${encodeURIComponent(cid)}&toolid=10001&mkevt=1`;
+      const epn = EPN_ENABLED ? `&mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=${EPN_CAMP_ID}&customid=${encodeURIComponent(cid)}&toolid=10001&mkevt=1` : "";
+      return `https://www.ebay.com/sch/i.html?_nkw=${q}&_sop=15${epn}`;
     }
 
     function getSnkrUrl(deal) {
