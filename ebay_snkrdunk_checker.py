@@ -1045,6 +1045,34 @@ def snkr_last_sold_values(snkr_price_type: str, snkr_hkd, snkr_jpy):
     return None, None
 
 
+def history_phase1_fields(candidate: dict, *, pool_tier: str,
+                          usd_to_hkd: float, jpy_to_hkd: float,
+                          snkr_extra: dict | None = None) -> dict:
+    """Phase 1 歷史庫欄位（純加欄，唔改入選／顯示／Alert）。
+
+    card_name 繼續係截短顯示名；card_name_full 存完整 eBay title。
+    fx 逐行定格今輪匯率，唔好事後用新匯率重算舊價。
+    pool_tier 預留分層：watchlist / scored_bin / active。
+    snkr_sold_* 同 snkr_ask_* 同時輸出（缺一邊=None，唔估）。
+    """
+    extra = snkr_extra or {}
+    return {
+        "card_name_full": candidate.get("raw_title") or "",
+        "pool_tier": pool_tier,
+        "variant_tag": candidate.get("variant_tag") or "",
+        "promo_variant_tag": candidate.get("promo_variant_tag") or "",
+        "edition_tag": candidate.get("edition_tag") or "",
+        "seller_feedback_score": candidate.get("seller_feedback_score"),
+        "seller_feedback_pct": candidate.get("seller_feedback_pct"),
+        "fx_usd_hkd": usd_to_hkd,
+        "fx_jpy_hkd": jpy_to_hkd,
+        "snkr_sold_hkd": extra.get("snkr_sold_hkd"),
+        "snkr_sold_jpy": extra.get("snkr_sold_jpy"),
+        "snkr_ask_hkd": extra.get("snkr_ask_hkd"),
+        "snkr_ask_jpy": extra.get("snkr_ask_jpy"),
+    }
+
+
 def normalize_snkr_price_fields(record: dict) -> dict:
     """舊紀錄欄位遷移（in-place）：ASK 嘅 snkr_last_sold_* 清做 None。
 
@@ -1753,8 +1781,10 @@ _select_robust_last_sold = _select_snkr_reference
 def _parse_snkr_jp_search_html(
     html: str, search_key: str, jp_name_hint: str, variant_tag: str,
     edition_tag: str, jpy_to_hkd: float, old_back_spec: dict | None = None,
-    diag: dict | None = None, promo_variant_tag: str = ""
+    diag: dict | None = None, promo_variant_tag: str = "",
+    extra: dict | None = None
 ):
+    # extra（Phase 1）：同時回傳 sold+ask 兩組價，唔改 reference 揀價。
     # diag：miss 原因分類計數（邊一關擋走），俾 SNKR_MISS log 用
     def _bump(reason):
         if diag is not None:
@@ -1872,6 +1902,14 @@ def _parse_snkr_jp_search_html(
         return ""
 
     exact_floor = _select_robust_active_floor(exact_active_jpy)
+    if extra is not None:
+        sold_jpy, _t = _select_snkr_reference(exact_sold_jpy, 0)
+        extra.update({
+            "snkr_sold_jpy": sold_jpy or None,
+            "snkr_sold_hkd": round(sold_jpy * jpy_to_hkd, 0) if sold_jpy else None,
+            "snkr_ask_jpy": exact_floor or None,
+            "snkr_ask_hkd": round(exact_floor * jpy_to_hkd, 0) if exact_floor else None,
+        })
     if exact_sold_jpy or exact_floor > 0:
         ref_jpy, p_type = _select_robust_last_sold(exact_sold_jpy, exact_floor)
         if ref_jpy > 0:
@@ -1933,7 +1971,8 @@ def fetch_snkr_last_sold_date(session, product_url, ref_jpy, http_stats=None):
 def get_snkrdunk_price(
     session, search_key: str, jp_name_hint: str, variant_tag: str, edition_tag: str,
     jpy_to_hkd: float, old_back_spec: dict | None = None, http_stats: dict | None = None,
-    diag: dict | None = None, promo_variant_tag: str = ""
+    diag: dict | None = None, promo_variant_tag: str = "",
+    extra: dict | None = None
 ):
     def _reason(r):
         if diag is not None:
@@ -2028,7 +2067,7 @@ def get_snkrdunk_price(
                 hkd_p, jpy_p, price_type, product_url = _parse_snkr_jp_search_html(
                     res.text or "", norm_key, jp_name_hint, variant_tag,
                     edition_tag, jpy_to_hkd, old_back_spec=old_back_spec, diag=diag,
-                    promo_variant_tag=promo_variant_tag
+                    promo_variant_tag=promo_variant_tag, extra=extra
                 )
                 if hkd_p > 0:
                     # link 跟返配對嗰版 product；捉唔到 href 先 fallback
@@ -2645,6 +2684,7 @@ def scan_and_export():
 
     session = cffi_req.Session(impersonate="chrome124")
     auction_deals, new_watchlist, snkr_cache, scored_preview = [], {}, {}, []
+    snkr_extra_cache = {}
     snapshot_rows = []
     snkr_http_stats = {}
     snkr_miss_reasons = {}
@@ -2781,6 +2821,7 @@ def scan_and_export():
             if is_negative_cached(card_mapping, neg_key, now_utc):
                 # TTL 內確認過 SNKR 冇呢款：跳過 lookup，唔食 cap 額度
                 snkr_cache[cache_key] = (0.0, 0, "", "", None)
+                snkr_extra_cache[cache_key] = {}
                 snkr_negative_skipped += 1
             elif snkr_real_lookups >= MAX_SNKR_LOOKUPS:
                 snkr_skipped_over_cap += 1
@@ -2789,11 +2830,13 @@ def scan_and_export():
                 snkr_real_lookups += 1
                 _diag = {}
                 _http_before = dict(snkr_http_stats)
+                _extra = {}
                 snkr_cache[cache_key] = get_snkrdunk_price(
                     session, key, jp_hint, v_tag, eff_ed_tag, jpy_to_hkd,
                     old_back_spec=ob_spec, http_stats=snkr_http_stats, diag=_diag,
-                    promo_variant_tag=promo_v_tag
+                    promo_variant_tag=promo_v_tag, extra=_extra
                 )
+                snkr_extra_cache[cache_key] = _extra
                 if snkr_cache[cache_key][0] <= 0:
                     _r = _diag.get("miss_reason", "UNKNOWN")
                     snkr_miss_reasons[_r] = snkr_miss_reasons.get(_r, 0) + 1
@@ -2815,6 +2858,7 @@ def scan_and_export():
                 time.sleep(0.35)
 
         snkr_hkd, snkr_jpy, snkr_url, snkr_price_type, snkr_sold_date = snkr_cache[cache_key]
+        snkr_extra = snkr_extra_cache.get(cache_key) or {}
         if snkr_price_type == "SOLD" and snkr_hkd >= MIN_SNKR_VALUE_HKD and calc_discount_pct_raw(c["ebay_current_hkd"] + c["ebay_shipping_hkd"], snkr_hkd) >= 0:
             snkr_sold_date = fetch_snkr_last_sold_date(session, snkr_url, snkr_jpy, http_stats=snkr_http_stats)
         total_cost = c["ebay_current_hkd"] + c["ebay_shipping_hkd"]
@@ -2869,6 +2913,12 @@ def scan_and_export():
                     "edition_tag": eff_ed_tag,
                     "edge_hkd": raw_diff_hkd,
                     "edge_pct": calc_discount_pct(total_cost, snkr_hkd),
+                    "bids_count": c["bids_count"],
+                    **history_phase1_fields(
+                        {**c, "edition_tag": eff_ed_tag},
+                        pool_tier="watchlist",
+                        usd_to_hkd=usd_to_hkd, jpy_to_hkd=jpy_to_hkd,
+                        snkr_extra=snkr_extra),
                     "closed_date": now_date_str
                 }
             elif snkr_hkd == 0 and c["ebay_item_id"] in prev_watchlist:
@@ -2906,6 +2956,9 @@ def scan_and_export():
                 snkr_ref_hkd=snkr_hkd, snkr_ref_jpy=snkr_jpy,
                 snkr_price_type=snkr_price_type,
                 snkr_sold_date=snkr_sold_date if snkr_price_type == "SOLD" else None,
+                pool_tier="scored_bin" if c["listing_type"] == "BIN" else "watchlist",
+                fx_usd_hkd=usd_to_hkd, fx_jpy_hkd=jpy_to_hkd,
+                snkr_extra=snkr_extra,
             ))
         if snkr_hkd >= MIN_SNKR_VALUE_HKD and spread_pct_raw >= MIN_DISCOUNT_PCT:
             auction_deals.append({
@@ -2915,6 +2968,7 @@ def scan_and_export():
                 "ebay_url": c["ebay_url"],
                 "snkr_url": snkr_url,
                 "snkr_price_type": snkr_price_type,
+                "marketplace_id": c["marketplace_id"],
                 "listing_type": c["listing_type"],
                 "image_url": c["image_url"],
                 "ebay_item_id": c["ebay_item_id"],
@@ -2934,7 +2988,12 @@ def scan_and_export():
                 "snkr_last_sold_jpy": last_sold_jpy,
                 "snkr_last_sold_date": snkr_sold_date if snkr_price_type == "SOLD" else None,
                 "spread_hkd": spread_hkd,
-                "spread_pct": spread_pct
+                "spread_pct": spread_pct,
+                **history_phase1_fields(
+                    {**c, "edition_tag": eff_ed_tag},
+                    pool_tier="active",
+                    usd_to_hkd=usd_to_hkd, jpy_to_hkd=jpy_to_hkd,
+                    snkr_extra=snkr_extra),
             })
 
     snkr_hits = sum(1 for v in snkr_cache.values() if v[0] > 0)
