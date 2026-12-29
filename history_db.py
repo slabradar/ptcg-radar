@@ -229,6 +229,49 @@ def upsert(d1, table, cols, rows, pk, keep_first=()):
         n += len(chunk)
     return n
 
+def _same_num(a, b):
+    if a is None or b is None:
+        return a is None and b is None
+    return abs(float(a) - float(b)) < 0.005
+
+def filter_unchanged_closed(d1, rows):
+    """Skip closed rows already in D1 with identical outcome fields.
+
+    Every scanner run re-upserts the full closed_outcomes window (1,000 rows
+    on 2026-12-29) although almost none change; with 3 secondary indexes that
+    is ~4,200 rows_written per run and exhausts the 100k/day free quota in
+    ~12 hours. Active rows always write; a row writes again when it first
+    closes or its final price / bids / total changes. Reads are cheap
+    (5M/day free). Any lookup failure falls back to writing everything.
+    """
+    closed = [r for r in rows if r["status"] in ("sold", "unsold", "ended_unknown")]
+    if not closed:
+        return rows
+    try:
+        existing = {}
+        ids = [r["ebay_item_id"] for r in closed]
+        for i in range(0, len(ids), 200):
+            chunk = ",".join(lit(x) for x in ids[i:i + 200])
+            for e in d1.query(
+                    "SELECT ebay_item_id,status,final_close_price_hkd,bid_count,"
+                    f"total_cost_hkd FROM listing_history WHERE ebay_item_id IN ({chunk})"):
+                existing[str(e["ebay_item_id"])] = e
+    except Exception as e:
+        print(f"history: unchanged-closed lookup failed ({e}); writing all rows")
+        return rows
+    kept, skipped = [], 0
+    for r in rows:
+        e = existing.get(r["ebay_item_id"]) if r["status"] in ("sold", "unsold", "ended_unknown") else None
+        if (e and e.get("status") == r["status"]
+                and _same_num(e.get("final_close_price_hkd"), r.get("final_close_price_hkd"))
+                and _same_num(e.get("bid_count"), r.get("bid_count"))
+                and _same_num(e.get("total_cost_hkd"), r.get("total_cost_hkd"))):
+            skipped += 1
+            continue
+        kept.append(r)
+    print(f"history: skipped {skipped} unchanged closed rows, writing {len(kept)} listing rows")
+    return kept
+
 def r2_put(key, data):
     acct, ak, sk = os.environ["CLOUDFLARE_ACCOUNT_ID"], os.environ["R2_ACCESS_KEY_ID"], os.environ["R2_SECRET_ACCESS_KEY"]
     host = f"{acct}.r2.cloudflarestorage.com"; now = datetime.now(timezone.utc)
@@ -275,6 +318,8 @@ def main():
         d1 = D1()
         for s in SCHEMA: d1.query(s)
         if a.mode in ("sync", "backfill"):
+            if a.mode == "sync":
+                arows = filter_unchanged_closed(d1, arows)
             print("history: upserted listing", upsert(d1, "listing_history", A_COLS, arows, ["ebay_item_id"],
                   keep_first=("first_seen_at", "first_seen_price_hkd", "backfill_source")))
             print("history: upserted daily", upsert(d1, "daily_card_snapshot", B_COLS, brows,
