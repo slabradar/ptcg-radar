@@ -2,7 +2,7 @@
 // db_auto subscriptions (card picked from existing pool) auto-send on match.
 // wishlist_freetext subscriptions NEVER auto-send: they wait in the admin
 // review queue until Lau approves a deal or maps them to a card_key.
-export const EPN_ENABLED = false; // Paused during EPN review; set true to restore affiliate tracking.
+export const EPN_ENABLED = true; // Reactivated 2026-12-30 at EPN Quality Team request for traffic validation.
 export const EPN_CAMP_ID = "5339265301";
 
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
