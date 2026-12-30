@@ -39,6 +39,14 @@ BANNED_EBAY_ITEM_IDS = {
                                   # feedback 7／81.8%、0 出價、深折，
                                   # 同賣家另有 Poncho 同 cert 重複盤。
                                   # 2026-12-24 02:56 HKT 截標。
+    "227680561345",               # variant 錯配人手拎走（2026-12-30 審計，
+                                  # Lau 批准）：Gengar 094/165 SV2a 拍賣，
+                                  # PSA label 無 MASTER BALL 字樣，
+                                  # 配咗 Master Ball Mirror SNKR
+                                  # apparels/128212 ¥167,800 SOLD 價。
+    "820541299927",               # 同上 BIN：標題明寫 Monball Mirror、
+                                  # label REVERSE HOLO，唔係 Master Ball，
+                                  # 同樣配咗 apparels/128212 價。
 }
 MIN_SNKR_VALUE_HKD = 3000         # 最低 SNKRDUNK 市值門檻 (HK$)
 MIN_EBAY_BID_HKD = 2500           # 提高 eBay 最低門檻，過濾低佣金平卡
@@ -971,7 +979,33 @@ _ARCEUS_DECK_VARIANTS = (
      r"lightning\s*(?:&|and)\s*psychic|雷\s*&\s*超",
      ("雷&超",), ("草&炎",), "雷&超"),
 )
+# Gengar 094/165 SV2a（2026-12-30 審計）：同號三個 variant，
+# SNKR 分三個 product——普通版／Monster Ball Mirror
+# （モンスターボールミラー）／Master Ball Mirror
+# （マスターボールミラー，apparels/128212，SOLD ¥167,800）。
+# 之前無 variant 分辨，普通／Monball 兩盤都配咗 Master Ball
+# 價，折數嚴重低估。標題必須寫明邊版先配對應 product；
+# 無寫（包括淨寫 Reverse Holo，Monster/Master 都係）一律
+# fail-closed，唔估。key 用 (卡號, 日文名)，唔誤傷同號其他卡。
+# 正常 Master Ball 盤標題寫明 Master Ball 照常入選；
+# 普通/Monster 版寫明亦照配返自己 product（價多數低過
+# 入選門檻，屬正常篩走，唔係誤殺）。
+# 次序刻意 MASTER_BALL 放最後：標題寫「Monball (not Master
+# Ball)」唔可以俾 master 字眼搶先誤判貴版；調轉 Master 盤
+# 寫「not Monster」只會配平版價、保守漏選，唔會誇大折數。
+_GENGAR_151_VARIANTS = (
+    ("MONSTER_BALL",
+     r"monster\s*ball|monball|モンスターボール",
+     ("モンスターボール",), ("マスターボール",), "モンスターボールミラー"),
+    ("NORMAL",
+     r"non[-\s]?holo|regular|base\s+(?:card|version)|通常|ノーマル",
+     ("ゲンガー",), ("マスターボール", "モンスターボール", "ミラー"), ""),
+    ("MASTER_BALL",
+     r"master\s*ball|マスターボール",
+     ("マスターボール",), ("モンスターボール",), "マスターボールミラー"),
+)
 AMBIGUOUS_PROMO_VARIANTS = {
+    ("094/165", "ゲンガー"): _GENGAR_151_VARIANTS,
     "001/T": _T_PROMO_VARIANTS,
     "002/T": _T_PROMO_VARIANTS,
     "003/T": _T_PROMO_VARIANTS,
