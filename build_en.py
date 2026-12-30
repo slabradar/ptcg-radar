@@ -13,7 +13,7 @@ from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parent
 SITE = "https://slab-radar.com"
-EPN_ENABLED = False  # Paused during EPN review; set True to restore affiliate tracking.
+EPN_ENABLED = True  # Reactivated 2026-12-30 at EPN Quality Team request for traffic validation.
 EPN_CAMP_ID = "5339265301"
 UMAMI_ID = "e7a5bc49-6507-45b6-a2d9-d127030d81a0"
 
