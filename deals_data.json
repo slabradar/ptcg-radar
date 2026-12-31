@@ -1,24 +1,24 @@
 {
-  "last_updated": "2026-12-31 23:30 HKT",
-  "generated_at": "2026-12-31T23:30:32+08:00",
+  "last_updated": "2027-01-01 00:00 HKT",
+  "generated_at": "2027-01-01T00:00:39+08:00",
   "scan_metadata": {
-    "generated_at": "2026-12-31T23:30:32+08:00",
-    "ebay_auction_summaries": 1445,
+    "generated_at": "2027-01-01T00:00:39+08:00",
+    "ebay_auction_summaries": 1594,
     "ebay_bin_summaries": 700,
-    "candidates": 461,
-    "skipped_no_code": 131,
+    "candidates": 477,
+    "skipped_no_code": 127,
     "no_code_by_class": {
-      "BARE_NUMBER_NO_HASH": 38,
+      "BARE_NUMBER_NO_HASH": 36,
       "HASH_NO_JP_NAME": 1,
       "SET_NAME_ONLY": 7,
-      "NAME_ONLY": 74,
+      "NAME_ONLY": 72,
       "MULTI_OR_SET": 0,
       "OTHER": 11
     },
     "no_code_price_buckets_by_class": {
       "BARE_NUMBER_NO_HASH": {
         "hkd_lt_5000": 8,
-        "hkd_5000_9999": 10,
+        "hkd_5000_9999": 8,
         "hkd_10000_plus": 20
       },
       "HASH_NO_JP_NAME": {
@@ -32,9 +32,9 @@
         "hkd_10000_plus": 1
       },
       "NAME_ONLY": {
-        "hkd_lt_5000": 29,
-        "hkd_5000_9999": 17,
-        "hkd_10000_plus": 28
+        "hkd_lt_5000": 28,
+        "hkd_5000_9999": 14,
+        "hkd_10000_plus": 30
       },
       "MULTI_OR_SET": {
         "hkd_lt_5000": 0,
@@ -47,44 +47,44 @@
         "hkd_10000_plus": 2
       }
     },
-    "skipped_ambiguous_old_back": 14,
-    "snkr_candidate_lookups": 417,
-    "snkr_lookup_hits": 317,
-    "snkr_lookup_misses": 100,
+    "skipped_ambiguous_old_back": 16,
+    "snkr_candidate_lookups": 426,
+    "snkr_lookup_hits": 322,
+    "snkr_lookup_misses": 104,
     "snkr_miss_reasons": {
-      "NAME_MISMATCH": 11,
-      "NO_SNKR_LISTING": 29,
-      "NO_JP_NAME": 17,
-      "EDITION_ONLY": 22,
+      "NAME_MISMATCH": 14,
+      "NO_SNKR_LISTING": 27,
+      "NO_JP_NAME": 19,
+      "EDITION_ONLY": 23,
       "TIER1_AMBIGUOUS": 5,
       "OLD_BACK_OR_OTHER": 4,
       "VARIANT_ONLY": 11,
       "EDITION_AMBIGUOUS": 1
     },
-    "card_mapping_total": 5006,
-    "card_mapping_new_this_scan": 2,
+    "card_mapping_total": 5010,
+    "card_mapping_new_this_scan": 4,
     "snkr_skipped_over_cap": 0,
     "snkr_lookup_cap": 500,
     "snkr_http_stats": {
-      "HTTP_200": 506,
-      "ERR_ValueError": 155
+      "HTTP_200": 514,
+      "ERR_ValueError": 158
     },
     "active_deals": 21,
     "active_sold": 20,
     "active_ask": 1,
-    "active_auction": 16,
-    "active_bin": 5,
+    "active_auction": 17,
+    "active_bin": 4,
     "historical_deals": 300,
     "closed_outcomes": 1000,
     "closed_sold_below_ref": 463,
     "closed_sold_at_or_above_ref": 145,
     "closed_unsold": 392,
     "closed_verification_failed": 0,
-    "watchlist_count": 44,
+    "watchlist_count": 45,
     "fx": {
       "source": "open.er-api.com",
       "is_fallback": false,
-      "fetched_at": "2026-12-31T15:30:32+00:00",
+      "fetched_at": "2026-12-31T16:00:39+00:00",
       "usd_to_hkd": 7.841,
       "jpy_to_hkd": 0.04826
     }
@@ -94,7 +94,6 @@
     "jpy_to_hkd": 0.04826
   },
   "alerted_history": {
-    "377762515433": 1798558238,
     "900207315013": 1798560055,
     "257920031286": 1798560055,
     "820517080941": 1798561840,
@@ -238,7 +237,9 @@
     "307349802505": 1798729241,
     "128271088781": 1798729241,
     "900192210691": 1798729241,
-    "900192209729": 1798731032
+    "900192209729": 1798731032,
+    "117588719731": 1798732839,
+    "128275991679": 1798732839
   },
   "threads_posted_history": {},
   "closing_watchlist": {
@@ -278,7 +279,7 @@
       "snkr_sold_jpy": 140000,
       "snkr_ask_hkd": 12065.0,
       "snkr_ask_jpy": 250000,
-      "closed_date": "2026-12-31"
+      "closed_date": "2027-01-01"
     },
     "327519724063": {
       "card_name": "PSA 10 2006 Japanese Holon Phantom 1st Ed Gyarados Holo 024/052",
@@ -316,7 +317,7 @@
       "snkr_sold_jpy": 420000,
       "snkr_ask_hkd": 24130.0,
       "snkr_ask_jpy": 500000,
-      "closed_date": "2026-12-31"
+      "closed_date": "2027-01-01"
     },
     "801079876119": {
       "card_name": "*!PSA GEM MINT 10!* 1997 POKEMON JAPANESE JUNGLE #103 EXEGGUTOR PSA GE",
@@ -354,7 +355,7 @@
       "snkr_sold_jpy": 160000,
       "snkr_ask_hkd": null,
       "snkr_ask_jpy": null,
-      "closed_date": "2026-12-31"
+      "closed_date": "2027-01-01"
     },
     "267883184616": {
       "card_name": "1997 POKEMON JAPANESE FOSSIL #97 HYPNO-HOLO PSA 10",
@@ -392,7 +393,7 @@
       "snkr_sold_jpy": 75000,
       "snkr_ask_hkd": 3330.0,
       "snkr_ask_jpy": 68999,
-      "closed_date": "2026-12-31"
+      "closed_date": "2027-01-01"
     },
     "198890294460": {
       "card_name": "1997 Pokemon Japanese Fossil Magneton HOLO #82 PSA 10",
@@ -422,7 +423,7 @@
       "card_name_full": "1997 Pokemon Japanese Fossil Magneton HOLO #82 PSA 10",
       "pool_tier": "watchlist",
       "variant_tag": "",
-      "seller_feedback_score": 235,
+      "seller_feedback_score": 237,
       "seller_feedback_pct": 100.0,
       "fx_usd_hkd": 7.841,
       "fx_jpy_hkd": 0.04826,
@@ -430,7 +431,7 @@
       "snkr_sold_jpy": 85000,
       "snkr_ask_hkd": 3851.0,
       "snkr_ask_jpy": 79800,
-      "closed_date": "2026-12-31"
+      "closed_date": "2027-01-01"
     },
     "377767500148": {
       "card_name": "Charizard 2021 Pokemon Japanese 001/025 25th Anniversary Holo PSA 10 ②",
@@ -468,7 +469,7 @@
       "snkr_sold_jpy": 97999,
       "snkr_ask_hkd": 4680.0,
       "snkr_ask_jpy": 96980,
-      "closed_date": "2026-12-31"
+      "closed_date": "2027-01-01"
     },
     "820522257596": {
       "card_name": "Cherry Blossom Afro Pikachu 211/SM-P Japanese SM Promo Holo PSA 10 Tok",
@@ -506,7 +507,7 @@
       "snkr_sold_jpy": 289000,
       "snkr_ask_hkd": 13995.0,
       "snkr_ask_jpy": 289999,
-      "closed_date": "2026-12-31"
+      "closed_date": "2027-01-01"
     },
     "128271088781": {
       "card_name": "2009 Pokemon Heartgold Collection JP Feraligatr 1st Edition Holo #025/",
@@ -536,7 +537,7 @@
       "card_name_full": "2009 Pokemon Heartgold Collection JP Feraligatr 1st Edition Holo #025/070 PSA 10",
       "pool_tier": "watchlist",
       "variant_tag": "",
-      "seller_feedback_score": 1980707,
+      "seller_feedback_score": 1980724,
       "seller_feedback_pct": 99.8,
       "fx_usd_hkd": 7.841,
       "fx_jpy_hkd": 0.04826,
@@ -544,7 +545,7 @@
       "snkr_sold_jpy": 160000,
       "snkr_ask_hkd": 6756.0,
       "snkr_ask_jpy": 140000,
-      "closed_date": "2026-12-31"
+      "closed_date": "2027-01-01"
     },
     "117579463789": {
       "card_name": "2001 POKEMON JAPANESE EXPEDITION 1ST EDITION #110 CLOYSTER-HOLO PSA 10",
@@ -574,7 +575,7 @@
       "card_name_full": "2001 POKEMON JAPANESE EXPEDITION 1ST EDITION #110 CLOYSTER-HOLO PSA 10",
       "pool_tier": "watchlist",
       "variant_tag": "",
-      "seller_feedback_score": 966387,
+      "seller_feedback_score": 966412,
       "seller_feedback_pct": 99.9,
       "fx_usd_hkd": 7.841,
       "fx_jpy_hkd": 0.04826,
@@ -582,7 +583,7 @@
       "snkr_sold_jpy": 95000,
       "snkr_ask_hkd": 5067.0,
       "snkr_ask_jpy": 105000,
-      "closed_date": "2026-12-31"
+      "closed_date": "2027-01-01"
     },
     "117579988136": {
       "card_name": "2001 POKEMON JAPANESE VS 1ST EDITION #094 ROCKET'S RAIKOU-HOLO PSA 10",
@@ -612,7 +613,7 @@
       "card_name_full": "2001 POKEMON JAPANESE VS 1ST EDITION #094 ROCKET'S RAIKOU-HOLO PSA 10",
       "pool_tier": "watchlist",
       "variant_tag": "",
-      "seller_feedback_score": 966387,
+      "seller_feedback_score": 966412,
       "seller_feedback_pct": 99.9,
       "fx_usd_hkd": 7.841,
       "fx_jpy_hkd": 0.04826,
@@ -620,7 +621,7 @@
       "snkr_sold_jpy": 192200,
       "snkr_ask_hkd": 11968.0,
       "snkr_ask_jpy": 248000,
-      "closed_date": "2026-12-31"
+      "closed_date": "2027-01-01"
     },
     "307350514494": {
       "card_name": "2008 POKEMON JAPANESE BONDS TO THE END OF TIME #042 ALAKAZAM 4 LV.X-HO",
@@ -650,7 +651,7 @@
       "card_name_full": "2008 POKEMON JAPANESE BONDS TO THE END OF TIME #042 ALAKAZAM 4 LV.X-HOLO PSA 10",
       "pool_tier": "watchlist",
       "variant_tag": "",
-      "seller_feedback_score": 966387,
+      "seller_feedback_score": 966412,
       "seller_feedback_pct": 99.9,
       "fx_usd_hkd": 7.841,
       "fx_jpy_hkd": 0.04826,
@@ -658,7 +659,7 @@
       "snkr_sold_jpy": 69000,
       "snkr_ask_hkd": null,
       "snkr_ask_jpy": null,
-      "closed_date": "2026-12-31"
+      "closed_date": "2027-01-01"
     },
     "307350006666": {
       "card_name": "2005 POKEMON JAPANESE GOLDEN SKY, SILVERY OCEAN #020 HO-OH EX-HOLO PSA",
@@ -688,7 +689,7 @@
       "card_name_full": "2005 POKEMON JAPANESE GOLDEN SKY, SILVERY OCEAN #020 HO-OH EX-HOLO PSA 10",
       "pool_tier": "watchlist",
       "variant_tag": "EX",
-      "seller_feedback_score": 966387,
+      "seller_feedback_score": 966412,
       "seller_feedback_pct": 99.9,
       "fx_usd_hkd": 7.841,
       "fx_jpy_hkd": 0.04826,
@@ -696,7 +697,7 @@
       "snkr_sold_jpy": 360000,
       "snkr_ask_hkd": 23165.0,
       "snkr_ask_jpy": 480000,
-      "closed_date": "2026-12-31"
+      "closed_date": "2027-01-01"
     },
     "307349802595": {
       "card_name": "2006 POKEMON JAPANESE DIAMOND & PEARL SPACE-TIME CREATION #102 GENGAR ",
@@ -726,7 +727,7 @@
       "card_name_full": "2006 POKEMON JAPANESE DIAMOND & PEARL SPACE-TIME CREATION #102 GENGAR PSA 10",
       "pool_tier": "watchlist",
       "variant_tag": "",
-      "seller_feedback_score": 966387,
+      "seller_feedback_score": 966412,
       "seller_feedback_pct": 99.9,
       "fx_usd_hkd": 7.841,
       "fx_jpy_hkd": 0.04826,
@@ -734,7 +735,7 @@
       "snkr_sold_jpy": 98500,
       "snkr_ask_hkd": 4826.0,
       "snkr_ask_jpy": 99999,
-      "closed_date": "2026-12-31"
+      "closed_date": "2027-01-01"
     },
     "900192537065": {
       "card_name": "2002 POKEMON JAPANESE MYSTERIOUS MOUNTAINS 1ST EDITION #053 MACHAMP-HO",
@@ -764,7 +765,7 @@
       "card_name_full": "2002 POKEMON JAPANESE MYSTERIOUS MOUNTAINS 1ST EDITION #053 MACHAMP-HOLO PSA 10",
       "pool_tier": "watchlist",
       "variant_tag": "",
-      "seller_feedback_score": 966387,
+      "seller_feedback_score": 966412,
       "seller_feedback_pct": 99.9,
       "fx_usd_hkd": 7.841,
       "fx_jpy_hkd": 0.04826,
@@ -772,7 +773,7 @@
       "snkr_sold_jpy": 118500,
       "snkr_ask_hkd": 8590.0,
       "snkr_ask_jpy": 178000,
-      "closed_date": "2026-12-31"
+      "closed_date": "2027-01-01"
     },
     "117578975426": {
       "card_name": "2000 POKEMON JAPANESE PROMO PREMIUM FILE 2 #172 PICHU PSA 10",
@@ -802,7 +803,7 @@
       "card_name_full": "2000 POKEMON JAPANESE PROMO PREMIUM FILE 2 #172 PICHU PSA 10",
       "pool_tier": "watchlist",
       "variant_tag": "",
-      "seller_feedback_score": 966387,
+      "seller_feedback_score": 966412,
       "seller_feedback_pct": 99.9,
       "fx_usd_hkd": 7.841,
       "fx_jpy_hkd": 0.04826,
@@ -810,7 +811,7 @@
       "snkr_sold_jpy": 102000,
       "snkr_ask_hkd": 5309.0,
       "snkr_ask_jpy": 109999,
-      "closed_date": "2026-12-31"
+      "closed_date": "2027-01-01"
     },
     "900193208543": {
       "card_name": "2004 POKEMON JAPANESE FLIGHT OF LEGENDS 1ST EDITION #045 SLOWBRO-HOLO ",
@@ -840,7 +841,7 @@
       "card_name_full": "2004 POKEMON JAPANESE FLIGHT OF LEGENDS 1ST EDITION #045 SLOWBRO-HOLO PSA 10",
       "pool_tier": "watchlist",
       "variant_tag": "",
-      "seller_feedback_score": 966387,
+      "seller_feedback_score": 966412,
       "seller_feedback_pct": 99.9,
       "fx_usd_hkd": 7.841,
       "fx_jpy_hkd": 0.04826,
@@ -848,7 +849,7 @@
       "snkr_sold_jpy": 240000,
       "snkr_ask_hkd": 11582.0,
       "snkr_ask_jpy": 240000,
-      "closed_date": "2026-12-31"
+      "closed_date": "2027-01-01"
     },
     "307350415374": {
       "card_name": "2008 POKEMON JAPANESE GALACTIC'S CONQUEST 1ST EDITION #036 AMPHAROS-HO",
@@ -878,7 +879,7 @@
       "card_name_full": "2008 POKEMON JAPANESE GALACTIC'S CONQUEST 1ST EDITION #036 AMPHAROS-HOLO PSA 10",
       "pool_tier": "watchlist",
       "variant_tag": "",
-      "seller_feedback_score": 966387,
+      "seller_feedback_score": 966412,
       "seller_feedback_pct": 99.9,
       "fx_usd_hkd": 7.841,
       "fx_jpy_hkd": 0.04826,
@@ -886,7 +887,7 @@
       "snkr_sold_jpy": null,
       "snkr_ask_hkd": 9749.0,
       "snkr_ask_jpy": 202000,
-      "closed_date": "2026-12-31"
+      "closed_date": "2027-01-01"
     },
     "307350007939": {
       "card_name": "2002 POKEMON JAPANESE THEATER LIMITED VS #011 ALTO MARE'S LATIAS-HOLO ",
@@ -916,7 +917,7 @@
       "card_name_full": "2002 POKEMON JAPANESE THEATER LIMITED VS #011 ALTO MARE'S LATIAS-HOLO PSA 10",
       "pool_tier": "watchlist",
       "variant_tag": "",
-      "seller_feedback_score": 966387,
+      "seller_feedback_score": 966412,
       "seller_feedback_pct": 99.9,
       "fx_usd_hkd": 7.841,
       "fx_jpy_hkd": 0.04826,
@@ -924,7 +925,7 @@
       "snkr_sold_jpy": 820000,
       "snkr_ask_hkd": 36463.0,
       "snkr_ask_jpy": 755555,
-      "closed_date": "2026-12-31"
+      "closed_date": "2027-01-01"
     },
     "117578975454": {
       "card_name": "2003 POKEMON JAPANESE ADV-P PROMO MCDONALD'S #004 TORCHIC PSA 10",
@@ -992,7 +993,7 @@
       "card_name_full": "2001 POKEMON JAPANESE EXPEDITION 1ST EDITION #101 WEEZING-HOLO PSA 10",
       "pool_tier": "watchlist",
       "variant_tag": "",
-      "seller_feedback_score": 966387,
+      "seller_feedback_score": 966412,
       "seller_feedback_pct": 99.9,
       "fx_usd_hkd": 7.841,
       "fx_jpy_hkd": 0.04826,
@@ -1000,7 +1001,7 @@
       "snkr_sold_jpy": 89999,
       "snkr_ask_hkd": null,
       "snkr_ask_jpy": null,
-      "closed_date": "2026-12-31"
+      "closed_date": "2027-01-01"
     },
     "117579445683": {
       "card_name": "2010 POKEMON JAPANESE REVIVING LEGENDS 1ST EDITION #020 LANTURN-HOLO P",
@@ -1030,7 +1031,7 @@
       "card_name_full": "2010 POKEMON JAPANESE REVIVING LEGENDS 1ST EDITION #020 LANTURN-HOLO PSA 10",
       "pool_tier": "watchlist",
       "variant_tag": "",
-      "seller_feedback_score": 966387,
+      "seller_feedback_score": 966412,
       "seller_feedback_pct": 99.9,
       "fx_usd_hkd": 7.841,
       "fx_jpy_hkd": 0.04826,
@@ -1038,7 +1039,7 @@
       "snkr_sold_jpy": 100000,
       "snkr_ask_hkd": 4343.0,
       "snkr_ask_jpy": 89999,
-      "closed_date": "2026-12-31"
+      "closed_date": "2027-01-01"
     },
     "117579445504": {
       "card_name": "2010 POKEMON JAPANESE CLASH AT THE SUMMIT 1ST EDITION #007 CELEBI-HOLO",
@@ -1068,7 +1069,7 @@
       "card_name_full": "2010 POKEMON JAPANESE CLASH AT THE SUMMIT 1ST EDITION #007 CELEBI-HOLO PSA 10",
       "pool_tier": "watchlist",
       "variant_tag": "",
-      "seller_feedback_score": 966387,
+      "seller_feedback_score": 966412,
       "seller_feedback_pct": 99.9,
       "fx_usd_hkd": 7.841,
       "fx_jpy_hkd": 0.04826,
@@ -1076,7 +1077,7 @@
       "snkr_sold_jpy": 220000,
       "snkr_ask_hkd": 11003.0,
       "snkr_ask_jpy": 228000,
-      "closed_date": "2026-12-31"
+      "closed_date": "2027-01-01"
     },
     "117579603693": {
       "card_name": "2002 POKEMON JAPANESE SPLIT EARTH 1ST EDITION #052 POLIWRATH-HOLO PSA ",
@@ -1106,7 +1107,7 @@
       "card_name_full": "2002 POKEMON JAPANESE SPLIT EARTH 1ST EDITION #052 POLIWRATH-HOLO PSA 10",
       "pool_tier": "watchlist",
       "variant_tag": "",
-      "seller_feedback_score": 966387,
+      "seller_feedback_score": 966412,
       "seller_feedback_pct": 99.9,
       "fx_usd_hkd": 7.841,
       "fx_jpy_hkd": 0.04826,
@@ -1114,7 +1115,7 @@
       "snkr_sold_jpy": 250000,
       "snkr_ask_hkd": null,
       "snkr_ask_jpy": null,
-      "closed_date": "2026-12-31"
+      "closed_date": "2027-01-01"
     },
     "307349024359": {
       "card_name": "2019 POKEMON JAPANESE SM-P PROMO #407 PRETEND COMEDIAN PIKACHU-HOLO PS",
@@ -1144,7 +1145,7 @@
       "card_name_full": "2019 POKEMON JAPANESE SM-P PROMO #407 PRETEND COMEDIAN PIKACHU-HOLO PSA 10",
       "pool_tier": "watchlist",
       "variant_tag": "",
-      "seller_feedback_score": 966387,
+      "seller_feedback_score": 966412,
       "seller_feedback_pct": 99.9,
       "fx_usd_hkd": 7.841,
       "fx_jpy_hkd": 0.04826,
@@ -1152,7 +1153,7 @@
       "snkr_sold_jpy": 153000,
       "snkr_ask_hkd": 7673.0,
       "snkr_ask_jpy": 158999,
-      "closed_date": "2026-12-31"
+      "closed_date": "2027-01-01"
     },
     "307349802505": {
       "card_name": "2010 POKEMON JAPANESE CLASH AT THE SUMMIT 1ST EDITION #027 ELECTRODE-H",
@@ -1182,7 +1183,7 @@
       "card_name_full": "2010 POKEMON JAPANESE CLASH AT THE SUMMIT 1ST EDITION #027 ELECTRODE-HOLO PSA 10",
       "pool_tier": "watchlist",
       "variant_tag": "",
-      "seller_feedback_score": 966387,
+      "seller_feedback_score": 966412,
       "seller_feedback_pct": 99.9,
       "fx_usd_hkd": 7.841,
       "fx_jpy_hkd": 0.04826,
@@ -1190,7 +1191,7 @@
       "snkr_sold_jpy": 112500,
       "snkr_ask_hkd": 4874.0,
       "snkr_ask_jpy": 101000,
-      "closed_date": "2026-12-31"
+      "closed_date": "2027-01-01"
     },
     "307349802832": {
       "card_name": "2008 POKEMON JAPANESE BONDS TO THE END OF TIME #042 ALAKAZAM 4 LV.X-HO",
@@ -1220,7 +1221,7 @@
       "card_name_full": "2008 POKEMON JAPANESE BONDS TO THE END OF TIME #042 ALAKAZAM 4 LV.X-HOLO PSA 10",
       "pool_tier": "watchlist",
       "variant_tag": "",
-      "seller_feedback_score": 966387,
+      "seller_feedback_score": 966412,
       "seller_feedback_pct": 99.9,
       "fx_usd_hkd": 7.841,
       "fx_jpy_hkd": 0.04826,
@@ -1228,7 +1229,7 @@
       "snkr_sold_jpy": 69000,
       "snkr_ask_hkd": null,
       "snkr_ask_jpy": null,
-      "closed_date": "2026-12-31"
+      "closed_date": "2027-01-01"
     },
     "117579445641": {
       "card_name": "2006 POKEMON JAPANESE DIAMOND & PEARL SPACE-TIME CREATION #102 GENGAR ",
@@ -1258,7 +1259,7 @@
       "card_name_full": "2006 POKEMON JAPANESE DIAMOND & PEARL SPACE-TIME CREATION #102 GENGAR PSA 10",
       "pool_tier": "watchlist",
       "variant_tag": "",
-      "seller_feedback_score": 966387,
+      "seller_feedback_score": 966412,
       "seller_feedback_pct": 99.9,
       "fx_usd_hkd": 7.841,
       "fx_jpy_hkd": 0.04826,
@@ -1266,7 +1267,7 @@
       "snkr_sold_jpy": 98500,
       "snkr_ask_hkd": 4826.0,
       "snkr_ask_jpy": 99999,
-      "closed_date": "2026-12-31"
+      "closed_date": "2027-01-01"
     },
     "117579606084": {
       "card_name": "2002 POKEMON JAPANESE THE TOWN ON NO MAP 1ST EDITION #017 ARCANINE-HOL",
@@ -1296,7 +1297,7 @@
       "card_name_full": "2002 POKEMON JAPANESE THE TOWN ON NO MAP 1ST EDITION #017 ARCANINE-HOLO PSA 10",
       "pool_tier": "watchlist",
       "variant_tag": "",
-      "seller_feedback_score": 966387,
+      "seller_feedback_score": 966412,
       "seller_feedback_pct": 99.9,
       "fx_usd_hkd": 7.841,
       "fx_jpy_hkd": 0.04826,
@@ -1304,7 +1305,45 @@
       "snkr_sold_jpy": 480000,
       "snkr_ask_hkd": 20752.0,
       "snkr_ask_jpy": 430000,
-      "closed_date": "2026-12-31"
+      "closed_date": "2027-01-01"
+    },
+    "900192209729": {
+      "card_name": "2010 POKEMON JAPANESE CLASH AT THE SUMMIT 1ST EDITION #045 MACHAMP-HOL",
+      "series": "045/080 · 1ED",
+      "search_key": "045/080",
+      "ebay_url": "https://www.ebay.com/itm/900192209729?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1",
+      "snkr_url": "https://snkrdunk.com/apparels/562458",
+      "snkr_price_type": "SOLD",
+      "marketplace_id": "EBAY_US",
+      "image_url": "https://i.ebayimg.com/images/g/JX4AAeSwdkRrK-Wv/s-l225.jpg",
+      "ebay_item_id": "900192209729",
+      "ebay_shipping_hkd": 47.0,
+      "shipping_estimated": false,
+      "shipping_unknown": false,
+      "item_end_time": "2027-01-01T02:42:00+00:00",
+      "ebay_last_sold_hkd": 4046.0,
+      "snkr_ref_hkd": 6756.0,
+      "snkr_ref_jpy": 140000,
+      "snkr_last_sold_hkd": 6756.0,
+      "snkr_last_sold_jpy": 140000,
+      "snkr_last_sold_date": "2026-08-12",
+      "promo_variant_tag": "",
+      "edition_tag": "1ED",
+      "edge_hkd": 2710.0,
+      "edge_pct": 40.1,
+      "bids_count": 8,
+      "card_name_full": "2010 POKEMON JAPANESE CLASH AT THE SUMMIT 1ST EDITION #045 MACHAMP-HOLO PSA 10",
+      "pool_tier": "watchlist",
+      "variant_tag": "",
+      "seller_feedback_score": 966412,
+      "seller_feedback_pct": 99.9,
+      "fx_usd_hkd": 7.841,
+      "fx_jpy_hkd": 0.04826,
+      "snkr_sold_hkd": 6756.0,
+      "snkr_sold_jpy": 140000,
+      "snkr_ask_hkd": 8494.0,
+      "snkr_ask_jpy": 176000,
+      "closed_date": "2027-01-01"
     },
     "900192541002": {
       "card_name": "2001 POKEMON JAPANESE EXPEDITION 1ST EDITION #108 BLASTOISE-HOLO PSA 1",
@@ -1334,7 +1373,7 @@
       "card_name_full": "2001 POKEMON JAPANESE EXPEDITION 1ST EDITION #108 BLASTOISE-HOLO PSA 10",
       "pool_tier": "watchlist",
       "variant_tag": "",
-      "seller_feedback_score": 966387,
+      "seller_feedback_score": 966412,
       "seller_feedback_pct": 99.9,
       "fx_usd_hkd": 7.841,
       "fx_jpy_hkd": 0.04826,
@@ -1342,7 +1381,7 @@
       "snkr_sold_jpy": 395000,
       "snkr_ask_hkd": 18821.0,
       "snkr_ask_jpy": 390000,
-      "closed_date": "2026-12-31"
+      "closed_date": "2027-01-01"
     },
     "900193208562": {
       "card_name": "2003 POKEMON JAPANESE ADV-P PROMO COROCORO COMIC #002 GROUDON EX PSA 1",
@@ -1372,7 +1411,7 @@
       "card_name_full": "2003 POKEMON JAPANESE ADV-P PROMO COROCORO COMIC #002 GROUDON EX PSA 10",
       "pool_tier": "watchlist",
       "variant_tag": "EX",
-      "seller_feedback_score": 966387,
+      "seller_feedback_score": 966412,
       "seller_feedback_pct": 99.9,
       "fx_usd_hkd": 7.841,
       "fx_jpy_hkd": 0.04826,
@@ -1380,7 +1419,7 @@
       "snkr_sold_jpy": 370000,
       "snkr_ask_hkd": 11486.0,
       "snkr_ask_jpy": 238000,
-      "closed_date": "2026-12-31"
+      "closed_date": "2027-01-01"
     },
     "900193479374": {
       "card_name": "2016 POKEMON JAPANESE XY-P PROMO #247 PIKACHU LIBRE-HOLO PSA 10",
@@ -1410,7 +1449,7 @@
       "card_name_full": "2016 POKEMON JAPANESE XY-P PROMO #247 PIKACHU LIBRE-HOLO PSA 10",
       "pool_tier": "watchlist",
       "variant_tag": "",
-      "seller_feedback_score": 966387,
+      "seller_feedback_score": 966412,
       "seller_feedback_pct": 99.9,
       "fx_usd_hkd": 7.841,
       "fx_jpy_hkd": 0.04826,
@@ -1418,7 +1457,7 @@
       "snkr_sold_jpy": 290000,
       "snkr_ask_hkd": 16087.0,
       "snkr_ask_jpy": 333333,
-      "closed_date": "2026-12-31"
+      "closed_date": "2027-01-01"
     },
     "900192210691": {
       "card_name": "2010 POKEMON JAPANESE CLASH AT THE SUMMIT 1ST EDITION #027 ELECTRODE-H",
@@ -1448,7 +1487,7 @@
       "card_name_full": "2010 POKEMON JAPANESE CLASH AT THE SUMMIT 1ST EDITION #027 ELECTRODE-HOLO PSA 10",
       "pool_tier": "watchlist",
       "variant_tag": "",
-      "seller_feedback_score": 966387,
+      "seller_feedback_score": 966412,
       "seller_feedback_pct": 99.9,
       "fx_usd_hkd": 7.841,
       "fx_jpy_hkd": 0.04826,
@@ -1456,7 +1495,7 @@
       "snkr_sold_jpy": 112500,
       "snkr_ask_hkd": 4874.0,
       "snkr_ask_jpy": 101000,
-      "closed_date": "2026-12-31"
+      "closed_date": "2027-01-01"
     },
     "307350007344": {
       "card_name": "2010 POKEMON JAPANESE L-P PROMO #073 PALKIA-HOLO PSA 10",
@@ -1486,7 +1525,7 @@
       "card_name_full": "2010 POKEMON JAPANESE L-P PROMO #073 PALKIA-HOLO PSA 10",
       "pool_tier": "watchlist",
       "variant_tag": "",
-      "seller_feedback_score": 966387,
+      "seller_feedback_score": 966412,
       "seller_feedback_pct": 99.9,
       "fx_usd_hkd": 7.841,
       "fx_jpy_hkd": 0.04826,
@@ -1494,7 +1533,7 @@
       "snkr_sold_jpy": 750000,
       "snkr_ask_hkd": 38608.0,
       "snkr_ask_jpy": 800000,
-      "closed_date": "2026-12-31"
+      "closed_date": "2027-01-01"
     },
     "307350415428": {
       "card_name": "2004 POKEMON JAPANESE CLASH OF THE BLUE SKY 1ST EDITION #075 JIRACHI-H",
@@ -1524,7 +1563,7 @@
       "card_name_full": "2004 POKEMON JAPANESE CLASH OF THE BLUE SKY 1ST EDITION #075 JIRACHI-HOLO PSA 10",
       "pool_tier": "watchlist",
       "variant_tag": "",
-      "seller_feedback_score": 966387,
+      "seller_feedback_score": 966412,
       "seller_feedback_pct": 99.9,
       "fx_usd_hkd": 7.841,
       "fx_jpy_hkd": 0.04826,
@@ -1532,7 +1571,7 @@
       "snkr_sold_jpy": 300000,
       "snkr_ask_hkd": null,
       "snkr_ask_jpy": null,
-      "closed_date": "2026-12-31"
+      "closed_date": "2027-01-01"
     },
     "900192546884": {
       "card_name": "2012 POKEMON JAPANESE BLACK & WHITE PLASMA GALE #074 FULL ART/LUGIA EX",
@@ -1562,7 +1601,7 @@
       "card_name_full": "2012 POKEMON JAPANESE BLACK & WHITE PLASMA GALE #074 FULL ART/LUGIA EX PSA 10",
       "pool_tier": "watchlist",
       "variant_tag": "EX",
-      "seller_feedback_score": 966387,
+      "seller_feedback_score": 966412,
       "seller_feedback_pct": 99.9,
       "fx_usd_hkd": 7.841,
       "fx_jpy_hkd": 0.04826,
@@ -1570,7 +1609,7 @@
       "snkr_sold_jpy": 1500000,
       "snkr_ask_hkd": 214489.0,
       "snkr_ask_jpy": 4444444,
-      "closed_date": "2026-12-31"
+      "closed_date": "2027-01-01"
     },
     "117579445590": {
       "card_name": "2010 POKEMON JAPANESE CLASH AT THE SUMMIT 1ST EDITION #007 CELEBI-HOLO",
@@ -1600,7 +1639,7 @@
       "card_name_full": "2010 POKEMON JAPANESE CLASH AT THE SUMMIT 1ST EDITION #007 CELEBI-HOLO PSA 10",
       "pool_tier": "watchlist",
       "variant_tag": "",
-      "seller_feedback_score": 966387,
+      "seller_feedback_score": 966412,
       "seller_feedback_pct": 99.9,
       "fx_usd_hkd": 7.841,
       "fx_jpy_hkd": 0.04826,
@@ -1608,7 +1647,7 @@
       "snkr_sold_jpy": 220000,
       "snkr_ask_hkd": 11003.0,
       "snkr_ask_jpy": 228000,
-      "closed_date": "2026-12-31"
+      "closed_date": "2027-01-01"
     },
     "307350587124": {
       "card_name": "2008 POKEMON JAPANESE DP-P PROMO DOMINO'S PIZZA #126 SNORLAX-HOLO PSA ",
@@ -1638,7 +1677,7 @@
       "card_name_full": "2008 POKEMON JAPANESE DP-P PROMO DOMINO'S PIZZA #126 SNORLAX-HOLO PSA 10",
       "pool_tier": "watchlist",
       "variant_tag": "",
-      "seller_feedback_score": 966387,
+      "seller_feedback_score": 966412,
       "seller_feedback_pct": 99.9,
       "fx_usd_hkd": 7.841,
       "fx_jpy_hkd": 0.04826,
@@ -1646,7 +1685,7 @@
       "snkr_sold_jpy": 370000,
       "snkr_ask_hkd": 16886.0,
       "snkr_ask_jpy": 349900,
-      "closed_date": "2026-12-31"
+      "closed_date": "2027-01-01"
     },
     "900193480559": {
       "card_name": "2001 POKEMON JAPANESE VS 1ST EDITION #090 KAREN'S TYRANITAR-HOLO PSA 1",
@@ -1676,7 +1715,7 @@
       "card_name_full": "2001 POKEMON JAPANESE VS 1ST EDITION #090 KAREN'S TYRANITAR-HOLO PSA 10",
       "pool_tier": "watchlist",
       "variant_tag": "",
-      "seller_feedback_score": 966387,
+      "seller_feedback_score": 966412,
       "seller_feedback_pct": 99.9,
       "fx_usd_hkd": 7.841,
       "fx_jpy_hkd": 0.04826,
@@ -1684,7 +1723,7 @@
       "snkr_sold_jpy": 280000,
       "snkr_ask_hkd": 25578.0,
       "snkr_ask_jpy": 530000,
-      "closed_date": "2026-12-31"
+      "closed_date": "2027-01-01"
     },
     "960348648452": {
       "card_name": "PSA 10 POLITOED 2002 Pokemon Japanese Split Earth 1st Edition HOLO #03",
@@ -1714,7 +1753,7 @@
       "card_name_full": "PSA 10 POLITOED 2002 Pokemon Japanese Split Earth 1st Edition HOLO #031",
       "pool_tier": "watchlist",
       "variant_tag": "",
-      "seller_feedback_score": 396028,
+      "seller_feedback_score": 396032,
       "seller_feedback_pct": 99.8,
       "fx_usd_hkd": 7.841,
       "fx_jpy_hkd": 0.04826,
@@ -1722,7 +1761,7 @@
       "snkr_sold_jpy": 178000,
       "snkr_ask_hkd": 19304.0,
       "snkr_ask_jpy": 400000,
-      "closed_date": "2026-12-31"
+      "closed_date": "2027-01-01"
     },
     "377763116042": {
       "card_name": "2009 POKEMON JAPANESE ADVENT OF ARCEUS 1ST EDITION #043 GENGAR LV.X-HO",
@@ -1760,7 +1799,7 @@
       "snkr_sold_jpy": 150000,
       "snkr_ask_hkd": 72390.0,
       "snkr_ask_jpy": 1500000,
-      "closed_date": "2026-12-31"
+      "closed_date": "2027-01-01"
     },
     "147743567261": {
       "card_name": "2021 POKEMON JAPANESE S-P PROMO #227 FA/PIKACHU POKEMON STAMP BOX PSA ",
@@ -1798,7 +1837,7 @@
       "snkr_sold_jpy": 462500,
       "snkr_ask_hkd": 22634.0,
       "snkr_ask_jpy": 469000,
-      "closed_date": "2026-12-31"
+      "closed_date": "2027-01-01"
     },
     "960349589921": {
       "card_name": "2019 POKEMON FA/ARMORED MEWTWO MEWTWO STRIKES BACK-EVO. JP SM-P #365 P",
@@ -1836,7 +1875,7 @@
       "snkr_sold_jpy": 119800,
       "snkr_ask_hkd": 5550.0,
       "snkr_ask_jpy": 115000,
-      "closed_date": "2026-12-31"
+      "closed_date": "2027-01-01"
     },
     "128271890568": {
       "card_name": "PSA 10 Rayquaza Spirit Link 2015 Japanese XY-P Promo Holo Trainer 126/",
@@ -1874,45 +1913,45 @@
       "snkr_sold_jpy": 79900,
       "snkr_ask_hkd": 3620.0,
       "snkr_ask_jpy": 75000,
-      "closed_date": "2026-12-31"
+      "closed_date": "2027-01-01"
     },
-    "900192209729": {
-      "card_name": "2010 POKEMON JAPANESE CLASH AT THE SUMMIT 1ST EDITION #045 MACHAMP-HOL",
-      "series": "045/080 · 1ED",
-      "search_key": "045/080",
-      "ebay_url": "https://www.ebay.com/itm/900192209729?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1",
-      "snkr_url": "https://snkrdunk.com/apparels/562458",
+    "128275991679": {
+      "card_name": "2002 POKEMON JAPANESE THE TOWN ON NO MAP #036 ELECTRODE-HOLO PSA 10",
+      "series": "036/092",
+      "search_key": "036/092",
+      "ebay_url": "https://www.ebay.com/itm/128275991679?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1",
+      "snkr_url": "https://snkrdunk.com/apparels/91770",
       "snkr_price_type": "SOLD",
       "marketplace_id": "EBAY_US",
-      "image_url": "https://i.ebayimg.com/images/g/JX4AAeSwdkRrK-Wv/s-l225.jpg",
-      "ebay_item_id": "900192209729",
-      "ebay_shipping_hkd": 47.0,
+      "image_url": "https://i.ebayimg.com/images/g/3SwAAeSwt3FrM9Vi/s-l225.jpg",
+      "ebay_item_id": "128275991679",
+      "ebay_shipping_hkd": 61.0,
       "shipping_estimated": false,
       "shipping_unknown": false,
-      "item_end_time": "2027-01-01T02:42:00+00:00",
-      "ebay_last_sold_hkd": 4046.0,
-      "snkr_ref_hkd": 6756.0,
-      "snkr_ref_jpy": 140000,
-      "snkr_last_sold_hkd": 6756.0,
-      "snkr_last_sold_jpy": 140000,
-      "snkr_last_sold_date": "2026-08-12",
+      "item_end_time": "2027-01-01T15:48:00+00:00",
+      "ebay_last_sold_hkd": 4444.0,
+      "snkr_ref_hkd": 6370.0,
+      "snkr_ref_jpy": 132000,
+      "snkr_last_sold_hkd": 6370.0,
+      "snkr_last_sold_jpy": 132000,
+      "snkr_last_sold_date": "2026-10-15",
       "promo_variant_tag": "",
-      "edition_tag": "1ED",
-      "edge_hkd": 2710.0,
-      "edge_pct": 40.1,
-      "bids_count": 8,
-      "card_name_full": "2010 POKEMON JAPANESE CLASH AT THE SUMMIT 1ST EDITION #045 MACHAMP-HOLO PSA 10",
+      "edition_tag": "",
+      "edge_hkd": 1926.0,
+      "edge_pct": 30.2,
+      "bids_count": 0,
+      "card_name_full": "2002 POKEMON JAPANESE THE TOWN ON NO MAP #036 ELECTRODE-HOLO PSA 10",
       "pool_tier": "watchlist",
       "variant_tag": "",
-      "seller_feedback_score": 966387,
-      "seller_feedback_pct": 99.9,
+      "seller_feedback_score": 371,
+      "seller_feedback_pct": 100.0,
       "fx_usd_hkd": 7.841,
       "fx_jpy_hkd": 0.04826,
-      "snkr_sold_hkd": 6756.0,
-      "snkr_sold_jpy": 140000,
-      "snkr_ask_hkd": 8494.0,
-      "snkr_ask_jpy": 176000,
-      "closed_date": "2026-12-31"
+      "snkr_sold_hkd": 6370.0,
+      "snkr_sold_jpy": 132000,
+      "snkr_ask_hkd": null,
+      "snkr_ask_jpy": null,
+      "closed_date": "2027-01-01"
     }
   },
   "auction_deals": [
@@ -1932,11 +1971,11 @@
       "shipping_estimated": false,
       "shipping_unknown": false,
       "bids_count": 8,
-      "hours_left": 11.2,
+      "hours_left": 10.7,
       "item_end_time": "2027-01-01T02:42:00+00:00",
       "estimated_quantity": null,
       "seller_feedback_pct": 99.9,
-      "seller_feedback_score": 966387,
+      "seller_feedback_score": 966412,
       "snkr_ref_hkd": 6756.0,
       "snkr_ref_jpy": 140000,
       "snkr_last_sold_hkd": 6756.0,
@@ -1972,11 +2011,11 @@
       "shipping_estimated": false,
       "shipping_unknown": false,
       "bids_count": 9,
-      "hours_left": 11.0,
+      "hours_left": 10.5,
       "item_end_time": "2027-01-01T02:32:00+00:00",
       "estimated_quantity": null,
       "seller_feedback_pct": 99.9,
-      "seller_feedback_score": 966387,
+      "seller_feedback_score": 966412,
       "snkr_ref_hkd": 5429.0,
       "snkr_ref_jpy": 112500,
       "snkr_last_sold_hkd": 5429.0,
@@ -2012,11 +2051,11 @@
       "shipping_estimated": false,
       "shipping_unknown": false,
       "bids_count": 0,
-      "hours_left": 11.2,
+      "hours_left": 10.7,
       "item_end_time": "2027-01-01T02:45:00+00:00",
       "estimated_quantity": null,
       "seller_feedback_pct": 99.9,
-      "seller_feedback_score": 966387,
+      "seller_feedback_score": 966412,
       "snkr_ref_hkd": 17856.0,
       "snkr_ref_jpy": 370000,
       "snkr_last_sold_hkd": 17856.0,
@@ -2052,11 +2091,11 @@
       "shipping_estimated": false,
       "shipping_unknown": false,
       "bids_count": 24,
-      "hours_left": 10.5,
+      "hours_left": 10.0,
       "item_end_time": "2027-01-01T02:00:00+00:00",
       "estimated_quantity": null,
       "seller_feedback_pct": 99.8,
-      "seller_feedback_score": 1980707,
+      "seller_feedback_score": 1980724,
       "snkr_ref_hkd": 7722.0,
       "snkr_ref_jpy": 160000,
       "snkr_last_sold_hkd": 7722.0,
@@ -2077,6 +2116,46 @@
       "snkr_ask_jpy": 140000
     },
     {
+      "card_name": "2012 POKEMON JAPANESE BLACK & WHITE DRAGON BLAST #051 FULL ART/MEW EX PSA 1",
+      "series": "JP PSA 10 · #051",
+      "search_key": "#051",
+      "ebay_url": "https://www.ebay.com/itm/117588719731?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1",
+      "snkr_url": "https://snkrdunk.com/apparels/91620",
+      "snkr_price_type": "SOLD",
+      "marketplace_id": "EBAY_GB",
+      "listing_type": "BIN",
+      "image_url": "https://i.ebayimg.com/images/g/yXYAAeSw3MJrNntW/s-l225.jpg",
+      "ebay_item_id": "117588719731",
+      "ebay_current_hkd": 45415.0,
+      "ebay_shipping_hkd": 251.0,
+      "shipping_estimated": false,
+      "shipping_unknown": false,
+      "bids_count": 0,
+      "hours_left": null,
+      "item_end_time": null,
+      "estimated_quantity": null,
+      "seller_feedback_pct": 99.9,
+      "seller_feedback_score": 966412,
+      "snkr_ref_hkd": 72390.0,
+      "snkr_ref_jpy": 1500000,
+      "snkr_last_sold_hkd": 72390.0,
+      "snkr_last_sold_jpy": 1500000,
+      "snkr_last_sold_date": "2026-04-19",
+      "spread_hkd": 26724.0,
+      "spread_pct": 36.9,
+      "card_name_full": "2012 POKEMON JAPANESE BLACK & WHITE DRAGON BLAST #051 FULL ART/MEW EX PSA 10",
+      "pool_tier": "active",
+      "variant_tag": "EX",
+      "promo_variant_tag": "",
+      "edition_tag": "",
+      "fx_usd_hkd": 7.841,
+      "fx_jpy_hkd": 0.04826,
+      "snkr_sold_hkd": 72390.0,
+      "snkr_sold_jpy": 1500000,
+      "snkr_ask_hkd": null,
+      "snkr_ask_jpy": null
+    },
+    {
       "card_name": "2010 POKEMON JAPANESE REVIVING LEGENDS 1ST EDITION #020 LANTURN-HOLO PSA 10",
       "series": "JP PSA 10 · 020/080 · 1ED",
       "search_key": "020/080",
@@ -2092,11 +2171,11 @@
       "shipping_estimated": false,
       "shipping_unknown": false,
       "bids_count": 16,
-      "hours_left": 10.9,
+      "hours_left": 10.4,
       "item_end_time": "2027-01-01T02:27:00+00:00",
       "estimated_quantity": null,
       "seller_feedback_pct": 99.9,
-      "seller_feedback_score": 966387,
+      "seller_feedback_score": 966412,
       "snkr_ref_hkd": 4826.0,
       "snkr_ref_jpy": 100000,
       "snkr_last_sold_hkd": 4826.0,
@@ -2132,11 +2211,11 @@
       "shipping_estimated": false,
       "shipping_unknown": false,
       "bids_count": 50,
-      "hours_left": 10.7,
+      "hours_left": 10.2,
       "item_end_time": "2027-01-01T02:15:00+00:00",
       "estimated_quantity": null,
       "seller_feedback_pct": 99.9,
-      "seller_feedback_score": 966387,
+      "seller_feedback_score": 966412,
       "snkr_ref_hkd": 4923.0,
       "snkr_ref_jpy": 102000,
       "snkr_last_sold_hkd": 4923.0,
@@ -2172,11 +2251,11 @@
       "shipping_estimated": false,
       "shipping_unknown": false,
       "bids_count": 14,
-      "hours_left": 11.3,
+      "hours_left": 10.8,
       "item_end_time": "2027-01-01T02:46:00+00:00",
       "estimated_quantity": null,
       "seller_feedback_pct": 99.9,
-      "seller_feedback_score": 966387,
+      "seller_feedback_score": 966412,
       "snkr_ref_hkd": 5429.0,
       "snkr_ref_jpy": 112500,
       "snkr_last_sold_hkd": 5429.0,
@@ -2237,6 +2316,46 @@
       "snkr_ask_jpy": 185000
     },
     {
+      "card_name": "2002 POKEMON JAPANESE THE TOWN ON NO MAP #036 ELECTRODE-HOLO PSA 10",
+      "series": "JP PSA 10 · 036/092",
+      "search_key": "036/092",
+      "ebay_url": "https://www.ebay.com/itm/128275991679?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1",
+      "snkr_url": "https://snkrdunk.com/apparels/91770",
+      "snkr_price_type": "SOLD",
+      "marketplace_id": "EBAY_US",
+      "listing_type": "AUCTION",
+      "image_url": "https://i.ebayimg.com/images/g/3SwAAeSwt3FrM9Vi/s-l225.jpg",
+      "ebay_item_id": "128275991679",
+      "ebay_current_hkd": 4383.0,
+      "ebay_shipping_hkd": 61.0,
+      "shipping_estimated": false,
+      "shipping_unknown": false,
+      "bids_count": 0,
+      "hours_left": 23.8,
+      "item_end_time": "2027-01-01T15:48:00+00:00",
+      "estimated_quantity": null,
+      "seller_feedback_pct": 100.0,
+      "seller_feedback_score": 371,
+      "snkr_ref_hkd": 6370.0,
+      "snkr_ref_jpy": 132000,
+      "snkr_last_sold_hkd": 6370.0,
+      "snkr_last_sold_jpy": 132000,
+      "snkr_last_sold_date": "2026-10-15",
+      "spread_hkd": 1926.0,
+      "spread_pct": 30.2,
+      "card_name_full": "2002 POKEMON JAPANESE THE TOWN ON NO MAP #036 ELECTRODE-HOLO PSA 10",
+      "pool_tier": "active",
+      "variant_tag": "",
+      "promo_variant_tag": "",
+      "edition_tag": "",
+      "fx_usd_hkd": 7.841,
+      "fx_jpy_hkd": 0.04826,
+      "snkr_sold_hkd": 6370.0,
+      "snkr_sold_jpy": 132000,
+      "snkr_ask_hkd": null,
+      "snkr_ask_jpy": null
+    },
+    {
       "card_name": "2008 POKEMON JAPANESE GALACTIC'S CONQUEST 1ST EDITION #036 AMPHAROS-HOLO PS",
       "series": "JP PSA 10 · #036 · 1ED",
       "search_key": "#036",
@@ -2252,11 +2371,11 @@
       "shipping_estimated": false,
       "shipping_unknown": false,
       "bids_count": 9,
-      "hours_left": 10.8,
+      "hours_left": 10.3,
       "item_end_time": "2027-01-01T02:18:00+00:00",
       "estimated_quantity": null,
       "seller_feedback_pct": 99.9,
-      "seller_feedback_score": 966387,
+      "seller_feedback_score": 966412,
       "snkr_ref_hkd": 9749.0,
       "snkr_ref_jpy": 202000,
       "snkr_last_sold_hkd": null,
@@ -2292,11 +2411,11 @@
       "shipping_estimated": false,
       "shipping_unknown": false,
       "bids_count": 0,
-      "hours_left": 11.3,
+      "hours_left": 10.8,
       "item_end_time": "2027-01-01T02:47:00+00:00",
       "estimated_quantity": null,
       "seller_feedback_pct": 99.9,
-      "seller_feedback_score": 966387,
+      "seller_feedback_score": 966412,
       "snkr_ref_hkd": 36195.0,
       "snkr_ref_jpy": 750000,
       "snkr_last_sold_hkd": 36195.0,
@@ -2332,7 +2451,7 @@
       "shipping_estimated": false,
       "shipping_unknown": false,
       "bids_count": 33,
-      "hours_left": 9.6,
+      "hours_left": 9.1,
       "item_end_time": "2027-01-01T01:05:02+00:00",
       "estimated_quantity": null,
       "seller_feedback_pct": 99.9,
@@ -2372,11 +2491,11 @@
       "shipping_estimated": false,
       "shipping_unknown": false,
       "bids_count": 1,
-      "hours_left": 11.0,
+      "hours_left": 10.5,
       "item_end_time": "2027-01-01T02:29:00+00:00",
       "estimated_quantity": null,
       "seller_feedback_pct": 99.9,
-      "seller_feedback_score": 966387,
+      "seller_feedback_score": 966412,
       "snkr_ref_hkd": 12065.0,
       "snkr_ref_jpy": 250000,
       "snkr_last_sold_hkd": 12065.0,
@@ -2416,7 +2535,7 @@
       "item_end_time": null,
       "estimated_quantity": null,
       "seller_feedback_pct": 99.9,
-      "seller_feedback_score": 966387,
+      "seller_feedback_score": 966412,
       "snkr_ref_hkd": 12017.0,
       "snkr_ref_jpy": 249000,
       "snkr_last_sold_hkd": 12017.0,
@@ -2452,11 +2571,11 @@
       "shipping_estimated": false,
       "shipping_unknown": false,
       "bids_count": 1,
-      "hours_left": 11.2,
+      "hours_left": 10.7,
       "item_end_time": "2027-01-01T02:42:00+00:00",
       "estimated_quantity": null,
       "seller_feedback_pct": 99.9,
-      "seller_feedback_score": 966387,
+      "seller_feedback_score": 966412,
       "snkr_ref_hkd": 23165.0,
       "snkr_ref_jpy": 480000,
       "snkr_last_sold_hkd": 23165.0,
@@ -2492,11 +2611,11 @@
       "shipping_estimated": false,
       "shipping_unknown": false,
       "bids_count": 0,
-      "hours_left": 11.5,
+      "hours_left": 11.0,
       "item_end_time": "2027-01-01T03:00:00+00:00",
       "estimated_quantity": null,
       "seller_feedback_pct": 99.9,
-      "seller_feedback_score": 966387,
+      "seller_feedback_score": 966412,
       "snkr_ref_hkd": 17856.0,
       "snkr_ref_jpy": 370000,
       "snkr_last_sold_hkd": 17856.0,
@@ -2536,7 +2655,7 @@
       "item_end_time": null,
       "estimated_quantity": null,
       "seller_feedback_pct": 99.9,
-      "seller_feedback_score": 966387,
+      "seller_feedback_score": 966412,
       "snkr_ref_hkd": 22682.0,
       "snkr_ref_jpy": 469999,
       "snkr_last_sold_hkd": 22682.0,
@@ -2557,46 +2676,6 @@
       "snkr_ask_jpy": 520000
     },
     {
-      "card_name": "PSA 10 2009 POKEMON JAPANESE ADVENT OF ARCEUS #017 CHARIZARD-HOLO JPN",
-      "series": "JP PSA 10 · 017/090",
-      "search_key": "017/090",
-      "ebay_url": "https://www.ebay.com/itm/307362433745?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1",
-      "snkr_url": "https://snkrdunk.com/apparels/109191",
-      "snkr_price_type": "SOLD",
-      "marketplace_id": "EBAY_US",
-      "listing_type": "BIN",
-      "image_url": "https://i.ebayimg.com/images/g/VIoAAeSwna1rNlW~/s-l225.jpg",
-      "ebay_item_id": "307362433745",
-      "ebay_current_hkd": 13800.0,
-      "ebay_shipping_hkd": 2540.0,
-      "shipping_estimated": false,
-      "shipping_unknown": false,
-      "bids_count": 0,
-      "hours_left": null,
-      "item_end_time": null,
-      "estimated_quantity": null,
-      "seller_feedback_pct": 100.0,
-      "seller_feedback_score": 172,
-      "snkr_ref_hkd": 18339.0,
-      "snkr_ref_jpy": 380000,
-      "snkr_last_sold_hkd": 18339.0,
-      "snkr_last_sold_jpy": 380000,
-      "snkr_last_sold_date": "2026-10-20",
-      "spread_hkd": 1999.0,
-      "spread_pct": 10.9,
-      "card_name_full": "PSA 10 2009 POKEMON JAPANESE ADVENT OF ARCEUS #017 CHARIZARD-HOLO JPN",
-      "pool_tier": "active",
-      "variant_tag": "",
-      "promo_variant_tag": "",
-      "edition_tag": "",
-      "fx_usd_hkd": 7.841,
-      "fx_jpy_hkd": 0.04826,
-      "snkr_sold_hkd": 18339.0,
-      "snkr_sold_jpy": 380000,
-      "snkr_ask_hkd": 20655.0,
-      "snkr_ask_jpy": 428000
-    },
-    {
       "card_name": "2002 POKEMON JAPANESE THEATER LIMITED VS #011 ALTO MARE'S LATIAS-HOLO PSA 1",
       "series": "JP PSA 10 · 011/018",
       "search_key": "011/018",
@@ -2612,11 +2691,11 @@
       "shipping_estimated": false,
       "shipping_unknown": false,
       "bids_count": 3,
-      "hours_left": 10.8,
+      "hours_left": 10.3,
       "item_end_time": "2027-01-01T02:19:00+00:00",
       "estimated_quantity": null,
       "seller_feedback_pct": 99.9,
-      "seller_feedback_score": 966387,
+      "seller_feedback_score": 966412,
       "snkr_ref_hkd": 39573.0,
       "snkr_ref_jpy": 820000,
       "snkr_last_sold_hkd": 39573.0,
@@ -2637,46 +2716,6 @@
       "snkr_ask_jpy": 755555
     },
     {
-      "card_name": "PSA 10 Metagross Holo 040/086 1st Edition Pokemon Japanese 2005",
-      "series": "JP PSA 10 · 040/086 · 1ED",
-      "search_key": "040/086",
-      "ebay_url": "https://www.ebay.com/itm/801103068904?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339265301&customid=slabradar&toolid=10001&mkevt=1",
-      "snkr_url": "https://snkrdunk.com/apparels/109974",
-      "snkr_price_type": "SOLD",
-      "marketplace_id": "EBAY_US",
-      "listing_type": "BIN",
-      "image_url": "https://i.ebayimg.com/images/g/DeUAAeSw8TdrNlo-/s-l225.jpg",
-      "ebay_item_id": "801103068904",
-      "ebay_current_hkd": 7049.0,
-      "ebay_shipping_hkd": 0.0,
-      "shipping_estimated": false,
-      "shipping_unknown": false,
-      "bids_count": 0,
-      "hours_left": null,
-      "item_end_time": null,
-      "estimated_quantity": null,
-      "seller_feedback_pct": 100.0,
-      "seller_feedback_score": 2535,
-      "snkr_ref_hkd": 7722.0,
-      "snkr_ref_jpy": 160000,
-      "snkr_last_sold_hkd": 7722.0,
-      "snkr_last_sold_jpy": 160000,
-      "snkr_last_sold_date": "2026-09-16",
-      "spread_hkd": 673.0,
-      "spread_pct": 8.7,
-      "card_name_full": "PSA 10 Metagross Holo 040/086 1st Edition Pokemon Japanese 2005",
-      "pool_tier": "active",
-      "variant_tag": "",
-      "promo_variant_tag": "",
-      "edition_tag": "1ED",
-      "fx_usd_hkd": 7.841,
-      "fx_jpy_hkd": 0.04826,
-      "snkr_sold_hkd": 7722.0,
-      "snkr_sold_jpy": 160000,
-      "snkr_ask_hkd": null,
-      "snkr_ask_jpy": null
-    },
-    {
       "card_name": "*!PSA GEM MINT 10!* 1997 POKEMON JAPANESE JUNGLE #103 EXEGGUTOR PSA GEM MIN",
       "series": "JP PSA 10 · NO.103 · PMCG2",
       "search_key": "NO.103",
@@ -2692,7 +2731,7 @@
       "shipping_estimated": false,
       "shipping_unknown": false,
       "bids_count": 0,
-      "hours_left": 5.4,
+      "hours_left": 4.9,
       "item_end_time": "2026-12-31T20:56:38+00:00",
       "estimated_quantity": null,
       "seller_feedback_pct": 100.0,
@@ -2732,11 +2771,11 @@
       "shipping_estimated": false,
       "shipping_unknown": false,
       "bids_count": 18,
-      "hours_left": 12.0,
+      "hours_left": 11.5,
       "item_end_time": "2027-01-01T03:31:21+00:00",
       "estimated_quantity": null,
       "seller_feedback_pct": 99.8,
-      "seller_feedback_score": 396028,
+      "seller_feedback_score": 396032,
       "snkr_ref_hkd": 8590.0,
       "snkr_ref_jpy": 178000,
       "snkr_last_sold_hkd": 8590.0,
