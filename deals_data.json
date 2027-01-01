@@ -1,11 +1,11 @@
 {
-  "last_updated": "2027-01-02 07:30 HKT",
-  "generated_at": "2027-01-02T07:30:34+08:00",
+  "last_updated": "2027-01-02 07:35 HKT",
+  "generated_at": "2027-01-02T07:35:24+08:00",
   "scan_metadata": {
-    "generated_at": "2027-01-02T07:30:34+08:00",
+    "generated_at": "2027-01-02T07:35:24+08:00",
     "ebay_auction_summaries": 1356,
     "ebay_bin_summaries": 700,
-    "candidates": 414,
+    "candidates": 415,
     "skipped_no_code": 113,
     "no_code_by_class": {
       "BARE_NUMBER_NO_HASH": 41,
@@ -48,8 +48,8 @@
       }
     },
     "skipped_ambiguous_old_back": 13,
-    "snkr_candidate_lookups": 358,
-    "snkr_lookup_hits": 280,
+    "snkr_candidate_lookups": 360,
+    "snkr_lookup_hits": 282,
     "snkr_lookup_misses": 78,
     "snkr_miss_reasons": {
       "NO_SNKR_LISTING": 22,
@@ -65,7 +65,7 @@
     "snkr_skipped_over_cap": 0,
     "snkr_lookup_cap": 500,
     "snkr_http_stats": {
-      "HTTP_200": 414,
+      "HTTP_200": 416,
       "ERR_ValueError": 123
     },
     "active_deals": 12,
@@ -83,7 +83,7 @@
     "fx": {
       "source": "open.er-api.com",
       "is_fallback": false,
-      "fetched_at": "2027-01-01T23:30:34+00:00",
+      "fetched_at": "2027-01-01T23:35:24+00:00",
       "usd_to_hkd": 7.8428,
       "jpy_to_hkd": 0.04819
     }
@@ -221,7 +221,7 @@
     "860284572787": 1798837236,
     "307364565272": 1798837236,
     "880254900824": 1798840837,
-    "128271577310": 1798846234
+    "128271577310": 1798846524
   },
   "threads_posted_history": {},
   "closing_watchlist": {
@@ -293,8 +293,8 @@
       "card_name_full": "1997 POKEMON JAPANESE FOSSIL HAUNTER #93 HOLO PSA 10 MINT #154212362",
       "pool_tier": "watchlist",
       "variant_tag": "",
-      "seller_feedback_score": 9141,
-      "seller_feedback_pct": 99.9,
+      "seller_feedback_score": 9138,
+      "seller_feedback_pct": 100.0,
       "fx_usd_hkd": 7.8428,
       "fx_jpy_hkd": 0.04819,
       "snkr_sold_hkd": 14457.0,
@@ -377,8 +377,8 @@
       "fx_jpy_hkd": 0.04819,
       "snkr_sold_hkd": 22288.0,
       "snkr_sold_jpy": 462500,
-      "snkr_ask_hkd": 22553.0,
-      "snkr_ask_jpy": 468000,
+      "snkr_ask_hkd": 22505.0,
+      "snkr_ask_jpy": 467000,
       "closed_date": "2027-01-02"
     },
     "900193764232": {
@@ -1023,7 +1023,7 @@
       "shipping_estimated": false,
       "shipping_unknown": false,
       "bids_count": 20,
-      "hours_left": 4.9,
+      "hours_left": 4.8,
       "item_end_time": "2027-01-02T04:24:35+00:00",
       "estimated_quantity": null,
       "seller_feedback_pct": 100.0,
@@ -1063,7 +1063,7 @@
       "shipping_estimated": false,
       "shipping_unknown": false,
       "bids_count": 1,
-      "hours_left": 23.8,
+      "hours_left": 23.7,
       "item_end_time": "2027-01-02T23:16:50+00:00",
       "estimated_quantity": null,
       "seller_feedback_pct": 100.0,
@@ -1223,7 +1223,7 @@
       "shipping_estimated": true,
       "shipping_unknown": true,
       "bids_count": 11,
-      "hours_left": 3.6,
+      "hours_left": 3.5,
       "item_end_time": "2027-01-02T03:06:01+00:00",
       "estimated_quantity": null,
       "seller_feedback_pct": 100.0,
@@ -1263,7 +1263,7 @@
       "shipping_estimated": false,
       "shipping_unknown": false,
       "bids_count": 22,
-      "hours_left": 3.2,
+      "hours_left": 3.1,
       "item_end_time": "2027-01-02T02:43:00+00:00",
       "estimated_quantity": null,
       "seller_feedback_pct": 99.9,
@@ -1303,7 +1303,7 @@
       "shipping_estimated": false,
       "shipping_unknown": false,
       "bids_count": 2,
-      "hours_left": 2.7,
+      "hours_left": 2.6,
       "item_end_time": "2027-01-02T02:10:00+00:00",
       "estimated_quantity": null,
       "seller_feedback_pct": 99.9,
