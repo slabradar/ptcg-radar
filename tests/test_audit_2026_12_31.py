@@ -73,7 +73,9 @@ class VaporeonTests(unittest.TestCase):
         # get_snkrdunk_price refuses ambiguous variant without tag;
         # parse with NORMAL tag must never take the mirror price.
         _h, jpy, p_type, url = _parse(VAP_HTML, KEY, JP, tag="NORMAL")
-        self.assertEqual((jpy, p_type), (55000, "SOLD"))
+        # 2027-01-01 方案 A：同 product ASK 49,800 < SOLD 55,000，
+        # 參考價用 min 標 ASK；重點仍係唔攞 Mirror 138,000。
+        self.assertEqual((jpy, p_type), (49800, "ASK"))
         self.assertIn("558729", url)
 
     def test_mirror_title_gets_mirror_price(self):

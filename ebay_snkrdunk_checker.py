@@ -1845,8 +1845,12 @@ def _select_snkr_reference(
     """
     揀 SNKR 參考價並回傳類型：SOLD = 最新已售價，ASK = 最低掛盤。
     sold_prices 同 active_floor_jpy 入到嚟之前已經過 _edition_compatible
-    同一 edition 篩選。Lau 2026-12-23 拍板：SOLD 優先，冇成交先用
-    ASK，唔邊個平揀邊個；標籤跟實際來源。
+    同一 edition 篩選；有 SOLD 時 active_floor_jpy 必須係同 product
+    掛盤並已過 ASK 合理性檢查（PR #120），唔可以跨 product 混池。
+    Lau 2027-01-01 方案 A：參考價 = min(SOLD, 同版 ASK)，用邊個
+    標邊個。舊 SOLD 優先會出假折數（Groudon SOLD ¥370,000 顯示
+    6.17 折，同版 ASK ¥238,000 計約 9.60 折）；min 方向保守，
+    寧漏邊緣盤都唔誇大。ASK 等於 SOLD 時標 SOLD（真成交優先）。
     """
     if not sold_prices:
         if allow_ask_reference and active_floor_jpy > 0:
@@ -1860,6 +1864,8 @@ def _select_snkr_reference(
         if chosen < median * 0.60 or chosen > median * 1.65:
             chosen = median
 
+    if allow_ask_reference and 0 < active_floor_jpy < chosen:
+        return active_floor_jpy, "ASK"
     return chosen, "SOLD"
 
 
@@ -2000,36 +2006,42 @@ def _parse_snkr_jp_search_html(
         return ""
 
     exact_floor = _select_robust_active_floor(exact_active_jpy)
+    # 方案 A 要用同 product ASK 同 SOLD 比較，唔論 extra 有冇傳入
+    # 都要計（舊版只喺 extra 唔係 None 先計，參考價用跨池 floor）。
+    sold_jpy, _t = _select_snkr_reference(exact_sold_jpy, 0)
+    # ASK 只可以嚟自出 SOLD 參考價嗰個 product：之前 sold/active
+    # 跨 product 混池，Vaporeon 016/080 SOLD 係 Mirror 版
+    # ¥138,000，ASK ¥49,800 卻係普通版 product 嘅掛盤（Mirror
+    # 版根本無 PSA10 掛牌），兩欄唔同卡（2026-12-31 審計）。
+    # 揀唔到 SOLD product link 時 ASK 一律 None，唔估。
+    ask_jpy = exact_floor
+    if sold_jpy:
+        sold_url = _pick_link(sold_jpy, "SOLD", True)
+        same_product_asks = [
+            price for price, sold, exact, url in matched_links
+            if exact and not sold and sold_url and url == sold_url
+        ]
+        ask_jpy = _select_robust_active_floor(same_product_asks)
+        # 合理性檢查：同 product ASK 低過 SOLD 一半以上，
+        # 多數係捉錯 condition/raw 價（Gengar Master Ball
+        # ASK ¥7,990 vs SOLD ¥167,800、頁面實際 ¥177,777 起），
+        # 丟棄唔輸出，唔好俾下游誤用 min(SOLD, ASK) 爆價。
+        if ask_jpy and ask_jpy < sold_jpy * 0.5:
+            _bump("ask_sanity_reject")
+            ask_jpy = 0
     if extra is not None:
-        sold_jpy, _t = _select_snkr_reference(exact_sold_jpy, 0)
-        # ASK 只可以嚟自出 SOLD 參考價嗰個 product：之前 sold/active
-        # 跨 product 混池，Vaporeon 016/080 SOLD 係 Mirror 版
-        # ¥138,000，ASK ¥49,800 卻係普通版 product 嘅掛盤（Mirror
-        # 版根本無 PSA10 掛牌），兩欄唔同卡（2026-12-31 審計）。
-        # 揀唔到 SOLD product link 時 ASK 一律 None，唔估。
-        ask_jpy = exact_floor
-        if sold_jpy:
-            sold_url = _pick_link(sold_jpy, "SOLD", True)
-            same_product_asks = [
-                price for price, sold, exact, url in matched_links
-                if exact and not sold and sold_url and url == sold_url
-            ]
-            ask_jpy = _select_robust_active_floor(same_product_asks)
-            # 合理性檢查：同 product ASK 低過 SOLD 一半以上，
-            # 多數係捉錯 condition/raw 價（Gengar Master Ball
-            # ASK ¥7,990 vs SOLD ¥167,800、頁面實際 ¥177,777 起），
-            # 丟棄唔輸出，唔好俾下游誤用 min(SOLD, ASK) 爆價。
-            if ask_jpy and ask_jpy < sold_jpy * 0.5:
-                _bump("ask_sanity_reject")
-                ask_jpy = 0
         extra.update({
             "snkr_sold_jpy": sold_jpy or None,
             "snkr_sold_hkd": round(sold_jpy * jpy_to_hkd, 0) if sold_jpy else None,
             "snkr_ask_jpy": ask_jpy or None,
             "snkr_ask_hkd": round(ask_jpy * jpy_to_hkd, 0) if ask_jpy else None,
         })
-    if exact_sold_jpy or exact_floor > 0:
-        ref_jpy, p_type = _select_robust_last_sold(exact_sold_jpy, exact_floor)
+    if exact_sold_jpy or ask_jpy > 0:
+        # ask_jpy 有 SOLD 時係同 product+合理性檢查後嘅數，
+        # 無 SOLD 時係 exact_floor（行為不變）。
+        ref_jpy, p_type = _select_robust_last_sold(exact_sold_jpy, ask_jpy)
+        if p_type == "ASK" and exact_sold_jpy:
+            _bump("ref_ask_below_sold")
         if ref_jpy > 0:
             return (round(ref_jpy * jpy_to_hkd, 0), ref_jpy, p_type,
                     _pick_link(ref_jpy, p_type, True))
