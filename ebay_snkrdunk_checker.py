@@ -47,6 +47,11 @@ BANNED_EBAY_ITEM_IDS = {
     "820541299927",               # 同上 BIN：標題明寫 Monball Mirror、
                                   # label REVERSE HOLO，唔係 Master Ball，
                                   # 同樣配咗 apparels/128212 價。
+    "128278024422",               # variant 未核實人手拎走（2026-12-31
+                                  # 審計，Lau 批准）：Vaporeon 016/080
+                                  # 1ED BIN，標題/label 無 Mirror 明示，
+                                  # 配咗 Mirror 1ED apparels/558728
+                                  # ¥138,000 SOLD 價（6.00 折不可信）。
 }
 MIN_SNKR_VALUE_HKD = 3000         # 最低 SNKRDUNK 市值門檻 (HK$)
 MIN_EBAY_BID_HKD = 2500           # 提高 eBay 最低門檻，過濾低佣金平卡
@@ -1004,7 +1009,24 @@ _GENGAR_151_VARIANTS = (
      r"master\s*ball|マスターボール",
      ("マスターボール",), ("モンスターボール",), "マスターボールミラー"),
 )
+# Vaporeon 016/080 L2（2026-12-31 審計）：同號分 Mirror
+# （ミラー，apparels/558728，1ED SOLD ¥138,000）同普通版，
+# 再乘 1ED/unlimited 共四個 product，Mirror 同普通版 PSA10
+# 價差約 2.5 倍。BIN 128278024422 標題/label 都無 Mirror
+# 明示就配咗 Mirror 價，6.00 折不可信。標題必須寫明
+# Mirror/Reverse Holo 先配ミラー tile；寫明普通版先配無
+# ミラー tile；無寫一律 fail-closed，唔估（同 Gengar 做法）。
+# 次序 NORMAL 放先：「Non-Mirror」唔可以俾 mirror 字眼搶先。
+_VAPOREON_L2_VARIANTS = (
+    ("NORMAL",
+     r"non[-\s]?(?:holo|mirror)|regular|base\s+(?:card|version)|通常|ノーマル",
+     ("シャワーズ",), ("ミラー",), ""),
+    ("MIRROR",
+     r"mirror|reverse\s*holo|rev\.?\s*holo|ミラー|リバース",
+     ("ミラー",), (), "ミラー"),
+)
 AMBIGUOUS_PROMO_VARIANTS = {
+    ("016/080", "シャワーズ"): _VAPOREON_L2_VARIANTS,
     ("094/165", "ゲンガー"): _GENGAR_151_VARIANTS,
     "001/T": _T_PROMO_VARIANTS,
     "002/T": _T_PROMO_VARIANTS,
@@ -1070,6 +1092,34 @@ def _promo_variant_query_word(search_key: str, promo_variant_tag: str,
         if tag == promo_variant_tag:
             return query_word
     return ""
+
+# 通用 Mirror tile 守衛（2026-12-31 審計，Vaporeon 同病擴大）：
+# SNKR tile 寫明ミラー/リバースホロ（Mirror/Reverse Holo 版，
+# 價通常貴普通版一截）但 eBay 標題無 Mirror/Reverse Holo
+# 明示，嗰個 tile 一律唔收——賣家漏寫就配貴版價，折數假
+# 誇大。普通 tile 唔受影響（真 Mirror 盤漏寫只會配普通版
+# 保守價或漏選，唔會誇大）。同號多 variant 表（Gengar/
+# Vaporeon）仍然更嚴：標題無寫 variant 成張 fail-closed。
+SNKR_MIRROR_TILE_RE = re.compile(r"ミラー|リバースホロ")
+EBAY_MIRROR_TITLE_RE = re.compile(
+    r"mirror|reverse\s*holo|rev\.?\s*holo|ミラー|リバース",
+    re.IGNORECASE)
+
+
+def extract_mirror_tag(title: str) -> str:
+    """標題寫明 Mirror/Reverse Holo 回 "MIRROR"，否則 ""。
+    「Non-Mirror」係普通版明示，唔算 Mirror。"""
+    t = (title or "").lower()
+    if re.search(r"non[-\s]?mirror", t):
+        return ""
+    return "MIRROR" if EBAY_MIRROR_TITLE_RE.search(t) else ""
+
+
+def _mirror_tile_compatible(mirror_tag: str, text: str) -> bool:
+    if SNKR_MIRROR_TILE_RE.search(text or ""):
+        return mirror_tag == "MIRROR"
+    return True
+
 
 def snkr_last_sold_values(snkr_price_type: str, snkr_hkd, snkr_jpy):
     """snkr_last_sold_* 只可以裝真 SOLD 價。
@@ -1821,7 +1871,7 @@ def _parse_snkr_jp_search_html(
     html: str, search_key: str, jp_name_hint: str, variant_tag: str,
     edition_tag: str, jpy_to_hkd: float, old_back_spec: dict | None = None,
     diag: dict | None = None, promo_variant_tag: str = "",
-    extra: dict | None = None
+    extra: dict | None = None, mirror_tag: str = ""
 ):
     # extra（Phase 1）：同時回傳 sold+ask 兩組價，唔改 reference 揀價。
     # diag：miss 原因分類計數（邊一關擋走），俾 SNKR_MISS log 用
@@ -1841,6 +1891,11 @@ def _parse_snkr_jp_search_html(
     # 價錢經 _edition_compatible 篩版，link 必須跟返同一版 product，
     # 唔可以俾搜尋頁（兩版混埋、1ED listing 多數排前面）俾人撳錯版。
     matched_links = []
+    # variant 表已證明係 Mirror 版（Master/Monster Ball、
+    # Vaporeon MIRROR）就當標題有 Mirror 明示，唔重複擋。
+    eff_mirror_tag = mirror_tag or (
+        "MIRROR" if promo_variant_tag in
+        ("MASTER_BALL", "MONSTER_BALL", "MIRROR") else "")
 
     for raw_b in blocks[1:]:
         end_idx = raw_b.find("</a>")
@@ -1871,6 +1926,10 @@ def _parse_snkr_jp_search_html(
             continue
         if not _promo_variant_compatible(search_key, promo_variant_tag, clean, jp_name_hint):
             _bump("promo_variant_reject")
+            continue
+        if not _mirror_tile_compatible(eff_mirror_tag, clean):
+            # Mirror tile 但標題無 Mirror 明示：配貴版價風險，唔收
+            _bump("mirror_reject")
             continue
         if is_no_code and not _old_back_compatible(old_back_spec, clean):
             _bump("old_back_reject")
@@ -1943,11 +2002,31 @@ def _parse_snkr_jp_search_html(
     exact_floor = _select_robust_active_floor(exact_active_jpy)
     if extra is not None:
         sold_jpy, _t = _select_snkr_reference(exact_sold_jpy, 0)
+        # ASK 只可以嚟自出 SOLD 參考價嗰個 product：之前 sold/active
+        # 跨 product 混池，Vaporeon 016/080 SOLD 係 Mirror 版
+        # ¥138,000，ASK ¥49,800 卻係普通版 product 嘅掛盤（Mirror
+        # 版根本無 PSA10 掛牌），兩欄唔同卡（2026-12-31 審計）。
+        # 揀唔到 SOLD product link 時 ASK 一律 None，唔估。
+        ask_jpy = exact_floor
+        if sold_jpy:
+            sold_url = _pick_link(sold_jpy, "SOLD", True)
+            same_product_asks = [
+                price for price, sold, exact, url in matched_links
+                if exact and not sold and sold_url and url == sold_url
+            ]
+            ask_jpy = _select_robust_active_floor(same_product_asks)
+            # 合理性檢查：同 product ASK 低過 SOLD 一半以上，
+            # 多數係捉錯 condition/raw 價（Gengar Master Ball
+            # ASK ¥7,990 vs SOLD ¥167,800、頁面實際 ¥177,777 起），
+            # 丟棄唔輸出，唔好俾下游誤用 min(SOLD, ASK) 爆價。
+            if ask_jpy and ask_jpy < sold_jpy * 0.5:
+                _bump("ask_sanity_reject")
+                ask_jpy = 0
         extra.update({
             "snkr_sold_jpy": sold_jpy or None,
             "snkr_sold_hkd": round(sold_jpy * jpy_to_hkd, 0) if sold_jpy else None,
-            "snkr_ask_jpy": exact_floor or None,
-            "snkr_ask_hkd": round(exact_floor * jpy_to_hkd, 0) if exact_floor else None,
+            "snkr_ask_jpy": ask_jpy or None,
+            "snkr_ask_hkd": round(ask_jpy * jpy_to_hkd, 0) if ask_jpy else None,
         })
     if exact_sold_jpy or exact_floor > 0:
         ref_jpy, p_type = _select_robust_last_sold(exact_sold_jpy, exact_floor)
@@ -2011,7 +2090,7 @@ def get_snkrdunk_price(
     session, search_key: str, jp_name_hint: str, variant_tag: str, edition_tag: str,
     jpy_to_hkd: float, old_back_spec: dict | None = None, http_stats: dict | None = None,
     diag: dict | None = None, promo_variant_tag: str = "",
-    extra: dict | None = None
+    extra: dict | None = None, mirror_tag: str = ""
 ):
     def _reason(r):
         if diag is not None:
@@ -2106,7 +2185,8 @@ def get_snkrdunk_price(
                 hkd_p, jpy_p, price_type, product_url = _parse_snkr_jp_search_html(
                     res.text or "", norm_key, jp_name_hint, variant_tag,
                     edition_tag, jpy_to_hkd, old_back_spec=old_back_spec, diag=diag,
-                    promo_variant_tag=promo_variant_tag, extra=extra
+                    promo_variant_tag=promo_variant_tag, extra=extra,
+                    mirror_tag=mirror_tag
                 )
                 if hkd_p > 0:
                     # link 跟返配對嗰版 product；捉唔到 href 先 fallback
@@ -2679,6 +2759,7 @@ def scan_and_export():
                 "variant_tag": extract_variant_tag(title),
                 "promo_variant_tag": extract_promo_variant_tag(
                     title, s_key, extract_jp_name_hint(title)),
+                "mirror_tag": extract_mirror_tag(title),
                 "edition_tag": KNOWN_EDITION_OVERRIDES.get(clean_id) or extract_edition_tag(title, item),
                 "listing_type": listing_type,
                 "marketplace_id": item.get("_marketplace_id", "EBAY_US"),
@@ -2754,7 +2835,8 @@ def scan_and_export():
             new_hkd, new_jpy, new_url, new_type, new_sold_date = get_snkrdunk_price(
                 session, h_key, h_jp, h_v, h_ed, jpy_to_hkd,
                 old_back_spec=h_ob_spec, http_stats=snkr_http_stats,
-                promo_variant_tag=extract_promo_variant_tag(h_title, h_key or "", h_jp)
+                promo_variant_tag=extract_promo_variant_tag(h_title, h_key or "", h_jp),
+                mirror_tag=extract_mirror_tag(h_title)
             )
             time.sleep(0.35)
 
@@ -2853,7 +2935,8 @@ def scan_and_export():
         ob_cache = ob_spec["cache_key"] if ob_spec else None
         # 同號多 variant 唔可以共用 cache：Daiichi Pan 同無 logo 版
         # 係唔同 product 唔同價，共用會俾錯 variant 價。
-        cache_key = (key, jp_hint, v_tag, eff_ed_tag, ob_cache, promo_v_tag)
+        mirror_tag = c.get("mirror_tag", "")
+        cache_key = (key, jp_hint, v_tag, eff_ed_tag, ob_cache, promo_v_tag, mirror_tag)
 
         if cache_key not in snkr_cache:
             neg_key = negative_cache_key(key, jp_hint, v_tag, eff_ed_tag, ob_cache, promo_v_tag)
@@ -2873,7 +2956,8 @@ def scan_and_export():
                 snkr_cache[cache_key] = get_snkrdunk_price(
                     session, key, jp_hint, v_tag, eff_ed_tag, jpy_to_hkd,
                     old_back_spec=ob_spec, http_stats=snkr_http_stats, diag=_diag,
-                    promo_variant_tag=promo_v_tag, extra=_extra
+                    promo_variant_tag=promo_v_tag, extra=_extra,
+                    mirror_tag=mirror_tag
                 )
                 snkr_extra_cache[cache_key] = _extra
                 if snkr_cache[cache_key][0] <= 0:
@@ -2949,6 +3033,7 @@ def scan_and_export():
                     # 標記配對時已過 variant/edition 守衛，下輪
                     # watchlist_snapshot_is_trusted 先會延續呢張 snap。
                     "promo_variant_tag": promo_v_tag,
+                    "mirror_tag": mirror_tag,
                     "edition_tag": eff_ed_tag,
                     "edge_hkd": raw_diff_hkd,
                     "edge_pct": calc_discount_pct(total_cost, snkr_hkd),
