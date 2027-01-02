@@ -47,6 +47,12 @@ BANNED_EBAY_ITEM_IDS = {
     "820541299927",               # 同上 BIN：標題明寫 Monball Mirror、
                                   # label REVERSE HOLO，唔係 Master Ball，
                                   # 同樣配咗 apparels/128212 價。
+    "920057271304",               # edition 錯配人手拎走（2027-01-02
+                                  # 審計，Lau 批准）：Rayquaza 077/093
+                                  # EBB BIN，PSA label 明寫 1ST ED.，
+                                  # 標題無寫 edition，配咗 unlimited
+                                  # SNKR apparels/408140 ¥258,000 ASK
+                                  # 價顯示 8.06 折，實際貴過 1ED 市價。
     "128278024422",               # variant 未核實人手拎走（2026-12-31
                                   # 審計，Lau 批准）：Vaporeon 016/080
                                   # 1ED BIN，標題/label 無 Mirror 明示，
@@ -934,7 +940,39 @@ AMBIGUOUS_EDITION_KEYS = {
     # search_key 有 #004 同 004/018 兩種寫法，兩 key 都封。
     ("#004", "ゴウカザル"),
     ("004/018", "ゴウカザル"),
+    # 2027-01-02 審計同病：EBB Rayquaza 分 1ED/unlimited
+    # （unlimited apparels/408140），標題漏寫 edition 就配錯版；
+    # 標題無 BW/XY 標記時靠呢個 key 兜底。
+    ("077/093", "レックウザ"),
 }
+
+# BW/XY 年代（2010-2016）日版擴充包普遍分 1ED/unlimited 雙版，
+# SNKR 係兩個 product、價差可以好大（Rayquaza 077/093 unlimited
+# 反而貴過 1ED，預設 unlimited 會誇大折數，唔係保守方向）。
+# 標題有 BW/XY 系列標記、但無寫 edition 嘅非 promo 卡：
+# fail-closed 唔入選，唔再預設 unlimited（2027-01-02 Lau 批准）。
+# 標題/aspects 寫明 1st Edition 或 Unlimited 嘅唔受影響；
+# BW-P/XY-P 等 promo 無 edition 之分，唔受影響（search_key 判斷）。
+BW_XY_DUAL_EDITION_RE = re.compile(
+    r"\b(?:bw[1-9][a-z]?|ebb|xy(?:[1-9]|1[01])[a-z]?|bw|xy)\b"
+    r"|black\s*(?:&|and)\s*white|b\s*&\s*w|ex\s+battle\s+boost",
+    re.IGNORECASE)
+
+
+def is_bw_xy_edition_ambiguous(title: str, search_key: str,
+                               edition_tag: str) -> bool:
+    """BW/XY 雙版系列、edition 未知 -> True（fail-closed）。"""
+    if edition_tag:
+        return False
+    key_up = (search_key or "").upper()
+    if (("-P" in key_up) or key_up.endswith(("/PLAY", "/T", "/P"))
+            or key_up.startswith("NO.")):
+        return False
+    if re.search(r"\bpromo\b", title or "", re.IGNORECASE):
+        # tier-1 #xxx 寫法嘅 XY-P/BW-P promo（例 #280 XY Promo）：
+        # search_key 無 -P 後綴，靠標題 promo 字豁免，promo 無 edition。
+        return False
+    return bool(BW_XY_DUAL_EDITION_RE.search(title or ""))
 
 # 同號多 variant promo（2026-12-16 審計 4 張 FAIL 之二）：
 # 卡號+卡名唔足以分辨，必須標題寫明 variant，先可以配對應
@@ -1219,6 +1257,12 @@ def watchlist_snapshot_is_trusted(snap: dict) -> bool:
             return True
         if extract_edition_tag(title) in ("1ED", "UNLI"):
             return True
+        return False
+    # BW/XY 雙版系列守衛前入 watchlist 嘅 snap：edition 未核實
+    # 就唔延續，丟棄等 candidate 用守衛重新判斷（fail-closed）。
+    if cid not in KNOWN_EDITION_OVERRIDES and is_bw_xy_edition_ambiguous(
+            title, key_up,
+            (snap.get("edition_tag") or "") or extract_edition_tag(title)):
         return False
     return True
 
@@ -2844,6 +2888,11 @@ def scan_and_export():
                 or extract_edition_tag(h_title)
                 or ("1ED" if "1ED" in (h.get("series") or "").upper() else ""))
 
+            if is_bw_xy_edition_ambiguous(h_title, h_key or "", h_ed):
+                # BW/XY 雙版、edition 未知：唔用預設 unlimited 價
+                # 升級歷史紀錄，保留原 ASK 紀錄唔郁。
+                historical_deals.append(h)
+                continue
             new_hkd, new_jpy, new_url, new_type, new_sold_date = get_snkrdunk_price(
                 session, h_key, h_jp, h_v, h_ed, jpy_to_hkd,
                 old_back_spec=h_ob_spec, http_stats=snkr_http_stats,
@@ -2939,6 +2988,18 @@ def scan_and_export():
     for c in candidates:
         key = c["search_key"]
         key_up = key.upper()
+        if (c["ebay_item_id"] not in KNOWN_EDITION_OVERRIDES
+                and is_bw_xy_edition_ambiguous(
+                    c["raw_title"], key, c["edition_tag"])):
+            # BW/XY 雙版系列、標題無寫 edition：預設 unlimited
+            # 已證明會配錯版誇大折數（Rayquaza 077/093，
+            # 2027-01-02 審計），fail-closed 唔查價唔入選，
+            # 亦唔入 watchlist。寫明 edition 嘅盤唔受影響。
+            snkr_miss_reasons["EDITION_AMBIGUOUS_BWXY"] = (
+                snkr_miss_reasons.get("EDITION_AMBIGUOUS_BWXY", 0) + 1)
+            print(f"SNKR_MISS\treason=EDITION_AMBIGUOUS_BWXY\tkey={key}"
+                  f"\ttitle={c['raw_title']}")
+            continue
         ob_spec = c["old_back_spec"]
         jp_hint, v_tag, ed_tag = c["jp_name_hint"], c["variant_tag"], c["edition_tag"]
         promo_v_tag = c.get("promo_variant_tag", "")
